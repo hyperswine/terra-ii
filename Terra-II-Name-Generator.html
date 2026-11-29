@@ -1,0 +1,832 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Terra II Name Generator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* layout: faction rail | generator stage | shortlist. Names set in a condensed display face, class labels in mono. */
+:root {
+  --bg: #111418; --panel: #181c22; --panel2: #1f242c; --line: #2c323c;
+  --fg: #e7e9ec; --muted: #a0a8b4; --faint: #818a98; --on-accent: #0e1115;
+  --c-southern: #80aaf2; --c-republic: #f0827c; --c-scouts: #6fd096; --c-angels: #ecce5e;
+  --c-network: #4fd2f4; --c-hive: #f08ac4; --c-golems: #cdc4b4; --c-recreators: #f2955a;
+  --display: 'Big Shoulders Display', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eceef1; --panel: #f8f9fb; --panel2: #e3e6eb; --line: #cdd2da;
+    --fg: #171a1f; --muted: #4f5967; --faint: #5d6775; --on-accent: #ffffff;
+    --c-southern: #2f62b0; --c-republic: #b03a36; --c-scouts: #2f7f52; --c-angels: #8f6f0c;
+    --c-network: #0e7f9e; --c-hive: #b83a86; --c-golems: #766e5f; --c-recreators: #b8581c;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eceef1; --panel: #f8f9fb; --panel2: #e3e6eb; --line: #cdd2da;
+  --fg: #171a1f; --muted: #4f5967; --faint: #5d6775; --on-accent: #ffffff;
+  --c-southern: #2f62b0; --c-republic: #b03a36; --c-scouts: #2f7f52; --c-angels: #8f6f0c;
+  --c-network: #0e7f9e; --c-hive: #b83a86; --c-golems: #766e5f; --c-recreators: #b8581c;
+  color-scheme: light;
+}
+
+[data-f="southern"] { --accent: var(--c-southern); }
+[data-f="republic"] { --accent: var(--c-republic); }
+[data-f="scouts"] { --accent: var(--c-scouts); }
+[data-f="angels"] { --accent: var(--c-angels); }
+[data-f="network"] { --accent: var(--c-network); }
+[data-f="hive"] { --accent: var(--c-hive); }
+[data-f="golems"] { --accent: var(--c-golems); }
+[data-f="recreators"] { --accent: var(--c-recreators); }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 15px/1.55 var(--body);
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font-family: inherit; }
+button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.wrap { max-width: 1260px; margin: 0 auto; }
+
+/* masthead */
+.mast { margin-bottom: 24px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
+h1 { font: 800 clamp(2.5rem, 6.5vw, 4.25rem)/.95 var(--display); letter-spacing: .01em; text-transform: uppercase; margin: 0 0 12px; text-wrap: balance; }
+.lede { margin: 0; max-width: 62ch; color: var(--muted); }
+
+/* grid */
+.bench { display: grid; grid-template-columns: 224px minmax(0, 1fr) 292px; gap: 24px; align-items: start; }
+
+/* faction rail */
+.rail { display: flex; flex-direction: column; gap: 4px; }
+.f {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: 12px; align-items: start;
+  width: 100%; text-align: left; padding: 11px 12px;
+  background: transparent; color: var(--fg);
+  border: 1px solid transparent; border-radius: 2px; cursor: pointer;
+}
+.f:hover { background: var(--panel); border-color: var(--line); }
+.f .sw { width: 12px; height: 12px; margin-top: 7px; background: var(--accent); }
+.f .n { display: block; font: 700 1.4rem/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.f .t { display: block; margin-top: 3px; font: 400 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.f[aria-pressed="true"] { background: var(--panel2); border-color: var(--accent); }
+.f[aria-pressed="true"] .n { color: var(--accent); }
+
+/* stage */
+.stage { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 2px; padding: 22px clamp(16px, 3vw, 28px) 26px; min-width: 0; }
+.sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.sh h2 { margin: 0; font: 800 clamp(2.1rem, 5vw, 3.2rem)/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--accent); }
+.sh .tag { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.voice { margin: 10px 0 14px; max-width: 64ch; color: var(--muted); }
+.grammar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 0 0 20px; padding: 10px 12px; background: var(--panel2); border-radius: 2px; font: 400 12.5px/1.5 var(--mono); min-width: 0; }
+.grammar b { font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-size: 11px; }
+.grammar span { overflow-wrap: anywhere; min-width: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.chip {
+  padding: 7px 11px; min-height: 34px; background: transparent; color: var(--fg);
+  border: 1px solid var(--line); border-radius: 2px; cursor: pointer;
+  font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.go {
+  padding: 8px 28px 9px; background: var(--accent); color: var(--on-accent);
+  border: 0; border-radius: 2px; cursor: pointer;
+  font: 800 1.6rem/1.1 var(--display); letter-spacing: .08em; text-transform: uppercase;
+}
+.go:hover { filter: brightness(1.08); }
+.go:active { transform: translateY(1px); }
+.cnt { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cnt select { padding: 7px 8px; background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 2px; font: 500 13px var(--mono); }
+.hint { font: 400 11px/1 var(--mono); letter-spacing: .06em; color: var(--faint); }
+kbd { font: 500 11px var(--mono); padding: 2px 6px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); color: var(--muted); }
+
+/* results */
+.results { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+  animation: rise .24s ease both; animation-delay: calc(var(--i, 0) * 18ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.cls { font: 500 11px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.nm { font: 700 clamp(1.5rem, 3.2vw, 1.95rem)/1.1 var(--display); letter-spacing: .015em; overflow-wrap: anywhere; min-width: 0; }
+.acts { display: flex; gap: 6px; }
+.mini {
+  min-height: 34px; padding: 7px 11px; background: transparent; color: var(--fg);
+  border: 1px solid var(--line); border-radius: 2px; cursor: pointer;
+  font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.mini:hover { border-color: var(--accent); }
+.mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* starting names */
+.canon { margin-top: 22px; }
+.canon summary { cursor: pointer; font: 500 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 6px 0; }
+.canon ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.canon li { padding: 5px 10px; background: var(--panel2); border-radius: 2px; font-size: 13px; }
+.canon li i { font: 400 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-style: normal; margin-left: 6px; }
+
+/* shortlist */
+.short {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 16px; min-width: 0;
+  position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 32px); overflow: auto;
+}
+.short h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; font: 800 1.5rem/1 var(--display); letter-spacing: .05em; text-transform: uppercase; }
+.short h2 span { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .06em; }
+.empty { margin: 0; color: var(--muted); font-size: 13.5px; }
+.grp { margin: 0 0 14px; }
+.grp h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 500 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.grp h3 i { width: 9px; height: 9px; background: var(--accent); flex: none; }
+.grp ul { list-style: none; margin: 0; padding: 0; }
+.grp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.grp .snm { font: 700 1.2rem/1.15 var(--display); letter-spacing: .015em; overflow-wrap: anywhere; }
+.grp .scls { grid-column: 1; font: 400 10px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.grp .x { grid-column: 2; grid-row: 1 / span 2; width: 32px; height: 32px; background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 2px; cursor: pointer; font-size: 18px; line-height: 1; }
+.grp .x:hover { border-color: var(--line); color: var(--fg); }
+.sacts { display: flex; gap: 6px; margin-top: 6px; }
+
+@media (max-width: 1040px) {
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .rail { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 6px; }
+  .f { width: auto; flex: none; grid-template-columns: 12px auto; padding: 9px 12px; background: var(--panel); border-color: var(--line); }
+  .f .t { display: none; }
+  .f .n { font-size: 1.15rem; white-space: nowrap; }
+  .f .sw { margin-top: 5px; }
+  .short { position: static; max-height: none; }
+}
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cls { grid-column: 1 / -1; }
+  .hint { display: none; }
+  .go { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row { animation: none; }
+}
+</style>
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Terra II · Naming bench</p>
+    <h1>Name Generator</h1>
+    <p class="lede">Each faction has its own grammar, from the Republic's bureaucratic euphemism to the Network's process language. Pick a faction and a unit class, generate, and keep what lands.</p>
+  </header>
+  <div class="bench">
+    <nav class="rail" id="rail" aria-label="Factions"></nav>
+    <main class="stage" id="stage">
+      <div class="sh"><h2 id="fname"></h2><span class="tag" id="ftag"></span></div>
+      <p class="voice" id="fvoice"></p>
+      <p class="grammar"><b>Grammar</b><span id="fgrammar"></span></p>
+      <div class="chips" id="chips" role="group" aria-label="Unit class"></div>
+      <div class="bar">
+        <button class="go" id="go" type="button">Generate</button>
+        <label class="cnt" for="count">Names
+          <select id="count"><option value="6">6</option><option value="12" selected>12</option><option value="24">24</option></select>
+        </label>
+        <span class="hint">or press <kbd>G</kbd></span>
+      </div>
+      <ol class="results" id="results"></ol>
+      <details class="canon">
+        <summary>Starting names from the earlier passes</summary>
+        <ul id="canon"></ul>
+      </details>
+    </main>
+    <aside class="short" id="short" aria-label="Shortlist">
+      <h2>Shortlist <span id="shortcount">0</span></h2>
+      <div id="shortbody"></div>
+    </aside>
+  </div>
+</div>
+<script>
+'use strict';
+// ---- engine: category meta, template expansion, validation, generation ----
+const CAT_ORDER = ['light','line','heavy','artillery','air','naval','support','special','super','hq','fx'];
+const CAT_LABEL = {
+  light:'Light', line:'Line', heavy:'Heavy', artillery:'Artillery', air:'Air', naval:'Naval',
+  support:'Support', special:'Specialist', super:'Superunit', hq:'HQ', fx:'Orders'
+};
+const STOP = new Set(['of','the','and','in','a']);
+
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// {bank} picks from a word bank, [a|b|c] picks inline
+function expand(tpl, banks) {
+  let s = tpl.replace(/\[([^\]]+)\]/g, (_, g) => pick(g.split('|')));
+  s = s.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!banks[k]) throw new Error('missing bank ' + k + ' in "' + tpl + '"');
+    return pick(banks[k]);
+  });
+  return s;
+}
+
+function ok(s, f) {
+  const words = s.toLowerCase().replace(/[^a-zäöüß' -]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
+  if (new Set(words).size !== words.length) return false;
+  const stems = words.filter(w => w.length >= 6).map(w => w.slice(0, 5));
+  if (new Set(stems).size !== stems.length) return false;
+  if (f.ban && f.ban.some(r => r.test(s))) return false;
+  return true;
+}
+
+function genOne(f, cat) {
+  for (let i = 0; i < 40; i++) {
+    const s = cap(expand(pick(f.cats[cat]), f.banks));
+    if (ok(s, f)) return s;
+  }
+  return null;
+}
+
+function generate(f, cat, n) {
+  const keys = CAT_ORDER.filter(c => f.cats[c]);
+  const order = cat === 'all' ? shuffle(keys.slice()) : [cat];
+  const out = [], seen = new Set();
+  let guard = 0;
+  while (out.length < n && guard++ < n * 60) {
+    const c = order[out.length % order.length];
+    const name = genOne(f, c);
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push({ cat: c, name });
+  }
+  if (cat === 'all') out.sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat));
+  return out;
+}
+
+const catLabel = (f, c) => (c === 'fx' && f.fxLabel) ? f.fxLabel : CAT_LABEL[c];
+// ---- factions part A: Southern Empire, Neo Republic, Scouts, Silver Angels ----
+const FACTIONS = [];
+
+const SA = ['Kaiser','Reichs','Himmels','Welten','Eisen','Donner','Kriegs','Schlacht','Stahl','Götter','Sturm'];
+FACTIONS.push({
+  id: 'southern', name: 'Southern Empire', tag: 'Imperial will', fxLabel: 'Decrees',
+  voice: 'Heavy compounds that borrow German military tradition without being fully German. A culture rebuilding prestige from fragments.',
+  grammar: 'Sturm / Krieg / Kaiser  +  Assault Group / Hammer / Citadel',
+  ban: [/sturmstorm/i, /iron ironclad/i, /(blitz|wolf|feld|adler|jäger) (citadel|throne hall)/i],
+  banks: {
+    ger: ['Sturm','Krieg','Kaiser','Reich','Eisen','Stahl','Donner','Panzer','Blitz','Adler','Feld','Schlacht','Wolf','Jäger','Himmel','Luft'],
+    gerl: ['Jäger','Feld','Wolf','Adler','Blitz','Schatten','Falken','Sturm'],
+    eng: ['Iron','Steel','Imperial','Grand','Storm','Thunder','Empire','Crown','War','Eagle','Black','Royal','Palatine','Gilded'],
+    A: SA,
+    AG: SA.concat(['Erd','Boden']),
+    inf: ['Assault Group','Grenadiers','Guard','Legion','Cohort','Battalion','Lancers','Vanguard','Storm Troop','Fusiliers'],
+    scout: ['Hussars','Uhlans','Outriders','Dragoons','Skirmishers','Pickets','Reiters','Lancers'],
+    armour: ['Assault Engine','Siege Engine','Bulwark','Juggernaut','Landship','Behemoth','Cuirassier','Cataphract'],
+    gun: ['Hammer','Cannon','Mortar','Howitzer','Battery','Thunderer','Bombard'],
+    airn: ['Colossus','Zeppelin','Airship','Gunship','Squadron','Wing','Skyfortress','Eagle','Skybreaker'],
+    navn: ['Cruiser','Dreadnought','Leviathan','Battleship','Frigate','Monitor','Flotilla','Ironclad'],
+    supply: ['Supply Train','Convoy','Column','Depot','Caravan','Tross'],
+    arsenal: ['Citadel','Arsenal','Zeughaus','Armoury','Forge','Works','Fortress'],
+    cmdn: ['Guard','General Staff','Retinue','Standard','Chancery','Heralds','Marshals','Signal Corps','Pioneers'],
+    supern: ['Colossus','Leviathan','Titan','Eagle','Juggernaut','Throne','Citadel'],
+    hqn: ['Citadel','Palace','Bastion','Stronghold','Keep','Fortress','Throne Hall'],
+    Bheavy: ['wall','schild','koloss','festung','brecher'],
+    Bgun: ['hammer','kanone','werk','brecher','spalter'],
+    Bair: ['wolke','adler','koloss','brecher','schwinge'],
+    Bnav: ['brecher','koloss','schild','speer'],
+    Bsup: ['zug','kolonne','werk','kammer','speicher'],
+    Bcmd: ['garde','stab','hand','wache','herold'],
+    Bsuper: ['storm','thron','krone','faust','adler','brand','wolke','koloss','schild'],
+    Bhq: ['thron','krone','zitadelle','kammer','werk','wall','burg'],
+    decree: ['Decree','Mandate','Edict','Order','Proclamation','Writ'],
+    of: ['the Iron Crown','the Eagle','Total War','the Kaiser','Storm and Steel','Black Banners']
+  },
+  cats: {
+    light: ['{gerl} {scout}','{eng} {scout}','{gerl} {scout}','Imperial {scout}','{gerl} Skirmish Group'],
+    line: ['{ger} {inf}','{eng} {inf}','{ger} {inf}','Empire {inf}'],
+    heavy: ['{ger} {armour}','{eng} {armour}','{ger} {armour}','{A}{Bheavy}'],
+    artillery: ['{ger} {gun}','{eng} {gun}','{AG}{Bgun}','{AG}{Bgun}'],
+    air: ['{ger} {airn}','{eng} {airn}','Luft {airn}','{A}{Bair}'],
+    naval: ['{eng} {navn}','{ger} {navn}','Leviathan {navn}','{A}{Bnav}'],
+    support: ['{ger} {supply}','{eng} {supply}','{eng} {arsenal}','{ger} {arsenal}','{A}{Bsup}'],
+    special: ['{ger} {cmdn}','{eng} {cmdn}','Imperial {cmdn}','{A}{Bcmd}'],
+    super: ['{A}{Bsuper}','{A}{Bsuper}','{eng} {supern}','{ger} {supern}'],
+    hq: ['{A}{Bhq}','{eng} {hqn}','{ger} {hqn}'],
+    fx: ['Imperial {decree}','{ger} {decree}','{eng} {decree}','[Decree|Writ|Edict] of {of}']
+  },
+  canon: [
+    ['line','Sturm Assault Group'], ['heavy','Assault Engine'], ['naval','Leviathan Cruiser'],
+    ['air','Luft Colossus'], ['super','Kaiserstorm'], ['air','Empire Eagle'],
+    ['artillery','Krieg Hammer'], ['support','Iron Citadel'], ['light','Jäger']
+  ]
+});
+
+FACTIONS.push({
+  id: 'republic', name: 'Neo Republic', tag: 'Bureaucratic irony', fxLabel: 'Directives',
+  voice: 'Lofty democratic language over a grim reality. Violence is administration, and every euphemism eventually becomes a Directive.',
+  grammar: 'Civic adjective  +  euphemism  +  institution',
+  banks: {
+    adj: ['Civic','Public',"People's",'Neo Republic','Republic',"Citizen's",'Municipal','National','Popular','Provisional','Approved','Voluntary','Collective','Civil','Constitutional'],
+    euph: ['Relocation','Pacification','Consolidation','Suppression','Resettlement','Stabilisation','Harmonisation','Rationalisation','Compliance','Containment','Reintegration','Reclamation','Correction','Reallocation'],
+    dirn: ['Directive','Order','Mandate','Ordinance','Initiative','Programme','Provision','Measure'],
+    inf: ['Militia','Conscripts','Levy','Auxiliaries','Home Guard','Reserves','Enforcement Detachment','Volunteer Corps','Cadre'],
+    lightn: ['Census Team','Survey Patrol','Records Courier','Registration Squad','Inspection Team','Welfare Check Unit','Neighbourhood Watch'],
+    armour: ['Main Battle Tank','Assault Vehicle','Siege Engine','Pacification Unit','Armoured Carrier','Heavy Tank','Enforcement Platform'],
+    renew: ['Urban Renewal','Civic Reconstruction','Slum Clearance','Infrastructure Renewal','Redevelopment','Public Demolition','Zoning Adjustment','Housing Reform'],
+    airn: ['Air Sovereignty Wing','Interdiction Platform','Oversight Drone','Patrol Wing','Air Authority','Surveillance Wing','Bombing Programme'],
+    office: ['Civil Readiness','Public Order','Resource Allocation','Population Management','Citizen Welfare','Internal Affairs','Supply Equity','Public Provision','Public Morale'],
+    ministry: ['Ministry','Office','Department','Bureau','Directorate','Commission'],
+    sup: ['Relief Convoy','Ration Column','Supply Authority','Logistics Directorate','Distribution Train','Provision Convoy'],
+    adminadj: ['Administrative','Civil','Public','Internal','Regional','Central','Provincial'],
+    oversight: ['Oversight Corps','Review Board','Compliance Office','Audit Commission','Inspectorate','Liaison Bureau','Records Office','Morale Directorate'],
+    people: ['People','Majority','Citizenry','Republic','Assembly','Nation'],
+    supern: ['Behemoth','Colossus','Siege Platform','Citadel Tank','Juggernaut'],
+    committee: ['Committee','Secretariat','Presidium','Assembly','Council','Congress']
+  },
+  cats: {
+    light: ['{adj} {lightn}','{euph} {lightn}','{adj} {lightn}'],
+    line: ['{adj} {inf}','{euph} {inf}','{adj} {euph} {inf}','Neo Republic {inf}'],
+    heavy: ['{adj} {armour}','{euph} {armour}','Neo {armour}','Public Works {armour}','{adj} {euph} {armour}'],
+    artillery: ['{renew} Battery','{renew} {dirn}','{adj} {renew} Battery','{renew} Fire Mission'],
+    air: ['{adj} {airn}','{euph} {airn}'],
+    support: ['{ministry} of {office}','{ministry} of {office}','{adj} {sup}'],
+    special: ['{adminadj} {oversight}','{euph} {oversight}','{adj} {oversight}'],
+    super: ['[Mandate|Will|Voice|Authority] of the {people}','{adj} {euph} Engine','Grand {euph} {supern}','{adj} {supern}'],
+    hq: ['Central {committee}','House of the {people}','{adj} {committee} Fortress','{adj} Assembly Hall'],
+    fx: ['{euph} {dirn}','{euph} {dirn}','{adj} {euph} {dirn}','Emergency {euph} {dirn}']
+  },
+  canon: [
+    ['line',"Citizen's Militia"], ['line','Neo Republic Conscripts'],
+    ['fx','Relocation Directive'], ['heavy','Neo Main Battle Tank']
+  ]
+});
+
+FACTIONS.push({
+  id: 'scouts', name: 'Scouts (NER)', tag: 'Plausible deniability', fxLabel: 'Assessments',
+  voice: 'Flat, legitimate military terms that are technically accurate and transparently a cover for salvage, theft and intelligence. They are proud of it.',
+  grammar: 'Forward / Field  +  Acquisitions / Salvage  +  Team / Detachment',
+  banks: {
+    mod: ['Forward','Field','Expeditionary','Deep','Rear','Mobile','Standing','Provisional','Regional','Northern','Auxiliary'],
+    thief: ['Salvage','Acquisitions','Requisition','Materiel Recovery','Resource Assessment','Supply Rationalisation','Procurement','Asset Reclamation','Inventory Reconciliation','Stores Verification','Cache Recovery','Foraging','Stockpile Survey','Depot Inspection','Convoy Audit'],
+    suffix: ['Detachment','Team','Unit','Cell','Group','Element','Party','Section','Detail'],
+    people: ['Foragers','Gleaners','Assayers','Appraisers','Surveyors','Tallymen','Pathfinders','Listeners','Quartermasters','Auditors'],
+    deb: ['Debrief','Reckoning','Handover','Inventory','Ledger','Receipt','Tally','Closing Report'],
+    intel: ['Signal Harvest','Pattern Analysis','Listening Post','Route Survey','Traffic Analysis','Ledger Review','Movement Assessment','Cipher Review','Logistics Mapping'],
+    heavyn: ['Reconnaissance in Force','Heavy Screen','Blocking Element','Pursuit Vehicle','Armoured Survey Group','Escort Element'],
+    purs: ['Pursuit','Interdiction','Interception','Escort','Denial','Blockade'],
+    rec: ['Recovery','Acquisition','Reclamation','Requisition','Assessment','Disposal','Retrieval'],
+    art: ['Attrition Survey','Fire Registration','Counter-Battery Review','Indirect Assessment','Harassment','Ranging','Saturation Survey','Depletion Audit'],
+    artsuf: ['Group','Team','Battery','Detachment','Section'],
+    airs: ['Wing','Flight','Relay','Platform','Sortie'],
+    airpre: ['Observation','Signal Intercept','Aerial Survey','Overwatch','Dark','Quiet','Long Range','Silent'],
+    office: ['Liaison','Records','Claims','Adjustment','Settlement','Reparations','Compensation','Reconciliation','Property Review'],
+    analyst: ['Analyst','Assessor','Appraiser','Auditor','Surveyor','Clerk','Adjuster'],
+    supern: ['Requisition','Acquisition','Reclamation','Denial','Reconciliation','Assessment','Withdrawal','Inventory','Salvage'],
+    greek: ['Alpha','Bravo','Delta','Echo','Foxtrot','Kilo','Lima','Sierra','Tango','Zulu'],
+    hqn: ['Listening Post','Collection Point','Forward Depot','Debrief Station','Assessment Centre','Operations Post','Liaison Office'],
+    assessable: ['Threat','Supply','Terrain','Morale','Garrison','Vulnerability','Route','Resource','Stockpile','Perimeter'],
+    fxend: ['Withdrawal','Requisition','Inspection','Inventory','Departure','Handover']
+  },
+  cats: {
+    light: ['{mod} {thief} {suffix}','{thief} {suffix}','The {people}','{mod} Pathfinder {suffix}'],
+    line: ['{thief} {suffix}','{mod} {thief} Corps','{thief} Party','{mod} {thief} {suffix}'],
+    heavy: ['{heavyn}','{purs} and {rec}','Heavy {thief} {suffix}','{mod} {heavyn}'],
+    artillery: ['{art} {artsuf}','{mod} {art} {artsuf}','{art} {artsuf}'],
+    air: ['{airpre} {airs}','{intel} {airs}','{mod} {airpre} {airs}'],
+    support: ['{mod} {thief} Corps','{office} Office','{mod} {thief} Office','{thief} Section'],
+    special: ['{mod} {analyst}','{intel} Cell','The {deb}','{intel} {suffix}','{thief} {analyst}'],
+    super: ['[Total|General|Strategic|Grand|Final] {supern}','[Total|General|Strategic|Grand|Final] {supern}','Operation {supern}'],
+    hq: ['{hqn} {greek}','{mod} {hqn}','{hqn} {greek}'],
+    fx: ['{assessable} Assessment','{assessable} Reconciliation','[Quiet|Controlled|Orderly|Unannounced|Routine] {fxend}']
+  },
+  canon: [
+    ['light','Pathfinder Detachment'], ['line','Salvage Detachment'], ['line','Forward Acquisitions Team'],
+    ['air','Signal Harvest Wing'], ['special','The Debrief'], ['hq','Listening Post Delta']
+  ]
+});
+
+FACTIONS.push({
+  id: 'angels', name: 'Silver Angels', tag: 'Divine mandate', fxLabel: 'Rites',
+  voice: 'One concrete military word and one transcendent one. The faction plays it completely straight, with no irony intended.',
+  grammar: 'Transcendent  +  military  ·  Assault Seraph, Gloria\'s Mercy',
+  banks: {
+    trans: ['Glorious','Radiant','Sanctified','Celestial','Divine','Holy','Merciful','Anointed','Redeemed','Blessed','Luminous','Silver','Eternal','Righteous','Seraphic','Hallowed','Preserved'],
+    inf: ['Vanguard','Cohort','Host','Guard','Legion','Choir','Order','Company','Vigil','Phalanx'],
+    virtue: ['Preservation','Mercy','Redemption','Sanctuary','Salvation','Grace','Devotion','Absolution'],
+    chosen: ['Sanctified','Redeemed','Anointed','Preserved','Chosen','Faithful','Penitent','Ascended'],
+    angel: ['Seraph','Throne','Dominion','Archangel','Cherub','Principality'],
+    milmod: ['Assault','Siege','Guard','War','Strike','Shield','Sword','Vengeance'],
+    judge: ['Retribution','Cleansing','Judgement','Reckoning','Absolution','Penance','Atonement'],
+    holy: ['Divine','Holy','Righteous','Final','Sacred'],
+    heaven: ['Reach','Wrath','Wing','Judgement','Descent','Hand'],
+    airx: ['Interdiction','Sovereignty','Ascension','Descent','Vigil','Judgement'],
+    airn: ['Wing','Flight','Descent','Host','Chorus','Strike'],
+    tending: ['Tending','Mending','Sustaining','Anointing','Feeding','Gathering'],
+    supn: ['Column','Corps','Almoners','Almonry'],
+    gl: ['Witness','Mercy','Hand','Voice','Judgement','Chosen','Radiance','Wrath'],
+    revel: ['Revelator','Confession','Confessor','Herald','Oracle','Penitent','Absolver'],
+    orderof: ['Final Kindness','Last Mercy','Silver Vigil','Quiet Absolution','Unbroken Seal','Gentle Hand','Merciful End'],
+    incarn: ['Wrath','Mercy','Judgement','Retribution','Gloria','Grace','Absolution'],
+    ascend: ['Ascendant','Undying','Unbroken','Immaculate','Everlasting','Unforgiving'],
+    place: ['Cathedral','Sanctum','Basilica','Citadel','Reliquary','Chapterhouse','Sanctuary'],
+    lightn: ['Heralds','Acolytes','Initiates','Pilgrims','Cherubs','Choristers','Wardens','Novices'],
+    rite: ['Final Kindness','Silver Dawn','Last Mercy','Preservation','Quiet Ascension','Unbroken Vigil','Redemption','Holy Silence'],
+    fxn: ['Benediction','Absolution','Communion','Decree','Proclamation','Intercession','Anointing','Sanctification']
+  },
+  cats: {
+    light: ['{trans} {lightn}','The {lightn}','{milmod} {lightn}'],
+    line: ['{trans} {inf}','{virtue} {inf}','The {chosen}','{chosen} {inf}','{trans} {inf}'],
+    heavy: ['{milmod} {angel}','{trans} {angel}','{trans} Bulwark','Wrath of the {chosen}','{milmod} {angel}'],
+    artillery: ['{holy} {judge}','{judge} Battery','The {judge}','{trans} {judge}','{holy} {judge} Battery'],
+    air: ['{trans} {airx} Wing',"Heaven's {heaven}",'{trans} {airn}','Seraph {airn}'],
+    support: ['Ministry of {virtue}','{virtue} Corps','{virtue} Column','The {tending}','Almonry of {virtue}','{trans} {supn}','{trans} {tending}'],
+    special: ["Gloria's {gl}",'The {revel}','Order of the {orderof}','{trans} {revel}','The {revel}'],
+    super: ['{incarn} Incarnate','The {ascend}','{trans} Archangel','Archangel of {virtue}','{trans} {incarn}','Gloria {ascend}'],
+    hq: ['The {trans} {place}','{place} of Gloria','{place} of {virtue}','The Silver {place}'],
+    fx: ['Rite of {rite}','{trans} {fxn}',"Gloria's {fxn}",'{fxn} of {virtue}']
+  },
+  canon: [
+    ['line','Glorious Vanguard'], ['line','Preservation Order'], ['heavy','Assault Seraph'],
+    ['special',"Gloria's Mercy"], ['air','Celestial Interdiction Wing'], ['special','The Revelator']
+  ]
+});
+// ---- factions part B: Automaton Network, Hiveform, Wasteland Residuum, Recreators ----
+FACTIONS.push({
+  id: 'network', name: 'Automaton Network', tag: 'Process, not drama', fxLabel: 'Protocols',
+  voice: 'No exclamation, no glory. States and processes, named the way the system names everything else.',
+  grammar: 'State  +  function  +  designation  ·  Persistent Drone Fleet',
+  banks: {
+    state: ['Persistent','Distributed','Calibrated','Structural','Renewal','Redundant','Cascading','Sequential','Continuous','Standing','Verified','Assured','Recursive','Terminal','Ordered','Iterative','Synchronised','Deterministic','Nominal'],
+    ord: ['Primary','Secondary','Tertiary','Quaternary','Initial','Final'],
+    lf: ['Drone','Sensor','Scout','Dispersal','Relay','Probe','Courier'],
+    lform: ['Fleet','Cluster','Swarm','Array','Lattice'],
+    linef: ['Response','Enforcement','Iteration','Assault','Retention','Compliance','Advance'],
+    lineform: ['Squad','Corps','Infantry','Network','Unit','Formation'],
+    hfunc: ['Response','Siege','Enforcement','Anchor','Arbitration','Breach','Compliance'],
+    hform: ['Automaton','Chassis','Mechatron','Platform'],
+    afunc: ['Fire','Ordnance','Saturation','Denial','Suppression','Barrage'],
+    aform: ['Response','Sequence','Platform','Unit','Array','Processor'],
+    airf: ['Observation','Surveillance','Sovereignty','Interdiction','Relay','Uplink'],
+    airform: ['Drone','Relay','Wing','Array','Platform'],
+    sf: ['Allocation','Maintenance','Integration','Resource','Repair','Supply','Reclamation'],
+    sform: ['Convoy','Unit','Relay','Corps','Propagation Unit'],
+    sf2: ['Arbitration','Protocol','Legacy','Consensus','Audit','Compliance'],
+    specform: ['Node','Enforcer','Interrupt','Relay','Auditor','Arbiter'],
+    thenet: ['Administrator','Consensus','Confirmed','Persistent','Distributed','Eventual','Recursive','Auditor','Arbiter'],
+    absn: ['Convergence','Response','Majority','Assurance','Resolution','Consensus','Continuity'],
+    thefinal: ['Remainder','Resolved','Concluded','Final Sequence','Remaining','Eventual','Expected','Completed'],
+    hqform: ['Core','Nexus','Substrate','Node','Lattice'],
+    hqn2: ['Singularity','Substrate','Core','Origin','Root'],
+    fxfunc: ['Response','Enforcement','Restoration','Containment','Verification','Reconciliation','Retention','Synchronisation']
+  },
+  cats: {
+    light: ['{state} {lf} {lform}','{ord} {lf} {lform}','{state} {lf} {lform}'],
+    line: ['{ord} Sequence {lineform}','{state} {linef} {lineform}','{state} {linef} {lineform}'],
+    heavy: ['{ord} Sequence {hform}','{state} {hfunc} {hform}','{state} {hfunc} {hform}'],
+    artillery: ['{state} {afunc} {aform}','{state} {afunc} {aform}'],
+    air: ['{state} {airf} {airform}','{state} {airf} {airform}'],
+    support: ['{state} {sf} {sform}','{state} {sf} {sform}'],
+    special: ['Central {sf2} {specform}','{state} {sf2} {specform}','The {thenet}'],
+    super: ['{ord} Convergence {hform}','Absolute {absn}','The {thefinal}','{state} Apex {hform}'],
+    hq: ['Central {sf2} {hqform}','Network {hqn2}','{state} {hqform}'],
+    fx: ['{state} {fxfunc} Protocol','{ord} Sequence Override','Standing {fxfunc} Order','Zero Deviation {fxfunc}']
+  },
+  canon: [
+    ['light','Persistent Drone Fleet'], ['light','Distributed Drone Fleet'], ['line','Primary Sequence Infantry'],
+    ['heavy','Secondary Sequence Mechatron'], ['heavy','Calibrated Response Automaton'], ['super','The Remainder']
+  ]
+});
+
+FACTIONS.push({
+  id: 'hive', name: 'Hiveform', tag: 'Biological glory', fxLabel: 'Mutations',
+  voice: 'Clinical, skin-crawling process language for the small units. Almost noble titles for the enormous ones, as if nature named its own achievements.',
+  grammar: 'Small: process + cluster  ·  Large: Apex / Grand + creature',
+  banks: {
+    bio: ['Larval','Chitinous','Synaptic','Brood','Neural','Pheromone','Acid','Spore','Venom','Mutant','Burrowing','Swollen','Gestating','Feral','Cystic','Molting','Necrotic','Symbiotic','Parasitic','Fungal'],
+    creature: ['Roach','Beetle','Mantis','Wasp','Dragonfly','Centipede','Scarab','Tick','Moth','Locust','Termite','Spider','Leech','Hornet','Cicada'],
+    ln: ['Cluster','Swarm','Surge','Skitter','Brood','Tendril','Larvae','Crawlers'],
+    gl: ['Crawling','Emerging','Skittering','Swarming','Hatching','Infesting'],
+    mid: ['Host','Caste','Formation','Cluster','Wall','Corps','Warren'],
+    midp: ['Soldier','Mandible','Acid Bearer','Chitin','Guard','Warrior','Burrower'],
+    gm: ['Consuming','Burrowing','Swarming','Devouring','Gnawing'],
+    heavyn: ['Siege Organism','Carapace Fortress','Crushing Caste','Colossus','Behemoth','Tunneler','Bulwark','Maw'],
+    supn: ['Splicer','Conductor','Catalyst','Seeder','Relay','Weaver','Midwife','Cultivator'],
+    supp: ['Genetic','Nerve','Pheromone','Evolutionary','Infestation','Spore','Mutation'],
+    process: ['Acid Rain','Spore Dispersal','Blight','Venom Mist','Pollen','Ichor','Spore Bloom','Fungal Burst'],
+    aform: ['Cluster','Organism','Colony','Sac','Bloom'],
+    gart: ['Seeding','Exhaling','Flowering','Weeping','Festering','Spawning','Sporulating'],
+    flier: ['Dragonflier','Hornet Striker','Locust Cloud','Moth Veil','Cicada Choir','Wasp Wing','Mosquito Swarm'],
+    ac: ['Dragonfly','Hornet','Locust','Moth','Wasp','Cicada','Mosquito'],
+    airform: ['Swarm','Wing','Cloud','Choir','Carrier','Striker','Veil'],
+    aird: ['Sovereign','Wing','Carrier','Choir'],
+    neural: ['Synaptic','Neural','Nerve','Pheromone','Cortical','Ganglionic'],
+    cmdn: ['Cluster','Node','Ganglion','Relay','Lattice','Web'],
+    hivep: ['Mind','Memory','Voice','Nerve','Whisper'],
+    gs: ['Remembering','Whispering','Dreaming','Listening','Sensing'],
+    bigmod: ['Apex','Elder','Prime','Sovereign','Primordial','Great'],
+    bigtitle: ['Lord','Master','Matriarch','Tyrant','Colossus','Behemoth','Warden','Patriarch','Devourer'],
+    eater: ['Eater','Devourer','Seeder','Weaver','Breaker'],
+    superg: ['Blossoming','Grand Hatching','Total Emergence','Final Metamorphosis','Last Molt','Great Unfolding','Second Hatching'],
+    mother: ['Mother','Queen','Progenitor','Matriarch','First Brood'],
+    mutadj: ['Accelerated','Adaptive','Rapid','Convergent','Spontaneous','Hereditary','Sudden','Latent'],
+    mutn: ['Metabolism','Carapace','Molt','Gestation','Venom','Drift','Splice','Metamorphosis','Regeneration','Pollination','Hatching']
+  },
+  cats: {
+    light: ['{bio} {ln}','{bio} {ln}','The {gl}','{creature} {ln}','[First|Second|Third] Hatching'],
+    line: ['{midp} {mid}','{midp} {mid}','The {gm}','{bio} {mid}','Brood {midp} {mid}'],
+    heavy: ['{bio} {heavyn}','Apex {heavyn}','{creature} {heavyn}'],
+    artillery: ['{process} {aform}','{process} {aform}','The {gart}'],
+    air: ['[Apex|Grand|Venom|Spore|Elder] {flier}','{ac} {airform}','{bio} {ac} {airform}','Hive {aird}'],
+    support: ['{supp} {supn}','Brood {supp} {supn}','{supp} {supn}'],
+    special: ['{neural} {cmdn}','Hive {hivep}','The {gs}','{neural} {cmdn}'],
+    super: ['{bigmod} {creature} {bigtitle}','{creature} {bigtitle}','World {eater}','The {superg}','The {mother}'],
+    hq: ['The [Grand|Great|Deep|Eternal|Prime] [Hive|Brood|Nest|Warren]','The Living [Fortress|Nest|Cradle|Heart|Warren]','{creature} [Nest|Warren|Mound]','Hive of the {mother}'],
+    fx: ['{mutadj} {mutn}','{bio} {mutn}','Rapid {mutn}']
+  },
+  canon: [
+    ['air','Apex Dragonflier'], ['artillery','Acid Rain Cluster'], ['special','Synaptic Cluster'],
+    ['support','Brood Genetic Splicer'], ['hq','The Grand Hive'], ['super','The Mother'],
+    ['super','Roach Master'], ['super','World Eater']
+  ]
+});
+
+FACTIONS.push({
+  id: 'golems', name: 'Wasteland Residuum', tag: 'Indifferent permanence', fxLabel: 'Phenomena',
+  voice: 'Matter that gathered enough mass and memory to push back: rock, slag, sludge, charge. Never aggressive, only accumulating.',
+  grammar: 'Matter  +  mass noun  ·  slag, sludge, flux, sediment',
+  banks: {
+    geo: ['Slag','Sediment','Tectonic','Iron','Basalt','Slate','Shale','Gravel','Clinker','Ash','Cinder','Rust','Silt','Obsidian'],
+    chem: ['Slurry','Effluent','Blight','Miasma','Sludge','Acid','Tailings','Leachate','Sump','Brine','Tar'],
+    energy: ['Voltaic','Arc','Flux','Static','Reactor','Plasma','Ionic','Thermal','Magnetic','Isotopic'],
+    state: ['Fused','Accreted','Amalgam','Compound','Composite','Interwoven','Compressed','Consolidated','Ruinous','Entropic','Residual','Ancient','Settled'],
+    matter: ['Sediment','Slag','Ash','Sludge','Rust','Dust','Cinder','Silt','Tar'],
+    lightn: ['Crawler','Swarm','Mass','Cluster','Fragment','Seep','Residue'],
+    gl: ['Drifting','Settling','Seeping','Creeping','Pooling','Crumbling','Leaching'],
+    linen: ['Host','Wall','Walker','Line','Mass','Amalgam','Throng'],
+    theacc: ['Accreted','Consolidated','Compressed','Fused','Interwoven','Settled','Congealed'],
+    heavyn: ['Colossus','Golem','Titan','Fortress','Chassis','Behemoth','Juggernaut'],
+    pairs: ['Slag and Sinew','Rust and Marrow','Ash and Circuitry','Glass and Gristle','Tar and Tungsten','Salt and Slurry','Bone and Basalt','Coil and Cinder','Silt and Sparks','Pitch and Plasma'],
+    pairform: ['Golem','Host','Colossus','Amalgam','Walker'],
+    discharge: ['Discharge','Release','Storm','Battery','Eruption','Outflow','Downpour'],
+    airn: ['Cloud','Plume','Front','Bank','Veil','Squall','Thermal'],
+    supn: ['Forge','Seeder','Relay','Well','Crucible','Sump','Seam'],
+    supg: ['Absorbing','Reclaiming','Mending','Accumulating','Gathering','Fusing'],
+    specn: ['Memory','Echo','Relay','Resonance','Lens','Seam','Vein'],
+    remem: ['Stone','Slag','Sediment','Dust','Rust','Basalt'],
+    bigform: ['Golem','Titan','Colossus','Amalgam'],
+    sg: ['Accumulated','Inevitable Mass','Ever Growing','Convergence of Ruin','Great Settling','Last Sediment'],
+    hqn: ['Throne','Mound','Strata','Deep','Seam','Heap'],
+    accum: ['Accumulation','Settling','Deposition','Consolidation','Sedimentation'],
+    scar: ['Scar','Wound','Heap','Seam'],
+    ruin: ['Ruin','Strata','Seam','Dark'],
+    phen: ['Accretion','Erosion','Dissolution','Seepage','Subsidence','Leaching','Oxidation','Decay','Settling','Collapse']
+  },
+  cats: {
+    light: ['{geo} {lightn}','{chem} {lightn}','Creeping {matter}','The {gl}','{energy} {lightn}'],
+    line: ['{state} {linen}','{geo} {linen}','The {theacc}','{chem} {linen}'],
+    heavy: ['{geo} {heavyn}','{chem} {heavyn}','{energy} {heavyn}','{state} {heavyn}','{pairs}','{pairs} {pairform}'],
+    artillery: ['{energy} {discharge}','{chem} {discharge}','{geo} {discharge}','Pressure {discharge}','Entropic {discharge}'],
+    air: ['{chem} {airn}','{geo} {airn}','{energy} {airn}'],
+    support: ['{state} {supn}','{geo} {supn}','The {supg}','{chem} {supn}'],
+    special: ['{state} {specn}','{energy} {specn}','The Remembering {remem}','{geo} {specn}'],
+    super: ['{chem} Titan','{energy} Colossus','Tectonic {bigform}','Ancient {geo} {bigform}','The {sg}','Entropic {bigform}'],
+    hq: ['The {geo} {hqn}','The Grand {accum}','World {scar}','The Deep {ruin}','The {state} Eternal'],
+    fx: ['{state} {phen}','The {phen}','{energy} {phen}','{chem} {phen}']
+  },
+  canon: [
+    ['light','Slag Crawler'], ['heavy','Slag and Sinew'], ['super','Sludge Titan'],
+    ['heavy','Voltaic Amalgam'], ['light','The Precipitate'], ['hq','The Amalgam Eternal']
+  ]
+});
+
+FACTIONS.push({
+  id: 'recreators', name: 'Recreators', tag: 'Rags to riches', fxLabel: 'Field Mods',
+  voice: 'Named the way you name a truck: workshop pride, neo-steampunk brass, and a dare to underestimate them. Built, not manufactured.',
+  grammar: 'Material  +  function  ·  Scrap Runner, Old Faithful',
+  banks: {
+    mat: ['Scrap','Tin','Brass','Copper','Iron','Boiler','Steam','Cog','Rivet','Gear','Pipe','Piston','Pressure','Salvage','Patchwork','Sprocket','Valve','Flywheel','Forge','Anvil'],
+    metal: ['Brass','Iron','Copper','Tin','Scrap','Salvage','Steel'],
+    mech: ['Boiler','Pressure','Steam','Piston','Valve','Flywheel','Rivet','Cog','Gear','Pipe','Sprocket'],
+    lightn: ['Runner','Outrider','Scout','Tap','Skiff','Courier','Crawler','Hopper','Rover'],
+    jury: ['Jury Rigged','Cobbled','Patched','Bolted Together','Hammered Out','Welded'],
+    linen: ['Militia','Veterans','Corps','Infantry','Brigade','Regulars','Volunteers','Irregulars','Roughnecks'],
+    pairs: ['Cog and Rifle','Wrench and Rifle','Pipe and Pistol','Rivet and Rifle','Hammer and Hearth','Piston and Pike','Boiler and Bayonet'],
+    heavyn: ['Colossus','Walker','Engine','Behemoth','Hauler','Juggernaut','Crawler'],
+    gun: ['Cannon','Howitzer','Mortar','Battery','Thumper','Launcher','Siege Gun','Bombard'],
+    artspecial: ['Grand Contraption','Improvised Battery','Great Thumper','Pressure Valve','Last Resort'],
+    airn: ['Airship','Skiff','Flier','Hawk','Lifter','Dirigible','Gyrocopter','Ornithopter'],
+    proud: ['Magnificent','Impossible','Improbable','Unsinkable','Insufferable','Indestructible','Unlikely'],
+    suprole: ['Tinkerer','Retrofitter','Mechanic','Foreman','Welder','Fixer','Machinist'],
+    supn: ['Wagon','Alchemist','Medic','Tender','Crew','Gang'],
+    pet: ['Faithful','Reliable','Stubborn','Rusty','Lucky','Smokey','Thunderclap','Betsy','Bertha'],
+    greatn: ['Work','Forge','Contraption','Foundry','Machine','Engine','Masterpiece'],
+    hqn: ['Forge','Foundry','Workshop','Machine Shop','Works','Yard'],
+    fxpre: ['Emergency','Field','Improvised','Overpressure','Last-Minute','Back-Alley'],
+    fxn: ['Repair','Retrofit','Patch','Rig','Modification','Salvage','Overhaul'],
+    fxsurge: ['Surge','Vent','Overload','Bypass','Blowout','Purge']
+  },
+  cats: {
+    light: ['{mat} {lightn}','{mat} {lightn}','The {jury}'],
+    line: ['{mat} {linen}','{mat} {linen}','{pairs}'],
+    heavy: ['{mat} {heavyn}','{mat} {heavyn}','{metal} {mech} {heavyn}','The {heavyn} Project'],
+    artillery: ['{mat} {gun}','{metal} {mech} {gun}','The {artspecial}'],
+    air: ['{mat} {airn}','{mat} {airn}','{metal} {mech} {airn}','The {proud} {airn}','The {proud}'],
+    support: ['The {suprole}','{mat} {supn}','{mat} {supn}','{mech} {suprole}'],
+    special: ['Master {suprole}','Chief {suprole}','{mat} Guild','{mat} Syndicate','The {suprole}'],
+    super: ['{metal} Leviathan','{mech} Leviathan','Old {pet}','Old {pet}','The Great {greatn}','The {proud} {greatn}'],
+    hq: ['Grand {hqn}','The {mat} {hqn}','{metal} Renaissance','The {hqn} Eternal','The Masterwork [Collective|Guild|Works]'],
+    fx: ['{fxpre} {fxn}','{fxpre} {fxn}','{mech} {fxsurge}','{mech} {fxsurge}']
+  },
+  canon: [
+    ['light','Scrap Runner'], ['line','Cog and Rifle'], ['special','The Tinkerer'],
+    ['heavy','Brass Colossus'], ['air','The Magnificent'], ['super','Old Faithful'], ['hq','Grand Forge']
+  ]
+});
+
+const Terra = { FACTIONS, CAT_ORDER, CAT_LABEL, generate, catLabel };
+if (typeof module !== 'undefined') module.exports = Terra;
+// ---- UI ----
+(function () {
+  if (typeof document === 'undefined') return;
+  const { FACTIONS: F, CAT_ORDER: ORDER, generate: gen, catLabel } = Terra;
+  const byId = Object.fromEntries(F.map(f => [f.id, f]));
+  const $ = s => document.querySelector(s);
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } }
+  };
+
+  const state = {
+    fid: byId[store.get('t2.fid')] ? store.get('t2.fid') : F[0].id,
+    cat: 'all', count: 12, results: [], kept: [], confirmClear: false
+  };
+  try {
+    const k = JSON.parse(store.get('t2.kept') || '[]');
+    if (Array.isArray(k)) state.kept = k.filter(x => x && byId[x.f] && typeof x.name === 'string' && typeof x.cat === 'string');
+  } catch (e) { /* ignore bad saved data */ }
+
+  const cur = () => byId[state.fid];
+  const el = (tag, props, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else n.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null) n.append(c);
+    return n;
+  };
+  const isKept = (fid, name) => state.kept.some(k => k.f === fid && k.name === name);
+  const saveKept = () => store.set('t2.kept', JSON.stringify(state.kept));
+
+  async function copyText(text, btn, selectEl) {
+    const old = btn.textContent;
+    const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 1200); };
+    try { await navigator.clipboard.writeText(text); done('Copied'); return; } catch (e) { /* fall through */ }
+    try {
+      const ta = el('textarea', { readonly: '' });
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.append(ta); ta.select();
+      const okc = document.execCommand('copy'); ta.remove();
+      if (okc) { done('Copied'); return; }
+    } catch (e) { /* fall through */ }
+    if (selectEl) {
+      const r = document.createRange(); r.selectNodeContents(selectEl);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    done('Press Ctrl+C');
+  }
+
+  function buildRail() {
+    const rail = $('#rail');
+    rail.replaceChildren(...F.map(f =>
+      el('button', { class: 'f', type: 'button', 'data-f': f.id, 'data-id': f.id, 'aria-pressed': 'false' },
+        el('i', { class: 'sw', 'aria-hidden': 'true' }),
+        el('span', {}, el('span', { class: 'n', text: f.name }), el('span', { class: 't', text: f.tag })))
+    ));
+  }
+
+  function renderStage() {
+    const f = cur();
+    $('#stage').dataset.f = f.id;
+    document.querySelectorAll('#rail .f').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === f.id)));
+    $('#fname').textContent = f.name;
+    $('#ftag').textContent = f.tag;
+    $('#fvoice').textContent = f.voice;
+    $('#fgrammar').textContent = f.grammar;
+    const cats = ORDER.filter(c => f.cats[c]);
+    const chip = (id, label) => el('button', { class: 'chip', type: 'button', 'data-cat': id, 'aria-pressed': String(state.cat === id), text: label });
+    $('#chips').replaceChildren(chip('all', 'All classes'), ...cats.map(c => chip(c, catLabel(f, c))));
+    $('#canon').replaceChildren(...f.canon.map(([c, n]) => el('li', {}, n, el('i', { text: catLabel(f, c) }))));
+  }
+
+  function renderResults() {
+    const f = cur();
+    $('#results').replaceChildren(...state.results.map((r, i) => {
+      const kept = isKept(f.id, r.name);
+      return el('li', { class: 'row', style: '--i:' + i, 'data-name': r.name, 'data-cat': r.cat },
+        el('span', { class: 'cls', text: catLabel(f, r.cat) }),
+        el('span', { class: 'nm', text: r.name }),
+        el('span', { class: 'acts' },
+          el('button', { class: 'mini keep', type: 'button', 'aria-pressed': String(kept), text: kept ? 'Kept' : 'Keep' }),
+          el('button', { class: 'mini copy', type: 'button', text: 'Copy' })));
+    }));
+  }
+
+  function renderShort() {
+    const box = $('#shortbody');
+    $('#shortcount').textContent = String(state.kept.length);
+    if (!state.kept.length) {
+      box.replaceChildren(el('p', { class: 'empty', text: 'Nothing kept yet. Press Keep on any generated name and it collects here. The list is saved in this browser.' }));
+      return;
+    }
+    const groups = F.filter(f => state.kept.some(k => k.f === f.id)).map(f => {
+      const items = state.kept.filter(k => k.f === f.id);
+      return el('section', { class: 'grp', 'data-f': f.id },
+        el('h3', {}, el('i', { 'aria-hidden': 'true' }), f.name),
+        el('ul', {}, items.map(k => el('li', {},
+          el('span', { class: 'snm', text: k.name }),
+          el('button', { class: 'x', type: 'button', 'data-f': f.id, 'data-name': k.name, 'aria-label': 'Remove ' + k.name, text: '×' }),
+          el('span', { class: 'scls', text: catLabel(f, k.cat) })))));
+    });
+    box.replaceChildren(...groups,
+      el('div', { class: 'sacts' },
+        el('button', { class: 'mini', type: 'button', id: 'copyall', text: 'Copy all' }),
+        el('button', { class: 'mini', type: 'button', id: 'clear', text: state.confirmClear ? 'Confirm clear' : 'Clear' })));
+  }
+
+  function roll() {
+    state.results = gen(cur(), state.cat, state.count);
+    renderResults();
+  }
+  function selectFaction(id) {
+    state.fid = id; state.cat = 'all'; state.confirmClear = false;
+    store.set('t2.fid', id);
+    renderStage(); roll(); renderShort();
+  }
+  function toggleKeep(fid, cat, name) {
+    const i = state.kept.findIndex(k => k.f === fid && k.name === name);
+    if (i >= 0) state.kept.splice(i, 1); else state.kept.push({ f: fid, cat, name });
+    saveKept();
+  }
+  function shortText() {
+    return F.filter(f => state.kept.some(k => k.f === f.id)).map(f =>
+      f.name.toUpperCase() + '\n' + state.kept.filter(k => k.f === f.id).map(k => '- ' + k.name + ' (' + catLabel(f, k.cat) + ')').join('\n')
+    ).join('\n\n');
+  }
+
+  $('#rail').addEventListener('click', e => {
+    const b = e.target.closest('.f'); if (b) selectFaction(b.dataset.id);
+  });
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state.cat = b.dataset.cat; renderStage(); roll();
+  });
+  $('#go').addEventListener('click', roll);
+  $('#count').addEventListener('change', e => { state.count = +e.target.value; roll(); });
+  $('#results').addEventListener('click', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    if (e.target.closest('.keep')) {
+      toggleKeep(state.fid, row.dataset.cat, row.dataset.name);
+      const kept = isKept(state.fid, row.dataset.name);
+      const b = e.target.closest('.keep');
+      b.setAttribute('aria-pressed', String(kept)); b.textContent = kept ? 'Kept' : 'Keep';
+      state.confirmClear = false; renderShort();
+    } else if (e.target.closest('.copy')) {
+      copyText(row.dataset.name, e.target.closest('.copy'), row.querySelector('.nm'));
+    }
+  });
+  $('#short').addEventListener('click', e => {
+    const x = e.target.closest('.x');
+    if (x) {
+      const k = state.kept.find(k => k.f === x.dataset.f && k.name === x.dataset.name);
+      if (k) toggleKeep(k.f, k.cat, k.name);
+      state.confirmClear = false; renderShort(); renderResults();
+      return;
+    }
+    if (e.target.id === 'copyall') { copyText(shortText(), e.target, $('#shortbody')); return; }
+    if (e.target.id === 'clear') {
+      if (!state.confirmClear) {
+        state.confirmClear = true; renderShort();
+        setTimeout(() => { if (state.confirmClear) { state.confirmClear = false; renderShort(); } }, 3500);
+      } else {
+        state.kept = []; saveKept(); state.confirmClear = false; renderShort(); renderResults();
+      }
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'g') return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+    roll();
+  });
+
+  buildRail();
+  selectFaction(state.fid);
+})();
+</script>
+
+</body></html>
