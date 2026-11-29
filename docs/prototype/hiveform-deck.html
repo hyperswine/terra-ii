@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiveform Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --acid: #a8ff3e;
+    --chitin: #1a1a0a;
+    --amber: #ff9500;
+    --dark: #0d0d05;
+    --mid: #1c1c0e;
+    --carapace: #2a2a10;
+    --glow: #c8ff4488;
+    --text: #d4e8a0;
+    --muted: #7a9040;
+    --infantry-col: #4a7a20;
+    --heavy-col: #8a4a00;
+    --support-col: #005a4a;
+    --effect-col: #5a0080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 80%, #1a3a0020 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 20%, #2a5a0015 0%, transparent 60%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        #ffffff03 2px,
+        #ffffff03 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    position: relative;
+  }
+
+  .faction-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .faction-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--acid);
+    text-shadow: 0 0 40px var(--glow), 0 0 80px #a8ff3e33;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { text-shadow: 0 0 40px var(--glow), 0 0 80px #a8ff3e33; }
+    50% { text-shadow: 0 0 60px #a8ff3ebb, 0 0 120px #a8ff3e55; }
+  }
+
+  .faction-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 3px;
+  }
+
+  .divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--acid), transparent);
+    margin: 20px auto;
+    opacity: 0.5;
+  }
+
+  /* DECK OVERVIEW */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--carapace);
+    border: 1px solid #3a4a1a;
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .overview-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .overview-stat.infantry::before { background: var(--infantry-col); }
+  .overview-stat.heavy::before { background: var(--heavy-col); }
+  .overview-stat.support::before { background: var(--support-col); }
+  .overview-stat.effect::before { background: var(--effect-col); }
+
+  .overview-count {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 28px;
+    color: var(--acid);
+    line-height: 1;
+  }
+
+  .overview-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* DECK SECTIONS */
+  .deck-section {
+    margin-bottom: 36px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .section-icon.infantry { background: #4a7a2033; border: 1px solid var(--infantry-col); }
+  .section-icon.heavy { background: #8a4a0033; border: 1px solid var(--heavy-col); }
+  .section-icon.support { background: #005a4a33; border: 1px solid var(--support-col); }
+  .section-icon.effect { background: #5a008033; border: 1px solid var(--effect-col); }
+
+  .section-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #8adf50; }
+  .section-title.heavy { color: #ffa040; }
+  .section-title.support { color: #40dfb0; }
+  .section-title.effect { color: #c060ff; }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    opacity: 0.2;
+  }
+
+  .section-line.infantry { background: var(--infantry-col); }
+  .section-line.heavy { background: var(--heavy-col); }
+  .section-line.support { background: var(--support-col); }
+  .section-line.effect { background: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #2a2a18;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px #00000060;
+  }
+
+  .card.infantry:hover { box-shadow: 0 8px 30px #4a7a2040; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #8a4a0040; }
+  .card.support:hover { box-shadow: 0 8px 30px #005a4a40; }
+  .card.effect:hover { box-shadow: 0 8px 30px #5a008040; }
+
+  .card-top {
+    padding: 14px 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #2a2a18;
+  }
+
+  .card-name {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #eef8d0;
+    line-height: 1.2;
+    flex: 1;
+  }
+
+  .card-copies {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-left: 10px;
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 16px;
+    border-bottom: 1px solid #2a2a18;
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .tag.zone { background: #ffffff10; color: #8899aa; border: 1px solid #ffffff15; }
+  .tag.type { background: #a8ff3e18; color: var(--acid); border: 1px solid #a8ff3e30; }
+  .tag.keyword { background: #ff950018; color: var(--amber); border: 1px solid #ff950030; }
+
+  .card-stats {
+    display: flex;
+    gap: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid #2a2a18;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    padding: 4px 0;
+  }
+
+  .stat + .stat {
+    border-left: 1px solid #2a2a18;
+  }
+
+  .stat-value {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 18px;
+    color: var(--acid);
+    line-height: 1;
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 14px; }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .supply-drain {
+    color: #ff6040;
+  }
+
+  .card-effect {
+    padding: 10px 16px 14px;
+    font-size: 12px;
+    color: #a0b870;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .card-effect strong {
+    color: var(--text);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .card-flavour {
+    padding: 0 16px 12px;
+    font-size: 10px;
+    color: #5a6a30;
+    font-style: italic;
+    line-height: 1.5;
+    border-top: 1px solid #1e1e0e;
+    padding-top: 8px;
+  }
+
+  /* STRATEGY NOTES */
+  .strategy {
+    background: var(--carapace);
+    border: 1px solid #3a4a1a;
+    border-left: 3px solid var(--acid);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin-top: 40px;
+  }
+
+  .strategy-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .strategy p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+
+  .strategy strong {
+    color: var(--acid);
+    font-weight: 600;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 24px;
+    border-top: 1px solid #2a2a14;
+  }
+
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #3a4a20;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: #3a4a1a; border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--dark); border: 1px solid var(--carapace);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+  .card-icon-badge i { font-size: 15px; }
+  .card.infantry .card-icon-badge i { color: #6aaa30; }
+  .card.heavy .card-icon-badge i { color: #bb6600; }
+  .card.support .card-icon-badge i { color: #008866; }
+  .card.effect .card-icon-badge i { color: #8800bb; }
+  .card-icon-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid #1a2a0a; padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--acid); border-color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">The Hiveform</div>
+    <div class="faction-sub">// SWARM · CONSUME · EVOLVE //</div>
+    <div class="divider"></div>
+    <div class="faction-label">48 cards across 4 decks · Aggressive swarm archetype</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-count">16</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-count">8</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-icon infantry">🐛</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-line infantry"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Drone Swarm</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry</span>
+          <span class="tag keyword">Respawn</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Respawn:</strong> When destroyed, add one Drone Swarm to your Infantry draw pile.</div>
+        <div class="card-flavour">"You kill ten. Twenty more emerge from the corpse."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Acid Spitter</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry</span>
+          <span class="tag keyword">Corrode</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Corrode:</strong> Each attack permanently reduces the target's maximum health by 1. Stacks across turns.</div>
+        <div class="card-flavour">"The armour holds the first hit. The second. By the third, there is no armour."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Tunneler Scout</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Recon · Infantry</span>
+          <span class="tag keyword">Burrow</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Burrow:</strong> Can be placed face-down in enemy mid zone directly. Counts as Recon when revealed. Destroyed after 1 turn in enemy territory if not supported.</div>
+        <div class="card-flavour">"It was already beneath us."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Skitter Flanker</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Infantry</span>
+          <span class="tag keyword">Pack Rush</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Pack Rush:</strong> When two or more friendly units participate in a combined attack, this unit's attack counts as 3 instead of 2.</div>
+        <div class="card-flavour">"Alone they are nothing. Together they are a tide."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-icon heavy">🦂</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-line heavy"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Brood Matriarch</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Heavy · Specialist</span>
+          <span class="tag keyword">Spawn</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value supply-drain">2</div><div class="stat-label">Drain/Turn</div></div>
+        </div>
+        <div class="card-effect"><strong>Spawn:</strong> At the start of your turn, add one Drone Swarm directly to your forward zone if a slot is available. Costs no supply to place this way.</div>
+        <div class="card-flavour">"Killing the soldiers is futile. Kill the mother."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Chitin Crusher</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Armored</span>
+          <span class="tag keyword">Armor Pierce</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value supply-drain">1</div><div class="stat-label">Drain/Turn</div></div>
+        </div>
+        <div class="card-effect"><strong>Armor Pierce:</strong> Effective against support and rear zone units. Adjacent friendly units may target armored enemy units when this unit is in the forward zone.</div>
+        <div class="card-flavour">"It doesn't breach walls. It becomes the wall."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Spore Artillery</div>
+          <div class="card-icon-badge"><i class="ti ti-target" aria-hidden="true"></i><span class="card-icon-label">artillery</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Artillery · Biological</span>
+          <span class="tag keyword">Charge · Mutagen</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value supply-drain">1</div><div class="stat-label">Drain/Turn</div></div>
+        </div>
+        <div class="card-effect"><strong>Charge (1 turn):</strong> Targets enemy mid zone. <strong>Mutagen:</strong> Hits add +1 mutation point to the global counter in addition to damage.</div>
+        <div class="card-flavour">"The spores don't just wound. They change."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Locust Wing</div>
+          <div class="card-icon-badge"><i class="ti ti-plane" aria-hidden="true"></i><span class="card-icon-label">air</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Swarm</span>
+          <span class="tag keyword">Intercept · Swarm Strike</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value supply-drain">1</div><div class="stat-label">Drain/Turn</div></div>
+        </div>
+        <div class="card-effect"><strong>Intercept:</strong> In overwatch, blocks enemy air units before they reach targets. <strong>Swarm Strike:</strong> Attack counts as 3 if another air unit is in the same zone.</div>
+        <div class="card-flavour">"A cloud that eats aircraft."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-icon support">🧫</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-line support"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Brood Nest</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Supply</span>
+          <span class="tag keyword">Proliferate</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Proliferate:</strong> +1 supply per turn. Also adds one Drone Swarm card to your Infantry draw pile each turn. Core Hiveform economy unit.</div>
+        <div class="card-flavour">"It doesn't just feed the swarm. It is the swarm."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Regeneration Pool</div>
+          <div class="card-icon-badge"><i class="ti ti-heart-rate-monitor" aria-hidden="true"></i><span class="card-icon-label">medical</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Biological</span>
+          <span class="tag keyword">Ambient Heal</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ambient Heal +1:</strong> All friendly units recover 1 health at the start of your turn. Stacks with multiple Pools. Hiveform units repair more efficiently given their biological nature.</div>
+        <div class="card-flavour">"The flesh remembers how to be whole."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Spore Cloud Relay</div>
+          <div class="card-icon-badge"><i class="ti ti-satellite" aria-hidden="true"></i><span class="card-icon-label">signal</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Support · Recon</span>
+          <span class="tag keyword">Bio-Sense</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Bio-Sense:</strong> Counts as a Recon unit for targeting purposes without needing to reach the enemy forward zone. Unlocks mid zone targeting for friendly forward units while active.</div>
+        <div class="card-flavour">"The spores drift where scouts cannot go."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Mutation Conduit</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Environmental</span>
+          <span class="tag keyword">Harness</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Harness:</strong> Friendly units do not take ambient mutation damage while this unit is active. Instead, each mutation damage instance converts to +1 attack for the nearest friendly forward unit until end of turn.</div>
+        <div class="card-flavour">"Pain is just unspent evolution."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-icon effect">⚗️</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-line effect"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Hive Surge</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Tactical</span>
+          <span class="tag keyword">Instant</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Call up to 3 units this turn ignoring supply call cost. Units called this way must be placed immediately. Add +2 mutation points to the global counter.</div>
+        <div class="card-flavour">"The signal went out. Everything answered."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Consume</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Effect · Biological</span>
+          <span class="tag keyword">Salvage</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Target a destroyed enemy unit. Gain supply equal to half its call cost rounded down. Add one copy of that unit type to your destroyed units pile as a Hiveform variant with Corrode.</div>
+        <div class="card-flavour">"It doesn't just eat flesh. It eats function."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Spore Blanket</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Environmental</span>
+          <span class="tag keyword">Area</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All enemy units in one zone take 1 damage. Enemy face-down cards in that zone are revealed. Add +1 mutation point to the global counter.</div>
+        <div class="card-flavour">"There is nowhere the spores do not reach."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Evolutionary Pressure</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Mutation</span>
+          <span class="tag keyword">Escalate</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Escalate:</strong> Add +3 mutation points immediately. All friendly Hiveform units gain +1 attack until end of turn for each mutation threshold currently active.</div>
+        <div class="card-flavour">"The end times are not feared. They are invited."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">// Commander's Strategic Notes //</div>
+    <p>The Hiveform deck operates on a <strong>self-replenishing attrition model</strong>. Your infantry are designed to die — Drone Swarm's Respawn means your Infantry draw pile never truly empties. Spend them freely to hold forward slots and trigger Pack Rush bonuses on your Skitter Flankers.</p>
+    <p>Your economic core is the <strong>Brood Nest</strong>. Protect it at all costs. A defended Brood Nest generates both supply and infantry cards simultaneously, meaning your resource advantage compounds every turn. Two Nests running is often a win condition in itself.</p>
+    <p>The <strong>Mutation Conduit</strong> is your most faction-defining card. Other factions fear mutation damage — you harvest it. Combined with Spore Artillery's Mutagen keyword and Evolutionary Pressure, you can deliberately spike the mutation counter to empower your units at the precise moment you push for occupation.</p>
+    <p>Use <strong>Tunneler Scout</strong> aggressively. The Burrow ability bypasses the normal recon progression entirely. A Tunneler in the enemy mid zone paired with Chitin Crushers in your forward zone opens devastating deep strike lanes that most opponents won't have prepared for.</p>
+    <p><strong>Late game</strong>: keep Hive Surge in reserve. When your Brood Matriarch has stocked your forward zone and your Mutation Conduit is active, Hive Surge into a full occupation push with Corrode-stacked Acid Spitters is frequently unrecoverable for the opponent.</p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · Hiveform · v0.1 · "Welcome to Terra II — there is only misery and war."</div>
+  </div>
+
+</div>
+</body>
+</html>

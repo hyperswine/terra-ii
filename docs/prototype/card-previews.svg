@@ -1,0 +1,838 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1000" height="750" viewBox="0 0 1000 750" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1000" height="750" fill="#07070f"/>
+  <text x="500" y="18" font-family="Georgia,serif" font-size="9" fill="#333355" text-anchor="middle" letter-spacing="4">TERRA II · FACTION CARD PREVIEW · 60mm × 90mm</text>
+
+  <defs>
+    <!-- Card clip paths -->
+    <clipPath id="cp1"><rect x="16"  y="26"  width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp2"><rect x="263" y="26"  width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp3"><rect x="510" y="26"  width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp4"><rect x="757" y="26"  width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp5"><rect x="16"  y="386" width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp6"><rect x="263" y="386" width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp7"><rect x="510" y="386" width="227" height="340" rx="7"/></clipPath>
+    <clipPath id="cp8"><rect x="757" y="386" width="227" height="340" rx="7"/></clipPath>
+
+    <!-- Glow filter -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-sm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- REPUBLIC bg -->
+    <linearGradient id="bg-rep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c1828"/>
+      <stop offset="100%" stop-color="#080e1a"/>
+    </linearGradient>
+    <!-- SOUTHERN bg -->
+    <linearGradient id="bg-sou" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#160800"/>
+      <stop offset="100%" stop-color="#0c0500"/>
+    </linearGradient>
+    <!-- ANGELS bg -->
+    <radialGradient id="bg-ang" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#130a28"/>
+      <stop offset="100%" stop-color="#060408"/>
+    </radialGradient>
+    <!-- AUTOMATON bg -->
+    <linearGradient id="bg-aut" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#010c14"/>
+      <stop offset="100%" stop-color="#010508"/>
+    </linearGradient>
+    <!-- HIVEFORM bg -->
+    <radialGradient id="bg-hiv" cx="50%" cy="65%" r="70%">
+      <stop offset="0%" stop-color="#091100"/>
+      <stop offset="100%" stop-color="#040700"/>
+    </radialGradient>
+    <!-- RECREATORS bg -->
+    <linearGradient id="bg-rec" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#160c00"/>
+      <stop offset="100%" stop-color="#0a0600"/>
+    </linearGradient>
+    <!-- SCOUTS bg -->
+    <linearGradient id="bg-sco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050e05"/>
+      <stop offset="100%" stop-color="#020602"/>
+    </linearGradient>
+    <!-- WASTELAND bg -->
+    <radialGradient id="bg-was" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0f0720"/>
+      <stop offset="100%" stop-color="#050408"/>
+    </radialGradient>
+
+    <!-- Art area gradients -->
+    <radialGradient id="art-rep" cx="50%" cy="65%" r="60%">
+      <stop offset="0%" stop-color="#1a3568"/>
+      <stop offset="100%" stop-color="#060c1a"/>
+    </radialGradient>
+    <radialGradient id="art-sou" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3d1000"/>
+      <stop offset="100%" stop-color="#0e0300"/>
+    </radialGradient>
+    <radialGradient id="art-ang" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#4535a8"/>
+      <stop offset="60%" stop-color="#1a0e45"/>
+      <stop offset="100%" stop-color="#060408"/>
+    </radialGradient>
+    <radialGradient id="art-aut" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#003d5c"/>
+      <stop offset="100%" stop-color="#010c14"/>
+    </radialGradient>
+    <radialGradient id="art-hiv" cx="50%" cy="60%" r="55%">
+      <stop offset="0%" stop-color="#2d4800"/>
+      <stop offset="100%" stop-color="#060900"/>
+    </radialGradient>
+    <radialGradient id="art-rec" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#3a2000"/>
+      <stop offset="100%" stop-color="#0e0800"/>
+    </radialGradient>
+    <radialGradient id="art-sco" cx="30%" cy="55%" r="65%">
+      <stop offset="0%" stop-color="#1a3410"/>
+      <stop offset="100%" stop-color="#040800"/>
+    </radialGradient>
+    <radialGradient id="art-was" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#4a1878"/>
+      <stop offset="100%" stop-color="#0a0618"/>
+    </radialGradient>
+  </defs>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 1 · REPUBLIC CITIZEN CONSCRIPT               -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(16,26)" clip-path="url(#cp1)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-rep)"/>
+    <!-- Border -->
+    <rect width="227" height="340" rx="7" fill="none" stroke="#2a5faa" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#1e4a88"/>
+    <rect x="0" y="24" width="227" height="8" fill="#1e4a88"/>
+
+    <!-- Faction + type label -->
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#c8d8f0" letter-spacing="1.5" font-weight="bold">NEO REPUBLICAN EMPIRE</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#7aa0cc" letter-spacing="1">FORWARD · INFANTRY</text>
+
+    <!-- Cost circle -->
+    <circle cx="209" cy="16" r="12" fill="#b8a060" stroke="#e0c878" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#0e0a00" text-anchor="middle">1</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-rep)"/>
+    <!-- Stars -->
+    <circle cx="22" cy="48" r="1" fill="white" opacity="0.6"/>
+    <circle cx="48" cy="54" r="0.8" fill="white" opacity="0.5"/>
+    <circle cx="72" cy="40" r="1.1" fill="white" opacity="0.7"/>
+    <circle cx="104" cy="57" r="0.8" fill="white" opacity="0.4"/>
+    <circle cx="145" cy="43" r="1" fill="white" opacity="0.6"/>
+    <circle cx="174" cy="50" r="0.8" fill="white" opacity="0.5"/>
+    <circle cx="205" cy="44" r="1" fill="white" opacity="0.7"/>
+    <circle cx="32" cy="78" r="0.7" fill="white" opacity="0.3"/>
+    <circle cx="192" cy="70" r="0.8" fill="white" opacity="0.4"/>
+    <!-- Columns -->
+    <rect x="52" y="66" width="13" height="54" fill="#12255a" stroke="#3a70aa" stroke-width="0.8"/>
+    <rect x="48" y="62" width="21" height="7" fill="#3a70aa"/>
+    <rect x="48" y="117" width="21" height="5" fill="#3a70aa"/>
+    <rect x="107" y="54" width="15" height="66" fill="#12255a" stroke="#3a70aa" stroke-width="0.8"/>
+    <rect x="102" y="49" width="25" height="7" fill="#3a70aa"/>
+    <rect x="102" y="117" width="25" height="5" fill="#3a70aa"/>
+    <rect x="162" y="66" width="13" height="54" fill="#12255a" stroke="#3a70aa" stroke-width="0.8"/>
+    <rect x="157" y="62" width="23" height="7" fill="#3a70aa"/>
+    <rect x="157" y="117" width="23" height="5" fill="#3a70aa"/>
+    <!-- Pediment -->
+    <polygon points="44,62 183,62 114,33" fill="#0d1a35" stroke="#b8a060" stroke-width="1.2"/>
+    <!-- Gold star in pediment -->
+    <polygon points="114,40 116,46 123,46 117,50 119,56 114,52 109,56 111,50 105,46 112,46" fill="#b8a060" opacity="0.9" filter="url(#glow-sm)"/>
+    <!-- Soldier silhouette -->
+    <ellipse cx="114" cy="96" rx="5" ry="5" fill="#c8d8f0" opacity="0.65"/>
+    <rect x="110" y="101" width="8" height="17" fill="#c8d8f0" opacity="0.65"/>
+    <rect x="106" y="103" width="6" height="2.5" fill="#c8d8f0" opacity="0.65"/>
+    <rect x="116" y="103" width="6" height="2.5" fill="#c8d8f0" opacity="0.65"/>
+    <!-- Ground line -->
+    <rect x="0" y="120" width="227" height="22" fill="#08121e" opacity="0.75"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#2a5faa" stroke-width="1" opacity="0.5"/>
+
+    <!-- Card name -->
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#e8f0ff">Republic Citizen Conscript</text>
+
+    <!-- Tags -->
+    <rect x="10" y="163" width="44" height="12" rx="2" fill="#0d2045" stroke="#2050a0" stroke-width="0.8"/>
+    <text x="32" y="172" font-family="Georgia,serif" font-size="7" fill="#7aaad8" text-anchor="middle">FORWARD</text>
+    <rect x="58" y="163" width="46" height="12" rx="2" fill="#0a1835" stroke="#183880" stroke-width="0.8"/>
+    <text x="81" y="172" font-family="Georgia,serif" font-size="7" fill="#5880b8" text-anchor="middle">INFANTRY</text>
+
+    <!-- Divider -->
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#1a3870" stroke-width="0.8"/>
+
+    <!-- Stats -->
+    <circle cx="68" cy="200" r="16" fill="#180808" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">2</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">3</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <!-- Ability divider -->
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#1a3870" stroke-width="0.8"/>
+
+    <!-- Ability text -->
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#6aaae8">CIVIC MORALE</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#c0d0e8">Gains +1 health when a friendly</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#c0d0e8">Support unit is active in any</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" fill="#c0d0e8">zone. Stacks once per turn.</text>
+
+    <!-- Flavor -->
+    <line x1="10" y1="308" x2="217" y2="308" stroke="#1a3870" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="322" font-family="Georgia,serif" font-size="7.5" fill="#506888" text-anchor="middle" font-style="italic">"The Republic endures through</text>
+    <text x="114" y="333" font-family="Georgia,serif" font-size="7.5" fill="#506888" text-anchor="middle" font-style="italic">its citizens."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 2 · IMPERIAL ASSAULT SQUAD (Southern Empire) -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(263,26)" clip-path="url(#cp2)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-sou)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#c8a040" stroke-width="1.5"/>
+
+    <!-- Top band with diagonal accents -->
+    <rect x="0" y="0" width="227" height="30" fill="#7a1e00"/>
+    <rect x="0" y="24" width="227" height="8" fill="#7a1e00"/>
+    <polygon points="0,0 50,0 20,30 0,30" fill="#8a2a00" opacity="0.6"/>
+    <polygon points="60,0 110,0 80,30 30,30" fill="#8a2a00" opacity="0.4"/>
+
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#e8c870" letter-spacing="1.5" font-weight="bold">SOUTHERN EMPIRE</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#c09040" letter-spacing="1">FORWARD · INFANTRY</text>
+    <circle cx="209" cy="16" r="12" fill="#b8a060" stroke="#e0c878" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#0e0a00" text-anchor="middle">1</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-sou)"/>
+    <!-- Diagonal battle stripes -->
+    <line x1="0" y1="42" x2="160" y2="142" stroke="#500e00" stroke-width="22" opacity="0.5"/>
+    <line x1="50" y1="32" x2="227" y2="116" stroke="#3a0a00" stroke-width="16" opacity="0.4"/>
+    <!-- Soldier 1 (left) -->
+    <ellipse cx="54" cy="83" rx="6" ry="6" fill="#c8a040" opacity="0.85"/>
+    <rect x="50" y="89" width="8" height="20" fill="#c8a040" opacity="0.85"/>
+    <rect x="42" y="91" width="9" height="2.5" fill="#c8a040" opacity="0.85"/>
+    <rect x="59" y="91" width="9" height="2.5" fill="#c8a040" opacity="0.85"/>
+    <rect x="50" y="108" width="3.5" height="13" fill="#c8a040" opacity="0.85"/>
+    <rect x="55" y="108" width="3.5" height="13" fill="#c8a040" opacity="0.85"/>
+    <!-- Rifle -->
+    <rect x="59" y="82" width="16" height="2" fill="#c8a040" opacity="0.85" transform="rotate(-15,67,83)"/>
+    <!-- Soldier 2 (center, command figure) -->
+    <ellipse cx="114" cy="78" rx="7" ry="7" fill="#e8d090" opacity="0.92"/>
+    <rect x="109" y="85" width="10" height="22" fill="#e8d090" opacity="0.92"/>
+    <rect x="99" y="87" width="11" height="2.5" fill="#e8d090" opacity="0.92"/>
+    <rect x="120" y="87" width="11" height="2.5" fill="#e8d090" opacity="0.92"/>
+    <rect x="109" y="105" width="4" height="15" fill="#e8d090" opacity="0.92"/>
+    <rect x="115" y="105" width="4" height="15" fill="#e8d090" opacity="0.92"/>
+    <!-- Sword raised -->
+    <rect x="119" y="65" width="2" height="22" fill="#e8d090" opacity="0.92" transform="rotate(20,120,76)"/>
+    <!-- Soldier 3 (right) -->
+    <ellipse cx="172" cy="83" rx="6" ry="6" fill="#c8a040" opacity="0.85"/>
+    <rect x="168" y="89" width="8" height="20" fill="#c8a040" opacity="0.85"/>
+    <rect x="160" y="91" width="9" height="2.5" fill="#c8a040" opacity="0.85"/>
+    <rect x="176" y="91" width="9" height="2.5" fill="#c8a040" opacity="0.85"/>
+    <rect x="168" y="108" width="3.5" height="13" fill="#c8a040" opacity="0.85"/>
+    <rect x="173" y="108" width="3.5" height="13" fill="#c8a040" opacity="0.85"/>
+    <!-- Imperial eagle crest above -->
+    <polygon points="114,37 108,52 114,45 120,52" fill="#c8a040" opacity="0.75" filter="url(#glow-sm)"/>
+    <line x1="98" y1="46" x2="130" y2="46" stroke="#c8a040" stroke-width="1.5" opacity="0.7"/>
+    <!-- Ground -->
+    <rect x="0" y="122" width="227" height="20" fill="#100400" opacity="0.8"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#c8a040" stroke-width="1" opacity="0.4"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#f0e0c0">Imperial Assault Squad</text>
+
+    <rect x="10" y="163" width="44" height="12" rx="2" fill="#2a0800" stroke="#7a2000" stroke-width="0.8"/>
+    <text x="32" y="172" font-family="Georgia,serif" font-size="7" fill="#c87040" text-anchor="middle">FORWARD</text>
+    <rect x="58" y="163" width="46" height="12" rx="2" fill="#200800" stroke="#602800" stroke-width="0.8"/>
+    <text x="81" y="172" font-family="Georgia,serif" font-size="7" fill="#a05030" text-anchor="middle">INFANTRY</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#3a1400" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#180000" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">3</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">3</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#3a1400" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#e8a040">VETERANCY</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#c8b078">Gains 1 kill token per enemy</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#c8b078">destroyed. Rank up: Seasoned</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" fill="#c8b078">→ Veteran → Elite (+2 ATK,</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#c8b078">+1 HP at each threshold).</text>
+
+    <line x1="10" y1="308" x2="217" y2="308" stroke="#3a1400" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="322" font-family="Georgia,serif" font-size="7.5" fill="#806040" text-anchor="middle" font-style="italic">"Every scar is a promotion."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 3 · PSION VANGUARD (Silver Angels)           -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(510,26)" clip-path="url(#cp3)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-ang)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#8090ff" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#2a1870"/>
+    <rect x="0" y="24" width="227" height="8" fill="#2a1870"/>
+
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#c0c8f0" letter-spacing="1.5" font-weight="bold">HUMAN CONTINUITY PROJECT</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#8090d0" letter-spacing="1">FORWARD/MID · INFANTRY</text>
+    <circle cx="209" cy="16" r="12" fill="#7080e8" stroke="#a0b0ff" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#e8ecff" text-anchor="middle">1</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="#060408"/>
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-ang)"/>
+    <!-- Particle stars -->
+    <circle cx="20" cy="50" r="0.8" fill="white" opacity="0.5"/>
+    <circle cx="55" cy="42" r="1" fill="white" opacity="0.6"/>
+    <circle cx="38" cy="70" r="0.6" fill="white" opacity="0.4"/>
+    <circle cx="185" cy="48" r="0.9" fill="white" opacity="0.5"/>
+    <circle cx="205" cy="65" r="0.7" fill="white" opacity="0.4"/>
+    <circle cx="165" cy="40" r="0.8" fill="white" opacity="0.6"/>
+    <circle cx="195" cy="120" r="0.7" fill="white" opacity="0.3"/>
+    <circle cx="30" cy="118" r="0.8" fill="white" opacity="0.3"/>
+    <!-- Concentric resonance rings -->
+    <circle cx="114" cy="87" r="48" fill="none" stroke="#5060c8" stroke-width="0.6" opacity="0.4"/>
+    <circle cx="114" cy="87" r="38" fill="none" stroke="#6070d8" stroke-width="0.7" opacity="0.5"/>
+    <circle cx="114" cy="87" r="28" fill="none" stroke="#7080e8" stroke-width="0.8" opacity="0.65"/>
+    <circle cx="114" cy="87" r="18" fill="none" stroke="#9090f0" stroke-width="1" opacity="0.8" filter="url(#glow-sm)"/>
+    <circle cx="114" cy="87" r="10" fill="none" stroke="#c0c8ff" stroke-width="1.2" opacity="0.9" filter="url(#glow-sm)"/>
+    <!-- Central glow -->
+    <circle cx="114" cy="87" r="5" fill="#c0c8ff" opacity="0.9" filter="url(#glow)"/>
+    <!-- Floating figure silhouette -->
+    <ellipse cx="114" cy="75" rx="5" ry="5" fill="#d0d8ff" opacity="0.8"/>
+    <rect x="110" y="80" width="8" height="16" fill="#d0d8ff" opacity="0.8"/>
+    <rect x="104" y="82" width="7" height="2" fill="#d0d8ff" opacity="0.6"/>
+    <rect x="117" y="82" width="7" height="2" fill="#d0d8ff" opacity="0.6"/>
+    <!-- Aura around figure -->
+    <ellipse cx="114" cy="87" rx="20" ry="24" fill="none" stroke="#8090ff" stroke-width="1.5" opacity="0.5" filter="url(#glow-sm)"/>
+    <!-- Floating particles -->
+    <circle cx="88" cy="65" r="1.5" fill="#a0b0ff" opacity="0.7" filter="url(#glow-sm)"/>
+    <circle cx="140" cy="62" r="1.2" fill="#a0b0ff" opacity="0.7" filter="url(#glow-sm)"/>
+    <circle cx="95" cy="108" r="1" fill="#a0b0ff" opacity="0.6" filter="url(#glow-sm)"/>
+    <circle cx="134" cy="110" r="1.3" fill="#a0b0ff" opacity="0.6" filter="url(#glow-sm)"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#8090ff" stroke-width="0.8" opacity="0.4"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#e0e8ff">Psion Vanguard</text>
+
+    <rect x="10" y="163" width="60" height="12" rx="2" fill="#180e40" stroke="#4048a8" stroke-width="0.8"/>
+    <text x="40" y="172" font-family="Georgia,serif" font-size="7" fill="#7880d8" text-anchor="middle">FORWARD/MID</text>
+    <rect x="74" y="163" width="46" height="12" rx="2" fill="#100a30" stroke="#3038a0" stroke-width="0.8"/>
+    <text x="97" y="172" font-family="Georgia,serif" font-size="7" fill="#5868c0" text-anchor="middle">INFANTRY</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#2a1870" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#080818" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">2</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">3</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#2a1870" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#8090ff">LEVITATION, MIND BLADE</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#c0c8e8">Spend 1 Resonance: deal +2</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#c0c8e8">damage, ignoring Force Fields.</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" fill="#c0c8e8">Generates +1 Resonance per</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#c0c8e8">turn while in forward zone.</text>
+
+    <line x1="10" y1="308" x2="217" y2="308" stroke="#2a1870" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="322" font-family="Georgia,serif" font-size="7.5" fill="#505888" text-anchor="middle" font-style="italic">"It watched. It remembered.</text>
+    <text x="114" y="333" font-family="Georgia,serif" font-size="7.5" fill="#505888" text-anchor="middle" font-style="italic">It waited."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 4 · COMBAT CHASSIS MK I (Automaton Network) -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(757,26)" clip-path="url(#cp4)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-aut)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#00c8ff" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#003850"/>
+    <rect x="0" y="24" width="227" height="8" fill="#003850"/>
+    <!-- Scan line accent -->
+    <line x1="0" y1="10" x2="190" y2="10" stroke="#00c8ff" stroke-width="0.5" opacity="0.3"/>
+
+    <text x="10" y="13" font-family="'Courier New',monospace" font-size="6.5" fill="#00c8ff" letter-spacing="1.5">AUTOMATON NETWORK</text>
+    <text x="10" y="24" font-family="'Courier New',monospace" font-size="6" fill="#00a8cc" letter-spacing="1">FORWARD · UNIT</text>
+    <circle cx="209" cy="16" r="12" fill="#004860" stroke="#00c8ff" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="'Courier New',monospace" font-size="13" font-weight="bold" fill="#00c8ff" text-anchor="middle">1</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-aut)"/>
+    <!-- Circuit grid lines -->
+    <line x1="0" y1="55" x2="227" y2="55" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="0" y1="75" x2="227" y2="75" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="0" y1="95" x2="227" y2="95" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="0" y1="115" x2="227" y2="115" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="30"  y1="32" x2="30"  y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="65"  y1="32" x2="65"  y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="100" y1="32" x2="100" y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="135" y1="32" x2="135" y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="170" y1="32" x2="170" y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <line x1="205" y1="32" x2="205" y2="142" stroke="#005880" stroke-width="0.5" opacity="0.6"/>
+    <!-- Circuit trace paths -->
+    <polyline points="30,55 65,55 65,75 100,75" fill="none" stroke="#00c8ff" stroke-width="1.2" opacity="0.7"/>
+    <polyline points="170,95 135,95 135,115 100,115" fill="none" stroke="#00ff88" stroke-width="1.2" opacity="0.6"/>
+    <polyline points="205,55 205,75 170,75" fill="none" stroke="#00c8ff" stroke-width="1" opacity="0.6"/>
+    <polyline points="30,115 30,95 65,95" fill="none" stroke="#00ff88" stroke-width="1" opacity="0.6"/>
+    <!-- Circuit nodes -->
+    <circle cx="65" cy="55" r="2.5" fill="#00c8ff" opacity="0.9" filter="url(#glow-sm)"/>
+    <circle cx="65" cy="75" r="2" fill="#00c8ff" opacity="0.8"/>
+    <circle cx="100" cy="75" r="2.5" fill="#00c8ff" opacity="0.9" filter="url(#glow-sm)"/>
+    <circle cx="135" cy="95" r="2" fill="#00ff88" opacity="0.8"/>
+    <circle cx="100" cy="115" r="2.5" fill="#00ff88" opacity="0.9" filter="url(#glow-sm)"/>
+    <circle cx="30" cy="95" r="2" fill="#00ff88" opacity="0.7"/>
+    <circle cx="205" cy="75" r="2" fill="#00c8ff" opacity="0.8"/>
+    <!-- Robot chassis silhouette -->
+    <!-- Head -->
+    <rect x="104" y="56" width="19" height="15" rx="2" fill="#003040" stroke="#00c8ff" stroke-width="1"/>
+    <rect x="107" y="60" width="5" height="4" rx="1" fill="#00c8ff" opacity="0.9" filter="url(#glow-sm)"/>
+    <rect x="115" y="60" width="5" height="4" rx="1" fill="#00c8ff" opacity="0.9" filter="url(#glow-sm)"/>
+    <!-- Neck -->
+    <rect x="110" y="71" width="7" height="5" fill="#003040" stroke="#00c8ff" stroke-width="0.8"/>
+    <!-- Torso -->
+    <rect x="100" y="76" width="27" height="28" rx="2" fill="#003040" stroke="#00c8ff" stroke-width="1"/>
+    <rect x="105" y="81" width="17" height="8" rx="1" fill="#004a60" stroke="#00c8ff" stroke-width="0.7"/>
+    <circle cx="113" cy="97" r="4" fill="#004a60" stroke="#00ff88" stroke-width="0.8"/>
+    <circle cx="113" cy="97" r="2" fill="#00ff88" opacity="0.9" filter="url(#glow-sm)"/>
+    <!-- Arms -->
+    <rect x="85" y="77" width="16" height="6" rx="2" fill="#003040" stroke="#00c8ff" stroke-width="0.8"/>
+    <rect x="126" y="77" width="16" height="6" rx="2" fill="#003040" stroke="#00c8ff" stroke-width="0.8"/>
+    <!-- Legs -->
+    <rect x="103" y="104" width="9" height="20" rx="1" fill="#003040" stroke="#00c8ff" stroke-width="0.8"/>
+    <rect x="115" y="104" width="9" height="20" rx="1" fill="#003040" stroke="#00c8ff" stroke-width="0.8"/>
+    <!-- Ground -->
+    <rect x="0" y="126" width="227" height="16" fill="#010810" opacity="0.8"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#00c8ff" stroke-width="0.8" opacity="0.4"/>
+
+    <text x="11" y="159" font-family="'Courier New',monospace" font-size="12" font-weight="bold" fill="#e0f8ff">Combat Chassis Mk I</text>
+
+    <rect x="10" y="163" width="44" height="12" rx="2" fill="#001828" stroke="#006080" stroke-width="0.8"/>
+    <text x="32" y="172" font-family="'Courier New',monospace" font-size="7" fill="#00a8cc" text-anchor="middle">FORWARD</text>
+    <rect x="58" y="163" width="36" height="12" rx="2" fill="#001020" stroke="#004860" stroke-width="0.8"/>
+    <text x="76" y="172" font-family="'Courier New',monospace" font-size="7" fill="#008aaa" text-anchor="middle">UNIT</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#003850" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#080818" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="'Courier New',monospace" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">2</text>
+    <text x="68" y="221" font-family="'Courier New',monospace" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="'Courier New',monospace" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">3</text>
+    <text x="159" y="221" font-family="'Courier New',monospace" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#003850" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#00c8ff">EFFICIENCY PROTOCOL</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#90d8e8">Immune to environmental stat</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#90d8e8">degradation. </text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#00ff88">RECOVERY</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#90d8e8">On destroy, enter queue. Pay</text>
+    <text x="11" y="308" font-family="'Courier New',monospace" font-size="8.5" fill="#90d8e8">2 supply to recall to field.</text>
+
+    <line x1="10" y1="318" x2="217" y2="318" stroke="#003850" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="332" font-family="'Courier New',monospace" font-size="7.5" fill="#405868" text-anchor="middle" font-style="italic">"It sees. It tells everyone."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 5 · BROOD SPAWNER (Hiveform)                 -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(16,386)" clip-path="url(#cp5)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-hiv)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#a8ff3e" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#1e3800"/>
+    <rect x="0" y="24" width="227" height="8" fill="#1e3800"/>
+
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#c8ff80" letter-spacing="1.5" font-weight="bold">HIVEFORM</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#88cc40" letter-spacing="1">MID/REAR · SPAWN</text>
+    <circle cx="209" cy="16" r="12" fill="#3a6000" stroke="#a8ff3e" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#c8ff80" text-anchor="middle">2</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-hiv)"/>
+    <!-- Honeycomb hexagons (r=13) -->
+    <!-- Row 1 y=58 -->
+    <polygon points="50,45 61.3,51.5 61.3,64.5 50,71 38.7,64.5 38.7,51.5" fill="none" stroke="#3a6010" stroke-width="1.2"/>
+    <polygon points="78,45 89.3,51.5 89.3,64.5 78,71 66.7,64.5 66.7,51.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <polygon points="106,45 117.3,51.5 117.3,64.5 106,71 94.7,64.5 94.7,51.5" fill="none" stroke="#3a6010" stroke-width="1.2"/>
+    <polygon points="134,45 145.3,51.5 145.3,64.5 134,71 122.7,64.5 122.7,51.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <polygon points="162,45 173.3,51.5 173.3,64.5 162,71 150.7,64.5 150.7,51.5" fill="none" stroke="#3a6010" stroke-width="1.2"/>
+    <polygon points="190,45 201.3,51.5 201.3,64.5 190,71 178.7,64.5 178.7,51.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <!-- Row 2 y=77.5 (offset) -->
+    <polygon points="36,64 47.3,70.5 47.3,83.5 36,90 24.7,83.5 24.7,70.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <polygon points="64,64 75.3,70.5 75.3,83.5 64,90 52.7,83.5 52.7,70.5" fill="none" stroke="#508a10" stroke-width="1.5" opacity="0.9"/>
+    <polygon points="92,64 103.3,70.5 103.3,83.5 92,90 80.7,83.5 80.7,70.5" fill="#2d4800" stroke="#60a010" stroke-width="1.5"/>
+    <polygon points="120,64 131.3,70.5 131.3,83.5 120,90 108.7,83.5 108.7,70.5" fill="#406000" stroke="#88d820" stroke-width="2" filter="url(#glow-sm)"/>
+    <polygon points="148,64 159.3,70.5 159.3,83.5 148,90 136.7,83.5 136.7,70.5" fill="#2d4800" stroke="#60a010" stroke-width="1.5"/>
+    <polygon points="176,64 187.3,70.5 187.3,83.5 176,90 164.7,83.5 164.7,70.5" fill="none" stroke="#508a10" stroke-width="1.2"/>
+    <polygon points="204,64 215.3,70.5 215.3,83.5 204,90 192.7,83.5 192.7,70.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <!-- Row 3 y=96 -->
+    <polygon points="50,83 61.3,89.5 61.3,102.5 50,109 38.7,102.5 38.7,89.5" fill="none" stroke="#3a6010" stroke-width="1.2"/>
+    <polygon points="78,83 89.3,89.5 89.3,102.5 78,109 66.7,102.5 66.7,89.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <polygon points="106,83 117.3,89.5 117.3,102.5 106,109 94.7,102.5 94.7,89.5" fill="#406000" stroke="#a8ff3e" stroke-width="2" filter="url(#glow-sm)"/>
+    <polygon points="134,83 145.3,89.5 145.3,102.5 134,109 122.7,102.5 122.7,89.5" fill="#2d4800" stroke="#60a010" stroke-width="1.5"/>
+    <polygon points="162,83 173.3,89.5 173.3,102.5 162,109 150.7,102.5 150.7,89.5" fill="none" stroke="#3a6010" stroke-width="1.2"/>
+    <polygon points="190,83 201.3,89.5 201.3,102.5 190,109 178.7,102.5 178.7,89.5" fill="#253a00" stroke="#4a7a10" stroke-width="1.2"/>
+    <!-- Row 4 partial y=115 -->
+    <polygon points="64,102 75.3,108.5 75.3,121.5 64,128 52.7,121.5 52.7,108.5" fill="#253a00" stroke="#3a6010" stroke-width="1" opacity="0.7"/>
+    <polygon points="120,102 131.3,108.5 131.3,121.5 120,128 108.7,121.5 108.7,108.5" fill="#406000" stroke="#88d820" stroke-width="1.5" opacity="0.8"/>
+    <polygon points="176,102 187.3,108.5 187.3,121.5 176,128 164.7,121.5 164.7,108.5" fill="#253a00" stroke="#3a6010" stroke-width="1" opacity="0.7"/>
+    <!-- Central acid glow blob -->
+    <ellipse cx="113" cy="87" rx="28" ry="24" fill="#7aff00" opacity="0.07" filter="url(#glow)"/>
+    <!-- Insect appendages -->
+    <line x1="113" y1="87" x2="75" y2="62" stroke="#a8ff3e" stroke-width="1.2" opacity="0.5"/>
+    <line x1="113" y1="87" x2="150" y2="62" stroke="#a8ff3e" stroke-width="1.2" opacity="0.5"/>
+    <line x1="113" y1="87" x2="68" y2="93" stroke="#a8ff3e" stroke-width="1" opacity="0.4"/>
+    <line x1="113" y1="87" x2="158" y2="95" stroke="#a8ff3e" stroke-width="1" opacity="0.4"/>
+    <circle cx="75" cy="62" r="2" fill="#a8ff3e" opacity="0.6"/>
+    <circle cx="150" cy="62" r="2" fill="#a8ff3e" opacity="0.6"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#a8ff3e" stroke-width="0.8" opacity="0.35"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#d8ffb0">Brood Spawner</text>
+
+    <rect x="10" y="163" width="36" height="12" rx="2" fill="#102800" stroke="#3a6800" stroke-width="0.8"/>
+    <text x="28" y="172" font-family="Georgia,serif" font-size="7" fill="#80c840" text-anchor="middle">MID</text>
+    <rect x="50" y="163" width="40" height="12" rx="2" fill="#0c2000" stroke="#305800" stroke-width="0.8"/>
+    <text x="70" y="172" font-family="Georgia,serif" font-size="7" fill="#60a030" text-anchor="middle">SPAWN</text>
+    <rect x="94" y="163" width="68" height="12" rx="2" fill="#1a3800" stroke="#508a00" stroke-width="0.8"/>
+    <text x="128" y="172" font-family="Georgia,serif" font-size="7" fill="#88cc40" text-anchor="middle">MUTATION THRIVES</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#1e3800" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#080800" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">1</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">4</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#1e3800" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#a8ff3e">SPAWN</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#b0d880">Place 1 Broodling in forward</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#b0d880">zone at each turn start.</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#a8ff3e">ACID SURGE</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#b0d880">In high mutation phase, spawn</text>
+    <text x="11" y="308" font-family="'Courier New',monospace" font-size="8.5" fill="#b0d880">2 Broodlings instead.</text>
+
+    <line x1="10" y1="318" x2="217" y2="318" stroke="#1e3800" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="332" font-family="Georgia,serif" font-size="7.5" fill="#507030" text-anchor="middle" font-style="italic">"The Hive does not negotiate."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 6 · SALVAGE WALKER (The Recreators)          -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(263,386)" clip-path="url(#cp6)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-rec)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#c8860a" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#3a1e00"/>
+    <rect x="0" y="24" width="227" height="8" fill="#3a1e00"/>
+    <!-- Rivet dots -->
+    <circle cx="12" cy="6" r="2" fill="#6a3a00" stroke="#a06010" stroke-width="0.8"/>
+    <circle cx="12" cy="24" r="2" fill="#6a3a00" stroke="#a06010" stroke-width="0.8"/>
+    <circle cx="215" cy="6" r="2" fill="#6a3a00" stroke="#a06010" stroke-width="0.8"/>
+    <circle cx="215" cy="24" r="2" fill="#6a3a00" stroke="#a06010" stroke-width="0.8"/>
+
+    <text x="22" y="13" font-family="Georgia,serif" font-size="6.5" fill="#e8b860" letter-spacing="1.5" font-weight="bold">THE RECREATORS</text>
+    <text x="22" y="24" font-family="Georgia,serif" font-size="6" fill="#c08030" letter-spacing="1">FORWARD/MID · HEAVY</text>
+    <circle cx="209" cy="16" r="12" fill="#5a2e00" stroke="#c8860a" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#e8b040" text-anchor="middle">2</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-rec)"/>
+    <!-- Background texture lines -->
+    <line x1="0" y1="55" x2="227" y2="55" stroke="#3a1800" stroke-width="1" opacity="0.5"/>
+    <line x1="0" y1="75" x2="227" y2="75" stroke="#3a1800" stroke-width="1" opacity="0.5"/>
+    <line x1="0" y1="95" x2="227" y2="95" stroke="#3a1800" stroke-width="1" opacity="0.5"/>
+    <line x1="0" y1="115" x2="227" y2="115" stroke="#3a1800" stroke-width="1" opacity="0.5"/>
+    <!-- Steam vents -->
+    <rect x="18" y="90" width="8" height="40" rx="2" fill="#2a1000" stroke="#805020" stroke-width="1"/>
+    <rect x="30" y="95" width="6" height="35" rx="2" fill="#2a1000" stroke="#805020" stroke-width="0.8"/>
+    <ellipse cx="22" cy="90" rx="5" ry="3" fill="#c8a060" opacity="0.3"/>
+    <ellipse cx="33" cy="95" rx="4" ry="2.5" fill="#c8a060" opacity="0.25"/>
+    <!-- Large central gear -->
+    <g transform="translate(120,82)">
+      <circle r="36" fill="#281200" stroke="#a06018" stroke-width="1.5"/>
+      <!-- Gear teeth -->
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(45)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(90)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(135)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(180)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(225)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(270)"/>
+      <rect x="-5" y="-42" width="10" height="12" fill="#281200" stroke="#c08020" stroke-width="1" transform="rotate(315)"/>
+      <circle r="28" fill="#200e00" stroke="#c08020" stroke-width="1.2"/>
+      <circle r="10" fill="#2a1400" stroke="#e8a830" stroke-width="1.5"/>
+      <circle r="4" fill="#401800" stroke="#e8a830" stroke-width="1"/>
+    </g>
+    <!-- Small gear upper left -->
+    <g transform="translate(62,60)">
+      <circle r="16" fill="#281200" stroke="#906010" stroke-width="1"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8" transform="rotate(60)"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8" transform="rotate(120)"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8" transform="rotate(180)"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8" transform="rotate(240)"/>
+      <rect x="-3" y="-20" width="6" height="7" fill="#281200" stroke="#906010" stroke-width="0.8" transform="rotate(300)"/>
+      <circle r="10" fill="#200e00" stroke="#906010" stroke-width="0.8"/>
+      <circle r="4" fill="#401800" stroke="#c08020" stroke-width="0.8"/>
+    </g>
+    <!-- Rivet dots on card -->
+    <circle cx="10" cy="36" r="2" fill="#5a3000" stroke="#806018" stroke-width="0.8"/>
+    <circle cx="217" cy="36" r="2" fill="#5a3000" stroke="#806018" stroke-width="0.8"/>
+    <circle cx="10" cy="138" r="2" fill="#5a3000" stroke="#806018" stroke-width="0.8"/>
+    <circle cx="217" cy="138" r="2" fill="#5a3000" stroke="#806018" stroke-width="0.8"/>
+    <!-- Ground plate -->
+    <rect x="0" y="124" width="227" height="18" fill="#180800" opacity="0.8"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#c8860a" stroke-width="1" opacity="0.4"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#f0d090">Salvage Walker</text>
+
+    <rect x="10" y="163" width="60" height="12" rx="2" fill="#200e00" stroke="#6a3800" stroke-width="0.8"/>
+    <text x="40" y="172" font-family="Georgia,serif" font-size="7" fill="#c08040" text-anchor="middle">FORWARD/MID</text>
+    <rect x="74" y="163" width="34" height="12" rx="2" fill="#180a00" stroke="#502a00" stroke-width="0.8"/>
+    <text x="91" y="172" font-family="Georgia,serif" font-size="7" fill="#a06030" text-anchor="middle">HEAVY</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#3a1800" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#180000" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">2</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">4</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#3a1800" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#e8a840">SCRAP ASSEMBLY</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#c8a068">+1 ATK per enemy unit it</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#c8a068">destroys this game.</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#e8a840">ESCALATE</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#c8a068">After 3rd kill: all stats</text>
+    <text x="11" y="308" font-family="'Courier New',monospace" font-size="8.5" fill="#c8a068">permanently doubled.</text>
+
+    <line x1="10" y1="318" x2="217" y2="318" stroke="#3a1800" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="332" font-family="Georgia,serif" font-size="7.5" fill="#706040" text-anchor="middle" font-style="italic">"Everything has a second life."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 7 · COMMANDO SHADOW (NE Scouts)              -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(510,386)" clip-path="url(#cp7)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-sco)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#60a040" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#1a3010"/>
+    <rect x="0" y="24" width="227" height="8" fill="#1a3010"/>
+    <!-- Tactical grid accent -->
+    <line x1="0" y1="8" x2="185" y2="8" stroke="#60a040" stroke-width="0.4" opacity="0.3"/>
+
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#a8d880" letter-spacing="1.5" font-weight="bold">NORTHEASTERN RECON</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#708850" letter-spacing="1">ANY ZONE · COMMANDO</text>
+    <circle cx="209" cy="16" r="12" fill="#203810" stroke="#60a040" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#a8d870" text-anchor="middle">1</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-sco)"/>
+    <!-- Tactical faint grid -->
+    <line x1="0" y1="55" x2="227" y2="55" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="0" y1="78" x2="227" y2="78" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="0" y1="101" x2="227" y2="101" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="0" y1="124" x2="227" y2="124" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="46"  y1="32" x2="46"  y2="142" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="92"  y1="32" x2="92"  y2="142" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="138" y1="32" x2="138" y2="142" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <line x1="184" y1="32" x2="184" y2="142" stroke="#304820" stroke-width="0.4" opacity="0.5"/>
+    <!-- Tree silhouettes (background) -->
+    <polygon points="25,120 38,68 51,120" fill="#0a1a06" opacity="0.9"/>
+    <polygon points="38,120 54,52 70,120" fill="#0c2008" opacity="0.9"/>
+    <polygon points="60,120 76,70 92,120" fill="#0a1806" opacity="0.9"/>
+    <polygon points="150,120 164,58 178,120" fill="#0a1a06" opacity="0.85"/>
+    <polygon points="168,120 180,72 194,120" fill="#0c2008" opacity="0.9"/>
+    <polygon points="185,120 198,60 211,120" fill="#0a1806" opacity="0.85"/>
+    <!-- Tree trunks -->
+    <rect x="36" y="110" width="4" height="12" fill="#060e04"/>
+    <rect x="52" y="110" width="5" height="12" fill="#060e04"/>
+    <rect x="74" y="112" width="4" height="10" fill="#060e04"/>
+    <rect x="162" y="108" width="4" height="14" fill="#060e04"/>
+    <rect x="178" y="110" width="4" height="12" fill="#060e04"/>
+    <rect x="196" y="110" width="4" height="12" fill="#060e04"/>
+    <!-- Ground with fog -->
+    <rect x="0" y="118" width="227" height="24" fill="#0a1806" opacity="0.85"/>
+    <rect x="0" y="112" width="227" height="15" fill="#c8e8b8" opacity="0.04"/>
+    <!-- Fog layers -->
+    <ellipse cx="60" cy="120" rx="50" ry="8" fill="#c8e8b8" opacity="0.06"/>
+    <ellipse cx="165" cy="122" rx="55" ry="7" fill="#c8e8b8" opacity="0.05"/>
+    <!-- Commando figure (center, shadowed) -->
+    <!-- Shadow version -->
+    <ellipse cx="114" cy="83" rx="6" ry="6" fill="#070e04" opacity="0.9"/>
+    <rect x="108" y="89" width="12" height="20" fill="#070e04" opacity="0.9"/>
+    <rect x="100" y="91" width="9" height="2.5" fill="#070e04" opacity="0.9"/>
+    <rect x="121" y="91" width="9" height="2.5" fill="#070e04" opacity="0.9"/>
+    <rect x="108" y="108" width="4" height="14" fill="#070e04" opacity="0.9"/>
+    <rect x="114" y="108" width="4" height="14" fill="#070e04" opacity="0.9"/>
+    <!-- Beret/cap -->
+    <ellipse cx="114" cy="78" rx="7" ry="4" fill="#0a1406" opacity="0.9"/>
+    <!-- Green eye glow (only visible detail) -->
+    <circle cx="111" cy="84" r="1.2" fill="#60a040" opacity="0.9" filter="url(#glow-sm)"/>
+    <circle cx="117" cy="84" r="1.2" fill="#60a040" opacity="0.9" filter="url(#glow-sm)"/>
+    <!-- Tactical chevrons around -->
+    <polyline points="95,68 100,75 95,82" fill="none" stroke="#60a040" stroke-width="1.2" opacity="0.6"/>
+    <polyline points="133,68 128,75 133,82" fill="none" stroke="#60a040" stroke-width="1.2" opacity="0.6"/>
+    <!-- Face-down card indicator -->
+    <rect x="160" y="45" width="44" height="30" rx="3" fill="#0a1806" stroke="#60a040" stroke-width="0.8" opacity="0.7"/>
+    <text x="182" y="57" font-family="Georgia,serif" font-size="7" fill="#60a040" text-anchor="middle" opacity="0.8">FACE</text>
+    <text x="182" y="68" font-family="Georgia,serif" font-size="7" fill="#60a040" text-anchor="middle" opacity="0.8">DOWN</text>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#60a040" stroke-width="0.8" opacity="0.35"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#d0f0a0">Commando Shadow</text>
+
+    <rect x="10" y="163" width="54" height="12" rx="2" fill="#0c2008" stroke="#305020" stroke-width="0.8"/>
+    <text x="37" y="172" font-family="Georgia,serif" font-size="7" fill="#80b850" text-anchor="middle">ANY ZONE</text>
+    <rect x="68" y="163" width="58" height="12" rx="2" fill="#081604" stroke="#204010" stroke-width="0.8"/>
+    <text x="97" y="172" font-family="Georgia,serif" font-size="7" fill="#608040" text-anchor="middle">COMMANDO</text>
+    <!-- Recon tag -->
+    <rect x="130" y="163" width="36" height="12" rx="2" fill="#1a3010" stroke="#487028" stroke-width="0.8"/>
+    <text x="148" y="172" font-family="Georgia,serif" font-size="7" fill="#90c060" text-anchor="middle">RECON</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#1a3010" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#080818" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">2</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">2</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#1a3010" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#60a040">STEALTH</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#a0c870">Place face-down in any zone.</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#a0c870">Counts as Recon while hidden.</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#60a040">AMBUSH</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#a0c870">On reveal: deal 2 dmg to all</text>
+    <text x="11" y="308" font-family="'Courier New',monospace" font-size="8.5" fill="#a0c870">adjacent enemy units.</text>
+
+    <line x1="10" y1="318" x2="217" y2="318" stroke="#1a3010" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="332" font-family="Georgia,serif" font-size="7.5" fill="#405830" text-anchor="middle" font-style="italic">"No fixed signature. No trace."</text>
+  </g>
+
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CARD 8 · RESIDUUM ANCHOR (Wasteland Residuum)     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <g transform="translate(757,386)" clip-path="url(#cp8)">
+    <rect width="227" height="340" rx="7" fill="url(#bg-was)"/>
+    <rect width="227" height="340" rx="7" fill="none" stroke="#9060d0" stroke-width="1.5"/>
+
+    <!-- Top band -->
+    <rect x="0" y="0" width="227" height="30" fill="#2a1050"/>
+    <rect x="0" y="24" width="227" height="8" fill="#2a1050"/>
+
+    <text x="10" y="13" font-family="Georgia,serif" font-size="6.5" fill="#c090f0" letter-spacing="1.5" font-weight="bold">WASTELAND RESIDUUM</text>
+    <text x="10" y="24" font-family="Georgia,serif" font-size="6" fill="#8060b0" letter-spacing="1">ANY ZONE · NOMADIC</text>
+    <circle cx="209" cy="16" r="12" fill="#4a1880" stroke="#9060d0" stroke-width="1.2"/>
+    <text x="209" y="21" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#d090ff" text-anchor="middle">3</text>
+
+    <!-- ART AREA -->
+    <rect x="0" y="32" width="227" height="110" fill="url(#art-was)"/>
+    <!-- Swirling void energy paths -->
+    <path d="M 40,87 C 60,55 88,55 100,70 C 112,85 100,105 114,100 C 128,95 140,75 160,80 C 180,85 190,100 210,90" fill="none" stroke="#7050c0" stroke-width="1.5" opacity="0.7"/>
+    <path d="M 20,70 C 45,90 60,110 80,95 C 100,80 105,60 125,65 C 145,70 155,95 180,85 C 200,75 210,55 227,60" fill="none" stroke="#8060d0" stroke-width="1.2" opacity="0.6"/>
+    <path d="M 30,110 C 55,100 70,80 90,85 C 110,90 115,70 135,72 C 155,74 165,95 190,88" fill="none" stroke="#6040a8" stroke-width="1" opacity="0.55"/>
+    <path d="M 0,95 C 30,75 50,60 70,72 C 90,84 88,108 110,104 C 132,100 138,78 160,73 C 182,68 200,80 227,75" fill="none" stroke="#9070d8" stroke-width="0.8" opacity="0.5"/>
+    <!-- Central void orb -->
+    <circle cx="113" cy="83" r="22" fill="#35108a" opacity="0.5" filter="url(#glow)"/>
+    <circle cx="113" cy="83" r="14" fill="#4a18a8" opacity="0.6" filter="url(#glow-sm)"/>
+    <circle cx="113" cy="83" r="7" fill="#7040d0" opacity="0.8" filter="url(#glow)"/>
+    <circle cx="113" cy="83" r="3" fill="#c090ff" opacity="0.95" filter="url(#glow)"/>
+    <!-- Crumbling pillar (left) -->
+    <rect x="28" y="60" width="14" height="72" fill="#1a0830" stroke="#4a2080" stroke-width="0.8" opacity="0.9"/>
+    <rect x="22" y="58" width="26" height="6" fill="#2a1048" stroke="#4a2080" stroke-width="0.8" opacity="0.9"/>
+    <!-- Pillar cracks -->
+    <line x1="32" y1="68" x2="37" y2="90" stroke="#6040a8" stroke-width="0.8" opacity="0.6"/>
+    <line x1="35" y1="102" x2="39" y2="120" stroke="#6040a8" stroke-width="0.6" opacity="0.5"/>
+    <!-- Rubble pieces at base -->
+    <polygon points="22,130 30,120 38,125 36,132" fill="#1a0830" stroke="#4a2080" stroke-width="0.5" opacity="0.8"/>
+    <polygon points="30,135 40,128 44,132" fill="#1a0830" stroke="#4a2080" stroke-width="0.5" opacity="0.7"/>
+    <!-- Crumbling pillar (right) -->
+    <rect x="185" y="68" width="12" height="64" fill="#1a0830" stroke="#4a2080" stroke-width="0.8" opacity="0.9"/>
+    <rect x="181" y="66" width="20" height="5" fill="#2a1048" stroke="#4a2080" stroke-width="0.8" opacity="0.9"/>
+    <!-- Floating debris particles -->
+    <circle cx="80" cy="50" r="2" fill="#7040d0" opacity="0.6" filter="url(#glow-sm)"/>
+    <circle cx="155" cy="55" r="1.5" fill="#7040d0" opacity="0.5" filter="url(#glow-sm)"/>
+    <circle cx="65" cy="100" r="1.5" fill="#9060d0" opacity="0.5"/>
+    <circle cx="170" cy="95" r="2" fill="#9060d0" opacity="0.6" filter="url(#glow-sm)"/>
+    <circle cx="195" cy="60" r="1.5" fill="#7040d0" opacity="0.5"/>
+    <!-- Nomad figure (ghostly) -->
+    <ellipse cx="113" cy="66" rx="5" ry="5" fill="#c090ff" opacity="0.25"/>
+    <rect x="109" y="71" width="8" height="14" fill="#c090ff" opacity="0.2"/>
+    <!-- Ground -->
+    <rect x="0" y="124" width="227" height="18" fill="#0a0518" opacity="0.85"/>
+    <line x1="0" y1="142" x2="227" y2="142" stroke="#9060d0" stroke-width="0.8" opacity="0.4"/>
+
+    <text x="11" y="159" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#e0c0ff">Residuum Anchor</text>
+
+    <rect x="10" y="163" width="54" height="12" rx="2" fill="#18083a" stroke="#4a2078" stroke-width="0.8"/>
+    <text x="37" y="172" font-family="Georgia,serif" font-size="7" fill="#9060d0" text-anchor="middle">ANY ZONE</text>
+    <rect x="68" y="163" width="48" height="12" rx="2" fill="#120630" stroke="#3a1860" stroke-width="0.8"/>
+    <text x="92" y="172" font-family="Georgia,serif" font-size="7" fill="#7050a8" text-anchor="middle">NOMADIC</text>
+
+    <line x1="10" y1="179" x2="217" y2="179" stroke="#2a1050" stroke-width="0.8"/>
+
+    <circle cx="68" cy="200" r="16" fill="#080818" stroke="#cc4040" stroke-width="1.2"/>
+    <text x="68" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#ff7070" text-anchor="middle">1</text>
+    <text x="68" y="221" font-family="Georgia,serif" font-size="6.5" fill="#cc4040" text-anchor="middle" letter-spacing="1.5">ATK</text>
+
+    <circle cx="159" cy="200" r="16" fill="#081508" stroke="#40cc40" stroke-width="1.2"/>
+    <text x="159" y="206" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#70ff70" text-anchor="middle">5</text>
+    <text x="159" y="221" font-family="Georgia,serif" font-size="6.5" fill="#40cc40" text-anchor="middle" letter-spacing="1.5">HP</text>
+
+    <line x1="10" y1="228" x2="217" y2="228" stroke="#2a1050" stroke-width="0.8"/>
+
+    <text x="11" y="243" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#9060d0">ABSORB</text>
+    <text x="11" y="256" font-family="'Courier New',monospace" font-size="8.5" fill="#c0a0e0">Gains 1 Entropy token per</text>
+    <text x="11" y="269" font-family="'Courier New',monospace" font-size="8.5" fill="#c0a0e0">friendly unit destroyed.</text>
+    <text x="11" y="282" font-family="'Courier New',monospace" font-size="8.5" font-weight="bold" fill="#9060d0">WASTELAND WILL</text>
+    <text x="11" y="295" font-family="'Courier New',monospace" font-size="8.5" fill="#c0a0e0">At 5 Entropy tokens: revive</text>
+    <text x="11" y="308" font-family="'Courier New',monospace" font-size="8.5" fill="#c0a0e0">1 destroyed ally (1 HP).</text>
+
+    <line x1="10" y1="318" x2="217" y2="318" stroke="#2a1050" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <text x="114" y="332" font-family="Georgia,serif" font-size="7.5" fill="#503868" text-anchor="middle" font-style="italic">"Loss is just deferred power."</text>
+  </g>
+
+</svg>

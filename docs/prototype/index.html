@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terra II — The Card Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #04040a;
+    --deep: #07070f;
+    --mid: #0c0c16;
+    --panel: #10101e;
+    --border: #1e1e34;
+    --text: #a0a8c8;
+    --muted: #40445a;
+    --bright: #d0d4f0;
+    --accent: #6070c0;
+    --accent-dim: #303860;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 12% 18%, #ffffff18 0%, transparent 100%),
+      radial-gradient(1px 1px at 34% 7%, #ffffff10 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 56% 23%, #ffffff14 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 11%, #ffffff0e 0%, transparent 100%),
+      radial-gradient(1px 1px at 91% 33%, #ffffff12 0%, transparent 100%),
+      radial-gradient(1px 1px at 22% 45%, #ffffff0c 0%, transparent 100%),
+      radial-gradient(1px 1px at 67% 52%, #ffffff10 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 68%, #ffffff0e 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 74%, #ffffff12 0%, transparent 100%),
+      radial-gradient(1px 1px at 9% 82%, #ffffff0a 0%, transparent 100%),
+      radial-gradient(2px 2px at 30% 90%, #6070c018 0%, transparent 100%),
+      radial-gradient(2px 2px at 72% 88%, #8090d018 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── Hero ─────────────────────────────────────────────── */
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, #1a1a3a20 0%, transparent 70%),
+      radial-gradient(ellipse 50% 30% at 30% 70%, #6070c012 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 70% 70%, #8040c012 0%, transparent 60%);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0.8;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 0.9;
+    color: var(--bright);
+    text-shadow:
+      0 0 60px #6070c040,
+      0 0 120px #4050a020;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.75rem, 2vw, 1rem);
+    font-weight: 400;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0.7;
+  }
+
+  .hero-divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent-dim), transparent);
+    margin: 0 auto 3rem;
+  }
+
+  .hero-lore {
+    max-width: 680px;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--text);
+    opacity: 0.85;
+    margin-bottom: 3rem;
+  }
+
+  .hero-tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-cue {
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.4;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  .scroll-cue span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .scroll-cue-arrow {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ─── Sections ──────────────────────────────────────────── */
+
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 600;
+    color: var(--bright);
+    letter-spacing: 0.08em;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+    margin-bottom: 3rem;
+  }
+
+  /* ─── World Mechanics ──────────────────────────────────── */
+
+  .world-section {
+    background: linear-gradient(to bottom, var(--void), var(--deep));
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .world-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .world-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .world-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent-dim), transparent);
+  }
+
+  .world-card-icon {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    opacity: 0.6;
+  }
+
+  .world-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--bright);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .world-card-text {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--text);
+    opacity: 0.85;
+  }
+
+  /* ─── Mechanics ─────────────────────────────────────────── */
+
+  .mechanics-section {
+    background: var(--void);
+  }
+
+  .mechanics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .mechanic-item {
+    background: var(--deep);
+    padding: 1.5rem;
+  }
+
+  .mechanic-item-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.6;
+  }
+
+  .mechanic-item-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--bright);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  .mechanic-item-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.8;
+  }
+
+  /* ─── Faction Grid ──────────────────────────────────────── */
+
+  .factions-section {
+    background: linear-gradient(to bottom, var(--deep), var(--void));
+    border-top: 1px solid var(--border);
+  }
+
+  .factions-intro {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    max-width: 700px;
+    margin-bottom: 3rem;
+    font-style: italic;
+    opacity: 0.8;
+  }
+
+  .factions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* Faction card base */
+  .faction-card {
+    display: block;
+    text-decoration: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+  }
+
+  .faction-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    transition: opacity 0.25s ease;
+  }
+
+  .faction-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .faction-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .faction-card:hover::after {
+    opacity: 1;
+  }
+
+  .faction-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .faction-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+
+  .faction-alias {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    opacity: 0.5;
+  }
+
+  .faction-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    font-style: italic;
+    opacity: 0.8;
+    margin-bottom: 1.5rem;
+  }
+
+  .faction-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .faction-kw {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid currentColor;
+    opacity: 0.5;
+  }
+
+  .faction-link-cta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .faction-link-cta::after {
+    content: '→';
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+  }
+
+  .faction-card:hover .faction-link-cta::after {
+    transform: translateX(4px);
+  }
+
+  /* ─── Individual Faction Themes ─────────────────────────── */
+
+  /* Neo Republican Empire — cobalt civic */
+  .faction--republic::before { background: linear-gradient(to right, #2a5faa, #6090d0, transparent); }
+  .faction--republic::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #2a5faa0a 0%, transparent 70%); }
+  .faction--republic:hover { border-color: #2a5faa60; box-shadow: 0 8px 40px #2a5faa18; }
+  .faction--republic .faction-tag { color: #6090d0; }
+  .faction--republic .faction-name { color: #a0c0f0; }
+  .faction--republic .faction-kw { color: #4070b0; }
+  .faction--republic .faction-link-cta { color: #6090d0; }
+
+  /* Southern Empire — iron & gold war machine */
+  .faction--southern::before { background: linear-gradient(to right, #c8a040, #e0c060, transparent); }
+  .faction--southern::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #c8a0400a 0%, transparent 70%); }
+  .faction--southern:hover { border-color: #c8a04060; box-shadow: 0 8px 40px #c8a04018; }
+  .faction--southern .faction-tag { color: #c8a040; }
+  .faction--southern .faction-name { color: #e0c060; }
+  .faction--southern .faction-kw { color: #907030; }
+  .faction--southern .faction-link-cta { color: #c8a040; }
+
+  /* Recreators — brass & steam */
+  .faction--recreators::before { background: linear-gradient(to right, #c8860a, #e8a030, transparent); }
+  .faction--recreators::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #c8860a0a 0%, transparent 70%); }
+  .faction--recreators:hover { border-color: #c8860a60; box-shadow: 0 8px 40px #c8860a18; }
+  .faction--recreators .faction-tag { color: #c8860a; }
+  .faction--recreators .faction-name { color: #e8a030; }
+  .faction--recreators .faction-kw { color: #885808; }
+  .faction--recreators .faction-link-cta { color: #c8860a; }
+
+  /* Northeastern Recon — operative green */
+  .faction--recon::before { background: linear-gradient(to right, #406030, #60a040, transparent); }
+  .faction--recon::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #4060300a 0%, transparent 70%); }
+  .faction--recon:hover { border-color: #60a04060; box-shadow: 0 8px 40px #40603018; }
+  .faction--recon .faction-tag { color: #70b050; }
+  .faction--recon .faction-name { color: #90c070; }
+  .faction--recon .faction-kw { color: #405030; }
+  .faction--recon .faction-link-cta { color: #70b050; }
+
+  /* Silver Angels — psychic silver */
+  .faction--silver::before { background: linear-gradient(to right, #8090ff, #c0c8e0, transparent); }
+  .faction--silver::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #8090ff0a 0%, transparent 70%); }
+  .faction--silver:hover { border-color: #8090ff60; box-shadow: 0 8px 40px #8090ff18; }
+  .faction--silver .faction-tag { color: #a0b0ff; }
+  .faction--silver .faction-name { color: #c0c8e0; }
+  .faction--silver .faction-kw { color: #505898; }
+  .faction--silver .faction-link-cta { color: #a0b0ff; }
+
+  /* Hiveform — acid & bioluminescence */
+  .faction--hiveform::before { background: linear-gradient(to right, #a8ff3e, #60d020, transparent); }
+  .faction--hiveform::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #a8ff3e0a 0%, transparent 70%); }
+  .faction--hiveform:hover { border-color: #a8ff3e60; box-shadow: 0 8px 40px #a8ff3e18; }
+  .faction--hiveform .faction-tag { color: #a8ff3e; }
+  .faction--hiveform .faction-name { color: #c8ff70; }
+  .faction--hiveform .faction-kw { color: #508020; }
+  .faction--hiveform .faction-link-cta { color: #a8ff3e; }
+
+  /* Automaton Network — cold electric blue */
+  .faction--automaton::before { background: linear-gradient(to right, #0090d0, #40c0f0, transparent); }
+  .faction--automaton::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #0090d00a 0%, transparent 70%); }
+  .faction--automaton:hover { border-color: #0090d060; box-shadow: 0 8px 40px #0090d018; }
+  .faction--automaton .faction-tag { color: #40b0e0; }
+  .faction--automaton .faction-name { color: #80d0f0; }
+  .faction--automaton .faction-kw { color: #206080; }
+  .faction--automaton .faction-link-cta { color: #40b0e0; }
+
+  /* Wasteland Residuum — entropy violet */
+  .faction--wasteland::before { background: linear-gradient(to right, #7040a0, #a060d0, transparent); }
+  .faction--wasteland::after { background: radial-gradient(ellipse 80% 60% at 50% 0%, #7040a00a 0%, transparent 70%); }
+  .faction--wasteland:hover { border-color: #9060c060; box-shadow: 0 8px 40px #7040a018; }
+  .faction--wasteland .faction-tag { color: #9060d0; }
+  .faction--wasteland .faction-name { color: #b080e0; }
+  .faction--wasteland .faction-kw { color: #503070; }
+  .faction--wasteland .faction-link-cta { color: #9060d0; }
+
+  /* ─── Environmental Phases ──────────────────────────────── */
+
+  .phases-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .phase-item {
+    background: var(--deep);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+  }
+
+  .phase-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .phase-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  .phase-desc {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    opacity: 0.7;
+  }
+
+  .phase--temperate .phase-label { color: #60b060; }
+  .phase--temperate .phase-name { color: #80d080; }
+  .phase--uvhigh .phase-label { color: #d0a040; }
+  .phase--uvhigh .phase-name { color: #f0c060; }
+  .phase--snowball .phase-label { color: #8090d0; }
+  .phase--snowball .phase-name { color: #a0b0f0; }
+
+  /* ─── Footer ─────────────────────────────────────────────── */
+
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--deep);
+  }
+
+  .footer-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--bright);
+    opacity: 0.4;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    line-height: 2;
+  }
+
+  /* ─── Responsive ─────────────────────────────────────────── */
+
+  @media (max-width: 600px) {
+    .phases-row { grid-template-columns: 1fr; }
+    .factions-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">Binary Star System · Post-Collapse · Era I–III</p>
+  <h1 class="hero-title">TERRA II</h1>
+  <p class="hero-subtitle">The Card Game</p>
+  <div class="hero-divider"></div>
+  <p class="hero-lore">
+    A dying world orbiting two suns. A shattered civilization with no good heirs.
+    Eight factions — each with a different theory of order, a different kind of ruthlessness,
+    and a different relationship to the wreckage they all share.
+    The planet is not recovering. Victory will cost something.
+  </p>
+  <p class="hero-tagline">A military strategy card game of morally ambiguous survival</p>
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-cue-arrow"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ WORLD -->
+<section class="world-section">
+  <div class="section-inner">
+    <p class="section-label">// Setting</p>
+    <h2 class="section-title">The World of Terra II</h2>
+    <div class="section-divider"></div>
+    <div class="world-grid">
+      <div class="world-card">
+        <p class="world-card-icon">// Astronomy</p>
+        <h3 class="world-card-title">Binary Star System</h3>
+        <p class="world-card-text">Terra II orbits two stars whose irregular gravitational pull has shredded its orbital stability. The damaged atmosphere and variable luminosity produce unpredictable macro-seasons that no faction can control — only endure and exploit.</p>
+      </div>
+      <div class="world-card">
+        <p class="world-card-icon">// Terrain</p>
+        <h3 class="world-card-title">A World That Resists</h3>
+        <p class="world-card-text">A hidden subsurface ocean beneath kilometers of stone. Volcanic mountain ranges patrolled by mutated megafauna. Mega-swamps of prehistoric density. Coastlines where Quetzalcoatlus-scale fliers and megasharks gatekeep every naval corridor.</p>
+      </div>
+      <div class="world-card">
+        <p class="world-card-icon">// Collapse</p>
+        <h3 class="world-card-title">The Old Republic is Gone</h3>
+        <p class="world-card-text">Republic V has been destroyed. What remains are its fragments — ideological, military, and criminal. The Thieves' Guild leader turns out to be the highest-ranking official of the old order still breathing. There is no restoration. There is only what comes next.</p>
+      </div>
+      <div class="world-card">
+        <p class="world-card-icon">// Narrative</p>
+        <h3 class="world-card-title">Tragicomedy at Scale</h3>
+        <p class="world-card-text">The campaign follows a young NCO through four arcs spanning a decade of in-game time. It opens like a post-apocalyptic restoration story. Details accumulate. The Robo revelation lands. Count Gloria's foreknowledge resolves. Revelations cascade; they do not arrive cleanly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PHASES -->
+<section class="mechanics-section">
+  <div class="section-inner">
+    <p class="section-label">// Environmental Clock</p>
+    <h2 class="section-title">The Three Macro-Phases</h2>
+    <div class="section-divider"></div>
+    <div class="phases-row">
+      <div class="phase-item phase--temperate">
+        <p class="phase-label">Phase I</p>
+        <p class="phase-name">Temperate</p>
+        <p class="phase-desc">The baseline. Campaigns are viable. Supply lines hold. A brief window to consolidate before the planet reasserts itself.</p>
+      </div>
+      <div class="phase-item phase--uvhigh">
+        <p class="phase-label">Phase II</p>
+        <p class="phase-name">UV High</p>
+        <p class="phase-desc">Solar radiation spikes. Organic units degrade faster. Factions without shelter infrastructure face mounting attrition with no tactical counter.</p>
+      </div>
+      <div class="phase-item phase--snowball">
+        <p class="phase-label">Phase III</p>
+        <p class="phase-name">Snowball Terra</p>
+        <p class="phase-desc">Rapid glaciation. Movement is punishing. Hiveform colonies collapse. Only the Automaton Network and the well-supplied survive without cost.</p>
+      </div>
+    </div>
+    <p class="world-card-text" style="font-style: italic; opacity: 0.65; font-size: 0.9rem; max-width: 620px;">
+      Phase timing is predictable in rough outline but variable in severity. You can plan around it. You cannot eliminate the uncertainty. Every faction is affected asymmetrically — which is by design.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ CARD MECHANICS -->
+<section class="world-section">
+  <div class="section-inner">
+    <p class="section-label">// How to Play</p>
+    <h2 class="section-title">Card Game Mechanics</h2>
+    <div class="section-divider"></div>
+    <div class="mechanics-grid">
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Board Layout</p>
+        <p class="mechanic-item-title">Two-Row Positional Zones</p>
+        <p class="mechanic-item-text">Each player controls five forward slots (face-up combat) and five rear slots (support, logistics, and hidden ambush). Position is not free — retreating from a forward slot has a concrete cost.</p>
+      </div>
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Economy</p>
+        <p class="mechanic-item-title">Active Supply Generation</p>
+        <p class="mechanic-item-text">Supply is not automatic. Convoy and logistics units placed in the rear generate income per turn. Destroying enemy logistics isn't just aggression — it's economic devastation. Your rear zone is your economy.</p>
+      </div>
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Stance</p>
+        <p class="mechanic-item-title">Attack vs. Overwatch</p>
+        <p class="mechanic-item-text">Forward units choose between striking enemy units or entering Overwatch. Overwatch takes a full turn to enter and prohibits attacks — but allows reactive interception, turning your front line into a trap.</p>
+      </div>
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Intel</p>
+        <p class="mechanic-item-title">Face-Down Ambush Cards</p>
+        <p class="mechanic-item-text">Rear units may be placed face-down. They reveal and counterattack when conditions are met, or can be scouted — making recon units valuable for information rather than combat, just as in the 4X layer.</p>
+      </div>
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Fire Support</p>
+        <p class="mechanic-item-title">Artillery Trade-Offs</p>
+        <p class="mechanic-item-text">Rear units are protected as long as a forward unit covers the adjacent slot. Bypassing this requires artillery — expensive, slow to charge, and itself highly exposed. Classic fire support calculus.</p>
+      </div>
+      <div class="mechanic-item">
+        <p class="mechanic-item-label">Design Intent</p>
+        <p class="mechanic-item-title">Losing Isn't Passive</p>
+        <p class="mechanic-item-text">A player who is behind can still threaten to drag their opponent down with them. The winning player must close carefully rather than greedily. Competence is required from both sides at all times.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ FACTIONS -->
+<section class="factions-section">
+  <div class="section-inner">
+    <p class="section-label">// Eight Factions</p>
+    <h2 class="section-title">Choose Your Theory of Order</h2>
+    <div class="section-divider"></div>
+    <p class="factions-intro">
+      No faction is the good guys. Each represents a different wager on what survival requires and what it costs.
+      Select a faction to view its full card deck.
+    </p>
+    <div class="factions-grid">
+
+      <!-- Neo Republican Empire -->
+      <a href="neo-republican-empire-deck.html" class="faction-card faction--republic">
+        <p class="faction-tag">// Faction I</p>
+        <h3 class="faction-name">Neo Republican Empire</h3>
+        <p class="faction-alias">Republic VI · The Civic Order</p>
+        <p class="faction-desc">
+          Civic administration under martial law. The Republic's institutions can evolve toward genuine liberalization — or toward something much harder. The direction depends entirely on the player.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Civic Order</span>
+          <span class="faction-kw">Adaptive</span>
+          <span class="faction-kw">Militia</span>
+          <span class="faction-kw">Infrastructure</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Southern Empire -->
+      <a href="southern-empire-deck.html" class="faction-card faction--southern">
+        <p class="faction-tag">// Faction II</p>
+        <h3 class="faction-name">Southern Empire</h3>
+        <p class="faction-alias">The War Machine · Operational Tempo</p>
+        <p class="faction-desc">
+          The war economy sustains the Empire. The Empire sustains the war. A Southern player who stops fighting literally loses income. Aggression is not a strategy here — it is the economic model.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Operational Tempo</span>
+          <span class="faction-kw">Aggression</span>
+          <span class="faction-kw">War Industry</span>
+          <span class="faction-kw">Veteran</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Recreators -->
+      <a href="recreators-junkers-deck.html" class="faction-card faction--recreators">
+        <p class="faction-tag">// Faction III</p>
+        <h3 class="faction-name">The Recreators</h3>
+        <p class="faction-alias">The Junkers · Neo-Industrial Steampunk</p>
+        <p class="faction-desc">
+          Slow to mobilize, punishing at full steam. The Junkers rebuild the old world's machinery into something stranger and more powerful. Play long. Win late.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">High Ceiling</span>
+          <span class="faction-kw">Salvage</span>
+          <span class="faction-kw">Industrial</span>
+          <span class="faction-kw">Escalation</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Northeastern Recon -->
+      <a href="northeastern-recon-deck.html" class="faction-card faction--recon">
+        <p class="faction-tag">// Faction IV</p>
+        <h3 class="faction-name">Northeastern Reconnaissance</h3>
+        <p class="faction-alias">The Scouts · Intel Dominance</p>
+        <p class="faction-desc">
+          No fixed signature. Decentralized bases camouflaged across multiple terrain types. Commandos you never see until they're already behind your lines. Win condition: perfect information asymmetry.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Recon</span>
+          <span class="faction-kw">Stealth</span>
+          <span class="faction-kw">Commando</span>
+          <span class="faction-kw">Decentralized</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Silver Angels -->
+      <a href="silver-angels-deck.html" class="faction-card faction--silver">
+        <p class="faction-tag">// Faction V</p>
+        <h3 class="faction-name">Human Continuity Project</h3>
+        <p class="faction-alias">Silver Angels · The Transcendence Sequence</p>
+        <p class="faction-desc">
+          Count Gloria has foreknowledge of all events and has been executing a hidden plan from the beginning. The Silver Angels appear defensive — they are not. They are patient. There is a difference.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Psychic</span>
+          <span class="faction-kw">Foreknowledge</span>
+          <span class="faction-kw">Defensive</span>
+          <span class="faction-kw">Transcendence</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Hiveform -->
+      <a href="hiveform-deck.html" class="faction-card faction--hiveform">
+        <p class="faction-tag">// Faction VI</p>
+        <h3 class="faction-name">Hiveform</h3>
+        <p class="faction-alias">The Insects · Colonizer Swarm</p>
+        <p class="faction-desc">
+          Zerg-pattern expansion. Thrives in environmental degradation and mutation cascades that cripple other factions. No diplomatic capacity. Fragile in cold. At full environmental entropy, nothing else can contest them.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Swarm</span>
+          <span class="faction-kw">Mutation</span>
+          <span class="faction-kw">Colonizer</span>
+          <span class="faction-kw">Non-Diplomatic</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Automaton Network -->
+      <a href="automaton-network-deck.html" class="faction-card faction--automaton">
+        <p class="faction-tag">// Faction VII</p>
+        <h3 class="faction-name">Automaton Network</h3>
+        <p class="faction-alias">The Robos · Maximum Order</p>
+        <p class="faction-desc">
+          Immune to all environmental penalties. Fastest Era progression of any faction. Their late-game megastructure is revealed to be a vast facility of human brains in vats — providing the parallel computation that makes them unstoppable.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Immune</span>
+          <span class="faction-kw">EM Tech</span>
+          <span class="faction-kw">Megastructure</span>
+          <span class="faction-kw">Revelation</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+      <!-- Wasteland Residuum -->
+      <a href="wasteland-residuum-deck.html" class="faction-card faction--wasteland">
+        <p class="faction-tag">// Faction VIII</p>
+        <h3 class="faction-name">Wasteland Residuum</h3>
+        <p class="faction-alias">The Golems · Maximum Entropy</p>
+        <p class="faction-desc">
+          No fixed bases. No fixed identity. Patient accumulators who benefit from everyone else's destruction. Uniquely capable of diplomacy — and of breaking it at the most advantageous moment.
+        </p>
+        <div class="faction-keywords">
+          <span class="faction-kw">Entropy</span>
+          <span class="faction-kw">Nomadic</span>
+          <span class="faction-kw">Accumulator</span>
+          <span class="faction-kw">Diplomatic</span>
+        </div>
+        <p class="faction-link-cta">View Deck</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ FOOTER -->
+<footer>
+  <p class="footer-title">TERRA II</p>
+  <p class="footer-text">
+    Card game · 4X/RTS · Physical tabletop<br>
+    Binary star system · Post-collapse · Three macro-phases<br>
+    Eight factions · No good guys
+  </p>
+</footer>
+
+</body>
+</html>

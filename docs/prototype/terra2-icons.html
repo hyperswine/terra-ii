@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terra II — Card Icon Key</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #060810;
+      --surface: #0e1220;
+      --panel: #141828;
+      --border: #1e2438;
+      --border-light: #2a3050;
+      --text: #c0cce0;
+      --muted: #506080;
+      --accent: #4a90d0;
+      --accent-dim: #2a5080;
+      --green: #50c060;
+      --amber: #c09030;
+      --red: #c04040;
+      --purple: #9060d0;
+      --teal: #30b0a0;
+      --silver: #a0b0d0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    /* SEARCH */
+    .search-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-dim);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--muted);
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      border-color: var(--accent-dim);
+      color: var(--accent);
+      background: #101828;
+    }
+
+    /* CURRENT ASSIGNMENTS */
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .assignments {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .assignment {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .assignment:hover {
+      border-color: var(--border-light);
+    }
+
+    .assignment.selected {
+      border-color: var(--accent-dim);
+      background: #101828;
+    }
+
+    .assignment-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .assignment-icon i {
+      font-size: 18px;
+    }
+
+    .assignment-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .assignment-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .assignment-icon-name {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .assignment-change {
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+
+    .assignment:hover .assignment-change {
+      opacity: 1;
+    }
+
+    /* ICON BROWSER */
+    .browser-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .icon-count {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 6px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .icon-grid::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .icon-grid::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .icon-grid::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .icon-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 6px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-cell:hover {
+      border-color: var(--accent-dim);
+      background: #101828;
+    }
+
+    .icon-cell.assigned {
+      border-color: var(--accent-dim);
+    }
+
+    .icon-cell.just-assigned {
+      border-color: var(--green);
+      background: #0a1810;
+    }
+
+    .icon-cell i {
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .icon-cell .icon-name {
+      font-size: 9px;
+      color: var(--muted);
+      font-family: monospace;
+      word-break: break-all;
+      line-height: 1.3;
+    }
+
+    .icon-cell.assigned .icon-name {
+      color: var(--accent);
+    }
+
+    /* PREVIEW */
+    .preview-section {
+      margin-top: 36px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .preview-cards {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .preview-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 160px;
+    }
+
+    .preview-badge {
+      width: 36px;
+      height: 44px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .preview-badge i {
+      font-size: 16px;
+    }
+
+    .preview-badge-label {
+      font-size: 7px;
+      color: var(--muted);
+      font-family: monospace;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .preview-info {
+      flex: 1;
+    }
+
+    .preview-card-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .preview-card-type {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    /* SELECTED STATE */
+    .selecting-for {
+      background: #0a1020;
+      border: 1px solid var(--accent-dim);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--accent);
+      display: none;
+    }
+
+    .selecting-for.visible {
+      display: block;
+    }
+
+    .selecting-for strong {
+      color: var(--text);
+    }
+
+    /* EXPORT */
+    .export-section {
+      margin-top: 24px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .export-code {
+      font-family: monospace;
+      font-size: 11px;
+      color: #60a060;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      margin-top: 10px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .copy-btn {
+      background: var(--accent-dim);
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+
+    .copy-btn:hover {
+      background: #2a5888;
+    }
+
+    .copy-btn.copied {
+      background: #1a4828;
+      color: var(--green);
+    }
+
+    /* DIVIDER */
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Terra II — Card Icon Key</h1>
+  <div class="subtitle">Tabler Icons · Click a card type to reassign its icon</div>
+
+  <div class="search-row">
+    <input type="text" id="search" placeholder="Search icons… e.g. tank, shield, bolt" oninput="filterIcons()">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('military', this)">Military</button>
+    <button class="filter-btn" onclick="setFilter('tech', this)">Tech</button>
+    <button class="filter-btn" onclick="setFilter('nature', this)">Nature</button>
+    <button class="filter-btn" onclick="setFilter('objects', this)">Objects</button>
+  </div>
+
+  <div class="section-title">Current Icon Assignments — click any to reassign</div>
+
+  <div class="selecting-for" id="selectingFor"></div>
+
+  <div class="assignments" id="assignments"></div>
+
+  <hr>
+
+  <div class="browser-header">
+    <div class="section-title" style="margin-bottom:0">Icon Browser</div>
+    <div class="icon-count" id="iconCount"></div>
+  </div>
+
+  <div class="icon-grid" id="iconGrid"></div>
+
+  <hr>
+
+  <div class="section-title">Card Preview</div>
+  <div class="preview-cards" id="previewCards"></div>
+
+  <div class="export-section">
+    <div class="section-title" style="margin-bottom:0">Export — icon class names for card HTML</div>
+    <div class="export-code" id="exportCode"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyExport()">Copy to clipboard</button>
+  </div>
+
+  <script>
+    const CARD_TYPES = [
+      { id: 'infantry', label: 'Infantry / Light', color: '#4a90d0', defaultIcon: 'ti-run', example: 'Drone Swarm', exType: 'Infantry · Mutant' },
+      { id: 'heavy', label: 'Heavy / Armored', color: '#8060d0', defaultIcon: 'ti-military-rank', example: 'Imperial Battle Tank', exType: 'Heavy · Armored' },
+      { id: 'air', label: 'Air Unit', color: '#30b0d0', defaultIcon: 'ti-plane', example: 'Steam Dirigible', exType: 'Air · Contraption' },
+      { id: 'supply', label: 'Supply / Convoy', color: '#50c060', defaultIcon: 'ti-truck', example: 'Logistics Convoy', exType: 'Support · Supply' },
+      { id: 'artillery', label: 'Artillery', color: '#c09030', defaultIcon: 'ti-target', example: 'Artillery Battery', exType: 'Artillery · Heavy' },
+      { id: 'recon', label: 'Recon', color: '#60d0a0', defaultIcon: 'ti-eye', example: 'Scout Drone Mk III', exType: 'Recon · Air' },
+      { id: 'effect', label: 'Effect / Tactic', color: '#d09030', defaultIcon: 'ti-bolt', example: "Jack's Network", exType: 'Effect · Intelligence' },
+      { id: 'medical', label: 'Medical / Repair', color: '#c04060', defaultIcon: 'ti-heart-rate-monitor', example: 'Field Medical Station', exType: 'Support · Medical' },
+      { id: 'command', label: 'Command / Unique', color: '#d0c030', defaultIcon: 'ti-crown', example: 'Commander Jake', exType: 'Command · Unique' },
+      { id: 'engineer', label: 'Engineer / Workshop', color: '#a06030', defaultIcon: 'ti-tool', example: "Lucas's Workshop", exType: 'Support · Infrastructure' },
+      { id: 'signal', label: 'Signal / Relay / Intel', color: '#4060d0', defaultIcon: 'ti-satellite', example: 'Intel Network Node', exType: 'Support · Intel' },
+      { id: 'psychic', label: 'Psychic / Special', color: '#a060d0', defaultIcon: 'ti-sparkles', example: 'Psion Vanguard', exType: 'Infantry · Psychic' },
+      { id: 'construct', label: 'Construct / Golem', color: '#806050', defaultIcon: 'ti-cube', example: 'Amalgam Crawler', exType: 'Heavy · Armored' },
+      { id: 'defence', label: 'Defensive / Shield', color: '#508090', defaultIcon: 'ti-shield', example: 'Force Field Generator', exType: 'Support · Defensive' },
+    ]
+
+    const ICONS = [
+      'ti-run', 'ti-military-rank', 'ti-plane', 'ti-truck', 'ti-target', 'ti-eye', 'ti-bolt',
+      'ti-heart-rate-monitor', 'ti-crown', 'ti-tool', 'ti-satellite', 'ti-sparkles', 'ti-cube',
+      'ti-shield', 'ti-sword', 'ti-axe', 'ti-bomb', 'ti-robot', 'ti-alien', 'ti-bug',
+      'ti-crosshair', 'ti-radar', 'ti-radio', 'ti-antenna', 'ti-tower', 'ti-building',
+      'ti-building-fortress', 'ti-castle', 'ti-helicopter', 'ti-drone', 'ti-rocket',
+      'ti-car', 'ti-jeep', 'ti-tank', 'ti-ambulance', 'ti-gas-station',
+      'ti-ship', 'ti-submarine', 'ti-anchor',
+      'ti-flame', 'ti-snowflake', 'ti-wind', 'ti-cloud-storm', 'ti-sun',
+      'ti-atom', 'ti-dna', 'ti-virus', 'ti-biohazard', 'ti-radioactive',
+      'ti-circuit-diode', 'ti-cpu', 'ti-microchip', 'ti-device-gamepad',
+      'ti-battery', 'ti-plug', 'ti-zap',
+      'ti-brain', 'ti-eye-off', 'ti-telescope', 'ti-microscope',
+      'ti-map', 'ti-map-pin', 'ti-compass', 'ti-route',
+      'ti-flag', 'ti-flag-2', 'ti-flag-3',
+      'ti-star', 'ti-star-half', 'ti-diamond',
+      'ti-triangle', 'ti-hexagon', 'ti-pentagon', 'ti-octagon',
+      'ti-infinity', 'ti-wave-sine', 'ti-ripple',
+      'ti-leaf', 'ti-tree', 'ti-plant',
+      'ti-skull', 'ti-ghost', 'ti-alien-filled',
+      'ti-lock', 'ti-key', 'ti-fingerprint',
+      'ti-activity', 'ti-heart', 'ti-pulse',
+      'ti-flask', 'ti-test-pipe', 'ti-pill',
+      'ti-currency-dollar', 'ti-package', 'ti-box',
+      'ti-network', 'ti-topology-star', 'ti-topology-ring',
+      'ti-message', 'ti-broadcast', 'ti-speakerphone',
+      'ti-fire', 'ti-firewall', 'ti-barrier-block',
+      'ti-geometry', 'ti-math-symbols', 'ti-calculator',
+      'ti-hourglass', 'ti-clock', 'ti-timeline',
+      'ti-chart-bar', 'ti-trending-up', 'ti-chart-radar',
+      'ti-user', 'ti-users', 'ti-user-shield',
+      'ti-writing', 'ti-book', 'ti-archive',
+      'ti-settings', 'ti-adjustments', 'ti-sliders',
+      'ti-arrows-transfer-up', 'ti-arrow-up-right', 'ti-arrows-diagonal',
+      'ti-rotate', 'ti-refresh', 'ti-reload',
+      'ti-plus', 'ti-minus', 'ti-x',
+      'ti-check', 'ti-alert-triangle', 'ti-info-circle',
+    ]
+
+    const FILTER_GROUPS = {
+      military: ['ti-military-rank', 'ti-sword', 'ti-axe', 'ti-bomb', 'ti-crosshair', 'ti-radar',
+        'ti-flag', 'ti-flag-2', 'ti-flag-3', 'ti-shield', 'ti-tank', 'ti-helicopter',
+        'ti-drone', 'ti-rocket', 'ti-ship', 'ti-submarine', 'ti-anchor', 'ti-skull',
+        'ti-barrier-block', 'ti-firewall', 'ti-target', 'ti-run'],
+      tech: ['ti-robot', 'ti-cpu', 'ti-microchip', 'ti-circuit-diode', 'ti-satellite',
+        'ti-antenna', 'ti-radio', 'ti-battery', 'ti-plug', 'ti-zap', 'ti-device-gamepad',
+        'ti-network', 'ti-topology-star', 'ti-topology-ring', 'ti-settings',
+        'ti-adjustments', 'ti-sliders', 'ti-broadcast'],
+      nature: ['ti-flame', 'ti-snowflake', 'ti-wind', 'ti-cloud-storm', 'ti-sun', 'ti-leaf',
+        'ti-tree', 'ti-plant', 'ti-atom', 'ti-dna', 'ti-virus', 'ti-biohazard',
+        'ti-radioactive', 'ti-wave-sine', 'ti-ripple'],
+      objects: ['ti-truck', 'ti-car', 'ti-jeep', 'ti-ambulance', 'ti-plane', 'ti-package',
+        'ti-box', 'ti-flask', 'ti-test-pipe', 'ti-pill', 'ti-key', 'ti-lock',
+        'ti-crown', 'ti-diamond', 'ti-star', 'ti-book', 'ti-archive', 'ti-writing',
+        'ti-hourglass', 'ti-clock', 'ti-tool', 'ti-hammer'],
+    }
+
+    let assignments = {}
+    let selectedTypeId = null
+    let activeFilter = 'all'
+
+    CARD_TYPES.forEach(t => { assignments[t.id] = t.defaultIcon })
+
+    function renderAssignments() {
+      const el = document.getElementById('assignments')
+      el.innerHTML = CARD_TYPES.map(t => `
+    <div class="assignment ${selectedTypeId === t.id ? 'selected' : ''}"
+         onclick="selectType('${t.id}')"
+         title="Click to reassign icon">
+      <div class="assignment-icon">
+        <i class="ti ${assignments[t.id]}" style="color:${t.color}"></i>
+      </div>
+      <div class="assignment-info">
+        <div class="assignment-label">${t.label}</div>
+        <div class="assignment-icon-name">${assignments[t.id]}</div>
+      </div>
+      <div class="assignment-change">change ›</div>
+    </div>
+  `).join('')
+    }
+
+    function selectType(id) {
+      selectedTypeId = selectedTypeId === id ? null : id
+      const t = CARD_TYPES.find(x => x.id === id)
+      const el = document.getElementById('selectingFor')
+      if (selectedTypeId && t) {
+        el.innerHTML = `Now selecting icon for: <strong>${t.label}</strong> — click any icon below to assign it`
+        el.classList.add('visible')
+      } else {
+        el.classList.remove('visible')
+      }
+      renderAssignments()
+      renderGrid()
+    }
+
+    function getFilteredIcons() {
+      const query = document.getElementById('search').value.toLowerCase().trim()
+      let pool = activeFilter === 'all' ? ICONS : ICONS.filter(i => FILTER_GROUPS[activeFilter]?.includes(i))
+      if (query) pool = pool.filter(i => i.replace('ti-', '').includes(query))
+      return pool
+    }
+
+    function renderGrid() {
+      const pool = getFilteredIcons()
+      const assigned = Object.values(assignments)
+      document.getElementById('iconCount').textContent = `${pool.length} icons`
+      document.getElementById('iconGrid').innerHTML = pool.map(icon => {
+        const isAssigned = assigned.includes(icon)
+        return `
+      <div class="icon-cell ${isAssigned ? 'assigned' : ''}"
+           onclick="assignIcon('${icon}')"
+           title="${icon.replace('ti-', '')}">
+        <i class="ti ${icon}"></i>
+        <div class="icon-name">${icon.replace('ti-', '')}</div>
+      </div>
+    `
+      }).join('')
+    }
+
+    function assignIcon(icon) {
+      if (!selectedTypeId) return
+      assignments[selectedTypeId] = icon
+      const cells = document.querySelectorAll('.icon-cell')
+      cells.forEach(c => {
+        if (c.querySelector('i')?.className.includes(icon)) {
+          c.classList.add('just-assigned')
+          setTimeout(() => c.classList.remove('just-assigned'), 800)
+        }
+      })
+      renderAssignments()
+      renderGrid()
+      renderPreview()
+      renderExport()
+    }
+
+    function filterIcons() { renderGrid() }
+
+    function setFilter(f, btn) {
+      activeFilter = f
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      renderGrid()
+    }
+
+    function renderPreview() {
+      const el = document.getElementById('previewCards')
+      const sample = CARD_TYPES.slice(0, 6)
+      el.innerHTML = sample.map(t => `
+    <div class="preview-card">
+      <div class="preview-badge">
+        <i class="ti ${assignments[t.id]}" style="color:${t.color}"></i>
+        <div class="preview-badge-label">${t.label.split('/')[0].trim().toLowerCase()}</div>
+      </div>
+      <div class="preview-info">
+        <div class="preview-card-name">${t.example}</div>
+        <div class="preview-card-type">${t.exType}</div>
+      </div>
+    </div>
+  `).join('')
+    }
+
+    function renderExport() {
+      const lines = CARD_TYPES.map(t =>
+        `${t.label.padEnd(28)} →  class="${assignments[t.id]}"`
+      ).join('\n')
+      document.getElementById('exportCode').textContent = lines
+    }
+
+    function copyExport() {
+      const text = document.getElementById('exportCode').textContent
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn')
+        btn.textContent = 'Copied ✓'
+        btn.classList.add('copied')
+        setTimeout(() => { btn.textContent = 'Copy to clipboard'; btn.classList.remove('copied') }, 2000)
+      })
+    }
+
+    renderAssignments()
+    renderGrid()
+    renderPreview()
+    renderExport();
+  </script>
+
+</body>
+
+</html>

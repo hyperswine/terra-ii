@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Recreators Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --brass: #c8860a;
+    --copper: #a05a1a;
+    --steam: #d4c4a0;
+    --rust: #8a3a10;
+    --dark: #080604;
+    --mid: #100e08;
+    --panel: #181408;
+    --deep: #0c0a06;
+    --glow-brass: #c8860a55;
+    --glow-copper: #a05a1a33;
+    --text: #d4c4a0;
+    --muted: #705a30;
+    --infantry-col: #7a6020;
+    --heavy-col: #8a4010;
+    --support-col: #4a6a30;
+    --effect-col: #5a3a60;
+    --rivet: #2a2010;
+    --pipe: #3a2808;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Special Elite', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 50%, #3a200808 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 30%, #c8860a05 0%, transparent 60%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        #c8860a03 3px,
+        #c8860a03 4px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 3px,
+        #c8860a02 3px,
+        #c8860a02 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Riveted panel effect */
+  .riveted {
+    position: relative;
+  }
+  .riveted::before, .riveted::after {
+    content: '◆';
+    position: absolute;
+    font-size: 6px;
+    color: var(--brass);
+    opacity: 0.4;
+  }
+  .riveted::before { top: 6px; left: 8px; }
+  .riveted::after { top: 6px; right: 8px; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .header-cog {
+    font-size: 48px;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: spin-slow 20s linear infinite;
+    filter: sepia(1) saturate(3) hue-rotate(10deg);
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .faction-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .faction-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 54px);
+    font-weight: 900;
+    color: var(--brass);
+    text-shadow: 0 0 30px var(--glow-brass), 3px 3px 0px #00000090;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    animation: flicker-brass 8s ease-in-out infinite;
+  }
+
+  @keyframes flicker-brass {
+    0%, 92%, 100% { text-shadow: 0 0 30px var(--glow-brass), 3px 3px 0px #00000090; }
+    93% { text-shadow: 0 0 8px var(--glow-brass), 3px 3px 0px #00000090; opacity: 0.85; }
+    94% { text-shadow: 0 0 50px #c8860a99, 3px 3px 0px #00000090; opacity: 1; }
+  }
+
+  .faction-aka {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--copper);
+    margin-top: 4px;
+    letter-spacing: 3px;
+  }
+
+  .faction-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 3px;
+  }
+
+  .header-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px auto;
+    max-width: 500px;
+  }
+
+  .rule-pipe {
+    flex: 1;
+    height: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--brass) 0px,
+      var(--brass) 8px,
+      transparent 8px,
+      transparent 12px
+    );
+    opacity: 0.35;
+  }
+
+  .rule-gear { color: var(--brass); font-size: 16px; opacity: 0.5; }
+
+  /* OVERVIEW */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--panel);
+    border: 1px solid var(--rivet);
+    padding: 18px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .overview-stat::before {
+    content: '◆';
+    position: absolute;
+    top: 5px; left: 7px;
+    font-size: 6px;
+    color: var(--brass);
+    opacity: 0.3;
+  }
+
+  .overview-stat::after {
+    content: '◆';
+    position: absolute;
+    top: 5px; right: 7px;
+    font-size: 6px;
+    color: var(--brass);
+    opacity: 0.3;
+  }
+
+  .overview-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .overview-stat.infantry .overview-bar { background: var(--infantry-col); }
+  .overview-stat.heavy .overview-bar { background: var(--heavy-col); }
+  .overview-stat.support .overview-bar { background: var(--support-col); }
+  .overview-stat.effect .overview-bar { background: var(--effect-col); }
+
+  .overview-count {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--brass);
+    line-height: 1;
+    text-shadow: 0 0 15px var(--glow-brass);
+  }
+
+  .overview-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* SCRAP SYSTEM BOX */
+  .scrap-box {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-top: 3px solid var(--brass);
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scrap-box::before {
+    content: '◆';
+    position: absolute;
+    bottom: 8px; right: 10px;
+    font-size: 8px;
+    color: var(--brass);
+    opacity: 0.2;
+  }
+
+  .scrap-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--brass);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .scrap-intro {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+
+  .scrap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .scrap-item {
+    background: var(--deep);
+    border: 1px solid var(--rivet);
+    padding: 14px;
+    position: relative;
+  }
+
+  .scrap-item::before {
+    content: '◆';
+    position: absolute;
+    top: 5px; left: 6px;
+    font-size: 5px;
+    color: var(--brass);
+    opacity: 0.25;
+  }
+
+  .scrap-item-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--copper);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .scrap-item-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #907050;
+    line-height: 1.6;
+  }
+
+  .scrap-item-text strong { color: var(--steam); }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 40px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .section-cog {
+    font-size: 18px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #c8a040; }
+  .section-title.heavy { color: #e07030; }
+  .section-title.support { color: #70b060; }
+  .section-title.effect { color: #a060d0; }
+
+  .section-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      currentColor 0px,
+      currentColor 4px,
+      transparent 4px,
+      transparent 8px
+    );
+    opacity: 0.15;
+  }
+
+  .section-line.infantry { color: var(--infantry-col); }
+  .section-line.heavy { color: var(--heavy-col); }
+  .section-line.support { color: var(--support-col); }
+  .section-line.effect { color: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border: 1px solid var(--rivet);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  /* Corner rivets on cards */
+  .card::before {
+    content: '◆  ◆';
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    right: 8px;
+    font-size: 5px;
+    color: var(--brass);
+    opacity: 0.2;
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: 0;
+  }
+
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #7a602030; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #8a401040; }
+  .card.support:hover { box-shadow: 0 8px 30px #4a6a3030; }
+  .card.effect:hover { box-shadow: 0 8px 30px #5a3a6040; }
+
+  .card-stripe {
+    height: 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--stripe-col) 0px,
+      var(--stripe-col) 6px,
+      transparent 6px,
+      transparent 10px
+    );
+    opacity: 0.6;
+  }
+
+  .card.infantry { --stripe-col: var(--infantry-col); }
+  .card.heavy { --stripe-col: var(--heavy-col); }
+  .card.support { --stripe-col: var(--support-col); }
+  .card.effect { --stripe-col: var(--effect-col); }
+
+  .card-top {
+    padding: 12px 14px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .card-name {
+    font-family: 'Special Elite', serif;
+    font-size: 15px;
+    color: var(--steam);
+    flex: 1;
+    line-height: 1.2;
+  }
+
+  .card-copies {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: 10px;
+    padding-top: 2px;
+    white-space: nowrap;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    text-transform: uppercase;
+  }
+
+  .tag.zone { background: #ffffff05; color: #605040; border: 1px solid #ffffff10; }
+  .tag.type { background: #c8860a12; color: var(--brass); border: 1px solid #c8860a22; }
+  .tag.keyword { background: #a05a1a12; color: var(--copper); border: 1px solid #a05a1a22; }
+  .tag.keyword.purple { background: #5a3a6012; color: #c080f0; border: 1px solid #5a3a6022; }
+
+  .card-stats {
+    display: flex;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    padding: 3px 0;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--rivet); }
+
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--brass);
+    line-height: 1;
+    text-shadow: 0 0 10px var(--glow-brass);
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 13px; font-family: 'Special Elite', serif; text-shadow: none; }
+  .stat-value.drain { color: #e05020; text-shadow: none; }
+  .stat-value.green { color: #70c050; text-shadow: none; }
+  .stat-value.scrap { color: var(--copper); text-shadow: none; }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .card-effect {
+    padding: 11px 14px 10px;
+    font-size: 12px;
+    color: #907050;
+    line-height: 1.7;
+  }
+
+  .card-effect strong {
+    color: var(--steam);
+    font-weight: normal;
+    font-family: 'Special Elite', serif;
+  }
+
+  .card-scrap {
+    padding: 6px 14px;
+    background: #0c0a04;
+    border-top: 1px solid var(--rivet);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scrap-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--copper);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .scrap-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #907050;
+    line-height: 1.4;
+  }
+
+  .card-flavour {
+    padding: 7px 14px 12px;
+    font-size: 10px;
+    color: #3a2a14;
+    font-style: italic;
+    line-height: 1.5;
+    border-top: 1px solid #0e0c06;
+  }
+
+  /* CONTRAPTION TIER */
+  .contraption-header {
+    background: var(--deep);
+    border: 1px solid var(--pipe);
+    border-left: 3px solid var(--brass);
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .contraption-tier-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--brass);
+    text-transform: uppercase;
+  }
+
+  .contraption-tier-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* STRATEGY */
+  .strategy {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-left: 3px solid var(--brass);
+    padding: 26px 30px;
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .strategy::before {
+    content: '⚙';
+    position: absolute;
+    top: -14px;
+    left: 20px;
+    font-size: 22px;
+    color: var(--brass);
+    opacity: 0.4;
+    background: var(--panel);
+    padding: 0 6px;
+  }
+
+  .strategy-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--brass);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .strategy p {
+    font-size: 13px;
+    color: #907050;
+    line-height: 1.9;
+    margin-bottom: 12px;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--steam); }
+  .strategy em { color: var(--brass); font-style: normal; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 24px;
+    border-top: 2px dashed #1a1206;
+  }
+
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #1e1608;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--pipe); }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .scrap-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid var(--rivet);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+  .card-icon-badge i { font-size: 15px; }
+  .card.infantry .card-icon-badge i { color: #aa8830; }
+  .card.heavy .card-icon-badge i { color: #cc6020; }
+  .card.support .card-icon-badge i { color: #6a9a48; }
+  .card.effect .card-icon-badge i { color: #8855aa; }
+  .card-icon-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid var(--rivet); padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--brass); border-color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-cog">⚙️</div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">THE RECREATORS</div>
+    <div class="faction-aka">// commonly known as "The Junkers" //</div>
+    <div class="faction-sub">// SALVAGE · REBUILD · TRANSCEND //</div>
+    <div class="header-rule">
+      <div class="rule-pipe"></div>
+      <div class="rule-gear">⚙</div>
+      <div class="rule-pipe"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Contraption scaling archetype · Founded by Master Lucas</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-bar"></div>
+      <div class="overview-count">12</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-bar"></div>
+      <div class="overview-count">14</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-bar"></div>
+      <div class="overview-count">14</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-count">8</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- SCRAP SYSTEM -->
+  <div class="scrap-box">
+    <div class="scrap-title">⚙ The Scrap System — Core Faction Mechanic</div>
+    <div class="scrap-intro">TRACKING: Place a small die or token beside Recreator units to track Scrap tokens. Many Recreator cards generate, spend, or convert Scrap — the currency of improvisation.</div>
+    <div class="scrap-grid">
+      <div class="scrap-item">
+        <div class="scrap-item-title">Generating Scrap</div>
+        <div class="scrap-item-text">Friendly units destroyed on the field generate <strong>1 Scrap token</strong> each. Certain workshop cards generate Scrap passively per turn. Scrap Crawlers generate 2 on death.</div>
+      </div>
+      <div class="scrap-item">
+        <div class="scrap-item-title">Spending Scrap</div>
+        <div class="scrap-item-text">Spend Scrap tokens instead of supply for specific Recreator actions: <strong>upgrade a unit (2 Scrap)</strong>, activate a Contraption ability, or reduce a call cost by 1 per Scrap spent.</div>
+      </div>
+      <div class="scrap-item">
+        <div class="scrap-item-title">Contraption Tier</div>
+        <div class="scrap-item-text">Some heavy units have a <strong>Contraption Tier</strong> — spend accumulated Scrap to upgrade them in place, permanently increasing stats or unlocking new abilities mid-game.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-cog">⚙</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">12 cards</div>
+      <div class="section-line infantry"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Scrap Crawler</div>
+          <div class="card-icon-badge"><i class="ti ti-cube" aria-hidden="true"></i><span class="card-icon-label">construct</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Construct</span>
+          <span class="tag keyword">Salvage Death</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Salvage Death:</strong> When destroyed, generates 2 Scrap tokens instead of 1. The Recreators' most disposable unit — sent forward not to hold ground but to die productively and fuel the workshop economy behind it.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">On Death:</div>
+          <div class="scrap-value">+2 Scrap tokens</div>
+        </div>
+        <div class="card-flavour">"Every piece that breaks is a piece that builds something better."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Workshop Grunt</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Technician</span>
+          <span class="tag keyword">Field Tinker</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Field Tinker:</strong> Once per turn, spend 1 Scrap to repair an adjacent friendly unit for 2 health. Workshop Grunts don't fight elegantly — they fight while fixing, keeping heavier units operational longer than any opponent expects.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Ability:</div>
+          <div class="scrap-value">Spend 1 Scrap → repair adjacent unit 2 health</div>
+        </div>
+        <div class="card-flavour">"Lucas picked his crew from the repair bays, not the barracks."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Clockwork Scout</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Recon · Air · Construct</span>
+          <span class="tag keyword">Drone Recon · Bypass</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Drone Recon:</strong> Counts as Recon from any zone — does not need to cross enemy lines to unlock targeting. <strong>Bypass:</strong> Ignores overwatch from ground units. Fragile but uniquely positioned — the only infantry-class air unit in the game.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">On Destroy:</div>
+          <div class="scrap-value">+1 Scrap — parts recovered mid-air</div>
+        </div>
+        <div class="card-flavour">"It looks like a broken toy. It sees everything."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-cog">⚙</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">14 cards</div>
+      <div class="section-line heavy"></div>
+    </div>
+
+    <div class="contraption-header">
+      <div class="contraption-tier-label">⚙ Contraption Tier System</div>
+      <div class="contraption-tier-desc">Heavy units marked with Contraption Tier can be upgraded in place by spending Scrap. Upgrades are permanent and tracked by a die beside the card.</div>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Lucas's Grand Apparatus</div>
+          <div class="card-icon-badge"><i class="ti ti-crown" aria-hidden="true"></i><span class="card-icon-label">command</span></div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Contraption · Unique</span>
+          <span class="tag keyword">Masterwork · Scrap Hungry</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">2</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Masterwork:</strong> For every 3 Scrap tokens spent on this unit's Contraption Tier upgrades, it gains +2 attack and +2 max health permanently. No upper limit — theoretically unbounded. <strong>Scrap Hungry:</strong> Adjacent destroyed units generate +1 extra Scrap while this unit is in the forward zone. Lucas's magnum opus; keep it alive and keep feeding it.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Tier Upgrade:</div>
+          <div class="scrap-value">3 Scrap → +2 Atk, +2 Max HP (repeatable)</div>
+        </div>
+        <div class="card-flavour">"He spent fifteen years on this. He is still not finished."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Steam Dirigible</div>
+          <div class="card-icon-badge"><i class="ti ti-plane" aria-hidden="true"></i><span class="card-icon-label">air</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Heavy · Contraption</span>
+          <span class="tag keyword">Half Charge · Bombing Run</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Half Charge:</strong> This unit requires no charge turn — it can fire immediately on the turn it is called, unlike standard artillery. <strong>Bombing Run:</strong> Targets any zone. Spend 2 Scrap to upgrade to Tier II — adds area damage hitting all units in target zone for 1 additional damage.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Tier II (2 Scrap):</div>
+          <div class="scrap-value">Area dmg +1 to all units in target zone</div>
+        </div>
+        <div class="card-flavour">"Built from salvaged boilers and misplaced optimism. It flies anyway."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Iron Colossus</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Heavy · Armored · Contraption</span>
+          <span class="tag keyword">Armor Pierce · Plated · Self-Repair</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">7</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">2</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Armor Pierce:</strong> Effective against support and rear units. <strong>Plated:</strong> Takes 1 less damage from all sources (minimum 1). <strong>Self-Repair:</strong> Spend 2 Scrap at start of your turn to heal 3 health — the internal mechanisms patch themselves. Heaviest unit in the game by health total.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Self-Repair:</div>
+          <div class="scrap-value">Spend 2 Scrap → heal 3 health</div>
+        </div>
+        <div class="card-flavour">"It was built from six different tanks. It is better than all of them."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Animated Siege Walker</div>
+          <div class="card-icon-badge"><i class="ti ti-target" aria-hidden="true"></i><span class="card-icon-label">artillery</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Artillery · Contraption</span>
+          <span class="tag keyword">Charge · Striding Fire · Pivot</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">2</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Charge (1 turn):</strong> Targets mid zone. <strong>Striding Fire:</strong> Can occupy the forward zone and still use its artillery attack — it walks and fires simultaneously, unlike static artillery. <strong>Pivot:</strong> Adjacent units may target armored enemies. Spend 3 Scrap for Tier II: charge time reduced to 0.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Tier II (3 Scrap):</div>
+          <div class="scrap-value">Charge time → 0, fires immediately</div>
+        </div>
+        <div class="card-flavour">"It doesn't need a stable platform. It is the platform."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Junk Gyrocopter</div>
+          <div class="card-icon-badge"><i class="ti ti-plane" aria-hidden="true"></i><span class="card-icon-label">air</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Heavy · Contraption</span>
+          <span class="tag keyword">Intercept · Scrap Dive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Intercept:</strong> In overwatch, blocks enemy air. <strong>Scrap Dive:</strong> When this unit destroys an enemy unit, immediately generate 2 Scrap tokens. The only heavy air unit that actively generates Scrap in combat — self-funding in active skies.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">On Kill:</div>
+          <div class="scrap-value">+2 Scrap tokens generated</div>
+        </div>
+        <div class="card-flavour">"It sounds like a catastrophe. Most catastrophes don't return to base."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-cog">⚙</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">14 cards</div>
+      <div class="section-line support"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Lucas's Workshop</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Supply</span>
+          <span class="tag keyword">Fabrication</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Fabrication:</strong> +1 supply per turn. Additionally generates 1 Scrap token per turn passively. Once per turn, reduce the call cost of the next Contraption unit called by 1. The Recreators' economic engine — supply and Scrap simultaneously, with a built-in discount.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Passive:</div>
+          <div class="scrap-value">+1 supply/turn · +1 Scrap/turn · -1 call cost for next Contraption</div>
+        </div>
+        <div class="card-flavour">"Lucas's first workshop had no walls. It still produced miracles."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Salvage Depot</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Logistics</span>
+          <span class="tag keyword">Reclaim</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reclaim:</strong> When any friendly unit is destroyed anywhere on the field, this depot generates +1 additional Scrap on top of the normal death yield. Converts the Recreators' attrition losses into a resource — the faction that benefits most from losing units in the short term.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Trigger:</div>
+          <div class="scrap-value">Any friendly death → +1 extra Scrap</div>
+        </div>
+        <div class="card-flavour">"Nothing the Recreators lose is truly gone. Just resting."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Pressurised Pipe Network</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Support · Infrastructure</span>
+          <span class="tag keyword">Steam Vents · Ambient Boost</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Steam Vents:</strong> Reduce the supply drain cost of all friendly Contraption units by 1 (minimum 0). <strong>Ambient Boost:</strong> Friendly Contraption units in the mid zone gain +1 attack. The infrastructure card that makes expensive heavies financially viable — two Pipe Networks running negates drain entirely on most units.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Passive:</div>
+          <div class="scrap-value">All Contraption drain -1 · Mid zone Contraptions +1 Atk</div>
+        </div>
+        <div class="card-flavour">"The pipes run through everything. That was always the plan."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Scrap Furnace</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Conversion</span>
+          <span class="tag keyword">Smelt · Burst Convert</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Smelt:</strong> Once per turn, convert 2 Scrap tokens into 1 supply. <strong>Burst Convert:</strong> Spend 4 Scrap at once to gain 3 supply immediately. The conversion engine — lets Scrap-flooded mid-game states translate back into supply for calling additional units or upgrading Contraptions.</div>
+        <div class="card-scrap">
+          <div class="scrap-label">Smelt:</div>
+          <div class="scrap-value">2 Scrap → 1 supply · Burst: 4 Scrap → 3 supply</div>
+        </div>
+        <div class="card-flavour">"Everything becomes fuel. That is the Recreator philosophy in miniature."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-cog">⚙</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">8 cards</div>
+      <div class="section-line effect"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Emergency Overhaul</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Repair</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Target one friendly Contraption unit — fully restore it to max health and advance it one Contraption Tier at no Scrap cost. Spend it when a key heavy unit is about to be destroyed rather than letting it die unproductively. One of the most powerful reactive cards in the game.</div>
+        <div class="card-flavour">"There is no damage that cannot be undone. Only damage that hasn't been yet."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Mass Salvage</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Scrap</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Generate Scrap tokens equal to the total number of units in your destroyed pile, to a maximum of 6. Best played after a sustained attrition phase — a graveyard full of Scrap Crawlers suddenly becomes a Contraption Tier upgrade fund. Cheapest high-ceiling Scrap generator in the deck.</div>
+        <div class="card-flavour">"They died well. Now they work harder."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Overclock</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Effect · Contraption</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Target one friendly Contraption unit. This turn it may attack twice, ignores overwatch retaliation on its second attack, and its supply drain cost is waived entirely. After this turn the unit takes 2 damage — the mechanism runs hot. Best spent on a fully upgraded Iron Colossus or Lucas's Grand Apparatus.</div>
+        <div class="card-flavour">"Lucas says the tolerances can handle it. He has been wrong before."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name">Junk Blitz</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Tactical</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">0</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value drain">3</div><div class="stat-label">Scrap Cost</div></div>
+        </div>
+        <div class="card-effect">Costs 0 supply — paid entirely in 3 Scrap tokens. Immediately call one unit from your Infantry or Heavy deck at no supply cost. That unit enters the field already having generated its normal death Scrap yield — it comes in pre-tagged for salvage. The only free call in the game, paid in junk not supply.</div>
+        <div class="card-flavour">"We didn't have the budget. We had the parts."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">⚙ Master Lucas's Field Notes</div>
+    <p>The Recreators are the <strong>slowest-starting and highest-ceiling faction in Terra II</strong>. In the first few turns you will feel the weakness acutely — your infantry are fragile, your workshop economy needs time to compound, and your Contraption heavies are expensive to call and drain-heavy. Other factions will establish board presence faster. Accept this. The Recreators are not a sprint. They are an engine.</p>
+    <p>The opening sequence is non-negotiable: <strong>Lucas's Workshop in the rear, Salvage Depot stacked behind it</strong>. These two cards together mean every Scrap Crawler death yields 4 Scrap tokens — 2 from Salvage Death, 1 from normal death yield, 1 from the Depot trigger. Send Scrap Crawlers forward deliberately and let them die into the enemy. You are not trying to hold territory in the early game. You are harvesting resources.</p>
+    <p>The <strong>Pressurised Pipe Network</strong> is your mid-game pivot card. One network reduces Contraption drain by 1. Two networks eliminate drain entirely on the Junk Gyrocopter and Steam Dirigible, and cut the Iron Colossus drain to nothing. A drain-free Contraption army generating Scrap through combat is the economic state you are building toward — at that point the Scrap Furnace converts surplus Scrap into supply for further expansion and the loop becomes self-sustaining.</p>
+    <p><strong>Lucas's Grand Apparatus</strong> should be called when you have 6 or more Scrap in reserve. Call it, immediately spend 6 Scrap for two Tier upgrades — it enters at 8 attack, 10 max health. Place it centre-forward with Scrap Hungry active and it feeds itself from adjacent deaths. An Overclocked Grand Apparatus at Tier III attacking twice in a single turn is the highest single-turn damage output available to any faction.</p>
+    <p><em>Junk Blitz</em> is your tempo recovery card. When supply is low and you need a forward unit immediately, 3 Scrap buys what supply cannot. Combined with Mass Salvage after an attrition wave, you can resurrect a collapsed front line in a single turn at no supply cost whatsoever. <strong>The Recreators do not lose — they rebuild. Given enough time, they rebuild into something that cannot be stopped.</strong></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · The Recreators (Junkers) · v0.1 · "If it breaks, build it better."</div>
+  </div>
+
+</div>
+</body>
+</html>

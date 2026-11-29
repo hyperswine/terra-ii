@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo Republican Empire Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@300;400;600&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --cobalt: #2a5faa;
+    --silver: #c8d8e8;
+    --gold-trim: #b8a060;
+    --dark: #060810;
+    --mid: #0c1018;
+    --panel: #101820;
+    --deep: #0a1020;
+    --glow-blue: #2a5faa55;
+    --glow-silver: #c8d8e830;
+    --text: #c0d0e0;
+    --muted: #506070;
+    --infantry-col: #2a6a9a;
+    --heavy-col: #1a4a8a;
+    --support-col: #2a7a5a;
+    --effect-col: #6a5a20;
+    --accent: #4a8fd0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Libre Baskerville', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 40% at 50% -10%, #1a3a6a18 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 10% 90%, #2a5faa08 0%, transparent 50%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 60px,
+        #ffffff01 60px,
+        #ffffff01 61px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .header-seal {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    border: 2px solid var(--gold-trim);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    background: radial-gradient(circle, #1a2a4a 0%, var(--dark) 100%);
+    box-shadow: 0 0 30px var(--glow-blue), inset 0 0 20px #00000040;
+    animation: seal-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes seal-pulse {
+    0%, 100% { box-shadow: 0 0 30px var(--glow-blue), inset 0 0 20px #00000040; }
+    50% { box-shadow: 0 0 50px #2a5faa88, inset 0 0 20px #00000040; }
+  }
+
+  .faction-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .faction-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 4.5vw, 50px);
+    font-weight: 700;
+    color: var(--silver);
+    text-shadow: 0 0 40px var(--glow-silver), 0 2px 4px #00000080;
+    letter-spacing: 3px;
+    line-height: 1.1;
+  }
+
+  .faction-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 2vw, 16px);
+    font-weight: 400;
+    color: var(--gold-trim);
+    letter-spacing: 4px;
+    margin-top: 6px;
+    opacity: 0.8;
+  }
+
+  .faction-sub {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 3px;
+  }
+
+  .header-rule {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px auto;
+    max-width: 500px;
+  }
+
+  .rule-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-trim), transparent);
+    opacity: 0.35;
+  }
+
+  .rule-ornament {
+    color: var(--gold-trim);
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-family: 'Cinzel', serif;
+    opacity: 0.5;
+  }
+
+  /* OVERVIEW */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--panel);
+    border: 1px solid #1a2a3a;
+    padding: 18px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .overview-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .overview-stat.infantry::before { background: linear-gradient(90deg, var(--infantry-col), transparent); }
+  .overview-stat.heavy::before { background: linear-gradient(90deg, var(--heavy-col), transparent); }
+  .overview-stat.support::before { background: linear-gradient(90deg, var(--support-col), transparent); }
+  .overview-stat.effect::before { background: linear-gradient(90deg, var(--effect-col), transparent); }
+
+  .overview-count {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--silver);
+    line-height: 1;
+  }
+
+  .overview-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* DOCTRINE BOX */
+  .doctrine-box {
+    background: var(--panel);
+    border: 1px solid #1a2a3a;
+    border-top: 2px solid var(--cobalt);
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    position: relative;
+  }
+
+  .doctrine-box::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cobalt), transparent);
+    opacity: 0.3;
+  }
+
+  .doctrine-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .doctrine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .doctrine-item {
+    background: var(--deep);
+    border: 1px solid #162030;
+    border-left: 2px solid var(--cobalt);
+    padding: 14px 16px;
+  }
+
+  .doctrine-item-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--silver);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .doctrine-item-text {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 11px;
+    color: #7090a0;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .doctrine-item-text strong { color: var(--text); font-style: normal; }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 40px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #111820;
+  }
+
+  .section-roman {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-trim);
+    opacity: 0.6;
+    min-width: 20px;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #5aaad0; }
+  .section-title.heavy { color: #6080c0; }
+  .section-title.support { color: #50c090; }
+  .section-title.effect { color: #c0a040; }
+
+  .section-count {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    opacity: 0.12;
+  }
+
+  .section-line.infantry { background: var(--infantry-col); }
+  .section-line.heavy { background: var(--heavy-col); }
+  .section-line.support { background: var(--support-col); }
+  .section-line.effect { background: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border: 1px solid #141e28;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 3px;
+    opacity: 0.6;
+  }
+
+  .card.infantry::before { background: var(--infantry-col); }
+  .card.heavy::before { background: var(--heavy-col); }
+  .card.support::before { background: var(--support-col); }
+  .card.effect::before { background: var(--effect-col); }
+
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #2a6a9a25; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #1a4a8a30; }
+  .card.support:hover { box-shadow: 0 8px 30px #2a7a5a25; }
+  .card.effect:hover { box-shadow: 0 8px 30px #6a5a2030; }
+
+  .card-top {
+    padding: 14px 16px 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #0e1820;
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--silver);
+    flex: 1;
+    line-height: 1.3;
+    letter-spacing: 0.5px;
+  }
+
+  .card-copies {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: 10px;
+    padding-top: 2px;
+    white-space: nowrap;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 16px 8px 20px;
+    border-bottom: 1px solid #0e1820;
+  }
+
+  .tag {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    text-transform: uppercase;
+  }
+
+  .tag.zone { background: #ffffff06; color: #506070; border: 1px solid #ffffff10; }
+  .tag.type { background: #2a5faa12; color: var(--accent); border: 1px solid #2a5faa25; }
+  .tag.keyword { background: #b8a06012; color: var(--gold-trim); border: 1px solid #b8a06025; }
+  .tag.keyword.green { background: #2a7a5a12; color: #50c090; border: 1px solid #2a7a5a25; }
+
+  .card-stats {
+    display: flex;
+    padding: 10px 16px 10px 20px;
+    border-bottom: 1px solid #0e1820;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    padding: 2px 0;
+  }
+
+  .stat + .stat { border-left: 1px solid #0e1820; }
+
+  .stat-value {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--silver);
+    line-height: 1;
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 14px; font-family: 'Libre Baskerville', serif; }
+  .stat-value.drain { color: #e07030; }
+  .stat-value.green { color: #50c090; }
+
+  .stat-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .card-effect {
+    padding: 12px 16px 10px 20px;
+    font-size: 12px;
+    color: #8098b0;
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .card-effect strong {
+    color: var(--text);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .card-flavour {
+    padding: 8px 16px 12px 20px;
+    font-size: 10px;
+    color: #2a3a4a;
+    font-style: italic;
+    line-height: 1.5;
+    border-top: 1px solid #0c1620;
+  }
+
+  /* STRATEGY */
+  .strategy {
+    background: var(--panel);
+    border: 1px solid #1a2a3a;
+    border-left: 3px solid var(--cobalt);
+    padding: 26px 30px;
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .strategy::before {
+    content: '§';
+    position: absolute;
+    top: -1px;
+    left: 30px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: var(--cobalt);
+    background: var(--panel);
+    padding: 0 8px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+
+  .strategy-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .strategy p {
+    font-size: 13px;
+    color: #8098b0;
+    line-height: 1.9;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--silver); font-style: normal; font-weight: 700; }
+  .strategy em { color: var(--gold-trim); font-style: normal; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 24px;
+    border-top: 1px solid #0e1a28;
+  }
+
+  .footer-seal {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #1a2a3a;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: #1a2a3a; }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .doctrine-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid #0e1828;
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+  .card-icon-badge i { font-size: 15px; }
+  .card.infantry .card-icon-badge i { color: #4a9acc; }
+  .card.heavy .card-icon-badge i { color: #3a6ab8; }
+  .card.support .card-icon-badge i { color: #3aaa7a; }
+  .card.effect .card-icon-badge i { color: #aa9040; }
+  .card-icon-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none;
+    font-family: 'Source Code Pro', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid #0e1828; padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--cobalt); border-color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-seal">🏛️</div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">Neo Republican Empire</div>
+    <div class="faction-subtitle">Republic VI · Founded by Commander Jake</div>
+    <div class="faction-sub">// BALANCE · RESILIENCE · PROSPERITY //</div>
+    <div class="header-rule">
+      <div class="rule-line"></div>
+      <div class="rule-ornament">✦ PRO CIVITATE ✦</div>
+      <div class="rule-line"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Balanced resilience archetype</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-count">14</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-count">14</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-count">8</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- DOCTRINE -->
+  <div class="doctrine-box">
+    <div class="doctrine-title">// Republican Doctrine — Citizen Flourishing //</div>
+    <div class="doctrine-grid">
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Redundancy</div>
+        <div class="doctrine-item-text">No single point of failure. <strong>Civic Support</strong> cards provide overlapping bonuses — losing one unit or support card never collapses the system entirely.</div>
+      </div>
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Equilibrium</div>
+        <div class="doctrine-item-text">The Republic scales evenly across all four deck types. <strong>No catastrophic opening,</strong> no dead draws, no single combo dependency. If managed well, it cannot completely fail.</div>
+      </div>
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Civic Chain</div>
+        <div class="doctrine-item-text">Support units grant <strong>Civic Bonuses</strong> to adjacent units. The more infrastructure you maintain, the more every unit on the field outperforms its base stats.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-roman">I</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">14 cards</div>
+      <div class="section-line infantry"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Republic Citizen Conscript</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Infantry</span>
+          <span class="tag keyword">Civic Morale</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Civic Morale:</strong> While a friendly Support unit is active anywhere on the field, this unit's health is treated as 4 instead of 3. The Republic's basic soldier is sturdier than most factions' equivalents when the infrastructure exists.</div>
+        <div class="card-flavour">"They don't fight for a general. They fight for each other."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Republic Scout Corps</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Recon · Infantry</span>
+          <span class="tag keyword">Survey · Civic Relay</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Survey:</strong> On call, peek one face-down enemy card. <strong>Civic Relay:</strong> Counts as Recon. While alive, friendly support units in the rear zone extend their Civic Bonus to the mid zone as well — the scout coordinates between echelons.</div>
+        <div class="card-flavour">"Information is the Republic's first resource."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Civic Militia</div>
+          <div class="card-icon-badge"><i class="ti ti-shield" aria-hidden="true"></i><span class="card-icon-label">defence</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Defensive</span>
+          <span class="tag keyword">Hold the Line</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Hold the Line:</strong> When in overwatch, this unit does not exhaust after a reactive strike — it remains in overwatch mode and may react again next turn without spending a turn to re-enter. Best occupying a slot that needs protecting indefinitely.</div>
+        <div class="card-flavour">"The city stands because they stand first."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-top">
+          <div class="card-name">Republic Marksman</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid</span>
+          <span class="tag type">Infantry · Ranged</span>
+          <span class="tag keyword">Precision Fire</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Precision Fire:</strong> From the mid zone, can target any unit in the enemy forward zone regardless of flanking bonuses — flanking does not apply to or against this unit's attacks. Controlled, methodical damage output.</div>
+        <div class="card-flavour">"One shot. Placed correctly."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-roman">II</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">12 cards</div>
+      <div class="section-line heavy"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Commander Jake</div>
+          <div class="card-icon-badge"><i class="ti ti-crown" aria-hidden="true"></i><span class="card-icon-label">command</span></div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Command · Heavy</span>
+          <span class="tag keyword">Civic Anchor · Steady Hand</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Civic Anchor:</strong> All friendly units ignore the first mutation damage each environmental phase while Jake is on the field. <strong>Steady Hand:</strong> Once per turn, reduce the supply cost of one action by 2 — repair, draw, or call. The Republic's irreplaceable stabilising force.</div>
+        <div class="card-flavour">"He did not build an empire. He built a place worth defending."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Republic Main Battle Tank</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Armored</span>
+          <span class="tag keyword">Armor Pierce · Pivot · Civic Shield</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Armor Pierce:</strong> Effective against support and rear units. <strong>Pivot:</strong> Adjacent units may target armored enemies. <strong>Civic Shield:</strong> While a friendly Support unit is active in the rear, this unit's repair cost is halved. The Republic maintains its hardware.</div>
+        <div class="card-flavour">"Built to last. Maintained to last longer."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Republic Artillery Battery</div>
+          <div class="card-icon-badge"><i class="ti ti-target" aria-hidden="true"></i><span class="card-icon-label">artillery</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Artillery</span>
+          <span class="tag keyword">Charge · Coordinated Strike</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Charge (1 turn):</strong> Targets enemy mid zone. <strong>Coordinated Strike:</strong> If a friendly Recon unit is active when this fires, choose any zone to target rather than mid zone only. The Republic's artillery is doctrine-compliant — it integrates with reconnaissance.</div>
+        <div class="card-flavour">"Intelligence directs the shell. The battery delivers it."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-top">
+          <div class="card-name">Republic Interceptor Wing</div>
+          <div class="card-icon-badge"><i class="ti ti-plane" aria-hidden="true"></i><span class="card-icon-label">air</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Heavy</span>
+          <span class="tag keyword">Intercept · Escort Protocol</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Intercept:</strong> In overwatch, blocks enemy air before ground strikes. <strong>Escort Protocol:</strong> While this unit is in overwatch, friendly support units in the rear zone cannot be targeted by enemy artillery. The Republic protects its logistics.</div>
+        <div class="card-flavour">"Air cover is not a luxury. It is policy."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-roman">III</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">14 cards</div>
+      <div class="section-line support"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Republic Logistics Convoy</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Supply</span>
+          <span class="tag keyword green">Civic Bonus</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">+2 supply per turn. <strong>Civic Bonus:</strong> The unit directly in front of this convoy in the forward zone gains +1 health maximum. The Republic's supply network doesn't just feed the army — it sustains it. Highest base supply yield of any faction's equivalent.</div>
+        <div class="card-flavour">"A well-fed soldier is a reliable soldier."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Field Medical Station</div>
+          <div class="card-icon-badge"><i class="ti ti-heart-rate-monitor" aria-hidden="true"></i><span class="card-icon-label">medical</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Medical</span>
+          <span class="tag keyword green">Ambient Heal · Triage</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ambient Heal +1:</strong> All friendly units recover 1 health at the start of your turn. <strong>Triage:</strong> Repair costs for all friendly units are reduced by 1 supply (minimum 1) while this unit is active. The Republic is the only faction where sustained attrition consistently favours the defender.</div>
+        <div class="card-flavour">"The Republic's first commitment: bring them home."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Civic Engineering Corps</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Support · Infrastructure</span>
+          <span class="tag keyword green">Reinforce · Civic Bonus</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reinforce:</strong> Once per turn, increase the health maximum of one friendly unit by 1 permanently. <strong>Civic Bonus:</strong> Friendly units recalled to the rear zone automatically heal 2 health while adjacent to this unit, with no supply cost.</div>
+        <div class="card-flavour">"They build what the army needs to survive. Then they build it stronger."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-top">
+          <div class="card-name">Republic Intelligence Bureau</div>
+          <div class="card-icon-badge"><i class="ti ti-satellite" aria-hidden="true"></i><span class="card-icon-label">signal</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Recon</span>
+          <span class="tag keyword green">Strategic Survey</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Strategic Survey:</strong> At the start of your turn, you may look at the top card of any one of your four draw decks before deciding whether to draw from it. Once per turn, spend 1 supply to reveal any one face-down enemy card. Information as infrastructure.</div>
+        <div class="card-flavour">"The Republic does not act in ignorance."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-roman">IV</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">8 cards</div>
+      <div class="section-line effect"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Civic Resolution</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Command</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All friendly units restore health to their current maximum. All friendly support units restore 1 health. Reduce mutation counter by 1. The Republic's answer to attrition phases — not an offensive spike, but a full reset of the board's health state.</div>
+        <div class="card-flavour">"The Republic endures. That is its purpose and its answer."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Coordinated Doctrine</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Effect · Tactical</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All friendly forward and mid zone units may attack this turn with full flanking bonuses applied to every attack regardless of actual adjacent support. Represents peak combined arms execution — every unit performing its role in concert, as doctrine intends.</div>
+        <div class="card-flavour">"When every part functions, the whole is greater than its sum."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Emergency Requisition</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Logistics</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Draw one card from any deck immediately. That card costs 1 less supply to call this turn. The Republic's ability to improvise within a system — targeted resource acquisition without the chaos of Hive Surge or the aggression of Southern war economy.</div>
+        <div class="card-flavour">"The system has redundancies. Use them."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-top">
+          <div class="card-name">Martial Law</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Command</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. All friendly units in any one zone cannot be targeted by any ability, effect card, or artillery strike until end of opponent's turn. Does not prevent direct combat. The Republic's zone shield — used to protect a collapsing flank or a critical rear infrastructure cluster.</div>
+        <div class="card-flavour">"By order of Commander Jake: this ground does not fall today."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">Commander's Strategic Notes</div>
+    <p>The Neo Republican Empire is not a deck that wins on a single devastating turn. It wins by <strong>never losing ground it shouldn't lose</strong> — by building an interconnected system where each component reinforces the others and no single loss cascades into defeat. Against most opponents, if the Republic manages its infrastructure correctly, it simply outlasts them.</p>
+    <p>The opening priority is <strong>Republic Logistics Convoy into Field Medical Station</strong>. Two support units in the rear zone by turn three creates an economy and healing loop that makes your infantry deceptively durable. A Conscript with Civic Morale active and Ambient Heal ticking is a 4-health unit recovering 1 per turn — more effective health per supply spent than almost any other faction's comparable unit.</p>
+    <p>The <strong>Intelligence Bureau</strong> is underrated. Looking at the top of your draw decks before choosing which to draw from eliminates the variance problem almost entirely in the mid game. Paired with Emergency Requisition, the Republic can reliably find what it needs within one or two turns of needing it — not immediately, but predictably.</p>
+    <p><strong>Commander Jake</strong> should be called when the infrastructure is established, not before. His Steady Hand ability saving 2 supply per turn on repairs is what lets the Republic maintain Elite tanks without supply drain concerns. His Civic Anchor making mutation damage ignorable is what lets the Republic stay functional in late-game environmental phases when other factions are degrading.</p>
+    <p>The win condition is <strong>Coordinated Doctrine</strong> into a full five-unit forward push. Unlike Southern Empire's Coordinated Advance, this card doesn't move units — it gives every existing forward unit universal flanking bonuses for the turn. Position correctly the turn before, ensure mid zone Marksmen and Artillery are charged, then play Coordinated Doctrine for a simultaneous all-angles assault that the opponent simply cannot defend against at full efficiency from every direction at once.</p>
+    <p><em>Martial Law</em> is your insurance policy. If the occupation push is disrupted — if the opponent has an Artillery charge coming, a Hiveform Spore Blanket timed for your forward zone, or a Southern coordinated counter — Martial Law buys one full turn of zone protection. Use it to preserve the formation and push again next turn. <strong>The Republic does not panic. It adapts.</strong></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-seal">Terra II · Neo Republican Empire · v0.1 · Pro Civitate · For the Citizens</div>
+  </div>
+
+</div>
+</body>
+</html>

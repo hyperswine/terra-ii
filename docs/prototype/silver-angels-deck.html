@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Continuity Project Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Syncopate:wght@400;700&family=Inconsolata:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --void: #050508;
+    --deep: #08080e;
+    --mid: #0e0e18;
+    --panel: #121220;
+    --silver: #c0c8e0;
+    --silver-dim: #606880;
+    --silver-dark: #202838;
+    --psychic: #8090ff;
+    --psychic-dim: #404888;
+    --gold: #d0b060;
+    --glow-s: #c0c8e033;
+    --glow-p: #8090ff22;
+    --text: #a8b0d0;
+    --muted: #404858;
+    --rivet: #181828;
+    --pipe: #202038;
+    --infantry-col: #505898;
+    --heavy-col: #384080;
+    --support-col: #305868;
+    --effect-col: #584830;
+    --warn: #d0a040;
+    --danger: #c04858;
+    --ascended: #b0c0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, #10103a18 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, #8090ff08 0%, transparent 50%),
+      radial-gradient(ellipse 30% 30% at 20% 60%, #c0c8e006 0%, transparent 40%),
+      repeating-linear-gradient(
+        60deg,
+        transparent 0px, transparent 50px,
+        #8090ff03 50px, #8090ff03 51px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 50px; }
+
+  .header-halo {
+    width: 90px; height: 90px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    background: radial-gradient(circle, #18183a 0%, var(--void) 100%);
+    border: 1px solid var(--silver-dim);
+    box-shadow:
+      0 0 40px var(--glow-s),
+      0 0 80px var(--glow-p),
+      inset 0 0 30px #00000060;
+    position: relative;
+    animation: halo-breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes halo-breathe {
+    0%, 100% {
+      box-shadow: 0 0 40px var(--glow-s), 0 0 80px var(--glow-p), inset 0 0 30px #00000060;
+    }
+    50% {
+      box-shadow: 0 0 70px #c0c8e055, 0 0 120px #8090ff33, inset 0 0 30px #00000060;
+    }
+  }
+
+  .header-halo::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid var(--silver-dim);
+    opacity: 0.2;
+    animation: halo-rotate 15s linear infinite;
+  }
+
+  .header-halo::after {
+    content: '';
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    border: 1px dashed var(--psychic-dim);
+    opacity: 0.12;
+    animation: halo-rotate 25s linear infinite reverse;
+  }
+
+  @keyframes halo-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .faction-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  .faction-name {
+    font-family: 'Syncopate', sans-serif;
+    font-size: clamp(18px, 3.5vw, 36px);
+    font-weight: 700;
+    color: var(--silver);
+    text-shadow: 0 0 40px var(--glow-s), 0 0 80px var(--glow-p);
+    letter-spacing: 4px; line-height: 1.2;
+    animation: name-shimmer 8s ease-in-out infinite;
+  }
+
+  @keyframes name-shimmer {
+    0%, 100% { text-shadow: 0 0 40px var(--glow-s), 0 0 80px var(--glow-p); }
+    50% { text-shadow: 0 0 60px #c0c8e066, 0 0 100px #8090ff44; }
+  }
+
+  .faction-aka {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-style: italic;
+    color: var(--silver-dim); letter-spacing: 3px; margin-top: 6px;
+  }
+
+  .faction-sub {
+    font-family: 'Inconsolata', monospace;
+    font-size: 11px; color: var(--muted); margin-top: 8px; letter-spacing: 3px;
+  }
+
+  .header-rule {
+    display: flex; align-items: center; gap: 16px;
+    margin: 22px auto; max-width: 500px;
+  }
+
+  .rule-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--silver-dim), transparent);
+    opacity: 0.25;
+  }
+
+  .rule-glyph {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px; color: var(--silver-dim); opacity: 0.5;
+    letter-spacing: 4px; font-style: italic;
+  }
+
+  /* OVERVIEW */
+  .overview {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--panel);
+    border: 1px solid var(--rivet);
+    padding: 18px 12px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .overview-stat::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  }
+
+  .overview-stat.infantry::before { background: linear-gradient(90deg, transparent, var(--infantry-col), transparent); }
+  .overview-stat.heavy::before { background: linear-gradient(90deg, transparent, var(--heavy-col), transparent); }
+  .overview-stat.support::before { background: linear-gradient(90deg, transparent, var(--support-col), transparent); }
+  .overview-stat.effect::before { background: linear-gradient(90deg, transparent, var(--effect-col), transparent); }
+
+  .overview-count {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--silver); line-height: 1;
+    text-shadow: 0 0 15px var(--glow-s);
+  }
+
+  .overview-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 5px; line-height: 1.4;
+  }
+
+  /* ASCENSION BOX */
+  .ascension-box {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-top: 2px solid var(--silver-dim);
+    padding: 22px 26px; margin-bottom: 36px;
+    position: relative;
+  }
+
+  .ascension-box::before {
+    content: 'Human Continuity Project';
+    position: absolute; top: -1px; left: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px; font-style: italic;
+    color: var(--silver-dim);
+    background: var(--panel); padding: 0 8px;
+    letter-spacing: 2px; opacity: 0.6;
+  }
+
+  .ascension-title {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--silver); margin-bottom: 8px; text-transform: uppercase;
+  }
+
+  .ascension-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--muted); font-style: italic;
+    margin-bottom: 18px; letter-spacing: 0.5px; line-height: 1.8;
+  }
+
+  .ascension-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+
+  .ascension-item {
+    background: var(--deep);
+    border: 1px solid var(--rivet);
+    border-top: 1px solid var(--psychic-dim);
+    padding: 14px 16px;
+    position: relative;
+  }
+
+  .ascension-item-title {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 9px; letter-spacing: 2px;
+    color: var(--ascended); margin-bottom: 7px; text-transform: uppercase;
+  }
+
+  .ascension-item-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px; color: #404860; line-height: 1.7; font-weight: 300;
+  }
+
+  .ascension-item-text strong { color: var(--text); font-weight: 500; }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 40px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .section-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; color: var(--silver-dim); opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 4px; text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #8090d0; }
+  .section-title.heavy { color: #6070b8; }
+  .section-title.support { color: #4090a8; }
+  .section-title.effect { color: #c0a050; }
+
+  .section-count {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  .section-line { flex: 1; height: 1px; opacity: 0.08; }
+  .section-line.infantry { background: var(--infantry-col); }
+  .section-line.heavy { background: var(--heavy-col); }
+  .section-line.support { background: var(--support-col); }
+  .section-line.effect { background: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border: 1px solid var(--rivet);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  /* Silver shimmer top edge */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    height: 1px;
+    opacity: 0.4;
+  }
+
+  .card.infantry::before { background: radial-gradient(ellipse at 50%, var(--infantry-col), transparent); }
+  .card.heavy::before { background: radial-gradient(ellipse at 50%, var(--heavy-col), transparent); }
+  .card.support::before { background: radial-gradient(ellipse at 50%, var(--support-col), transparent); }
+  .card.effect::before { background: radial-gradient(ellipse at 50%, var(--effect-col), transparent); }
+
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #50589830; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #38408028; }
+  .card.support:hover { box-shadow: 0 8px 30px #30586828; }
+  .card.effect:hover { box-shadow: 0 8px 30px #58483028; }
+
+  .card-illumination {
+    height: 2px;
+  }
+  .card.infantry .card-illumination { background: linear-gradient(90deg, transparent, var(--infantry-col) 30%, var(--psychic) 50%, var(--infantry-col) 70%, transparent); opacity: 0.5; }
+  .card.heavy .card-illumination { background: linear-gradient(90deg, transparent, var(--heavy-col) 30%, var(--silver) 50%, var(--heavy-col) 70%, transparent); opacity: 0.5; }
+  .card.support .card-illumination { background: linear-gradient(90deg, transparent, var(--support-col) 30%, var(--silver) 50%, var(--support-col) 70%, transparent); opacity: 0.5; }
+  .card.effect .card-illumination { background: linear-gradient(90deg, transparent, var(--effect-col) 30%, var(--gold) 50%, var(--effect-col) 70%, transparent); opacity: 0.5; }
+
+  .card-top {
+    padding: 12px 14px 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .card-name-block { flex: 1; }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 600;
+    color: var(--silver); line-height: 1.2;
+    letter-spacing: 0.5px;
+  }
+
+  .card-subtype {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid var(--rivet);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+
+  .card-icon-badge i { font-size: 15px; }
+
+  .card.infantry .card-icon-badge i { color: #8090d0; }
+  .card.heavy .card-icon-badge i { color: #6070b8; }
+  .card.support .card-icon-badge i { color: #4090a8; }
+  .card.effect .card-icon-badge i { color: #c0a050; }
+
+  .card-icon-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .card-copies {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px; color: var(--muted);
+    margin-left: 8px; padding-top: 2px; white-space: nowrap; align-self: flex-start;
+  }
+
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 7px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .tag {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    padding: 2px 6px; text-transform: uppercase; border-radius: 2px;
+  }
+
+  .tag.zone { background: #ffffff04; color: #404058; border: 1px solid #ffffff0c; }
+  .tag.type { background: #c0c8e010; color: var(--silver); border: 1px solid #c0c8e020; }
+  .tag.keyword { background: #8090ff0d; color: var(--psychic); border: 1px solid #8090ff1a; }
+  .tag.keyword.gold { background: #d0b06010; color: var(--gold); border: 1px solid #d0b06020; }
+  .tag.keyword.teal { background: #30906010; color: #60c0a0; border: 1px solid #30906020; }
+  .tag.keyword.red { background: #c0485810; color: #e07080; border: 1px solid #c0485820; }
+
+  .card-stats {
+    display: flex; padding: 9px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .stat {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; padding: 2px 0;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--rivet); }
+
+  .stat-value {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--silver); line-height: 1;
+    text-shadow: 0 0 10px var(--glow-s);
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 13px; text-shadow: none; font-family: 'Inconsolata', monospace; }
+  .stat-value.drain { color: var(--danger); text-shadow: none; }
+  .stat-value.psychic { color: var(--psychic); text-shadow: 0 0 8px var(--glow-p); }
+
+  .stat-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase; margin-top: 3px;
+  }
+
+  .card-effect {
+    padding: 11px 14px 9px;
+    font-size: 12.5px; color: #505870; line-height: 1.75; font-weight: 300;
+  }
+
+  .card-effect strong { color: var(--text); font-weight: 500; }
+
+  .card-resonance {
+    padding: 5px 14px 7px;
+    background: #0a0a14;
+    border-top: 1px solid var(--rivet);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  .resonance-tag {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px; color: var(--psychic-dim);
+    letter-spacing: 1px; white-space: nowrap; padding-top: 1px; text-transform: uppercase;
+  }
+
+  .resonance-value {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px; color: #303050; line-height: 1.5;
+  }
+
+  .card-flavour {
+    padding: 6px 14px 10px;
+    font-size: 11px; color: #202030;
+    font-style: italic; line-height: 1.6;
+    border-top: 1px solid #0e0e1a;
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  }
+
+  /* NOTE BOX */
+  .note-box {
+    background: var(--deep); border: 1px solid var(--pipe);
+    border-left: 2px solid var(--psychic-dim);
+    padding: 10px 16px; margin-bottom: 14px;
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 13px; color: var(--muted); line-height: 1.7;
+  }
+
+  .note-box strong { color: var(--text); font-style: normal; font-weight: 500; }
+
+  /* STRATEGY */
+  .strategy {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-left: 3px solid var(--silver-dim);
+    padding: 26px 30px; margin-top: 40px; position: relative;
+  }
+
+  .strategy::before {
+    content: 'Countess Gloria — Field Doctrine';
+    position: absolute; top: -1px; left: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px; font-style: italic;
+    color: var(--silver-dim);
+    background: var(--panel); padding: 0 8px;
+    letter-spacing: 1px; opacity: 0.6;
+  }
+
+  .strategy-title {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 11px; letter-spacing: 5px;
+    color: var(--silver); text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  .strategy p {
+    font-size: 13px; color: #505870; line-height: 1.9; margin-bottom: 12px; font-weight: 300;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--text); font-weight: 500; }
+  .strategy em { color: var(--psychic); font-style: italic; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; margin-top: 50px;
+    padding-top: 24px; border-top: 1px solid #101020;
+  }
+
+  .footer-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px; font-style: italic;
+    color: #181828; letter-spacing: 3px;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--pipe); }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .ascension-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--silver-dim); text-decoration: none;
+    font-family: 'Inconsolata', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid #202838; padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--silver); border-color: var(--silver-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-halo">✦</div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">Human Continuity Project</div>
+    <div class="faction-aka">the Silver Angels — led by Countess Gloria</div>
+    <div class="faction-sub">// ENDURE · ILLUMINATE · TRANSCEND //</div>
+    <div class="header-rule">
+      <div class="rule-line"></div>
+      <div class="rule-glyph">✦ Pro Humanitate ✦</div>
+      <div class="rule-line"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Defensive knowledge archetype · Psychic mutation · Cultural victory</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-count">10</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-count">14</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- ASCENSION MECHANICS -->
+  <div class="ascension-box">
+    <div class="ascension-title">Core Faction Mechanics — The Silver Doctrine</div>
+    <div class="ascension-intro">The Human Continuity Project is the smallest faction by population but the most psychically advanced. Former Count Gloria's people did not simply mutate — they evolved, developing genuine latent abilities that function as game mechanics no other faction can replicate. They play defensively, win slowly, and are extraordinarily difficult to destroy when their knowledge infrastructure is intact.</div>
+    <div class="ascension-grid">
+      <div class="ascension-item">
+        <div class="ascension-item-title">Resonance</div>
+        <div class="ascension-item-text">The Angels generate <strong>Resonance tokens</strong> — tracked beside the field. Resonance is generated by knowledge structures, psychic units, and surviving enemy attacks. It funds psychic abilities and scales several card effects. Maximum 8 Resonance.</div>
+      </div>
+      <div class="ascension-item">
+        <div class="ascension-item-title">Levitation</div>
+        <div class="ascension-item-text">Units with <strong>Levitation</strong> ignore zone movement costs entirely — they move between any zones freely including rear to forward. They do not trigger overwatch during voluntary movement. Physically airborne without being Air-class units.</div>
+      </div>
+      <div class="ascension-item">
+        <div class="ascension-item-title">Force Field</div>
+        <div class="ascension-item-text">The Angels' signature defensive mechanic. <strong>Force Fields</strong> negate one instance of damage per turn from any source — combat, artillery, mutation, or environmental. Multiple Force Field generators stack their negations independently.</div>
+      </div>
+      <div class="ascension-item">
+        <div class="ascension-item-title">Mutation Attenuation</div>
+        <div class="ascension-item-text">The Angels are the <strong>only faction that can actively reduce mutation</strong>. Gloria's Resonance and specific knowledge structures reduce the global mutation counter. In a late game where all other factions are degrading, the Angels stabilise and outlast.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-ornament">✦</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">12 units</div>
+      <div class="section-line infantry"></div>
+    </div>
+
+    <div class="note-box"><strong>Levitation note:</strong> All Angel infantry with Levitation may move freely between any zones without supply cost and without triggering overwatch. They are still targetable in the zone they occupy — levitation is mobility, not invisibility.</div>
+
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Psion Vanguard</div>
+            <div class="card-subtype">Infantry · Psychic</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-run" aria-hidden="true"></i>
+            <span class="card-icon-label">light</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Psychic</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Mind Blade</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Levitation:</strong> Free zone movement, no overwatch trigger. <strong>Mind Blade:</strong> Spend 1 Resonance — this unit's next attack deals +2 damage and cannot be reduced by defensive bonuses including Force Fields, Petrified Shell, or Reinforced Hull. The Angels' answer to armoured units they cannot conventionally penetrate.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">RESONANCE:</div>
+          <div class="resonance-value">Generates +1 Resonance each turn it survives in the forward zone</div>
+        </div>
+        <div class="card-flavour">"They did not fight like soldiers. They fought like arguments made physical."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Warden Sentinel</div>
+            <div class="card-subtype">Infantry · Defensive</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-shield" aria-hidden="true"></i>
+            <span class="card-icon-label">defence</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Defensive</span>
+          <span class="tag keyword">Overwatch Lock</span>
+          <span class="tag keyword teal">Field Resonance</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Overwatch Lock:</strong> Does not exhaust after a reactive overwatch strike — remains in overwatch permanently until it chooses to attack offensively. <strong>Field Resonance:</strong> While in overwatch, generates +1 Resonance per turn passively. The Angels' defensive anchor — low attack but exceptionally durable and economically productive while holding a position.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">PASSIVE:</div>
+          <div class="resonance-value">+1 Resonance/turn while in overwatch mode</div>
+        </div>
+        <div class="card-flavour">"It watched everything. It remembered everything. It waited."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Seer</div>
+            <div class="card-subtype">Infantry · Recon · Psychic</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-eye" aria-hidden="true"></i>
+            <span class="card-icon-label">recon</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Recon · Psychic</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Psychic Sight</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Levitation:</strong> Free zone movement, no overwatch trigger. <strong>Psychic Sight:</strong> Counts as Recon from the mid or rear zone without physically entering enemy territory — the Seer projects consciousness forward rather than body. Additionally, once per turn, may look at the top card of any one enemy draw deck without revealing it.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">ON CALL:</div>
+          <div class="resonance-value">+1 Resonance · Recon active from mid zone immediately</div>
+        </div>
+        <div class="card-flavour">"She was looking at where they would be, not where they were."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-ornament">✦</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">10 units</div>
+      <div class="section-line heavy"></div>
+    </div>
+
+    <div class="note-box"><strong>Heavy doctrine:</strong> The Angels run no conventional armour and no standard artillery. Their heavies are psychic constructs and knowledge engines — fewer in number, harder to replace, and critically dependent on the Resonance economy functioning beneath them.</div>
+
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Countess Gloria</div>
+            <div class="card-subtype">Command · Unique · Psychic</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-crown" aria-hidden="true"></i>
+            <span class="card-icon-label">command</span>
+          </div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Command · Unique</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Gloria's Resonance</span>
+          <span class="tag keyword gold">Mutation Attenuation</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Gloria's Resonance:</strong> All friendly units heal 2 health at the start of your turn. Resonance cap increases to 10 while Gloria is active. <strong>Mutation Attenuation:</strong> At the start of your turn, reduce the global mutation counter by 1. All friendly units ignore the first mutation ambient damage each phase. The Angels' irreplaceable centrepiece — she is the reason the faction can outlast any other in a long game.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">PASSIVE:</div>
+          <div class="resonance-value">All friendly units heal 2/turn · mutation counter −1/turn · Resonance cap 10</div>
+        </div>
+        <div class="card-flavour">"She did not rule by power. She ruled by being the reason they survived."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Force Field Colossus</div>
+            <div class="card-subtype">Heavy · Psychic Construct</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-military-rank" aria-hidden="true"></i>
+            <span class="card-icon-label">heavy</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Construct</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Field Projection</span>
+          <span class="tag keyword">Resonance Drain</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Levitation:</strong> Free zone movement, no overwatch. <strong>Field Projection:</strong> All friendly units in the same zone as this unit negate one instance of damage per turn from any source. <strong>Resonance Drain:</strong> Spend 2 Resonance to extend Field Projection to an adjacent zone this turn — a mobile force field that shields two zones simultaneously at Resonance cost.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">FIELD:</div>
+          <div class="resonance-value">Same-zone damage negation · 2 Resonance → extend to adjacent zone</div>
+        </div>
+        <div class="card-flavour">"It did not need armour. It carried its own sky."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Psionics Artillery</div>
+            <div class="card-subtype">Heavy · Psychic · Artillery</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-target" aria-hidden="true"></i>
+            <span class="card-icon-label">artillery</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Artillery · Psychic</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Mind Charge</span>
+          <span class="tag keyword">Resonance Shot</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Levitation:</strong> Free zone movement. <strong>Mind Charge:</strong> No conventional charge turn — instead spends 2 Resonance to fire immediately, or waits one standard charge turn to fire for free. The player chooses based on Resonance availability. <strong>Resonance Shot:</strong> If fired via Resonance, ignores all target Force Fields and damage negation effects.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">FIRE OPTIONS:</div>
+          <div class="resonance-value">2 Resonance → fire immediately · OR wait 1 turn → fire free, pierces Force Fields</div>
+        </div>
+        <div class="card-flavour">"There was no barrel. No shell. Just intent, made catastrophic."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Knowledge Ascendant</div>
+            <div class="card-subtype">Heavy · Unique Psychic</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-star" aria-hidden="true"></i>
+            <span class="card-icon-label">psychic</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Heavy · Psychic</span>
+          <span class="tag keyword">Levitation</span>
+          <span class="tag keyword">Resonance Growth</span>
+          <span class="tag keyword gold">Cultural Presence</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Levitation:</strong> Free zone movement. <strong>Resonance Growth:</strong> Generates +2 Resonance per turn. <strong>Cultural Presence:</strong> While this unit occupies any enemy zone, that zone's overwatch damage against friendly Angels is reduced by 1 — the psychic presence disrupts the enemy's ability to coordinate reactive fire precisely. The Angels' primary Resonance engine in active operations.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">PASSIVE:</div>
+          <div class="resonance-value">+2 Resonance/turn · enemy overwatch −1 dmg in occupied zones</div>
+        </div>
+        <div class="card-flavour">"Its presence alone changed the quality of thought in the room."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-ornament">✦</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">14 units</div>
+      <div class="section-line support"></div>
+    </div>
+
+    <div class="note-box"><strong>Knowledge infrastructure:</strong> The Angels' support deck is the most diverse of any faction — supply, healing, Resonance generation, Force Field anchors, and mutation attenuation all live here. Losing support units is more costly for Angels than for any other faction because each one is doing multiple jobs simultaneously.</div>
+
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Archive Spire</div>
+            <div class="card-subtype">Support · Knowledge</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-building" aria-hidden="true"></i>
+            <span class="card-icon-label">knowledge</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Knowledge</span>
+          <span class="tag keyword teal">Dual Resource</span>
+          <span class="tag keyword">Resonance Anchor</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Dual Resource:</strong> +1 supply per turn and +1 Resonance per turn simultaneously — the only support unit in the game that generates both primary resources at once. <strong>Resonance Anchor:</strong> While active, Resonance tokens cannot be removed by enemy effect cards — the knowledge base is too deeply rooted to be severed externally.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">PASSIVE:</div>
+          <div class="resonance-value">+1 supply/turn · +1 Resonance/turn · Resonance immune to enemy removal</div>
+        </div>
+        <div class="card-flavour">"They did not build fortresses. They built libraries. The difference proved meaningful."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Force Field Generator</div>
+            <div class="card-subtype">Support · Defensive</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-shield" aria-hidden="true"></i>
+            <span class="card-icon-label">defence</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Support · Defensive</span>
+          <span class="tag keyword">Zone Shield</span>
+          <span class="tag keyword">Layered Defence</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Shield:</strong> The friendly unit directly in front of this generator in the adjacent forward zone negates one instance of damage per turn from any source. <strong>Layered Defence:</strong> Two Force Field Generators covering the same unit negate two separate damage instances — stacks cleanly. The Angels' answer to artillery and heavy tank breakthrough pressure.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">STACKS:</div>
+          <div class="resonance-value">Each generator independently negates 1 damage instance · 2 generators = 2 negations</div>
+        </div>
+        <div class="card-flavour">"There are walls you can see. Then there are walls."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Healing Choir</div>
+            <div class="card-subtype">Support · Medical · Psychic</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-heart-rate-monitor" aria-hidden="true"></i>
+            <span class="card-icon-label">medical</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Psychic</span>
+          <span class="tag keyword teal">Ambient Heal +2</span>
+          <span class="tag keyword">Resonance Surge</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ambient Heal +2:</strong> All friendly units recover 2 health per turn — the highest ambient healing of any support unit in the game. <strong>Resonance Surge:</strong> When a friendly unit would be destroyed, spend 3 Resonance to instead leave it at 1 health — the Choir sustains it at the threshold. Can only activate once per turn.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">SURGE:</div>
+          <div class="resonance-value">3 Resonance → prevent any 1 friendly unit death this turn (once per turn)</div>
+        </div>
+        <div class="card-flavour">"They sang while the war came. Somehow that helped."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Mutation Sanctuary</div>
+            <div class="card-subtype">Support · Environmental</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-leaf" aria-hidden="true"></i>
+            <span class="card-icon-label">environ</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Environmental</span>
+          <span class="tag keyword gold">Mutation Sink</span>
+          <span class="tag keyword">Weather Buffer</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Mutation Sink:</strong> At the start of each turn, reduce the global mutation counter by 1. Stacks with Gloria's Attenuation — two Sanctuaries and Gloria reduce mutation by 3 per turn, actively reversing late-game environmental pressure. <strong>Weather Buffer:</strong> Friendly units ignore weather phase stat penalties while this unit is active.</div>
+        <div class="card-resonance">
+          <div class="resonance-tag">PASSIVE:</div>
+          <div class="resonance-value">−1 mutation/turn · weather penalties ignored for all friendly units</div>
+        </div>
+        <div class="card-flavour">"They could not stop the world from breaking. They could make one small part of it hold."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-ornament">✦</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">12 cards</div>
+      <div class="section-line effect"></div>
+    </div>
+
+    <div class="note-box"><strong>Largest effect deck:</strong> The Angels run more effect cards than any other faction — 12 versus the standard 8. They compensate for smaller unit counts and lower raw aggression with a richer and more varied ability layer. Many effects are reactive, designed to invalidate enemy actions rather than initiate new ones.</div>
+
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Gloria's Resonance</div>
+            <div class="card-subtype">Effect · Restoration</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Restoration</span>
+          <span class="tag keyword gold">Signature</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All friendly units heal to their current maximum health. All friendly support units heal 2 health. Reduce the global mutation counter by 2. The Angels' most powerful single-card reset — best played at the end of a sustained attrition phase when the entire board is damaged and mutation pressure is approaching a threshold. Instantly restores the Angels to full operational capacity.</div>
+        <div class="card-flavour">"She held out her hand and the damage simply left."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Psychic Barrier</div>
+            <div class="card-subtype">Effect · Defensive</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Defensive</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Choose one zone — all friendly units in that zone negate all damage from every source until end of opponent's turn. Not one instance, all damage entirely. Costs no Resonance but can only protect one zone. The Angels' emergency zone shield — used to protect a collapsing forward line or a rear zone under artillery fire.</div>
+        <div class="card-flavour">"The shells hit the air and stopped. No one on that side of the field was touched."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Mind Fracture</div>
+            <div class="card-subtype">Effect · Psychic Attack</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Psychic</span>
+          <span class="tag keyword red">Disrupt</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value psychic">3</div><div class="stat-label">Resonance</div></div>
+        </div>
+        <div class="card-effect">Costs 3 supply and 3 Resonance. Target one enemy unit — it loses all keyword abilities permanently for the rest of the game. Veteran rank is reset to zero. Faction-specific traits are suppressed entirely. A Veteran Southern tank becomes a plain 5/6. The Confluence loses Absorb and Wasteland Will. Network Supremacy is silenced. The Angels' most expensive and most devastating card.</div>
+        <div class="card-flavour">"What it was before, it simply stopped being."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Levitation Field</div>
+            <div class="card-subtype">Effect · Movement</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Movement</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All friendly units gain Levitation until end of turn — free zone movement, no overwatch triggers on repositioning, for every unit on the field simultaneously. Combined with Coordinated push tactics this allows the entire Angel formation to reposition in a single turn with no supply cost and no vulnerability window. The Angels' occupation push card — subtle until it isn't.</div>
+        <div class="card-flavour">"They rearranged the entire line before anyone noticed they had moved."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Revelation</div>
+            <div class="card-subtype">Effect · Knowledge</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Knowledge</span>
+          <span class="tag keyword gold">Unique to Angels</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value psychic">2</div><div class="stat-label">Resonance</div></div>
+        </div>
+        <div class="card-effect">Spend 1 supply and 2 Resonance. Look at the opponent's entire hand, all face-down cards on the field, and the top card of each of their four draw decks simultaneously. You do not reveal anything to the opponent. For 10 seconds you see the complete state of everything the opponent is holding and planning. The cheapest total information card in the game — the Angels see everything, always.</div>
+        <div class="card-flavour">"Knowledge is not a weapon. It is the condition under which weapons become unnecessary."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-illumination"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Temporal Hold</div>
+            <div class="card-subtype">Effect · Psychic Control</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Control</span>
+          <span class="tag keyword">Reactive</span>
+          <span class="tag keyword red">Costly</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value psychic">4</div><div class="stat-label">Resonance</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. All enemy units freeze — they cannot attack, activate effects, move zones, or enter overwatch this turn. The opponent's entire turn is nullified. Extraordinarily expensive at 3 supply and 4 Resonance, limiting it to once per game in practice. The Angels' absolute last resort — used when a Coordinated Advance or Hive Surge would otherwise end the game.</div>
+        <div class="card-flavour">"The attack never came. It just... stopped. They stood there until the moment passed."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">Field Doctrine</div>
+    <p>The Human Continuity Project does not pursue aggression as a primary strategy. It pursues <strong>irreducible durability</strong> — building a position so well-defended, so well-healed, and so mutation-resistant that the opponent's window to win closes before they can exploit it. Against most factions, if the Angels survive to turn eight with Gloria active and two Mutation Sanctuaries running, they will not lose to environmental pressure. The question becomes whether any faction can end the game before that state is reached.</p>
+    <p>The opening sequence is <strong>Archive Spire into Force Field Generator</strong>. The Spire generates both supply and Resonance simultaneously from turn one — no other faction's support unit does both. The Generator covers the forward unit in front of it, making the early forward line substantially harder to chip down than its raw stats suggest. A Warden Sentinel in overwatch generating Resonance passively while protected by a Generator is the foundational defensive structure the entire mid-game builds from.</p>
+    <p><strong>Gloria should be called once the Resonance economy is established</strong> — not before. Called too early she is expensive and drain-costly without the infrastructure to support her. Called at turn four or five with two Archive Spires and a Healing Choir already running, her Attenuation immediately begins rolling back the mutation counter while her healing stacks with the Choir's +2 ambient to create +4 health recovery per turn for every unit on the field. At that point the Angels are recovering damage faster than most factions can deal it.</p>
+    <p><strong>Mind Fracture</strong> is the most strategically decisive card the Angels hold. Used on The Confluence it removes Absorb and Wasteland Will simultaneously — suddenly it is just a 4/8 that can be targeted by effects and does not grow from deaths. Used on an Elite Southern tank it resets veterancy to zero and strips all keywords — the most fearsome unit on the Southern roster becomes a base-stat 5/6. Used on APEX Command Frame it removes Network Supremacy and Tactical Override — the Network loses its formation-wide attack bonus and double-attack capability in one card. Save it. Use it on exactly the right unit at exactly the right moment.</p>
+    <p><strong>Temporal Hold</strong> exists for one scenario: the opponent has set up a game-ending push — Hive Surge into five forward slots, Southern's Coordinated Advance, Network's Coordinated Fire Protocol — and there is no conventional answer available. The 3 supply and 4 Resonance cost means the Angels will be economically compromised the following turn, but a turn of complete enemy paralysis buys the time to reposition with Levitation Field and establish the defensive geometry the opponent was about to shatter. <em>Use it exactly once. Make it count.</em></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · Human Continuity Project (Silver Angels) · v0.1 · "We remember what was. We protect what remains."</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasteland Residuum Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:ital,wght@0,300;0,400;0,700;1,300&family=VT323&family=Teko:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --void: #060408;
+    --deep: #0a0810;
+    --mid: #100c18;
+    --panel: #140e1c;
+    --residuum: #7a40c8;
+    --residuum-dim: #4a2080;
+    --energy: #c840ff;
+    --rock: #6a6060;
+    --sludge: #3a5020;
+    --metal-scrap: #506070;
+    --glow-res: #7a40c855;
+    --glow-energy: #c840ff33;
+    --text: #c0a8e0;
+    --muted: #604880;
+    --rivet: #1a1028;
+    --pipe: #201430;
+    --infantry-col: #5a3090;
+    --heavy-col: #8a2080;
+    --support-col: #304a60;
+    --effect-col: #604020;
+    --amber: #c08030;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Josefin Slab', serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, #2a104a0a 0%, transparent 70%),
+      radial-gradient(ellipse 30% 40% at 20% 80%, #7a40c808 0%, transparent 50%),
+      radial-gradient(ellipse 20% 30% at 80% 20%, #c840ff06 0%, transparent 40%),
+      repeating-linear-gradient(120deg, transparent, transparent 80px, #7a40c803 80px, #7a40c803 81px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 50px; }
+  .header-sigil {
+    width: 90px; height: 90px; margin: 0 auto 16px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px;
+    background: radial-gradient(circle, #2a1040 0%, var(--void) 100%);
+    border: 1px solid var(--residuum-dim);
+    box-shadow: 0 0 40px var(--glow-res), 0 0 80px #7a40c822, inset 0 0 30px #00000060;
+    animation: sigil-breathe 5s ease-in-out infinite;
+  }
+  @keyframes sigil-breathe {
+    0%, 100% { box-shadow: 0 0 40px var(--glow-res), 0 0 80px #7a40c822, inset 0 0 30px #00000060; }
+    50% { box-shadow: 0 0 70px #7a40c888, 0 0 120px #7a40c833, inset 0 0 30px #00000060; }
+  }
+  .faction-label { font-family: 'VT323', monospace; font-size: 14px; letter-spacing: 5px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .faction-name {
+    font-family: 'Teko', sans-serif; font-size: clamp(32px, 6vw, 64px); font-weight: 600;
+    color: var(--residuum);
+    text-shadow: 0 0 30px var(--glow-res), 0 0 60px #7a40c833, 0 2px 4px #00000090;
+    letter-spacing: 5px; line-height: 1;
+    animation: name-pulse 6s ease-in-out infinite;
+  }
+  @keyframes name-pulse {
+    0%, 100% { text-shadow: 0 0 30px var(--glow-res), 0 0 60px #7a40c833, 0 2px 4px #00000090; }
+    33% { text-shadow: 0 0 50px #c840ff88, 0 0 90px #c840ff33, 0 2px 4px #00000090; }
+    66% { text-shadow: 0 0 20px var(--glow-res), 0 0 40px #7a40c822, 0 2px 4px #00000090; }
+  }
+  .faction-aka { font-family: 'VT323', monospace; font-size: 18px; color: var(--residuum-dim); letter-spacing: 4px; margin-top: 4px; }
+  .faction-sub { font-family: 'VT323', monospace; font-size: 15px; color: var(--muted); margin-top: 8px; letter-spacing: 3px; }
+  .header-rule { display: flex; align-items: center; gap: 16px; margin: 22px auto; max-width: 460px; }
+  .rule-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--residuum), transparent); opacity: 0.3; }
+  .rule-glyph { font-family: 'VT323', monospace; font-size: 14px; color: var(--residuum); opacity: 0.5; letter-spacing: 3px; }
+
+  /* OVERVIEW */
+  .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 40px; }
+  .overview-stat { background: var(--panel); border: 1px solid var(--rivet); padding: 18px 12px; text-align: center; position: relative; overflow: hidden; }
+  .overview-stat::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, currentColor, transparent 70%); opacity: 0.04; }
+  .overview-stat.infantry { color: var(--infantry-col); }
+  .overview-stat.heavy { color: var(--heavy-col); }
+  .overview-stat.support { color: var(--support-col); }
+  .overview-stat.effect { color: var(--effect-col); }
+  .overview-bar { position: absolute; top: 0; left: 0; right: 0; height: 1px; }
+  .infantry .overview-bar { background: linear-gradient(90deg, transparent, var(--infantry-col), transparent); }
+  .heavy .overview-bar { background: linear-gradient(90deg, transparent, var(--heavy-col), transparent); }
+  .support .overview-bar { background: linear-gradient(90deg, transparent, var(--support-col), transparent); }
+  .effect .overview-bar { background: linear-gradient(90deg, transparent, var(--effect-col), transparent); }
+  .overview-count { font-family: 'Teko', sans-serif; font-size: 36px; font-weight: 600; color: var(--residuum); line-height: 1; text-shadow: 0 0 15px var(--glow-res); }
+  .overview-label { font-family: 'VT323', monospace; font-size: 13px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-top: 4px; line-height: 1.3; }
+
+  /* AMALGAM BOX */
+  .amalgam-box { background: var(--panel); border: 1px solid var(--pipe); border-top: 2px solid var(--residuum); padding: 22px 26px; margin-bottom: 36px; position: relative; overflow: hidden; }
+  .amalgam-title { font-family: 'Teko', sans-serif; font-size: 16px; letter-spacing: 4px; color: var(--residuum); margin-bottom: 6px; text-transform: uppercase; }
+  .amalgam-intro { font-family: 'VT323', monospace; font-size: 13px; color: var(--muted); margin-bottom: 18px; letter-spacing: 1px; line-height: 1.7; }
+  .amalgam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .amalgam-item { background: var(--deep); border: 1px solid var(--rivet); border-top: 1px solid var(--residuum-dim); padding: 14px 16px; }
+  .amalgam-item-title { font-family: 'Teko', sans-serif; font-size: 14px; letter-spacing: 2px; color: var(--text); margin-bottom: 7px; text-transform: uppercase; }
+  .amalgam-item-text { font-family: 'Josefin Slab', serif; font-size: 11px; color: #705890; line-height: 1.7; font-weight: 300; }
+  .amalgam-item-text strong { color: var(--text); font-weight: 400; }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 42px; }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid #0e0818; }
+  .section-glyph { font-family: 'VT323', monospace; font-size: 20px; color: var(--residuum); opacity: 0.5; flex-shrink: 0; line-height: 1; }
+  .section-title { font-family: 'Teko', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; }
+  .section-title.infantry { color: #a070e0; }
+  .section-title.heavy { color: #d050f0; }
+  .section-title.support { color: #5090b0; }
+  .section-title.effect { color: #d09040; }
+  .section-count { font-family: 'VT323', monospace; font-size: 14px; color: var(--muted); letter-spacing: 2px; white-space: nowrap; }
+  .section-line { flex: 1; height: 1px; opacity: 0.1; }
+  .section-line.infantry { background: var(--infantry-col); }
+  .section-line.heavy { background: var(--heavy-col); }
+  .section-line.support { background: var(--support-col); }
+  .section-line.effect { background: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .card { background: var(--mid); border: 1px solid var(--rivet); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #5a309030; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #8a208040; }
+  .card.support:hover { box-shadow: 0 8px 30px #304a6030; }
+  .card.effect:hover { box-shadow: 0 8px 30px #c840ff25; }
+  .card-shimmer { height: 2px; opacity: 0.4; }
+  .card.infantry .card-shimmer { background: linear-gradient(90deg, transparent, var(--infantry-col), var(--energy), var(--infantry-col), transparent); }
+  .card.heavy .card-shimmer { background: linear-gradient(90deg, transparent, var(--heavy-col), var(--energy), var(--heavy-col), transparent); }
+  .card.support .card-shimmer { background: linear-gradient(90deg, transparent, var(--support-col), var(--energy), var(--support-col), transparent); }
+  .card.effect .card-shimmer { background: linear-gradient(90deg, transparent, var(--effect-col), var(--energy), var(--effect-col), transparent); }
+  .card-top { padding: 13px 15px 10px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--rivet); }
+  .card-name { font-family: 'Teko', sans-serif; font-size: 17px; font-weight: 400; color: var(--text); flex: 1; line-height: 1.2; letter-spacing: 1px; }
+  .card-copies { font-family: 'VT323', monospace; font-size: 14px; color: var(--muted); margin-left: 10px; padding-top: 2px; white-space: nowrap; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 15px; border-bottom: 1px solid var(--rivet); }
+  .tag { font-family: 'VT323', monospace; font-size: 11px; letter-spacing: 1px; padding: 1px 7px; text-transform: uppercase; }
+  .tag.zone { background: #ffffff05; color: #504060; border: 1px solid #ffffff0e; }
+  .tag.type { background: #7a40c810; color: var(--residuum); border: 1px solid #7a40c825; }
+  .tag.keyword { background: #c840ff0d; color: #c080f0; border: 1px solid #c840ff20; }
+  .tag.keyword.amber { background: #c0803010; color: var(--amber); border: 1px solid #c0803025; }
+  .tag.keyword.teal { background: #30906010; color: #60d0a0; border: 1px solid #30906025; }
+  .card-stats { display: flex; padding: 10px 15px; border-bottom: 1px solid var(--rivet); }
+  .stat { display: flex; flex-direction: column; align-items: center; flex: 1; padding: 3px 0; }
+  .stat + .stat { border-left: 1px solid var(--rivet); }
+  .stat-value { font-family: 'Teko', sans-serif; font-size: 22px; font-weight: 600; color: var(--residuum); line-height: 1; text-shadow: 0 0 12px var(--glow-res); }
+  .stat-value.dash { color: var(--muted); font-size: 14px; text-shadow: none; font-family: 'VT323', monospace; }
+  .stat-value.drain { color: #e04080; text-shadow: none; }
+  .stat-label { font-family: 'VT323', monospace; font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+  .card-effect { padding: 11px 15px 10px; font-size: 12px; color: #806898; line-height: 1.75; font-weight: 300; }
+  .card-effect strong { color: var(--text); font-weight: 400; }
+  .card-amalgam { padding: 6px 15px 8px; background: #0c0814; border-top: 1px solid var(--rivet); display: flex; gap: 8px; align-items: flex-start; }
+  .amalgam-tag { font-family: 'VT323', monospace; font-size: 11px; color: var(--residuum-dim); letter-spacing: 1px; white-space: nowrap; padding-top: 1px; }
+  .amalgam-desc { font-family: 'VT323', monospace; font-size: 12px; color: #604878; line-height: 1.5; }
+  .card-flavour { padding: 7px 15px 12px; font-size: 10px; color: #2a1a38; font-style: italic; line-height: 1.6; border-top: 1px solid #0c0814; }
+
+  /* ZONE NOTE */
+  .zone-note { background: var(--deep); border: 1px solid var(--pipe); border-left: 2px solid var(--residuum-dim); padding: 12px 18px; margin-bottom: 16px; font-family: 'VT323', monospace; font-size: 13px; color: var(--muted); letter-spacing: 1px; line-height: 1.6; }
+  .zone-note strong { color: var(--text); }
+
+  /* STRATEGY */
+  .strategy { background: var(--panel); border: 1px solid var(--pipe); border-left: 3px solid var(--residuum); padding: 26px 30px; margin-top: 40px; position: relative; overflow: hidden; }
+  .strategy-title { font-family: 'Teko', sans-serif; font-size: 15px; letter-spacing: 5px; color: var(--residuum); text-transform: uppercase; margin-bottom: 18px; }
+  .strategy p { font-size: 13px; color: #806898; line-height: 1.9; margin-bottom: 12px; font-weight: 300; }
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--text); font-weight: 400; }
+  .strategy em { color: var(--residuum); font-style: normal; }
+
+  /* FOOTER */
+  .footer { text-align: center; margin-top: 50px; padding-top: 24px; border-top: 1px solid #100820; }
+  .footer-text { font-family: 'VT323', monospace; font-size: 13px; color: #1a0e28; letter-spacing: 4px; text-transform: uppercase; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--pipe); }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .amalgam-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid var(--rivet);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+  .card-icon-badge i { font-size: 15px; }
+  .card.infantry .card-icon-badge i { color: #8850dd; }
+  .card.heavy .card-icon-badge i { color: #cc40cc; }
+  .card.support .card-icon-badge i { color: #4a7aa0; }
+  .card.effect .card-icon-badge i { color: #a06030; }
+  .card-icon-label {
+    font-family: 'VT323', monospace;
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none;
+    font-family: 'VT323', monospace; font-size: 14px;
+    letter-spacing: 3px; text-transform: uppercase;
+    border: 1px solid var(--rivet); padding: 6px 14px;
+    margin-bottom: 28px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--residuum); border-color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-sigil">🪨</div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">WASTELAND RESIDUUM</div>
+    <div class="faction-aka">// commonly known as "The Golems" //</div>
+    <div class="faction-sub">// ENDURE · ABSORB · BECOME //</div>
+    <div class="header-rule">
+      <div class="rule-line"></div>
+      <div class="rule-glyph">◈ ◈ ◈</div>
+      <div class="rule-line"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Wasteland nomad archetype · Intelligent mutant collective</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-bar"></div>
+      <div class="overview-count">12</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-bar"></div>
+      <div class="overview-count">12</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-bar"></div>
+      <div class="overview-count">14</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-bar"></div>
+      <div class="overview-count">10</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <div class="amalgam-box">
+    <div class="amalgam-title">◈ Core Faction Mechanics — The Residuum Principles</div>
+    <div class="amalgam-intro">The Wasteland Residuum does not operate like other factions. It has no fixed bases, no conventional supply lines, and no standard zone restrictions for most units. Three mechanics define it entirely.</div>
+    <div class="amalgam-grid">
+      <div class="amalgam-item">
+        <div class="amalgam-item-title">Baseless Existence</div>
+        <div class="amalgam-item-text">Golem support units require <strong>no protected rear zone</strong>. They may be placed in any zone including forward, surviving without a defended front unit. They are not logistics — they are the terrain itself. Attacking a Golem support unit in the forward zone triggers full combat rules.</div>
+      </div>
+      <div class="amalgam-item">
+        <div class="amalgam-item-title">Mutation Immunity</div>
+        <div class="amalgam-item-text">Residuum units <strong>do not take ambient mutation damage</strong>. They are already mutated beyond any threshold. Instead, when a mutation phase triggers, each Residuum unit in play gains <strong>+1 to a stat</strong> — attack during UV High, health during Snowball Terra.</div>
+      </div>
+      <div class="amalgam-item">
+        <div class="amalgam-item-title">Zone Seep</div>
+        <div class="amalgam-item-text">Units with <strong>Zone Seep</strong> automatically advance one zone forward each turn at no supply cost. They cannot be stopped by effects, only destroyed. They do not trigger overwatch during this automatic movement. Once in enemy territory they count toward occupation.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-glyph">◈</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">12 cards</div>
+      <div class="section-line infantry"></div>
+    </div>
+    <div class="zone-note"><strong>ZONE NOTE:</strong> Golem infantry may be called into any zone at placement. Calling into the enemy forward or mid zone costs +1 supply and triggers an immediate counterattack from the nearest enemy unit.</div>
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Living Sludge</div>
+          <div class="card-icon-badge"><i class="ti ti-cube" aria-hidden="true"></i><span class="card-icon-label">construct</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Infantry · Mutant</span>
+          <span class="tag keyword">Zone Seep</span>
+          <span class="tag keyword">Fission</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Seep:</strong> Advances one zone forward automatically each turn, no supply, no overwatch trigger. <strong>Fission:</strong> When this unit takes damage that would reduce it below half health, it splits — spawn a 1/1 Sludge Fragment in an adjacent empty slot in the same zone. The fragment has Zone Seep but not Fission.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">UV High → +1 attack. Snowball Terra → +1 health.</div>
+        </div>
+        <div class="card-flavour">"You cannot kill what does not understand death."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Stone Sentinel</div>
+          <div class="card-icon-badge"><i class="ti ti-cube" aria-hidden="true"></i><span class="card-icon-label">construct</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Infantry · Construct</span>
+          <span class="tag keyword">Petrified Shell</span>
+          <span class="tag keyword amber">Diplomat</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Petrified Shell:</strong> Takes 1 less damage from all sources (minimum 1). <strong>Diplomat:</strong> Unique to Golems — this unit may be placed adjacent to the enemy formation signalling non-aggression. The opponent cannot attack it for 1 turn. Opens a diplomatic window for negotiation effects.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Each mutation phase → +1 max health. Shell bonus increases to 2 at 3 stacks.</div>
+        </div>
+        <div class="card-flavour">"It watched the war end. It watched the next one begin."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Energy Wisp</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Recon · Energy</span>
+          <span class="tag keyword">Drift</span>
+          <span class="tag keyword">Exposed Signal</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Drift:</strong> Has Zone Seep. Counts as Recon from any zone it occupies including enemy zones — it drifts through the battlefield continuously. <strong>Exposed Signal:</strong> While in enemy territory, the opponent may see your top heavy deck card at all times while this unit lives. The signal is two-way.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">ON DEATH:</div>
+          <div class="amalgam-desc">Releases energy — adjacent friendly units gain +1 attack until end of turn</div>
+        </div>
+        <div class="card-flavour">"It came from somewhere. It goes everywhere."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-glyph">◈</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">12 cards</div>
+      <div class="section-line heavy"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">The Confluence</div>
+          <div class="card-icon-badge"><i class="ti ti-crown" aria-hidden="true"></i><span class="card-icon-label">command</span></div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Heavy · Unique · Gestalt</span>
+          <span class="tag keyword">Absorb</span>
+          <span class="tag keyword">Wasteland Will</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">8</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Absorb:</strong> When any adjacent friendly unit is destroyed, The Confluence permanently gains +1 attack and +1 max health, healing to the new maximum. It incorporates the fallen. <strong>Wasteland Will:</strong> Immune to all effect cards. Cannot be targeted by abilities — only destroyed through direct combat. It must be fought, not outwitted.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Both stats gain +1 per mutation phase. No ceiling.</div>
+        </div>
+        <div class="card-flavour">"It remembers being ten thousand separate things. It prefers this."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Amalgam Crawler</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Heavy · Armored</span>
+          <span class="tag keyword">Zone Seep</span>
+          <span class="tag keyword">Deep Incursion</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Seep:</strong> Advances one zone each turn automatically. <strong>Deep Incursion:</strong> If a friendly unit already occupies any enemy zone when this unit enters that same zone, it may immediately attack the enemy rear zone — using existing presence as cover. Armor Pierce against support units.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">UV High → +1 attack. Snowball Terra → +1 health.</div>
+        </div>
+        <div class="card-flavour">"It does not breach walls. It flows through the cracks."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Rock Titan</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Armored</span>
+          <span class="tag keyword">Immovable</span>
+          <span class="tag keyword">Tremor Strike</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">8</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">2</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Immovable:</strong> Cannot be recalled or displaced by any effect. Takes 2 less damage from all sources (minimum 1). <strong>Tremor Strike:</strong> Once per turn as a free action, deal 1 damage to all enemy units in the forward zone — impact radiates through the ground without requiring a direct target.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Each mutation phase: Tremor Strike damage increases by 1 permanently</div>
+        </div>
+        <div class="card-flavour">"There is no artillery shell large enough. They have tried."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Seeping Mass</div>
+          <div class="card-icon-badge"><i class="ti ti-cube" aria-hidden="true"></i><span class="card-icon-label">construct</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Heavy · Fluid</span>
+          <span class="tag keyword">Zone Seep</span>
+          <span class="tag keyword">Entropy Aura</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Seep:</strong> Advances one zone automatically per turn. <strong>Entropy Aura:</strong> All enemy units in the same zone as this unit take 1 damage at the start of your turn — purely from proximity. Stacks with multiple Seeping Masses. Does not generate mutation points. The opponent must engage it or watch their formation erode.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Mutation phase → Entropy Aura damage increases by 1 permanently</div>
+        </div>
+        <div class="card-flavour">"Contact is not required. Proximity is enough."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-glyph">◈</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">14 cards</div>
+      <div class="section-line support"></div>
+    </div>
+    <div class="zone-note"><strong>BASELESS NOTE:</strong> All Golem support units may be placed in any zone without requiring a protected forward unit. Placing them in forward or mid zones costs no additional supply but exposes them to direct combat. This is frequently intentional.</div>
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Wandering Ley Node</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Support · Energy</span>
+          <span class="tag keyword">Zone Seep</span>
+          <span class="tag keyword teal">Ley Supply</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Seep:</strong> Advances one zone per turn. <strong>Ley Supply:</strong> +1 supply per turn regardless of zone. +1 additional supply if it occupies the enemy mid or forward zone — the closer to the enemy, the more energised it becomes. The Golem supply line moves with the army rather than anchoring behind it.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Each mutation phase → supply output increases by 1 permanently</div>
+        </div>
+        <div class="card-flavour">"The land provides. Even this land. Especially this land."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Residuum Pool</div>
+          <div class="card-icon-badge"><i class="ti ti-heart-rate-monitor" aria-hidden="true"></i><span class="card-icon-label">medical</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Support · Regeneration</span>
+          <span class="tag keyword teal">Ambient Mend</span>
+          <span class="tag keyword">Wasteland Root</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ambient Mend +1:</strong> All friendly Residuum units recover 1 health per turn regardless of zone. <strong>Wasteland Root:</strong> This unit cannot be moved by any effect and heals 1 health per turn itself. The Golem answer to attrition — not repair bays but ambient biological regeneration across the entire field simultaneously.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Each mutation phase → Ambient Mend increases by 1</div>
+        </div>
+        <div class="card-flavour">"The wasteland does not heal wounds. It absorbs them."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Crystalline Anchor</div>
+          <div class="card-icon-badge"><i class="ti ti-shield" aria-hidden="true"></i><span class="card-icon-label">defence</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Support · Terrain</span>
+          <span class="tag keyword">Zone Lock</span>
+          <span class="tag keyword amber">Diplomatic Presence</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zone Lock:</strong> Enemy units must spend 1 extra supply per unit moved into or through the zone this occupies. <strong>Diplomatic Presence:</strong> The opponent may spend 2 supply to open a one-turn diplomatic window — neither player attacks during their next turn. Golems can negotiate; no other faction has this option.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Mutation phase → Zone Lock penalty for enemy increases by 1</div>
+        </div>
+        <div class="card-flavour">"It does not threaten. It simply is. That is threat enough."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Entropy Well</div>
+          <div class="card-icon-badge"><i class="ti ti-satellite" aria-hidden="true"></i><span class="card-icon-label">signal</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Support · Hazard</span>
+          <span class="tag keyword">Passive Drain</span>
+          <span class="tag keyword">Mutation Sink</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Passive Drain:</strong> All enemy units in the same zone have their drain costs increased by 1 while adjacent to this unit. <strong>Mutation Sink:</strong> Converts incoming mutation damage that would affect friendly units into +1 supply instead — the Golems alone turn the planet's deterioration into a resource.</div>
+        <div class="card-amalgam">
+          <div class="amalgam-tag">MUTATION:</div>
+          <div class="amalgam-desc">Mutation phase → supply conversion output increases by 1</div>
+        </div>
+        <div class="card-flavour">"Something in this ground costs everything. They put it there on purpose."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-glyph">◈</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">10 cards</div>
+      <div class="section-line effect"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Entropy Field</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Hazard</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All units on the field take 1 damage. All Wasteland Residuum units take 0 damage — they are the entropy. Additionally add +2 mutation points to the global counter. The Golem area suppression card — cheap, universal, completely one-sided. Stack with Seeping Mass Entropy Aura for a devastating combined ambient damage turn.</div>
+        <div class="card-flavour">"They do not fear the end. They schedule it."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Diplomatic Overture</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Diplomacy</span>
+          <span class="tag keyword amber">Unique to Golems</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Propose a two-turn ceasefire — neither player may initiate attacks. During this window both players draw 2 cards from any deck at no supply cost. If the opponent refuses, you gain 3 supply immediately as compensation. The only faction that can force a diplomatic moment — refusal is still a win.</div>
+        <div class="card-flavour">"We do not need your agreement. Only your attention."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Subsume</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Effect · Absorption</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Target a destroyed enemy unit in their discard pile. That unit is absorbed — add it to your field as a Residuum variant with Mutation Immunity. It loses its faction-specific keyword but retains all base stats and general effects. A subsumed Southern tank is a Golem tank that doesn't drain supply. The Golems do not loot. They become.</div>
+        <div class="card-flavour">"It was a tank. Now it is part of something that was never a tank."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Wasteland Surge</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Environmental</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Immediately trigger a mutation phase event outside the normal turn cycle. All Residuum units gain their mutation bonus. Enemy units take ambient mutation damage as normal. Add +3 to the global mutation counter. Best played when multiple Seeping Masses and a Rock Titan are in enemy zones — activates all Mutation bonuses simultaneously.</div>
+        <div class="card-flavour">"The season changed because they wanted it to."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-shimmer"></div>
+        <div class="card-top">
+          <div class="card-name">Coalescence</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Gestalt</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Sacrifice any number of friendly units in the same zone. The Confluence or nearest Amalgam Crawler gains +1 attack and +1 max health per unit sacrificed, immediately healing to new maximum. A desperate measure or a calculated one when those units are about to die anyway.</div>
+        <div class="card-flavour">"In the end everything rejoins everything."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="strategy">
+    <div class="strategy-title">◈ Field Intelligence — Wasteland Residuum</div>
+    <p>The Wasteland Residuum does not play the game other factions play. There are no bases to defend, no supply lines to protect, no formation to maintain. <strong>Everything moves. Everything endures. Everything accumulates.</strong> The opponent expecting conventional logistics pressure will find nothing to target. The opponent who adapts too slowly will find their entire board surrounded by things that walked there on their own.</p>
+    <p>The opening principle is simple: <strong>place Wandering Ley Nodes and Living Sludge simultaneously in any zone you choose.</strong> The Ley Nodes generate supply regardless of position — put one in the mid zone immediately. It seeps toward enemy territory while supplying you, generating 2 supply per turn once inside enemy lines. Two Ley Nodes in enemy territory is a supply advantage no other faction can match without conventional infrastructure.</p>
+    <p><strong>Zone Seep units require no management.</strong> Call them and they advance. The opponent cannot ignore Seeping Masses entering their forward zone because the Entropy Aura begins dealing ambient damage on arrival. A Rock Titan following behind them radiates Tremor Strike damage to the entire enemy forward zone each turn as a free action. These pressures stack — the opponent is taking damage from presence alone, damage they never chose to engage and cannot easily avoid.</p>
+    <p><strong>The Confluence is your irreducible endgame piece.</strong> Call it mid-game once Zone Seep units have established presence in enemy zones. Its Absorb mechanic means every Sludge Fragment and Living Sludge that dies near it feeds it permanently. Coalescence played reactively during an enemy assault — sacrificing four damaged units to give The Confluence +4 attack and +4 max health instantly — is frequently game-ending. Wasteland Will makes it immune to every effect card in every other faction's deck. It must be killed in combat, which means standing still long enough to fight it directly.</p>
+    <p><strong>Subsume</strong> is the most distinctive card in any faction deck. Absorbing a destroyed Republic Main Battle Tank or Southern Iron Guard into a Residuum variant with Mutation Immunity gives the Golems access to Armor Pierce and high base stats that their own units don't naturally carry. A late-game Golem army fielding subsumed enemy heavies alongside The Confluence is a board state with no conventional counter. <em>The wasteland is patient. You do not need to be in a hurry. Everything you call is already moving toward the enemy on its own.</em></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · Wasteland Residuum (Golems) · v0.1 · "We were here before you. We will be here after."</div>
+  </div>
+
+</div>
+</body>
+</html>

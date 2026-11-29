@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automaton Network Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --void: #030508;
+    --deep: #060c10;
+    --mid: #0a1218;
+    --panel: #0e1820;
+    --circuit: #00c8ff;
+    --circuit-dim: #006888;
+    --circuit-dark: #003040;
+    --logic: #00ff88;
+    --logic-dim: #008844;
+    --warning: #ff8800;
+    --error: #ff2200;
+    --glow-c: #00c8ff44;
+    --glow-l: #00ff8822;
+    --text: #a0d0e8;
+    --muted: #305060;
+    --rivet: #0e1e28;
+    --pipe: #162030;
+    --infantry-col: #006888;
+    --heavy-col: #004488;
+    --support-col: #006644;
+    --effect-col: #445500;
+    --grid-line: #0a1a22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, #002a4a12 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 30px, var(--grid-line) 30px, var(--grid-line) 31px),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, var(--grid-line) 30px, var(--grid-line) 31px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scan line effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      #00000018 2px,
+      #00000018 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 50px; }
+
+  .header-unit {
+    width: 88px; height: 88px;
+    margin: 0 auto 16px;
+    border: 1px solid var(--circuit-dim);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--deep) 0%, #001a28 100%);
+    box-shadow: 0 0 30px var(--glow-c), inset 0 0 20px #00000060;
+    animation: unit-scan 4s ease-in-out infinite;
+  }
+
+  .header-unit::before, .header-unit::after {
+    content: '';
+    position: absolute;
+    background: var(--circuit);
+    opacity: 0.6;
+  }
+  .header-unit::before { top: -1px; left: 10px; right: 10px; height: 1px; }
+  .header-unit::after { bottom: -1px; left: 10px; right: 10px; height: 1px; }
+
+  @keyframes unit-scan {
+    0%, 100% { box-shadow: 0 0 30px var(--glow-c), inset 0 0 20px #00000060; }
+    50% { box-shadow: 0 0 50px #00c8ff66, inset 0 0 20px #00000060; }
+  }
+
+  .header-corner {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: var(--circuit);
+    border-style: solid;
+    opacity: 0.7;
+  }
+  .header-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .header-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .header-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .header-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .faction-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 5px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  .faction-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(26px, 5vw, 52px);
+    font-weight: 900;
+    color: var(--circuit);
+    text-shadow: 0 0 30px var(--glow-c), 0 0 60px #00c8ff22;
+    letter-spacing: 4px; line-height: 1.1;
+    animation: data-flicker 7s ease-in-out infinite;
+  }
+
+  @keyframes data-flicker {
+    0%, 90%, 100% { text-shadow: 0 0 30px var(--glow-c), 0 0 60px #00c8ff22; }
+    91% { opacity: 0.7; text-shadow: none; }
+    92% { opacity: 1; text-shadow: 0 0 40px #00c8ffaa; }
+    93% { opacity: 0.85; }
+    94% { opacity: 1; text-shadow: 0 0 30px var(--glow-c); }
+  }
+
+  .faction-aka {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; color: var(--circuit-dim); letter-spacing: 3px; margin-top: 4px;
+  }
+
+  .faction-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--muted); margin-top: 8px; letter-spacing: 3px;
+  }
+
+  .status-bar {
+    display: flex; justify-content: center; gap: 24px;
+    margin: 14px 0 0;
+  }
+
+  .status-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .status-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  .status-dot.green { background: var(--logic); box-shadow: 0 0 6px var(--logic); }
+  .status-dot.blue { background: var(--circuit); box-shadow: 0 0 6px var(--circuit); animation-delay: 0.5s; }
+  .status-dot.amber { background: var(--warning); box-shadow: 0 0 6px var(--warning); animation-delay: 1s; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .header-rule {
+    display: flex; align-items: center; gap: 16px;
+    margin: 18px auto; max-width: 500px;
+  }
+  .rule-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--circuit), transparent);
+    opacity: 0.25;
+  }
+  .rule-code {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--circuit-dim); opacity: 0.5; letter-spacing: 2px;
+  }
+
+  /* OVERVIEW */
+  .overview {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--panel);
+    border: 1px solid var(--rivet);
+    padding: 18px 12px; text-align: center;
+    position: relative; overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  .overview-led {
+    position: absolute; top: 8px; right: 8px;
+    width: 5px; height: 5px; border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+  .infantry .overview-led { background: var(--circuit); box-shadow: 0 0 5px var(--circuit); }
+  .heavy .overview-led { background: #4488ff; box-shadow: 0 0 5px #4488ff; animation-delay: 0.3s; }
+  .support .overview-led { background: var(--logic); box-shadow: 0 0 5px var(--logic); animation-delay: 0.6s; }
+  .effect .overview-led { background: var(--warning); box-shadow: 0 0 5px var(--warning); animation-delay: 0.9s; }
+
+  .overview-count {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--circuit); line-height: 1;
+    text-shadow: 0 0 15px var(--glow-c);
+  }
+
+  .overview-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 5px; line-height: 1.4;
+  }
+
+  /* PROTOCOL BOX */
+  .protocol-box {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-top: 2px solid var(--circuit);
+    padding: 22px 26px; margin-bottom: 36px;
+    position: relative;
+  }
+
+  .protocol-box::before {
+    content: 'SYS';
+    position: absolute; top: -1px; left: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; color: var(--circuit);
+    background: var(--panel); padding: 0 6px;
+    letter-spacing: 2px; opacity: 0.7;
+  }
+
+  .protocol-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px; letter-spacing: 4px;
+    color: var(--circuit); margin-bottom: 6px; text-transform: uppercase;
+  }
+
+  .protocol-intro {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    margin-bottom: 18px; letter-spacing: 1px; line-height: 1.7;
+  }
+
+  .protocol-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+
+  .protocol-item {
+    background: var(--deep);
+    border: 1px solid var(--rivet);
+    border-left: 2px solid var(--circuit-dim);
+    padding: 12px 14px;
+  }
+
+  .protocol-item-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--circuit); margin-bottom: 6px; text-transform: uppercase;
+  }
+
+  .protocol-item-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px; color: #406070; line-height: 1.7; font-weight: 400;
+  }
+
+  .protocol-item-text strong { color: var(--text); font-weight: 600; }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 40px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+    padding: 8px 12px;
+    background: var(--deep);
+    border-left: 3px solid var(--circuit-dim);
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .section-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--circuit-dim);
+    letter-spacing: 1px; opacity: 0.7;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #00c8ff; }
+  .section-title.heavy { color: #4488ff; }
+  .section-title.support { color: #00ff88; }
+  .section-title.effect { color: #ffcc00; }
+
+  .section-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  .section-line { flex: 1; height: 1px; opacity: 0.08; }
+  .section-line.infantry { background: var(--circuit); }
+  .section-line.heavy { background: #4488ff; }
+  .section-line.support { background: var(--logic); }
+  .section-line.effect { background: #ffcc00; }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border: 1px solid var(--rivet);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #00c8ff25; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #4488ff25; }
+  .card.support:hover { box-shadow: 0 8px 30px #00ff8820; }
+  .card.effect:hover { box-shadow: 0 8px 30px #ffcc0020; }
+
+  .card-header-strip {
+    display: flex; align-items: center;
+    padding: 6px 12px 4px;
+    gap: 6px;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .card.infantry .card-header-strip { border-top: 2px solid var(--infantry-col); }
+  .card.heavy .card-header-strip { border-top: 2px solid var(--heavy-col); }
+  .card.support .card-header-strip { border-top: 2px solid var(--support-col); }
+  .card.effect .card-header-strip { border-top: 2px solid var(--effect-col); }
+
+  .card-led {
+    width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+    animation: blink 3s ease-in-out infinite;
+  }
+  .card.infantry .card-led { background: var(--circuit); box-shadow: 0 0 4px var(--circuit); }
+  .card.heavy .card-led { background: #4488ff; box-shadow: 0 0 4px #4488ff; animation-delay: 0.4s; }
+  .card.support .card-led { background: var(--logic); box-shadow: 0 0 4px var(--logic); animation-delay: 0.8s; }
+  .card.effect .card-led { background: #ffcc00; box-shadow: 0 0 4px #ffcc00; animation-delay: 1.2s; }
+
+  .card-unit-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px; color: var(--muted); letter-spacing: 1px;
+    flex: 1; text-align: right;
+  }
+
+  .card-top {
+    padding: 10px 14px 8px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .card-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text); flex: 1; line-height: 1.3; letter-spacing: 0.5px;
+  }
+
+  .card-copies {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    margin-left: 10px; padding-top: 2px; white-space: nowrap;
+  }
+
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 7px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    padding: 2px 6px; text-transform: uppercase;
+    border-radius: 1px;
+  }
+
+  .tag.zone { background: #ffffff05; color: #304050; border: 1px solid #ffffff0d; }
+  .tag.type { background: #00c8ff0d; color: var(--circuit); border: 1px solid #00c8ff20; }
+  .tag.keyword { background: #00ff880a; color: #00cc66; border: 1px solid #00ff8818; }
+  .tag.keyword.amber { background: #ff88000a; color: var(--warning); border: 1px solid #ff880018; }
+  .tag.keyword.blue { background: #4488ff0a; color: #88aaff; border: 1px solid #4488ff18; }
+
+  .card-stats {
+    display: flex; padding: 9px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .stat {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; padding: 2px 0;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--rivet); }
+
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--circuit); line-height: 1;
+    text-shadow: 0 0 10px var(--glow-c);
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 14px; text-shadow: none; font-family: 'Share Tech Mono', monospace; }
+  .stat-value.drain { color: var(--warning); text-shadow: none; }
+  .stat-value.logic { color: var(--logic); text-shadow: none; }
+  .stat-value.free { color: var(--logic); text-shadow: none; font-size: 14px; }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase; margin-top: 2px;
+  }
+
+  .card-effect {
+    padding: 10px 14px 10px;
+    font-size: 12.5px; color: #507080; line-height: 1.7; font-weight: 400;
+  }
+
+  .card-effect strong { color: var(--text); font-weight: 600; }
+
+  .card-protocol {
+    padding: 5px 14px 7px;
+    background: #060e14;
+    border-top: 1px solid var(--rivet);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  .proto-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; color: var(--circuit-dim);
+    letter-spacing: 1px; white-space: nowrap; padding-top: 1px;
+    text-transform: uppercase;
+  }
+
+  .proto-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: #305060; line-height: 1.5;
+  }
+
+  .card-flavour {
+    padding: 6px 14px 10px;
+    font-size: 10px; color: #1a2e3a;
+    font-style: italic; line-height: 1.5;
+    border-top: 1px solid #080e14;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* DATA PANEL */
+  .data-panel {
+    background: var(--deep);
+    border: 1px solid var(--pipe);
+    border-left: 2px solid var(--circuit-dim);
+    padding: 10px 16px; margin-bottom: 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 1px; line-height: 1.6;
+  }
+
+  .data-panel strong { color: var(--text); }
+
+  /* STRATEGY */
+  .strategy {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-left: 3px solid var(--circuit);
+    padding: 26px 30px; margin-top: 40px; position: relative;
+  }
+
+  .strategy::before {
+    content: 'TACTICAL ANALYSIS';
+    position: absolute; top: -1px; left: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; color: var(--circuit);
+    background: var(--panel); padding: 0 8px;
+    letter-spacing: 3px; opacity: 0.6;
+  }
+
+  .strategy-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px; letter-spacing: 5px;
+    color: var(--circuit); text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  .strategy p {
+    font-size: 13px; color: #507080;
+    line-height: 1.9; margin-bottom: 12px; font-weight: 400;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--text); font-weight: 600; }
+  .strategy em { color: var(--circuit); font-style: normal; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; margin-top: 50px;
+    padding-top: 24px; border-top: 1px solid #0a1820;
+  }
+
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: #0e1e2a;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--pipe); }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .protocol-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid var(--rivet);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+  .card-icon-badge i { font-size: 15px; }
+  .card.infantry .card-icon-badge i { color: #00a8d8; }
+  .card.heavy .card-icon-badge i { color: #3366bb; }
+  .card.support .card-icon-badge i { color: #008855; }
+  .card.effect .card-icon-badge i { color: #88aa00; }
+  .card-icon-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--circuit-dim); text-decoration: none;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid var(--rivet); padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--circuit); border-color: var(--circuit-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-unit">
+      🤖
+      <div class="header-corner tl"></div>
+      <div class="header-corner tr"></div>
+      <div class="header-corner bl"></div>
+      <div class="header-corner br"></div>
+    </div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">AUTOMATON NETWORK</div>
+    <div class="faction-aka">// designation: "The Robos" //</div>
+    <div class="faction-sub">// CALCULATE · ADAPT · DOMINATE //</div>
+    <div class="status-bar">
+      <div class="status-item"><div class="status-dot green"></div>MUTATION IMMUNE</div>
+      <div class="status-item"><div class="status-dot blue"></div>WEATHER STABLE</div>
+      <div class="status-item"><div class="status-dot amber"></div>SUPPLY NOMINAL</div>
+    </div>
+    <div class="header-rule">
+      <div class="rule-line"></div>
+      <div class="rule-code">NET-ID: ANR // 48 UNITS LOADED</div>
+      <div class="rule-line"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Precision control archetype · Non-human, fully synthetic</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-led"></div>
+      <div class="overview-count">14</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-led"></div>
+      <div class="overview-count">14</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-led"></div>
+      <div class="overview-count">12</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-led"></div>
+      <div class="overview-count">8</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- CORE PROTOCOLS -->
+  <div class="protocol-box">
+    <div class="protocol-title">// Core Network Protocols — System Advantages</div>
+    <div class="protocol-intro">CLASSIFICATION: The Automaton Network is the only fully synthetic faction. It operates without biological vulnerabilities, environmental susceptibility, or the need for conventional medical or logistical infrastructure. Four system-level advantages define the faction entirely.</div>
+    <div class="protocol-grid">
+      <div class="protocol-item">
+        <div class="protocol-item-title">Mutation Immune</div>
+        <div class="protocol-item-text">All Network units are <strong>completely immune to mutation ambient damage</strong>. Mutation phases provide zero penalty and zero bonus — the Network operates identically at any mutation level. This is not resilience; it is architectural.</div>
+      </div>
+      <div class="protocol-item">
+        <div class="protocol-item-title">Weather Stable</div>
+        <div class="protocol-item-text">All Network units ignore <strong>all weather phase penalties</strong>. UV High, Snowball Terra, and Temperate phases apply zero modifiers to Network stats, costs, or movement. The Robos are the only faction that never recalculates for weather.</div>
+      </div>
+      <div class="protocol-item">
+        <div class="protocol-item-title">Data Link</div>
+        <div class="protocol-item-text"><strong>Network units share targeting data.</strong> A Recon unit's targeting unlock applies to all Network units simultaneously — not just forward units. The entire formation benefits from a single scout's position without additional coordination cost.</div>
+      </div>
+      <div class="protocol-item">
+        <div class="protocol-item-title">Zero Attrition</div>
+        <div class="protocol-item-text">Destroyed Network units go to a <strong>Recovery Queue</strong> rather than a destroyed pile. Spend 2 supply during your turn to return the top unit of the Recovery Queue to your hand. Machines do not die — they await repair.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-id">01 //</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">14 UNITS</div>
+      <div class="section-line infantry"></div>
+    </div>
+
+    <div class="data-panel"><strong>DATA LINK NOTE:</strong> Any Recon-class unit's targeting unlock propagates instantly across the entire Network. A single Scout Drone in the mid zone grants all forward units mid-zone targeting without each unit requiring individual Recon support.</div>
+
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-INF-001 // ACTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Combat Chassis Mk I</div>
+          <div class="card-icon-badge"><i class="ti ti-run" aria-hidden="true"></i><span class="card-icon-label">light</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Infantry · Synthetic</span>
+          <span class="tag keyword">Efficiency Protocol</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Efficiency Protocol:</strong> This unit's attack and health values never degrade from any environmental source. Mutation phases, weather penalties, entropy effects — all ignored. What is printed is what is delivered, every turn, without variance. The Network's foundational infantry unit.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">RECOVERY:</div>
+          <div class="proto-value">On destroy → enters Recovery Queue. Spend 2 supply to return to hand.</div>
+        </div>
+        <div class="card-flavour">"It has no fear. It has no fatigue. It has no mercy."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-INF-002 // ACTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Scout Drone Mk III</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Recon · Air · Synthetic</span>
+          <span class="tag keyword">Data Link Recon</span>
+          <span class="tag keyword">Passive Scan</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Data Link Recon:</strong> Counts as Recon. Via the Network's Data Link protocol, its targeting unlock applies to all friendly units simultaneously — not just adjacent ones. <strong>Passive Scan:</strong> At start of your turn, reveal one random face-down enemy card anywhere on the field. Ignores overwatch from ground units.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">DATA LINK:</div>
+          <div class="proto-value">Recon targeting shared Network-wide. No adjacency required.</div>
+        </div>
+        <div class="card-flavour">"It sees everything. It tells everyone."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-INF-003 // ACTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Point Defence Unit</div>
+          <div class="card-icon-badge"><i class="ti ti-shield" aria-hidden="true"></i><span class="card-icon-label">defence</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · AA · Synthetic</span>
+          <span class="tag keyword">Anti-Air Matrix</span>
+          <span class="tag keyword">Overwatch Lock</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Anti-Air Matrix:</strong> In overwatch, intercepts all enemy air units targeting any friendly unit in any zone — not just the same zone. Network-wide air defence from a single unit. <strong>Overwatch Lock:</strong> This unit does not exhaust after a reactive intercept — it remains in overwatch permanently until it attacks offensively.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">COVERAGE:</div>
+          <div class="proto-value">Air intercept applies Network-wide, any zone, while in overwatch.</div>
+        </div>
+        <div class="card-flavour">"Optimal placement. Optimal coverage. No gaps."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-INF-004 // ACTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Infiltrator Unit</div>
+          <div class="card-icon-badge"><i class="ti ti-eye" aria-hidden="true"></i><span class="card-icon-label">recon</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Recon · Infantry · Synthetic</span>
+          <span class="tag keyword">Deep Infiltration</span>
+          <span class="tag keyword blue">Mimicry Protocol</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-value" style="font-size:10px;color:var(--muted)"></div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Deep Infiltration:</strong> May be placed face-down in any zone including enemy mid zone. When revealed, counts as Recon — instantly activating Data Link rear-zone targeting Network-wide. <strong>Mimicry Protocol:</strong> While face-down, the opponent reads it as a support unit type of your choice declared at placement.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">ON REVEAL:</div>
+          <div class="proto-value">Activates full rear-zone targeting for all Network forward units instantly.</div>
+        </div>
+        <div class="card-flavour">"They did not know it was there. That was the design."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-id">02 //</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">14 UNITS</div>
+      <div class="section-line heavy"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-HVY-001 // PRIORITY ASSET</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">APEX Command Frame</div>
+          <div class="card-icon-badge"><i class="ti ti-crown" aria-hidden="true"></i><span class="card-icon-label">command</span></div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Command · Synthetic</span>
+          <span class="tag keyword">Network Supremacy</span>
+          <span class="tag keyword">Tactical Override</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Network Supremacy:</strong> All friendly units gain +1 attack while APEX is on the field. This stacks with all other bonuses and applies instantly. <strong>Tactical Override:</strong> Once per turn, any one friendly unit may attack twice — the second attack costs 1 supply. APEX coordinates the firing solution across the entire formation simultaneously.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">NETWORK BUFF:</div>
+          <div class="proto-value">All friendly units +1 attack while active. Tactical Override: 1 unit attacks twice for 1 supply.</div>
+        </div>
+        <div class="card-flavour">"When it speaks, every unit in the Network listens."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-HVY-002 // ARMOUR CLASS</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Siege Automaton Mk IV</div>
+          <div class="card-icon-badge"><i class="ti ti-military-rank" aria-hidden="true"></i><span class="card-icon-label">heavy</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Armored · Synthetic</span>
+          <span class="tag keyword">Armor Pierce</span>
+          <span class="tag keyword">Pivot</span>
+          <span class="tag keyword">Reinforced Hull</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">6</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Armor Pierce:</strong> Effective against support and rear units. <strong>Pivot:</strong> Adjacent friendly units may target armored enemies. <strong>Reinforced Hull:</strong> Takes 1 less damage from all sources (minimum 1). Additionally, weather phase modifiers that would reduce this unit's stats are ignored — it was never affected to begin with.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">RECOVERY:</div>
+          <div class="proto-value">Enters Recovery Queue on destroy. Highest-priority return target.</div>
+        </div>
+        <div class="card-flavour">"Four generations of iteration. Each one more difficult to stop."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-HVY-003 // ARTILLERY CLASS</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Targeting Array Platform</div>
+          <div class="card-icon-badge"><i class="ti ti-target" aria-hidden="true"></i><span class="card-icon-label">artillery</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Artillery · Synthetic</span>
+          <span class="tag keyword">Zero Charge</span>
+          <span class="tag keyword">Precision Lock</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Zero Charge:</strong> This unit requires no charge turn — it fires on the turn it is called. The Network's pre-calculated ballistics eliminate the preparation window other factions' artillery require. <strong>Precision Lock:</strong> If a Scout Drone or Infiltrator Unit is active, this unit may target any zone, not mid zone only.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">ZERO CHARGE:</div>
+          <div class="proto-value">Fires immediately on call. No charge turn required under any conditions.</div>
+        </div>
+        <div class="card-flavour">"The calculation was complete before you saw it move."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-HVY-004 // AIR CLASS</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Aerial Strike Platform</div>
+          <div class="card-icon-badge"><i class="ti ti-plane" aria-hidden="true"></i><span class="card-icon-label">air</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Heavy · Synthetic</span>
+          <span class="tag keyword">Intercept</span>
+          <span class="tag keyword">Strike Optimised</span>
+          <span class="tag keyword blue">Target Relay</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Intercept:</strong> In overwatch, blocks enemy air. <strong>Strike Optimised:</strong> Can target any zone position. <strong>Target Relay:</strong> When this unit destroys an enemy unit, instantly share targeting data — all other friendly units may immediately make one free attack against any unit in that same zone. The kill feeds a coordinated follow-up.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">TARGET RELAY:</div>
+          <div class="proto-value">On kill → all friendly units get 1 free attack in same zone this turn.</div>
+        </div>
+        <div class="card-flavour">"One kill becomes six. The Network does not waste momentum."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-HVY-005 // RECOVERY CLASS</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Autonomous Repair Frame</div>
+          <div class="card-icon-badge"><i class="ti ti-tool" aria-hidden="true"></i><span class="card-icon-label">engineer</span></div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Heavy · Support · Synthetic</span>
+          <span class="tag keyword">Field Restore</span>
+          <span class="tag keyword">Queue Priority</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Field Restore:</strong> At the start of your turn, restore 2 health to one damaged friendly unit at no supply cost. <strong>Queue Priority:</strong> Once per turn, return the top unit from the Recovery Queue to your hand for 1 supply instead of the standard 2 — the Repair Frame accelerates the recovery cycle that makes the Network resilient.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">QUEUE:</div>
+          <div class="proto-value">Recovery Queue return cost reduced to 1 supply while active.</div>
+        </div>
+        <div class="card-flavour">"Destruction is a temporary state. The Network does not accept permanent losses."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-id">03 //</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">12 UNITS</div>
+      <div class="section-line support"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-SUP-001 // LOGISTICS</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Power Relay Tower</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Supply · Synthetic</span>
+          <span class="tag keyword">Grid Supply</span>
+          <span class="tag keyword">Weather Anchor</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Grid Supply:</strong> +2 supply per turn. <strong>Weather Anchor:</strong> During weather phase transitions, all friendly unit drain costs are frozen at their current value for that turn — weather cannot spike costs mid-phase. The Network's supply tower is also its environmental stabiliser, the highest supply-per-card of any faction.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">PASSIVE:</div>
+          <div class="proto-value">+2 supply/turn. Weather phase drain costs frozen for all friendly units.</div>
+        </div>
+        <div class="card-flavour">"Power without interruption. That is the only acceptable standard."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-SUP-002 // TARGETING</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Orbital Targeting Satellite</div>
+          <div class="card-icon-badge"><i class="ti ti-satellite" aria-hidden="true"></i><span class="card-icon-label">signal</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Recon · Synthetic</span>
+          <span class="tag keyword">Orbital Recon</span>
+          <span class="tag keyword">Untargetable</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Orbital Recon:</strong> Counts as Recon from the rear zone. Via Data Link, unlocks mid-zone targeting for all friendly forward units without any unit needing to cross enemy lines. <strong>Untargetable:</strong> Cannot be targeted by enemy artillery, air strikes, or effect cards — it is not on the ground. The safest Recon source in the game.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">RECON:</div>
+          <div class="proto-value">Unlocks mid-zone targeting Network-wide from rear zone. Cannot be targeted.</div>
+        </div>
+        <div class="card-flavour">"It is not on the battlefield. It is above it."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-SUP-003 // EFFICIENCY</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Load Optimiser Node</div>
+          <div class="card-icon-badge"><i class="ti ti-truck" aria-hidden="true"></i><span class="card-icon-label">supply</span></div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear</span>
+          <span class="tag type">Support · Logistics · Synthetic</span>
+          <span class="tag keyword">Drain Reduction</span>
+          <span class="tag keyword">Recovery Uplink</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Drain Reduction:</strong> Reduce the supply drain of all friendly heavy units by 1 (minimum 0). Two Optimiser Nodes eliminate drain entirely on single-drain heavies. <strong>Recovery Uplink:</strong> The Recovery Queue return cost is reduced by 1 per active Optimiser Node — two nodes and destroyed units return for free.</div>
+        <div class="card-protocol">
+          <div class="proto-tag">STACKS:</div>
+          <div class="proto-value">2× Nodes → heavy drain 0. Recovery Queue return cost → 0.</div>
+        </div>
+        <div class="card-flavour">"Waste is error. Error is corrected."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-id">04 //</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">8 DIRECTIVES</div>
+      <div class="section-line effect"></div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-EFF-001 // DIRECTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Coordinated Fire Protocol</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Tactical</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">All friendly units in any one zone may attack simultaneously this turn as a single coordinated strike. Each unit applies full flanking bonuses regardless of actual adjacent support — the Network calculates optimal firing angles for all units at once. The Network's occupation push card, equivalent to a perfectly coordinated combined arms assault.</div>
+        <div class="card-flavour">"Simultaneous. Calculated. Irresistible."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-EFF-002 // DIRECTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Emergency Reboot</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Recovery</span>
+          <span class="tag keyword amber">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Return up to 2 units from the Recovery Queue directly to the field in any friendly zone at no supply cost. Those units enter at full health. Spent when an opponent's attack wave destroys multiple Network units — the recovery is instant and the board state resets faster than any biological faction can manage.</div>
+        <div class="card-flavour">"Destruction is a temporary state."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-EFF-003 // DIRECTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Network Lockdown</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Control</span>
+          <span class="tag keyword amber">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Target one enemy unit — it cannot attack, activate abilities, or change zones this turn. Additionally its supply drain cost doubles until end of opponent's next turn. Represents Network electronic warfare disrupting the target's control systems. Pairs with Coordinated Fire Protocol to isolate and destroy a high-value target.</div>
+        <div class="card-flavour">"Signal jammed. Unit isolated. Proceed."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-header-strip">
+          <div class="card-led"></div>
+          <div class="card-unit-id">ANR-EFF-004 // DIRECTIVE</div>
+        </div>
+        <div class="card-top">
+          <div class="card-name">Predictive Analysis</div>
+          <div class="card-icon-badge"><i class="ti ti-bolt" aria-hidden="true"></i><span class="card-icon-label">effect</span></div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Intelligence</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Look at the top 3 cards of any one enemy deck. Rearrange them in any order — do not reveal to the opponent. Additionally draw one card from any of your own decks at no supply cost. The Network anticipates enemy draws and optimises its own simultaneously. The cheapest high-value effect in the deck — information superiority at minimal cost.</div>
+        <div class="card-flavour">"We have already modelled your next four turns."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">// Tactical Analysis — Automaton Network</div>
+    <p>The Automaton Network is the most <strong>consistent and technically precise faction in Terra II</strong>. It has no bad turns, no environmental vulnerability, no attrition bleed from mutation or weather, and no permanent unit losses. Where other factions are managing degradation, the Network is calculating optimal moves from a stable baseline every single turn — and that stability compounds into an overwhelming advantage over time.</p>
+    <p>The opening priority is <strong>Power Relay Tower into Orbital Targeting Satellite</strong>. Two Relay Towers provide 4 supply per turn, which is the highest baseline income in the game without any combat interaction required. The Orbital Satellite in the rear zone immediately unlocks mid-zone targeting for every forward unit via Data Link — with no Recon unit needing to advance into danger. The Network achieves what takes other factions three turns of positioning in a single placement.</p>
+    <p>The <strong>Zero Charge artillery</strong> is the faction's most disruptive capability. Targeting Array Platforms fire on the turn they are called, with no visible charge turn for the opponent to react to. Pair with Predictive Analysis to stack the enemy heavy deck unfavourably, then call a Targeting Array and fire into their mid zone immediately — before they can reposition. Combined with an Infiltrator Unit revealing rear-zone targeting, a freshly-called Targeting Array can strike the enemy rear zone on its first turn of existence.</p>
+    <p><strong>Two Load Optimiser Nodes</strong> running simultaneously eliminate heavy unit drain entirely and reduce Recovery Queue return cost to zero. At that point the Network fields Siege Automatons and Aerial Strike Platforms with no ongoing supply cost, and destroyed units return to hand for free. This is the economic state to build toward — once achieved, the opponent is fighting a formation that does not bleed and does not shrink.</p>
+    <p>The <strong>Target Relay chain</strong> from the Aerial Strike Platform is the highest-efficiency kill sequence available. One air strike destroys a high-health enemy unit — Target Relay immediately triggers, giving every other friendly unit a free attack into the same zone. APEX Command Frame's Tactical Override then lets one of those units attack again for 1 supply. A single air kill can cascade into five or six attacks in one turn across a fully built Network formation. <em>Coordinated Fire Protocol into a five-unit forward zone is the occupation push — simultaneous, full flanking bonuses on every unit, mathematically solved before the card is played. The Network does not improvise. It executes.</em></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · Automaton Network (Robos) · v0.1 · NET-ID: ANR // "Calculation is complete."</div>
+  </div>
+
+</div>
+</body>
+</html>

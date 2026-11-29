@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northeastern Reconnaissance Deck — Terra II</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --void: #040604;
+    --deep: #080c08;
+    --mid: #0c1208;
+    --panel: #101808;
+    --scout: #70c020;
+    --scout-dim: #3a6a10;
+    --scout-dark: #1a3008;
+    --khaki: #a09040;
+    --shadow: #202808;
+    --glow-s: #70c02033;
+    --text: #b0c880;
+    --muted: #405020;
+    --rivet: #182008;
+    --pipe: #202808;
+    --infantry-col: #507010;
+    --heavy-col: #304808;
+    --support-col: #205830;
+    --effect-col: #604808;
+    --warn: #c88020;
+    --danger: #c04010;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 40% at 80% 20%, #304808 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, #205010 0%, transparent 50%),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px, transparent 18px,
+        #70c02004 18px, #70c02004 19px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0px, transparent 18px,
+        #70c02003 18px, #70c02003 19px
+      );
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 50px; }
+
+  .header-badge {
+    width: 86px; height: 86px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    background: radial-gradient(circle, #1a2808 0%, var(--void) 100%);
+    border: 1px solid var(--scout-dim);
+    box-shadow: 0 0 30px var(--glow-s), inset 0 0 20px #00000050;
+    position: relative;
+    animation: badge-pulse 5s ease-in-out infinite;
+  }
+
+  @keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 30px var(--glow-s), inset 0 0 20px #00000050; }
+    50% { box-shadow: 0 0 50px #70c02055, inset 0 0 20px #00000050; }
+  }
+
+  .header-badge::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px dashed var(--scout-dim);
+    opacity: 0.4;
+    animation: badge-rotate 20s linear infinite;
+  }
+
+  @keyframes badge-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .faction-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  .faction-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(28px, 5.5vw, 58px);
+    font-weight: 700;
+    color: var(--scout);
+    text-shadow: 0 0 30px var(--glow-s), 0 2px 4px #00000080;
+    letter-spacing: 3px; line-height: 1.05;
+    animation: name-flicker 9s ease-in-out infinite;
+  }
+
+  @keyframes name-flicker {
+    0%, 88%, 100% { opacity: 1; }
+    89% { opacity: 0.6; }
+    90% { opacity: 1; }
+    91% { opacity: 0.8; }
+    92% { opacity: 1; }
+  }
+
+  .faction-aka {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px; color: var(--scout-dim);
+    letter-spacing: 3px; margin-top: 4px;
+  }
+
+  .faction-sub {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px; color: var(--muted); margin-top: 8px; letter-spacing: 2px;
+  }
+
+  .header-rule {
+    display: flex; align-items: center; gap: 14px;
+    margin: 20px auto; max-width: 480px;
+  }
+
+  .rule-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--scout-dim), transparent);
+    opacity: 0.3;
+  }
+
+  .rule-sig {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; color: var(--scout-dim); opacity: 0.5; letter-spacing: 2px;
+  }
+
+  /* OVERVIEW */
+  .overview {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 40px;
+  }
+
+  .overview-stat {
+    background: var(--panel);
+    border: 1px solid var(--rivet);
+    padding: 16px 12px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .overview-stat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  }
+
+  .overview-stat.infantry::before { background: linear-gradient(90deg, transparent, var(--infantry-col), transparent); }
+  .overview-stat.heavy::before { background: linear-gradient(90deg, transparent, var(--heavy-col), transparent); }
+  .overview-stat.support::before { background: linear-gradient(90deg, transparent, var(--support-col), transparent); }
+  .overview-stat.effect::before { background: linear-gradient(90deg, transparent, var(--effect-col), transparent); }
+
+  .overview-count {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 34px; font-weight: 600;
+    color: var(--scout); line-height: 1;
+    text-shadow: 0 0 15px var(--glow-s);
+  }
+
+  .overview-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 5px; line-height: 1.4;
+  }
+
+  /* DOCTRINE BOX */
+  .doctrine-box {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-top: 2px solid var(--scout-dim);
+    padding: 22px 26px; margin-bottom: 36px;
+    position: relative;
+  }
+
+  .doctrine-box::after {
+    content: '// NE-RECON //';
+    position: absolute; top: -1px; right: 20px;
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: var(--scout-dim);
+    background: var(--panel); padding: 0 6px;
+    letter-spacing: 2px; opacity: 0.5;
+  }
+
+  .doctrine-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; letter-spacing: 4px;
+    color: var(--scout); margin-bottom: 6px; text-transform: uppercase; font-weight: 600;
+  }
+
+  .doctrine-intro {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; color: var(--muted);
+    margin-bottom: 18px; letter-spacing: 1px; line-height: 1.7;
+  }
+
+  .doctrine-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+
+  .doctrine-item {
+    background: var(--deep);
+    border: 1px solid var(--rivet);
+    border-left: 2px solid var(--scout-dim);
+    padding: 12px 14px;
+  }
+
+  .doctrine-item-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px;
+    color: var(--text); margin-bottom: 5px; text-transform: uppercase;
+  }
+
+  .doctrine-item-text {
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px; color: #506030; line-height: 1.7; font-weight: 300;
+  }
+
+  .doctrine-item-text strong { color: var(--text); font-weight: 500; }
+
+  /* SECTIONS */
+  .deck-section { margin-bottom: 40px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--rivet);
+    padding-bottom: 8px;
+  }
+
+  .section-bracket {
+    font-family: 'Fira Code', monospace;
+    font-size: 13px; color: var(--scout-dim); opacity: 0.6;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 600;
+    letter-spacing: 4px; text-transform: uppercase;
+  }
+
+  .section-title.infantry { color: #90d030; }
+  .section-title.heavy { color: #609820; }
+  .section-title.support { color: #40b060; }
+  .section-title.effect { color: #d0a020; }
+
+  .section-count {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  .section-line { flex: 1; height: 1px; opacity: 0.08; }
+  .section-line.infantry { background: var(--infantry-col); }
+  .section-line.heavy { background: var(--heavy-col); }
+  .section-line.support { background: var(--support-col); }
+  .section-line.effect { background: var(--effect-col); }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--mid);
+    border: 1px solid var(--rivet);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  /* Camo notch top-right */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 16px 16px 0;
+    opacity: 0.5;
+  }
+
+  .card.infantry::after { border-color: transparent var(--infantry-col) transparent transparent; }
+  .card.heavy::after { border-color: transparent var(--heavy-col) transparent transparent; }
+  .card.support::after { border-color: transparent var(--support-col) transparent transparent; }
+  .card.effect::after { border-color: transparent var(--effect-col) transparent transparent; }
+
+  .card:hover { transform: translateY(-3px); }
+  .card.infantry:hover { box-shadow: 0 8px 30px #507010 28; }
+  .card.heavy:hover { box-shadow: 0 8px 30px #30480825; }
+  .card.support:hover { box-shadow: 0 8px 30px #20583025; }
+  .card.effect:hover { box-shadow: 0 8px 30px #60480825; }
+
+  .card-stripe {
+    height: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--stripe-col) 0px, var(--stripe-col) 12px,
+      transparent 12px, transparent 18px,
+      var(--stripe-col2) 18px, var(--stripe-col2) 24px,
+      transparent 24px, transparent 30px
+    );
+    opacity: 0.7;
+  }
+
+  .card.infantry { --stripe-col: var(--infantry-col); --stripe-col2: #304008; }
+  .card.heavy { --stripe-col: var(--heavy-col); --stripe-col2: #1a2808; }
+  .card.support { --stripe-col: var(--support-col); --stripe-col2: #103020; }
+  .card.effect { --stripe-col: var(--effect-col); --stripe-col2: #3a2808; }
+
+  .card-top {
+    padding: 11px 14px 9px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--rivet);
+  }
+
+  .card-name-block { flex: 1; }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 600;
+    color: var(--text); line-height: 1.2; letter-spacing: 0.5px;
+  }
+
+  .card-subtype {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;
+  }
+
+  .card-icon-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--deep); border: 1px solid var(--rivet);
+    border-radius: 4px; padding: 5px 7px;
+    margin-left: 10px; flex-shrink: 0;
+  }
+
+  .card-icon-badge i {
+    font-size: 15px;
+  }
+
+  .card.infantry .card-icon-badge i { color: #80c030; }
+  .card.heavy .card-icon-badge i { color: #507018; }
+  .card.support .card-icon-badge i { color: #30a050; }
+  .card.effect .card-icon-badge i { color: #c09020; }
+
+  .card-icon-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 7px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .card-copies {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: var(--muted);
+    margin-left: 8px; padding-top: 2px; white-space: nowrap; align-self: flex-start;
+  }
+
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 7px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    padding: 2px 6px; text-transform: uppercase; border-radius: 2px;
+  }
+
+  .tag.zone { background: #ffffff04; color: #405020; border: 1px solid #ffffff0c; }
+  .tag.type { background: #70c02010; color: var(--scout); border: 1px solid #70c02022; }
+  .tag.keyword { background: #a0902010; color: var(--khaki); border: 1px solid #a0902020; }
+  .tag.keyword.red { background: #c0401010; color: #e07040; border: 1px solid #c0401020; }
+  .tag.keyword.teal { background: #20805010; color: #50c080; border: 1px solid #20805020; }
+
+  .card-stats {
+    display: flex; padding: 9px 14px; border-bottom: 1px solid var(--rivet);
+  }
+
+  .stat {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; padding: 2px 0;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--rivet); }
+
+  .stat-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--scout); line-height: 1;
+    text-shadow: 0 0 10px var(--glow-s);
+  }
+
+  .stat-value.dash { color: var(--muted); font-size: 14px; text-shadow: none; font-family: 'Fira Code', monospace; }
+  .stat-value.drain { color: var(--danger); text-shadow: none; }
+  .stat-value.warn { color: var(--warn); text-shadow: none; }
+
+  .stat-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase; margin-top: 2px;
+  }
+
+  .card-effect {
+    padding: 10px 14px 8px;
+    font-size: 12px; color: #506030; line-height: 1.7; font-weight: 300;
+  }
+
+  .card-effect strong { color: var(--text); font-weight: 500; }
+
+  .card-intel {
+    padding: 5px 14px 7px;
+    background: #080c04;
+    border-top: 1px solid var(--rivet);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  .intel-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: var(--scout-dim);
+    letter-spacing: 1px; white-space: nowrap; padding-top: 1px; text-transform: uppercase;
+  }
+
+  .intel-value {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; color: #304020; line-height: 1.5;
+  }
+
+  .card-flavour {
+    padding: 6px 14px 10px;
+    font-size: 10px; color: #202c10;
+    font-style: italic; line-height: 1.5;
+    border-top: 1px solid #0c1008;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  /* INFO BOX */
+  .info-box {
+    background: var(--deep); border: 1px solid var(--pipe);
+    border-left: 2px solid var(--scout-dim);
+    padding: 10px 16px; margin-bottom: 14px;
+    font-family: 'Fira Code', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 1px; line-height: 1.7;
+  }
+
+  .info-box strong { color: var(--text); }
+
+  /* STRATEGY */
+  .strategy {
+    background: var(--panel);
+    border: 1px solid var(--pipe);
+    border-left: 3px solid var(--scout-dim);
+    padding: 26px 30px; margin-top: 40px; position: relative;
+  }
+
+  .strategy::before {
+    content: '// FIELD NOTES — ANALYST JACK //';
+    position: absolute; top: -1px; left: 20px;
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: var(--scout-dim);
+    background: var(--panel); padding: 0 8px;
+    letter-spacing: 2px; opacity: 0.6;
+  }
+
+  .strategy-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 5px; color: var(--scout);
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  .strategy p {
+    font-size: 13px; color: #506030; line-height: 1.9; margin-bottom: 12px; font-weight: 300;
+  }
+
+  .strategy p:last-child { margin-bottom: 0; }
+  .strategy strong { color: var(--text); font-weight: 500; }
+  .strategy em { color: var(--scout); font-style: normal; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; margin-top: 50px;
+    padding-top: 24px; border-top: 1px solid #141c08;
+  }
+
+  .footer-text {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px; color: #182008;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--pipe); }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .doctrine-grid { grid-template-columns: 1fr; }
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #406010; text-decoration: none;
+    font-family: 'Fira Code', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid #203010; padding: 6px 12px;
+    margin-bottom: 28px; border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { color: var(--scout); border-color: #406010; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Terra II</a>
+
+  <div class="header">
+    <div class="header-badge">🎯</div>
+    <div class="faction-label">Terra II · Faction Deck</div>
+    <div class="faction-name">Northeastern Reconnaissance</div>
+    <div class="faction-aka">// commonly known as "The Scouts" //</div>
+    <div class="faction-sub">// INFILTRATE · DECEIVE · DISMANTLE //</div>
+    <div class="header-rule">
+      <div class="rule-line"></div>
+      <div class="rule-sig">// NE-RECON // ANALYST JACK //</div>
+      <div class="rule-line"></div>
+    </div>
+    <div class="faction-label">48 cards across 4 decks · Infiltration asymmetric archetype · Decentralised operations</div>
+  </div>
+
+  <div class="overview">
+    <div class="overview-stat infantry">
+      <div class="overview-count">16</div>
+      <div class="overview-label">Infantry / Light</div>
+    </div>
+    <div class="overview-stat heavy">
+      <div class="overview-count">10</div>
+      <div class="overview-label">Heavy / Specialist</div>
+    </div>
+    <div class="overview-stat support">
+      <div class="overview-count">12</div>
+      <div class="overview-label">Support / Rear</div>
+    </div>
+    <div class="overview-stat effect">
+      <div class="overview-count">10</div>
+      <div class="overview-label">Effects / Tactics</div>
+    </div>
+  </div>
+
+  <!-- DOCTRINE -->
+  <div class="doctrine-box">
+    <div class="doctrine-title">// Operative Doctrine — Decentralised Asymmetric Warfare</div>
+    <div class="doctrine-intro">CLASSIFICATION: The Scouts do not fight conventional engagements. They have no heavy industry, no large armoured formations, no fixed rear infrastructure. Their advantage is information, deception, and the ability to make a smaller force functionally larger through misdirection. Three core doctrines define the faction.</div>
+    <div class="doctrine-grid">
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Ghost Bases</div>
+        <div class="doctrine-item-text">Scout support units may be placed <strong>face-down in any zone</strong> — including mid and enemy-adjacent positions. They do not require a forward unit for protection. Revealed only when activated or attacked. The enemy never knows where the supply is coming from.</div>
+      </div>
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Intel Currency</div>
+        <div class="doctrine-item-text">The Scouts generate <strong>Intel tokens</strong> — tracked beside the field with a die. Intel is spent to activate certain abilities, enhance effect cards, and trigger Analyst Jack's network. Many Scout cards scale with Intel held rather than supply spent.</div>
+      </div>
+      <div class="doctrine-item">
+        <div class="doctrine-item-title">Decoy Field</div>
+        <div class="doctrine-item-text">Scout players may place <strong>blank face-down cards</strong> from a designated Decoy pool — up to 3 per game — in any zone. They have no stats and do nothing, but the opponent cannot distinguish them from real units without spending resources to investigate.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFANTRY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-bracket">[</div>
+      <div class="section-title infantry">Infantry / Light Deck</div>
+      <div class="section-count">16 units</div>
+      <div class="section-line infantry"></div>
+      <div class="section-bracket">]</div>
+    </div>
+
+    <div class="info-box"><strong>INTEL GENERATION:</strong> Scout infantry generate Intel tokens through specific actions — revealing enemy cards, surviving overwatch, and successfully deceiving the opponent. Track Intel with a d6 beside your field. Maximum 6 Intel at any time; excess is lost.</div>
+
+    <div class="cards-grid">
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Infiltrator</div>
+            <div class="card-subtype">Infantry · Scout · Recon</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-eye" aria-hidden="true"></i>
+            <span class="card-icon-label">recon</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Infantry · Recon</span>
+          <span class="tag keyword">Ghost Entry</span>
+          <span class="tag keyword">Intel +1</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ghost Entry:</strong> May be placed face-down in any zone including enemy mid. Counts as Recon when revealed. <strong>Intel +1:</strong> Generates 1 Intel token on reveal. On call, peek one random face-down enemy card — opponent does not know it was peeked. The Scouts' core operative; cheap, stealthy, everywhere at once.</div>
+        <div class="card-intel">
+          <div class="intel-tag">ON REVEAL:</div>
+          <div class="intel-value">+1 Intel · Recon active · enemy mid zone targetable for all friendly units</div>
+        </div>
+        <div class="card-flavour">"Jack doesn't send soldiers. He sends questions the enemy can't answer."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Saboteur</div>
+            <div class="card-subtype">Infantry · Specialist</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-run" aria-hidden="true"></i>
+            <span class="card-icon-label">light</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Infantry · Specialist</span>
+          <span class="tag keyword">Disrupt</span>
+          <span class="tag keyword red">Overload</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Disrupt:</strong> Instead of attacking normally, may target one enemy support unit — that unit loses its passive effect until end of opponent's next turn. <strong>Overload:</strong> Spend 2 Intel — destroy a targeted enemy support unit outright instead of disrupting it. The Scouts' answer to War Industry Depots and Brood Nests.</div>
+        <div class="card-intel">
+          <div class="intel-tag">OVERLOAD:</div>
+          <div class="intel-value">Spend 2 Intel → destroy enemy support unit directly</div>
+        </div>
+        <div class="card-flavour">"It doesn't kill the army. It kills what feeds the army."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Ghost Runner</div>
+            <div class="card-subtype">Infantry · Fast</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-run" aria-hidden="true"></i>
+            <span class="card-icon-label">light</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Infantry · Fast</span>
+          <span class="tag keyword">Free Advance</span>
+          <span class="tag keyword">No Overwatch</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-value" style="font-size:10px"></div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Free Advance:</strong> May move one zone forward on the turn it is called at no supply cost — forward zone to mid, mid to enemy forward — without spending an action. <strong>No Overwatch:</strong> This movement does not trigger enemy overwatch. Fragile but the fastest unit in any faction. Designed to reach enemy territory in a single turn from mid zone placement.</div>
+        <div class="card-intel">
+          <div class="intel-tag">ON REACH:</div>
+          <div class="intel-value">Reaching enemy forward zone → +1 Intel · counts toward occupation</div>
+        </div>
+        <div class="card-flavour">"By the time they see it, it's already past them."</div>
+      </div>
+
+      <div class="card infantry">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Sniper Cell</div>
+            <div class="card-subtype">Infantry · Ranged</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-target" aria-hidden="true"></i>
+            <span class="card-icon-label">ranged</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Infantry · Ranged</span>
+          <span class="tag keyword">Long Shot</span>
+          <span class="tag keyword">Priority Target</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Long Shot:</strong> From mid zone, may target any enemy unit in any zone — flanking bonuses do not apply to or against this unit's attacks. <strong>Priority Target:</strong> Spend 1 Intel to guarantee this unit's attack targets a specific named unit regardless of formation or zone position. Removes command units, Recon assets, and artillery precisely.</div>
+        <div class="card-intel">
+          <div class="intel-tag">PRIORITY:</div>
+          <div class="intel-value">1 Intel → bypass formation, target any specific named enemy unit</div>
+        </div>
+        <div class="card-flavour">"Jack told them: don't shoot the army. Shoot the person giving the orders."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HEAVY DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-bracket">[</div>
+      <div class="section-title heavy">Heavy / Specialist Deck</div>
+      <div class="section-count">10 units</div>
+      <div class="section-line heavy"></div>
+      <div class="section-bracket">]</div>
+    </div>
+
+    <div class="info-box"><strong>LIGHTWEIGHT HEAVY:</strong> Scouts run fewer heavies than any other faction, and none of them are traditional tanks. Their heavies are specialists — mobile, indirect, and designed to punch above their weight class using Intel and positioning rather than raw stats.</div>
+
+    <div class="cards-grid">
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Analyst Jack</div>
+            <div class="card-subtype">Command · Unique</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-crown" aria-hidden="true"></i>
+            <span class="card-icon-label">command</span>
+          </div>
+          <div class="card-copies">×1</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Command · Unique</span>
+          <span class="tag keyword">Network Control</span>
+          <span class="tag keyword">Ghost Protocol</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Network Control:</strong> Intel cap increases to 8 while Jack is on the field. Once per turn, spend any amount of Intel — for each token spent, reveal one face-down enemy card anywhere on the field. <strong>Ghost Protocol:</strong> Jack may be placed face-down in any zone. While face-down he generates +1 Intel per turn silently. The opponent does not know he has been called until revealed.</div>
+        <div class="card-intel">
+          <div class="intel-tag">PASSIVE:</div>
+          <div class="intel-value">Intel cap 8 · face-down generates +1 Intel/turn silently · reveal 1 card per Intel spent</div>
+        </div>
+        <div class="card-flavour">"He was never where they looked. He was always where it mattered."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Fast Attack Vehicle</div>
+            <div class="card-subtype">Heavy · Mobile</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-military-rank" aria-hidden="true"></i>
+            <span class="card-icon-label">heavy</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward / Mid</span>
+          <span class="tag type">Heavy · Mobile</span>
+          <span class="tag keyword">Rapid Redeploy</span>
+          <span class="tag keyword">Hit and Run</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Rapid Redeploy:</strong> After attacking, this unit may move one zone in any direction at no supply cost — including retreating to rear zone — without triggering overwatch. <strong>Hit and Run:</strong> When this unit retreats after attacking, it generates +1 Intel. The Scouts' highest attack-stat unit; designed to strike and vanish before retaliation lands.</div>
+        <div class="card-intel">
+          <div class="intel-tag">HIT AND RUN:</div>
+          <div class="intel-value">Attack then retreat → +1 Intel · no overwatch triggered on retreat</div>
+        </div>
+        <div class="card-flavour">"It was there. It hit hard. It was gone. No one saw which direction."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Signal Jammer</div>
+            <div class="card-subtype">Heavy · Electronic Warfare</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-satellite" aria-hidden="true"></i>
+            <span class="card-icon-label">signal</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Heavy · EW</span>
+          <span class="tag keyword">Data Blackout</span>
+          <span class="tag keyword">Blind Zone</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Data Blackout:</strong> While active, the Automaton Network's Data Link protocol is severed — their Recon targeting does not propagate Network-wide, applying only to adjacent units as normal factions. <strong>Blind Zone:</strong> Enemy Recon units in the mid zone cannot unlock rear-zone targeting while this unit is alive. The Scouts' hard counter to the Network and Republic's intelligence assets.</div>
+        <div class="card-intel">
+          <div class="intel-tag">PASSIVE:</div>
+          <div class="intel-value">Severs Network Data Link · prevents enemy mid Recon unlocking rear targeting</div>
+        </div>
+        <div class="card-flavour">"Cut the eyes. Then move freely."</div>
+      </div>
+
+      <div class="card heavy">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Light Gunship</div>
+            <div class="card-subtype">Heavy · Air</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-plane" aria-hidden="true"></i>
+            <span class="card-icon-label">air</span>
+          </div>
+          <div class="card-copies">×3</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Mid / Rear</span>
+          <span class="tag type">Air · Heavy</span>
+          <span class="tag keyword">Intercept</span>
+          <span class="tag keyword">Strafe</span>
+          <span class="tag keyword teal">Intel Strike</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value drain">1</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Intercept:</strong> In overwatch, blocks enemy air. <strong>Strafe:</strong> May target any zone position. <strong>Intel Strike:</strong> Spend 2 Intel before attacking — this attack ignores all defensive bonuses including flanking, Petrified Shell, and Reinforced Hull. The Scouts cannot afford to grind through heavy armour conventionally; Intel Strike bypasses it entirely.</div>
+        <div class="card-intel">
+          <div class="intel-tag">INTEL STRIKE:</div>
+          <div class="intel-value">2 Intel → attack ignores all defensive bonuses and damage reduction</div>
+        </div>
+        <div class="card-flavour">"Speed over armour. Always."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUPPORT DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-bracket">[</div>
+      <div class="section-title support">Support / Rear Deck</div>
+      <div class="section-count">12 units</div>
+      <div class="section-line support"></div>
+      <div class="section-bracket">]</div>
+    </div>
+
+    <div class="info-box"><strong>GHOST BASE NOTE:</strong> All Scout support units may be placed face-down in any zone. A face-down support unit generates its passive supply but its identity is hidden. If attacked while face-down it is revealed and defends normally. The opponent never knows where the supply is coming from.</div>
+
+    <div class="cards-grid">
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Forward Cache</div>
+            <div class="card-subtype">Support · Supply</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-truck" aria-hidden="true"></i>
+            <span class="card-icon-label">supply</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any (face-down)</span>
+          <span class="tag type">Support · Supply</span>
+          <span class="tag keyword">Ghost Base</span>
+          <span class="tag keyword teal">Dispersed Supply</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ghost Base:</strong> Placed face-down in any zone. Generates +1 supply per turn while face-down — the opponent knows supply is being generated but cannot identify the source or target it with artillery without spending Intel equivalent to reveal it. <strong>Dispersed Supply:</strong> If destroyed, the player may immediately place it in a new zone face-down — the cache relocates.</div>
+        <div class="card-intel">
+          <div class="intel-tag">GHOST:</div>
+          <div class="intel-value">Face-down supply invisible to enemy. Relocates on destroy. Costs 1 enemy Intel to reveal.</div>
+        </div>
+        <div class="card-flavour">"They couldn't find the supply line because there wasn't one. Just caches, everywhere."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Intel Network Node</div>
+            <div class="card-subtype">Support · Intelligence</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-satellite" aria-hidden="true"></i>
+            <span class="card-icon-label">signal</span>
+          </div>
+          <div class="card-copies">×4</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any (face-down)</span>
+          <span class="tag type">Support · Intel</span>
+          <span class="tag keyword">Passive Gather</span>
+          <span class="tag keyword teal">Tap Line</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Passive Gather:</strong> +1 Intel token per turn while active in any zone, face-down or revealed. <strong>Tap Line:</strong> While face-down in the enemy mid or rear zone, generates +2 Intel per turn instead — the closer to the enemy the more information flows. The Scouts' economic core; Intel Nodes fund the entire faction's ability toolkit.</div>
+        <div class="card-intel">
+          <div class="intel-tag">PASSIVE:</div>
+          <div class="intel-value">+1 Intel/turn · +2 Intel/turn in enemy mid or rear zone</div>
+        </div>
+        <div class="card-flavour">"Jack's best asset was never a soldier. It was a microphone in the right room."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Decoy Generator</div>
+            <div class="card-subtype">Support · Deception</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-tool" aria-hidden="true"></i>
+            <span class="card-icon-label">engineer</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Rear / Mid</span>
+          <span class="tag type">Support · Deception</span>
+          <span class="tag keyword">Expanded Decoy</span>
+          <span class="tag keyword">Mirror Signal</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Expanded Decoy:</strong> While active, the Scouts' Decoy pool increases from 3 to 5 blank face-down cards per game. <strong>Mirror Signal:</strong> Once per turn, this unit may broadcast a false supply signal — the opponent's Intel reveal on a Scout card this turn reveals the Decoy Generator's position instead of the actual targeted card. Misdirects Intel spending.</div>
+        <div class="card-intel">
+          <div class="intel-tag">MIRROR:</div>
+          <div class="intel-value">Redirects 1 enemy Intel reveal per turn to this unit instead of real target</div>
+        </div>
+        <div class="card-flavour">"Everything they saw was placed there for them to see."</div>
+      </div>
+
+      <div class="card support">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Field Medic Cell</div>
+            <div class="card-subtype">Support · Medical</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-heart-rate-monitor" aria-hidden="true"></i>
+            <span class="card-icon-label">medical</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any (face-down)</span>
+          <span class="tag type">Support · Medical</span>
+          <span class="tag keyword">Ambient Heal +1</span>
+          <span class="tag keyword">Extract</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Call Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Ambient Heal +1:</strong> All friendly units recover 1 health per turn. <strong>Extract:</strong> Once per turn, spend 1 supply to recall any damaged friendly unit to hand — that unit costs 1 less supply to re-call this turn. Ghost Runners and Infiltrators pulled back, healed, and redeployed is the Scouts' version of unit sustainability without conventional repair infrastructure.</div>
+        <div class="card-intel">
+          <div class="intel-tag">EXTRACT:</div>
+          <div class="intel-value">1 supply → recall any friendly unit · re-call costs -1 this turn</div>
+        </div>
+        <div class="card-flavour">"No medic station. No hospital. Just someone who knew when to pull back."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EFFECTS DECK -->
+  <div class="deck-section">
+    <div class="section-header">
+      <div class="section-bracket">[</div>
+      <div class="section-title effect">Effects / Tactics Deck</div>
+      <div class="section-count">10 cards</div>
+      <div class="section-line effect"></div>
+      <div class="section-bracket">]</div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Jack's Network</div>
+            <div class="card-subtype">Effect · Intelligence</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Intel</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Spend any amount of Intel — reveal that many face-down enemy cards anywhere on the field simultaneously. Additionally look at the opponent's entire hand for 30 seconds. For each Heavy or Command unit revealed this way, generate +1 Intel immediately. The Scouts' signature card — information as a weapon used at maximum scale in a single turn.</div>
+        <div class="card-flavour">"He knew their entire order of battle before the first shot was fired."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Coordinated Misdirection</div>
+            <div class="card-subtype">Effect · Deception</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Deception</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Choose one enemy unit that is attacking — redirect that attack to a Decoy card or a face-down Scout card of your choice instead of its intended target. The attacking unit wastes its action entirely on the decoy. Spend 2 Intel to additionally put the attacking unit into overwatch mode involuntarily for the next turn.</div>
+        <div class="card-flavour">"They attacked exactly where we needed them to."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Exploit Weakness</div>
+            <div class="card-subtype">Effect · Tactical</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Forward</span>
+          <span class="tag type">Effect · Tactical</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Target one revealed enemy unit. All friendly units attacking that unit this turn deal double damage. Spend 2 Intel to additionally prevent that unit from counterattacking this turn — it is flanked, isolated, and marked. Designed for eliminating a single high-value target like The Confluence, APEX Command Frame, or Lucas's Grand Apparatus in one coordinated strike.</div>
+        <div class="card-flavour">"You don't beat a bigger force. You find the one thing holding it together and remove it."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">Vanish</div>
+            <div class="card-subtype">Effect · Evasion</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Evasion</span>
+          <span class="tag keyword">Reactive</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect"><strong>Reactive:</strong> Play during opponent's turn. Return any one friendly Scout unit to hand — it is not recalled, it simply disappears from the field. The opponent loses target lock; any action they had directed at that unit this turn is wasted. That unit may be immediately redeployed face-down in any zone at no supply cost this turn. Cheapest reactive card in the game.</div>
+        <div class="card-flavour">"There one moment. Gone the next. The slot was empty like it had never been filled."</div>
+      </div>
+
+      <div class="card effect">
+        <div class="card-stripe"></div>
+        <div class="card-top">
+          <div class="card-name-block">
+            <div class="card-name">False Flag</div>
+            <div class="card-subtype">Effect · Deception</div>
+          </div>
+          <div class="card-icon-badge">
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+            <span class="card-icon-label">effect</span>
+          </div>
+          <div class="card-copies">×2</div>
+        </div>
+        <div class="card-tags">
+          <span class="tag zone">Any</span>
+          <span class="tag type">Effect · Deception</span>
+          <span class="tag keyword amber">Unique to Scouts</span>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Attack</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Health</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">Cost</div></div>
+          <div class="stat"><div class="stat-value dash">—</div><div class="stat-label">Drain</div></div>
+        </div>
+        <div class="card-effect">Spend 3 Intel. Swap any one face-down Scout card with any one face-down enemy card — physically exchange their positions on the field. The enemy unit is now in the Scout's zone; the Scout card is now in the enemy zone. Both remain face-down. The opponent has been infiltrated by their own unit. Unique; no other faction has zone-swap capability.</div>
+        <div class="card-flavour">"By the time they realised their own asset had crossed the line, it was too late to matter."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="strategy">
+    <div class="strategy-title">Field Notes — Analyst Jack</div>
+    <p>The Northeastern Reconnaissance does not win by overwhelming force. It wins by making the opponent fight <strong>a battlefield they cannot read</strong>. Every face-down card is a question. Every Decoy is a false answer. By the time the opponent has spent resources investigating the Scout formation, the real units have already done their work elsewhere.</p>
+    <p>The opening priority is entirely different to every other faction. Do not call support units face-up. <strong>Place two Forward Caches face-down in unexpected zones — mid zone, or even enemy-adjacent positions.</strong> The opponent knows supply is being generated but cannot locate it without spending Intel equivalent they don't yet have. Meanwhile place Intel Network Nodes face-down in the enemy mid zone as early as possible. A Node generating +2 Intel per turn inside enemy territory funds the entire faction's ability suite within three turns.</p>
+    <p><strong>Jack himself should enter face-down.</strong> A face-down Command unit generating +1 Intel per turn silently for two or three turns before being revealed is an enormous hidden advantage. When revealed, his Network Control immediately gives full vision of all face-down enemy cards for every Intel token banked — if he has been accumulating for three turns, that is a potential six-card reveal simultaneously on a single turn, collapsing the opponent's entire deception layer in one action.</p>
+    <p>The <strong>Signal Jammer</strong> is the most strategically important card against the Automaton Network and Republic. Severing Data Link forces the Network to play like a conventional faction — Recon benefits only adjacent units, the Orbital Targeting Satellite loses its Network-wide application. A Network player without Data Link is significantly weaker, and the Scout player who establishes the Jammer in mid zone early locks that advantage in for the game.</p>
+    <p><strong>False Flag</strong> is the most disruptive card in Terra II across any faction. Swapping an enemy face-down unit into your own zone while placing a Scout card in theirs creates a board state the opponent cannot immediately resolve — their unit is now behind your lines, and your card is behind theirs. Combined with Vanish applied to the swapped-in enemy unit, you can effectively kidnap an enemy unit for one turn and eliminate it before it can be recovered. <em>The Scouts do not need to be stronger. They need the enemy to be confused for one turn longer than it takes to win.</em></p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Terra II · Northeastern Reconnaissance (Scouts) · v0.1 · "// You never saw us. //"</div>
+  </div>
+
+</div>
+</body>
+</html>
