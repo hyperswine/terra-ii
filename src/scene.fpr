@@ -254,7 +254,7 @@ chargeGlow es m u x z =
   r = 1450 + pulse * 320 / 1000;
   sz = 260 + pulse * 140 / 1000;
   Ent "coin" (x, 68, z) 0 (r, 1000, r) (1000, 620, 180, 280 + pulse * 200 / 1000) ::
-  Ent "sphere" (x, 960, z) 0 (sz, sz, sz) (1000, 820, 300, 620 + pulse * 260 / 1000) :: es.
+  Ent "sphere" (x, 960, z) 0 (sz, sz, sz) (1400, 1080, 380, 620 + pulse * 260 / 1000) :: es.
 overwatchMarker es m u x z d | u.mode != 1 = es.
 overwatchMarker es m u x z d =
   pulse = (Mo.tri 1100 m.ms + 1000) / 2;
@@ -364,7 +364,7 @@ shell es from to t =
   es2 = shellTrail es1 from to (k - 90) 240 (980, 560, 180, 560);
   es3 = shellTrail es2 from to (k - 45) 310 (1000, 780, 260, 780);
   (x, y, z) = shellPos from to k;
-  Ent "sphere" (x, y, z) 0 (420, 420, 420) (1000, 920, 450) :: es3.
+  Ent "sphere" (x, y, z) 0 (420, 420, 420) (1500, 1280, 560) :: es3.
 shellPos from to k =
   (x, y, z) = lerp from to k;
   (x, 700 + 6 * k * (1000 - k) / 1000, z).
@@ -388,7 +388,7 @@ projOf m es s c tz tc t =
   if Bd.uSoft u == 1
     then flash (tracers es from to yaw t 0) from t 90 260
     else flash (shell2 es from to t) from t 80 420.
-flash es (x, y, z) t upto size | t < upto = Ent "sphere" (x, y, z) 0 (size, size, size) (1000, 950, 600) :: es.
+flash es (x, y, z) t upto size | t < upto = Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.
 flash es p t upto size = es.
 # four rounds 55 ms apart, each crossing in 230 ms; elongated along the aim
 tracers : _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
@@ -401,7 +401,7 @@ tracers es from to yaw t i =
   tracers es2 from to yaw t (i + 1).
 tracer es from to yaw k =
   (x, y, z) = lerp from to k;
-  Ent "cube" (x, y - (y - 700) * k / 1000, z) yaw (70, 70, 420) (1000, 900, 300) :: es.
+  Ent "cube" (x, y - (y - 700) * k / 1000, z) yaw (70, 70, 420) (1450, 1220, 420) :: es.
 # the shell leaves at 60 ms and lands at 260, on a flat arc
 shell2 es from to t | t < 60 or t > 260 = es.
 shell2 es from to t =
@@ -440,6 +440,6 @@ fxEnts l es = case l of
         Ent "coin" (x, 76, z) 0 (swR, 1000, swR) (1000, 840, 420, swA) ::
         Ent "cube" (x + spread, Int.max 90 arcY, z - spread / 2) (k * 4) (120 - k / 12, 120 - k / 12, 120 - k / 12) (1000, 900 - k * 35 / 100, 340, 1000 - k * 8 / 10) :: es;
       es2 = if t < 110
-        then Ent "sphere" (x, y + 120, z) 0 (460 - t * 2, 460 - t * 2, 460 - t * 2) (1000, 980, 760, 920 - t * 6) :: es1
+        then Ent "sphere" (x, y + 120, z) 0 (460 - t * 2, 460 - t * 2, 460 - t * 2) (1500, 1420, 980, 920 - t * 6) :: es1
         else es1;
       fxEnts r es2.
