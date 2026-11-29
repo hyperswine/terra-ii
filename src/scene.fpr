@@ -186,20 +186,98 @@ rowEnts es m s z c =
   rowEnts es2 m s z (c + 1).
 
 # where a unit is drawn: its slot, plus the animation's offset if it is
-# the one lunging or sliding
+# the one firing, flying a strike run, or sliding
 unitPos m s z c =
   Md.An kind as fz fc tz tc t done = m.anim;
   (x, y, zz) = Bd.posOf s z c;
+  u = Bd.slotOf (Bd.sideOf m s) z c;
   if as == s and fz == z and fc == c and kind == 3
     then lunge kind t (x, y, zz) (Bd.tgtPos (1 - s) tz tc s)
     else if as == s and fz == z and fc == c and kind == 1
-      then recoil s t (x, y, zz)
+      then if u.id == 13
+        then airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t
+        else recoil s u.id t (x, y, zz)
       else (x, y, zz).
-# an attacker fires from where it stands; a tank rocks back 90 milli from
-# the shot at 60 ms and settles by 300
-recoil s t (x, y, zz) =
-  k = if t < 60 then 0 else Mo.easeOut (Mo.clampK ((300 - t) * 1000 / 240)) * 90 / 1000;
-  (x, y, zz - Bd.dirOf s * k).
+
+# sharp kick-back peaking at peakMs and smoothly settling by endMs (0..1000)
+recoilWave t startMs peakMs endMs | t < startMs or t >= endMs = 0.
+recoilWave t startMs peakMs endMs | t < peakMs =
+  Mo.easeOut (Mo.clampK ((t - startMs) * 1000 / Int.max 1 (peakMs - startMs))).
+recoilWave t startMs peakMs endMs =
+  1000 - Mo.easeOut (Mo.clampK ((t - peakMs) * 1000 / Int.max 1 (endMs - peakMs))).
+
+# hull recoil in place: tanks kick back visibly on firing, assault gun a bit more
+recoil s id t (x, y, zz) =
+  rk = recoilWave t 60 115 430;
+  dist = if id == 30 then 175 else if id == 11 or id == 32 or id == 33 then 140 else if id == 10 then 70 else 45;
+  (x, y, zz - Bd.dirOf s * dist * rk / 1000).
+
+# pitch kick for tanks/armor when firing (milli-rad, positive = nose up)
+hullPitch m s z c id =
+  Md.An kind as fz fc tz tc t done = m.anim;
+  if as == s and fz == z and fc == c and kind == 1 and (id == 11 or id == 30 or id == 32 or id == 33)
+    then 95 * recoilWave t 60 115 430 / 1000
+    else if as == s and fz == z and fc == c and kind == 1 and id == 10
+      then 45 * recoilWave t 45 85 260 / 1000
+      else 0.
+
+# turret push-back along its aim vector (milli-units) for tanks & artillery
+turretKick m s z c id =
+  Md.An kind as fz fc tz tc t done = m.anim;
+  if as == s and fz == z and fc == c and kind == 1
+    then if id == 11 or id == 32 or id == 33
+      then 240 * recoilWave t 60 105 400 / 1000
+      else if id == 10
+        then 110 * (recoilWave t 45 75 130 + recoilWave t 135 165 220 + recoilWave t 225 255 320) / 1000
+        else 0
+    else if as == s and fz == z and fc == c and kind == 2
+      then 260 * recoilWave t 20 80 440 / 1000
+      else 0.
+
+# AirWing strike-and-circle trajectory: dive over target (0..460 ms),
+# then bank hard into a wide return loop (460..1080 ms)
+airPos (x0, y0, z0) (tx, ty, tz) d t | t < 460 =
+  k = Mo.easeInOut (Mo.clampK (t * 1000 / 460));
+  px = x0 + (tx - x0) * k / 1000;
+  pz = z0 + (tz - z0) * k / 1000;
+  py = 720 + 1120 * Mo.easeOut (Mo.clampK (t * 1000 / 240)) / 1000 - 360 * Mo.easeIn (Mo.clampK ((t - 180) * 1000 / 280)) / 1000;
+  (px, py, pz).
+airPos (x0, y0, z0) (tx, ty, tz) d t =
+  u = Mo.clampK ((t - 460) * 1000 / 620);
+  ang = u * 3142 / 1000;
+  ca = Mo.cosM ang;
+  sa = Mo.sinM ang;
+  sideDir = if x0 >= 0 then 1 else 0 - 1;
+  mx = (tx + x0) / 2;
+  mz = (tz + z0) / 2;
+  hx = (tx - x0) / 2;
+  hz = (tz - z0) / 2;
+  px = mx + hx * ca / 1000 + sideDir * 2500 * sa / 1000;
+  pz = mz + hz * ca / 1000 + d * 1050 * sa / 1000;
+  py = 720 + 760 * (1000 - u) / 1000 + 1150 * sa / 1000;
+  (px, py, pz).
+
+yawFromVel vx vz | vz < 0 = Mo.atanM (0 - vx) (0 - vz).
+yawFromVel vx vz = 3142 - Mo.atanM (0 - vx) vz.
+
+airRot (x0, y0, z0) (tx, ty, tz) s d t =
+  hy = if d < 0 then 0 else 3142;
+  sideDir = if x0 >= 0 then 1 else 0 - 1;
+  if t < 460
+    then
+      yaw = Bd.aimAt hy s (x0, 0, z0) (tx, 0, tz);
+      pitch = if t < 160 then 160 * t / 160 else if t < 390 then 0 - 280 * (t - 160) / 230 else 0 - 280 + 520 * (t - 390) / 70;
+      roll = sideDir * 150 * t / 460;
+      (pitch, yaw, roll)
+    else
+      u = Mo.clampK ((t - 460) * 1000 / 620);
+      sa = Mo.sinM (u * 3142 / 1000);
+      (x1, y1, z1) = airPos (x0, y0, z0) (tx, ty, tz) d t;
+      (x2, y2, z2) = airPos (x0, y0, z0) (tx, ty, tz) d (Int.min 1080 (t + 25));
+      yaw = if u > 920 then hy else yawFromVel (x2 - x1) (z2 - z1);
+      pitch = if u < 300 then 240 * (300 - u) / 300 else if u > 720 then 0 - 140 * (1000 - u) / 280 else 0;
+      roll = (0 - sideDir) * 760 * sa / 1000;
+      (pitch, yaw, roll).
 
 # kind 1: out to 70% of the way at the midpoint and back; kind 3: all the way
 lunge 1 t from to =
@@ -221,13 +299,15 @@ unitEnts es m s z c u =
   es1 = if u.down == 1
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else unitModel es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d k col (accent s u) (turretYaw m s z c x zz) m.ms (Mo.phaseOf s z c);
-  es2 = Ent "sphere" (x, 60, zz) 0 (1500 * k / 1000, 30, 1500 * k / 1000) Pl.shadow :: es1;
-  es3 = unitTelegraphs es2 m s u x zz d;
+    else unitModel es m s z c u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d k col (accent s u) (turretYaw m s z c x zz) m.ms (Mo.phaseOf s z c);
+  shScale = if u.id == 13 then 1250 * k / 1000 else 1500 * k / 1000;
+  es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: es1;
+  (sx, sy, sz) = Bd.posOf s z c;
+  es3 = unitTelegraphs es2 m s u sx sz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
   if u.down == 1
     then es3
-    else labelEnts es3 u x zz hot.
+    else labelEnts es3 u sx sz hot.
 
 # tactical 3D telegraphs: summon drop-in ring, artillery charge glow, overwatch sightline
 unitTelegraphs es m s u x z d | u.dead == 1 = es.
@@ -285,6 +365,14 @@ dualMesh es m1 m2 x y z hy yaw2 sc c1 c2 =
   Ent m1 (x, y, z) hy (sc, sc, sc) c1 ::
   Ent m2 (x, y, z) yaw2 (sc, sc, sc) c2 :: es.
 
+# armored vehicle with hull pitch kick & independent turret push-back on firing
+turretUnit es m1 m2 x y z hy ty pitch tkick sc c1 c2 =
+  (fx, fz) = Mo.facing ty;
+  tx = x - fx * tkick / 1000;
+  tz = z - fz * tkick / 1000;
+  Ent m1 (x, y, z) (pitch, hy, 0) (sc, sc, sc) c1 ::
+  Ent m2 (tx, y, tz) (pitch / 2, ty, 0) (sc, sc, sc) c2 :: es.
+
 infSway x y z d k ms ph m1 m2 c1 c2 es =
   hy = if d < 0 then 0 else 3142;
   sway = Mo.tri 3400 (ms + ph);
@@ -293,108 +381,143 @@ infSway x y z d k ms ph m1 m2 c1 c2 es =
   by = hy + sway * 55 / 1000 + turn * 90 / 1000;
   dualMesh es m1 m2 bx y z by by k c1 c2.
 
+# continuous rising exhaust puffs for idling trucks & utility vehicles
+exhaustPuffs : _ -> _ -> _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
+exhaustPuffs es x y z d ms ph i | i >= 4 = es.
+exhaustPuffs es x y z d ms ph i =
+  age = ((ms + ph + i * 350) % 1400 + 1400) % 1400;
+  u = age * 1000 / 1400;
+  eu = Mo.easeOut u;
+  px = x + (if d < 0 then 320 else 0 - 320) + Mo.sinM (age * 4 + ph) * 95 / 1000;
+  py = y + 360 + eu * 880 / 1000;
+  pz = z - d * (420 + eu * 320 / 1000);
+  sz = 115 + eu * 195 / 1000;
+  al = 460 - u * 460 / 1000;
+  exhaustPuffs (Ent "sphere" (px, py, pz) 0 (sz, sz, sz) (640, 660, 700, al) :: es) x y z d ms ph (i + 1).
+
 # Republic VI (0-15)
-unitModel es 0 kind soft x y z d k col acc ty ms ph = truckModel es x y z d k col ms ph.
-unitModel es 1 kind soft x y z d k col acc ty ms ph =
+unitModel es m s z c 0 kind soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
+unitModel es m s z c 1 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_depot" "rep_depot_roof" x y z hy hy (k * 105 / 100) col Pl.khaki.
-unitModel es 2 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "rep_depot" "rep_depot_roof" x y z0 hy hy (k * 105 / 100) col Pl.khaki.
+unitModel es m s z c 2 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 160 (ms + ph) + 1000) * 6 / 2000;
-  dualMesh es "rep_eng" "rep_eng_blade" x (y + bob) z hy hy (k * 105 / 100) col Pl.yellow.
-unitModel es 3 kind soft x y z d k col acc ty ms ph =
+  bob = (Mo.tri 125 (ms + ph) + 1000) * 14 / 2000;
+  es1 = exhaustPuffs es x y z0 d ms ph 2;
+  dualMesh es1 "rep_eng" "rep_eng_blade" x (y + bob) z0 hy hy (k * 105 / 100) col Pl.yellow.
+unitModel es m s z c 3 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   spin = (ms / 55 + ph) % 6284;
-  dualMesh es "rep_registry" "rep_registry_dish" x y z hy spin (k * 105 / 100) col (920, 940, 960).
-unitModel es 4 kind soft x y z d k col acc ty ms ph = riflemanModel es x y z d k col ms ph.
-unitModel es 5 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "rep_registry" "rep_registry_dish" x y z0 hy spin (k * 105 / 100) col (920, 940, 960).
+unitModel es m s z c 4 kind soft x y z0 d k col acc ty ms ph = riflemanModel es x y z0 d k col ms ph.
+unitModel es m s z c 5 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_civdef" "rep_civdef_wall" x y z hy hy (k * 110 / 100) col Pl.stone.
-unitModel es 6 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "rep_civdef" "rep_civdef_wall" x y z0 hy hy (k * 110 / 100) col Pl.stone.
+unitModel es m s z c 6 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_medic" "rep_medic_cross" x y z hy hy (k * 105 / 100) (900, 920, 940) (920, 220, 220).
-unitModel es 7 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 112 / 100) ms ph "rep_lightinf" "rep_lightinf_gear" col Pl.dark es.
-unitModel es 8 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 115 / 100) ms ph "rep_guard" "rep_guard_shield" col acc es.
-unitModel es 9 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "rep_medic" "rep_medic_cross" x y z0 hy hy (k * 105 / 100) (900, 920, 940) (920, 220, 220).
+unitModel es m s z c 7 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 112 / 100) ms ph "rep_lightinf" "rep_lightinf_gear" col Pl.dark es.
+unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 115 / 100) ms ph "rep_guard" "rep_guard_shield" col acc es.
+unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 140 (ms + ph) + 1000) * 8 / 2000;
-  dualMesh es "rep_recon" "rep_recon_kit" x (y + bob) z hy hy (k * 108 / 100) col Pl.dark.
-unitModel es 10 kind soft x y z d k col acc ty ms ph =
+  bob = (Mo.tri 130 (ms + ph) + 1000) * 14 / 2000;
+  dualMesh es "rep_recon" "rep_recon_kit" x (y + bob) z0 hy hy (k * 108 / 100) col Pl.dark.
+unitModel es m s z c 10 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_mechinf_hull" "rep_mechinf_turret" x y z hy ty (k * 102 / 100) col acc.
-unitModel es 11 kind soft x y z d k col acc ty ms ph = tankModel es x y z d k col acc ty.
-unitModel es 12 kind soft x y z d k col acc ty ms ph =
+  turretUnit es "rep_mechinf_hull" "rep_mechinf_turret" x y z0 hy ty (hullPitch m s z c 10) (turretKick m s z c 10) (k * 102 / 100) col acc.
+unitModel es m s z c 11 kind soft x y z0 d k col acc ty ms ph =
+  tankModel es x y z0 d k col acc ty (hullPitch m s z c 11) (turretKick m s z c 11).
+unitModel es m s z c 12 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_coilgun_base" "rep_coilgun_turret" x y z hy ty (k * 108 / 100) col acc.
-unitModel es 13 kind soft x y z d k col acc ty ms ph =
+  turretUnit es "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c 12) (k * 108 / 100) col acc.
+unitModel es m s z c 13 kind soft x y z0 d k col acc ty ms ph =
+  airWingModel es m s z c x y z0 d k col ms ph.
+unitModel es m s z c 14 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
-  bank = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
-  dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z bank bank (k * 102 / 100) col (880, 920, 980).
-unitModel es 14 kind soft x y z d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_jake" "rep_jake_banner" x y z hy hy (k * 115 / 100) col Pl.yellow.
-unitModel es 15 kind soft x y z d k col acc ty ms ph = fuelDump es x y z d k col.
+  dualMesh es "rep_jake" "rep_jake_banner" x y z0 hy hy (k * 115 / 100) col Pl.yellow.
+unitModel es m s z c 15 kind soft x y z0 d k col acc ty ms ph = fuelDump es x y z0 d k col.
 # Southern Empire (20-35)
-unitModel es 20 kind soft x y z d k col acc ty ms ph =
+unitModel es m s z c 20 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_fwddepot" "emp_fwddepot_trim" x y z hy hy (k * 105 / 100) col Pl.dark.
-unitModel es 21 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "emp_fwddepot" "emp_fwddepot_trim" x y z0 hy hy (k * 105 / 100) col Pl.dark.
+unitModel es m s z c 21 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_warind" "emp_warind_stacks" x y z hy hy (k * 105 / 100) col Pl.dark.
-unitModel es 22 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "emp_warind" "emp_warind_stacks" x y z0 hy hy (k * 105 / 100) col Pl.dark.
+unitModel es m s z c 22 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 160 (ms + ph) + 1000) * 6 / 2000;
-  dualMesh es "emp_salvage" "emp_salvage_crane" x (y + bob) z hy hy (k * 105 / 100) col Pl.khaki.
-unitModel es 23 kind soft x y z d k col acc ty ms ph =
+  bob = (Mo.tri 125 (ms + ph) + 1000) * 14 / 2000;
+  es1 = exhaustPuffs es x y z0 d ms ph 2;
+  dualMesh es1 "emp_salvage" "emp_salvage_crane" x (y + bob) z0 hy hy (k * 105 / 100) col Pl.khaki.
+unitModel es m s z c 23 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_explpost" "emp_explpost_drill" x y z hy hy (k * 105 / 100) col Pl.dark.
-unitModel es 24 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 112 / 100) ms ph "emp_levy" "emp_levy_gear" col Pl.dark es.
-unitModel es 25 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 115 / 100) ms ph "emp_ironclad" "emp_ironclad_kit" col Pl.dark es.
-unitModel es 26 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 110 / 100) ms ph "emp_vetsquad" "emp_vetsquad_gear" col Pl.dark es.
-unitModel es 27 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 115 / 100) ms ph "emp_grenadr" "emp_grenadr_kit" col Pl.khaki es.
-unitModel es 28 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 112 / 100) ms ph "emp_storm" "emp_storm_gear" col Pl.dark es.
-unitModel es 29 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "emp_explpost" "emp_explpost_drill" x y z0 hy hy (k * 105 / 100) col Pl.dark.
+unitModel es m s z c 24 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 112 / 100) ms ph "emp_levy" "emp_levy_gear" col Pl.dark es.
+unitModel es m s z c 25 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 115 / 100) ms ph "emp_ironclad" "emp_ironclad_kit" col Pl.dark es.
+unitModel es m s z c 26 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 110 / 100) ms ph "emp_vetsquad" "emp_vetsquad_gear" col Pl.dark es.
+unitModel es m s z c 27 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 115 / 100) ms ph "emp_grenadr" "emp_grenadr_kit" col Pl.khaki es.
+unitModel es m s z c 28 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 112 / 100) ms ph "emp_storm" "emp_storm_gear" col Pl.dark es.
+unitModel es m s z c 29 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_commisar" "emp_commisar_trim" x y z hy hy (k * 115 / 100) col Pl.yellow.
-unitModel es 30 kind soft x y z d k col acc ty ms ph =
+  dualMesh es "emp_commisar" "emp_commisar_trim" x y z0 hy hy (k * 115 / 100) col Pl.yellow.
+unitModel es m s z c 30 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z hy hy (k * 102 / 100) col Pl.dark.
-unitModel es 31 kind soft x y z d k col acc ty ms ph =
+  p = hullPitch m s z c 30;
+  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) col Pl.dark.
+unitModel es m s z c 31 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_railgun_base" "emp_railgun_turret" x y z hy ty (k * 105 / 100) col acc.
-unitModel es 32 kind soft x y z d k col acc ty ms ph =
+  turretUnit es "emp_railgun_base" "emp_railgun_turret" x y z0 hy ty 0 (turretKick m s z c 31) (k * 105 / 100) col acc.
+unitModel es m s z c 32 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_ironcol_hull" "emp_ironcol_turret" x y z hy ty (k * 100 / 100) col acc.
-unitModel es 33 kind soft x y z d k col acc ty ms ph =
+  turretUnit es "emp_ironcol_hull" "emp_ironcol_turret" x y z0 hy ty (hullPitch m s z c 32) (turretKick m s z c 32) (k * 100 / 100) col acc.
+unitModel es m s z c 33 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z hy ty (k * 96 / 100) col acc.
-unitModel es 34 kind soft x y z d k col acc ty ms ph =
+  turretUnit es "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z0 hy ty (hullPitch m s z c 33) (turretKick m s z c 33) (k * 96 / 100) col acc.
+unitModel es m s z c 34 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z hy hy (k * 112 / 100) col Pl.yellow.
-unitModel es 35 kind soft x y z d k col acc ty ms ph =
-  infSway x y z d (k * 112 / 100) ms ph "emp_executrs" "emp_executrs_kit" col Pl.yellow es.
+  dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z0 hy hy (k * 112 / 100) col Pl.yellow.
+unitModel es m s z c 35 kind soft x y z0 d k col acc ty ms ph =
+  infSway x y z0 d (k * 112 / 100) ms ph "emp_executrs" "emp_executrs_kit" col Pl.yellow es.
 # Fallback for any future card id
-unitModel es id 1 soft x y z d k col acc ty ms ph = truckModel es x y z d k col ms ph.
-unitModel es id 2 soft x y z d k col acc ty ms ph =
+unitModel es m s z c id 1 soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
+unitModel es m s z c id 2 soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "rep_coilgun_base" "rep_coilgun_turret" x y z hy ty (k * 108 / 100) col acc.
-unitModel es id kind 1 x y z d k col acc ty ms ph = riflemanModel es x y z d k col ms ph.
-unitModel es id kind soft x y z d k col acc ty ms ph = tankModel es x y z d k col acc ty.
+  turretUnit es "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c id) (k * 108 / 100) col acc.
+unitModel es m s z c id kind 1 x y z0 d k col acc ty ms ph = riflemanModel es x y z0 d k col ms ph.
+unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph = tankModel es x y z0 d k col acc ty (hullPitch m s z c id) (turretKick m s z c id).
+
+# AirWing: hovers smoothly at rest, dives/banks with afterburners on attack
+airWingModel es m s z c x y z0 d k col ms ph =
+  Md.An kind as fz fc tz tc t done = m.anim;
+  hy = if d < 0 then 0 else 3142;
+  sc = k * 102 / 100;
+  if as == s and fz == z and fc == c and kind == 1
+    then
+      (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;
+      (fx, fz2) = Mo.facing yaw;
+      es1 = Ent "sphere" (x - fx * 920 / 1000, y + 140, z0 - fz2 * 920 / 1000) 0 (250, 220, 250) (1500, 1180, 520, 820) ::
+            Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
+      dualMesh es1 "rep_airwing" "rep_airwing_trim" x y z0 (pitch, yaw, roll) (pitch, yaw, roll) sc col (880, 920, 980)
+    else
+      hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
+      bankYaw = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
+      bankRoll = Mo.tri 2200 (ms + ph) * 110 / 1000;
+      dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z0 (0, bankYaw, bankRoll) (0, bankYaw, bankRoll) sc col (880, 920, 980).
 
 truckModel es x y z d k col ms ph =
   hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 140 (ms + ph) + 1000) * 8 / 2000;
-  Ent "truck" (x, y + bob, z) hy (k, k, k) col ::
+  vibe = (Mo.tri 115 (ms + ph) + 1000) * 16 / 2000 + (Mo.tri 260 (ms + ph * 3) + 1000) * 10 / 2000;
+  wiggle = Mo.tri 155 (ms + ph * 2) * 18 / 1000;
+  es1 = exhaustPuffs es x y z d ms ph 0;
+  Ent "truck" (x, y + vibe, z) (0, hy, wiggle) (k, k, k) col ::
   Ent "truck_kit" (x, y, z) hy (k, k, k) Pl.dark ::
-  Ent "truck_canvas" (x, y + bob + (Mo.tri 290 (ms + ph) + 1000) * 6 / 2000, z) hy (k, k, k) Pl.khaki :: es.
+  Ent "truck_canvas" (x, y + vibe + (Mo.tri 240 (ms + ph) + 1000) * 8 / 2000, z) (0, hy, wiggle) (k, k, k) Pl.khaki :: es1.
 riflemanModel es x y z d k col ms ph =
   hy = if d < 0 then 0 else 3142;
   sc = k * 13 / 10;
@@ -412,11 +535,14 @@ fuelDump es x y z d k col =
   Ent "fuel_barrel" (x - 380 * k / 1000, y, z + d * 260 * k / 1000) 400 (b, b, b) col ::
   Ent "fuel_barrel" (x + 380 * k / 1000, y, z + d * 260 * k / 1000) 1900 (b, b, b) col ::
   Ent "fuel_barrel" (x, y, z - d * 330 * k / 1000) 1100 (b, b, b) Pl.khaki :: es.
-tankModel es x y z d k col acc ty =
+tankModel es x y z d k col acc ty pitch tkick =
   hy = if d < 0 then 0 else 3142;
   sc = k * 115 / 100;
-  Ent "tank_hull" (x, y, z) hy (sc, sc, sc) col ::
-  Ent "tank_turret" (x, y + 750 * sc / 1000, z) ty (sc, sc, sc) acc :: es.
+  (fx, fz) = Mo.facing ty;
+  tx = x - fx * tkick / 1000;
+  tz = z - fz * tkick / 1000;
+  Ent "tank_hull" (x, y, z) (pitch, hy, 0) (sc, sc, sc) col ::
+  Ent "tank_turret" (tx, y + 750 * sc / 1000, tz) (pitch / 2, ty, 0) (sc, sc, sc) acc :: es.
 
 labelEnts es u x z hot | u.dead == 1 = es.
 labelEnts es u x z hot =
@@ -439,10 +565,16 @@ hpBarEnts es u x z =
 shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 2
-    then shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t
+    then artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
     else if kind == 5
       then cardFlight es m s fz tz tc t
       else es.
+artDischarge es m s c tz tc t | t > 140 = es.
+artDischarge es m s c tz tc t =
+  yaw = Bd.aimYaw m s c tz tc;
+  (mx, my, mz) = Bd.muzzle m s c yaw;
+  sz = 560 - t * 3;
+  Ent "sphere" (mx, my + 240, mz) 0 (sz, sz, sz) (860, 1380, 1500, 920 - t * 6) :: es.
 cardFlight es m s i z c t =
   k = Mo.easeInOut (Mo.clampK (t * 1000 / 380));
   side = Bd.sideOf m s;
@@ -471,8 +603,8 @@ shellTrail es from to k sz col =
   (x, y, z) = shellPos from to k;
   Ent "sphere" (x, y, z) 0 (sz, sz, sz) col :: es.
 
-# kind 1: a soldier fires a burst of tracers from the rifle, a tank one
-# shell from the barrel, with a muzzle flash; both land at the midpoint
+# kind 1: unit-specific attack particles (air strike + bomb, automatic bursts,
+# precision single shot, lobbed grenade, autocannon, twin/heavy tank shells)
 projEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 1
@@ -480,32 +612,147 @@ projEnts m es =
     else es.
 projOf m es s c tz tc t =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
+  id = u.id;
   yaw = Bd.aimYaw m s c tz tc;
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if Bd.uSoft u == 1
-    then flash (tracers es from to yaw t 0) from t 90 260
-    else flash (shell2 es from to t) from t 80 420.
-flash es (x, y, z) t upto size | t < upto = Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.
-flash es p t upto size = es.
-# four rounds 55 ms apart, each crossing in 230 ms; elongated along the aim
-tracers : _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
-tracers es from to yaw t i | i >= 4 = es.
-tracers es from to yaw t i =
-  ti = t - i * 55;
-  es2 = if ti > 0 and ti < 230
-    then tracer es from to yaw (ti * 1000 / 230)
+  if id == 13
+    then airStrikeFx es (Bd.posOf s 1 c) to (Bd.dirOf s) yaw t
+    else if id == 27
+      then grenadeArc es from to t
+      else if id == 14 or id == 29 or id == 34
+        then singleShot es from to yaw t
+        else if id == 10
+          then autoCannon es from to yaw t 0
+          else if id == 32 or id == 33
+            then twinShell es from to yaw t
+            else if Bd.uSoft u == 1
+              then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 then 5 else 4) 0
+              else tankShot es from to yaw t.
+
+flash es (x, y, z) t startMs endMs size | t >= startMs and t < endMs =
+  Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.
+flash es p t startMs endMs size = es.
+
+# AirWing: twin-wing strafing bursts during dive (150..420 ms) + bomb drop (310..540 ms)
+airStrikeFx es from to d yaw t =
+  es1 = airStrafe es from to d yaw t 0;
+  airBomb es1 from to d t.
+airStrafe : _ -> _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
+airStrafe es from to d yaw t i | i >= 4 = es.
+airStrafe es from to d yaw t i =
+  t0 = 140 + i * 65;
+  ti = t - t0;
+  es2 = if ti > 0 and ti < 160
+    then
+      (px, py, pz) = airPos from to d t0;
+      (tx, ty, tz) = to;
+      (fx, fz) = Mo.facing yaw;
+      rx = 0 - fz;
+      rz = fx;
+      k = ti * 1000 / 160;
+      (lx, ly, lz) = lerp (px + rx * 520 / 1000, py - 80, pz + rz * 520 / 1000) (tx + rx * 180 / 1000, 380, tz + rz * 180 / 1000) k;
+      (rx2, ry2, rz2) = lerp (px - rx * 520 / 1000, py - 80, pz - rz * 520 / 1000) (tx - rx * 180 / 1000, 380, tz - rz * 180 / 1000) k;
+      Ent "cube" (lx, ly, lz) yaw (70, 70, 480) (1500, 1280, 480) ::
+      Ent "cube" (rx2, ry2, rz2) yaw (70, 70, 480) (1500, 1280, 480) :: es
     else es;
-  tracers es2 from to yaw t (i + 1).
-tracer es from to yaw k =
+  airStrafe es2 from to d yaw t (i + 1).
+airBomb es from to d t | t < 310 or t > 540 = es.
+airBomb es from to d t =
+  k = (t - 310) * 1000 / 230;
+  (bx0, by0, bz0) = airPos from to d 310;
+  (tx, ty, tz) = to;
+  bx = bx0 + (tx - bx0) * k / 1000;
+  bz = bz0 + (tz - bz0) * k / 1000;
+  by = by0 - (by0 - 150) * Mo.easeIn k / 1000;
+  Ent "sphere" (bx, by, bz) 0 (240, 360, 240) (140, 150, 175) ::
+  Ent "sphere" (bx, by + 220, bz) 0 (160, 160, 160) (1500, 920, 280, 760) :: es.
+
+# automatic-rifle burst: 4-5 rounds spaced 75 ms apart with per-round muzzle flash & brass casings
+autoBurst : _ -> _ -> _ -> _ -> _ -> Int -> (i : Int | measure (6 - i)) -> _ .
+autoBurst es from to yaw t n i | i >= 6 = es.
+autoBurst es from to yaw t n i | i >= n = es.
+autoBurst es from to yaw t n i =
+  t0 = 25 + i * 75;
+  ti = t - t0;
+  (fx, fz) = Mo.facing yaw;
+  spread = ((i % 3) - 1) * 95;
+  es1 = if ti >= 0 and ti < 44
+    then flash es from ti 0 44 (250 + (i % 2) * 50)
+    else es;
+  es2 = if ti > 0 and ti < 180
+    then
+      (mx, my, mz) = from;
+      ck = ti * 1000 / 180;
+      Ent "cube" (mx - fz * (120 + ck * 340 / 1000) / 1000, my + ck * 180 / 1000 - ck * ck / 3200, mz + fx * (120 + ck * 340 / 1000) / 1000) (ck * 6) (55, 35, 35) (1100, 920, 360) :: es1
+    else es1;
+  es3 = if ti > 0 and ti < 210
+    then tracerSpread es2 from to yaw (ti * 1000 / 210) (0 - fz * spread / 1000) (fx * spread / 1000)
+    else es2;
+  autoBurst es3 from to yaw t n (i + 1).
+tracerSpread es from to yaw k ox oz =
   (x, y, z) = lerp from to k;
-  Ent "cube" (x, y - (y - 700) * k / 1000, z) yaw (70, 70, 420) (1450, 1220, 420) :: es.
-# the shell leaves at 60 ms and lands at 260, on a flat arc
-shell2 es from to t | t < 60 or t > 260 = es.
-shell2 es from to t =
-  k = (t - 60) * 1000 / 200;
+  Ent "cube" (x + ox * k / 1000, y - (y - 700) * k / 1000, z + oz * k / 1000) yaw (70, 70, 440) (1450, 1220, 420) :: es.
+
+# precision single shot (commanders / snipers): one crisp high-velocity bolt
+singleShot es from to yaw t =
+  es1 = flash es from t 30 105 310;
+  if t >= 35 and t < 245
+    then
+      k = (t - 35) * 1000 / 210;
+      (x, y, z) = lerp from to k;
+      Ent "cube" (x, y - (y - 720) * k / 1000, z) yaw (85, 85, 620) (1500, 1420, 780) :: es1
+    else es1.
+
+# grenadier: high parabolic grenade lob with glowing orange fuse spark
+grenadeArc es from to t =
+  es1 = flash es from t 35 110 280;
+  if t >= 45 and t <= 310
+    then
+      k = (t - 45) * 1000 / 265;
+      (x, y, z) = lerp from to k;
+      arc = 1280 * k * (1000 - k) / 250000;
+      Ent "sphere" (x, y + arc - (y - 520) * k / 1000, z) 0 (210, 210, 210) (420, 440, 310) ::
+      Ent "sphere" (x, y + arc + 140 - (y - 520) * k / 1000, z) 0 (140, 140, 140) (1500, 960, 260, 820) :: es1
+    else es1.
+
+# MechInf: 3-round heavy autocannon burst
+autoCannon : _ -> _ -> _ -> _ -> _ -> (i : Int | measure (3 - i)) -> _ .
+autoCannon es from to yaw t i | i >= 3 = es.
+autoCannon es from to yaw t i =
+  t0 = 45 + i * 90;
+  ti = t - t0;
+  es1 = if ti >= 0 and ti < 55 then flash es from ti 0 55 340 else es;
+  es2 = if ti > 0 and ti < 210
+    then
+      k = ti * 1000 / 210;
+      (x, y, z) = lerp from to k;
+      Ent "cube" (x, y - (y - 740) * k / 1000, z) yaw (110, 110, 520) (1500, 1140, 380) :: es1
+    else es1;
+  autoCannon es2 from to yaw t (i + 1).
+
+# single-barrel tank / assault gun: heavy AP shell with tracer tail + muzzle blast
+tankShot es from to yaw t =
+  es1 = flash es from t 55 150 480;
+  shell2 es1 from to yaw t 0 0.
+
+# twin-barrel heavy tanks (IronCol / HvyArmor): twin parallel AP shells + twin flashes
+twinShell es from to yaw t =
+  (fx, fz) = Mo.facing yaw;
+  rx = (0 - fz) * 180 / 1000;
+  rz = fx * 180 / 1000;
+  (mx, my, mz) = from;
+  es1 = flash (flash es (mx + rx, my, mz + rz) t 55 150 380) (mx - rx, my, mz - rz) t 55 150 380;
+  shell2 (shell2 es1 from to yaw t rx rz) from to yaw t (0 - rx) (0 - rz).
+
+# the shell leaves at 60 ms and lands at 290, on a flat arc with glowing core
+shell2 es from to yaw t ox oz | t < 60 or t > 290 = es.
+shell2 es from to yaw t ox oz =
+  k = (t - 60) * 1000 / 230;
   (x, y, z) = lerp from to k;
-  Ent "sphere" (x, y + 500 * k * (1000 - k) / 1000000 - (y - 800) * k / 1000, z) 0 (220, 220, 220) (300, 300, 320) :: es.
+  yy = y + 480 * k * (1000 - k) / 1000000 - (y - 780) * k / 1000;
+  Ent "sphere" (x + ox, yy, z + oz) 0 (230, 230, 230) (320, 320, 340) ::
+  Ent "cube" (x + ox, yy, z + oz) yaw (110, 110, 420) (1500, 1120, 420, 760) :: es.
 # smoke: grey puffs that rise, grow and fade over 700 ms; a puff with a
 # negative age is still in the barrel
 puffEnts : (l : List _ | measure l) -> _ -> _ .

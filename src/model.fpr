@@ -41,13 +41,25 @@ An = Type (An kind s fz fc tz tc t done).
 # no animation in flight
 noAn = An 0 0 0 0 0 0 0 0.
 
-# how long each animation runs, ms: 1 lunge, 2 shot, 3 slide, 5 summon (4 is
-# the pause, whose length the queue carries)
-durOf 1 = 520.
+# how long each animation runs, ms: 1 attack, 2 artillery shot, 3 slide,
+# 5 summon (4 is the pause, whose length the queue carries)
+durOf 1 = 560.
 durOf 2 = 700.
 durOf 3 = 360.
 durOf 5 = 400.
 durOf k = 0.
+
+# per-unit attack duration: planes fly a full strike-and-circle loop,
+# automatic-rifle squads fire a sustained burst, tanks recoil in place
+attackDur 13 = 1080.
+attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 or id == 24 or id == 25 or id == 26 or id == 28 or id == 35 = 680.
+attackDur id | id == 11 or id == 27 or id == 30 or id == 32 or id == 33 = 580.
+attackDur id = 520.
+
+animDur m 1 s fz fc =
+  u = Bd.slotOf (Bd.sideOf m s) fz fc;
+  attackDur u.id.
+animDur m kind s fz fc = durOf kind.
 
 # the model: the two sides and the turn, the selection and the queue, the
 # animation and the visual clock (ms, shake, marks, floating numbers), the

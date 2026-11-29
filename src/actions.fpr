@@ -66,13 +66,16 @@ attack m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
   ok = Ru.canAct u and u.mode == 0 and Bd.uKind u != 2 and Ru.targetOk m s c tz tc;
   if ok
-    then Md.cue (Md.note { m | anim = Md.An 1 s 1 c tz tc 0 0,
-                                  puffs = smoke m.puffs
-                                                (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
-                                                (if Bd.uSoft u == 1 then 3 else 6)
-                                                (if Bd.uSoft u == 1 then 0 else 60) }
-                                                "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
-                                                (if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
+    then
+      puffs2 = if u.id == 13
+        then m.puffs
+        else smoke m.puffs
+                   (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
+                   (if Bd.uSoft u == 1 then 4 else 6)
+                   (if Bd.uSoft u == 1 then 20 else 60);
+      Md.cue (Md.note { m | anim = Md.An 1 s 1 c tz tc 0 0, puffs = puffs2 }
+                      "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
+             (if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
     else Md.oops m "no valid attack there".
 # muzzle smoke: n puffs around a point, held (negative age) until the shot
 smoke : _ -> _ -> (n : Int | measure n) -> Int -> _ .
@@ -93,11 +96,12 @@ fire m s c tz tc =
 advance : unsafe _ -> _ -> _ .
 advance m dt =
   Md.An kind s fz fc tz tc t done = m.anim;
+  dur = Md.animDur m kind s fz fc;
   t2 = t + dt;
-  m1 = if done == 0 and t2 >= Md.durOf kind / 2
+  m1 = if done == 0 and t2 >= dur / 2
     then { (midpoint m kind s fz fc tz tc) | anim = Md.An kind s fz fc tz tc t2 1, snap = m.snap + m.auto * Pr.bi (kind < 4) }
     else { m | anim = Md.An kind s fz fc tz tc t2 done };
-  if t2 >= (if kind == 4 then 0 else Md.durOf kind)
+  if t2 >= (if kind == 4 then 0 else dur)
     then finishAn m1 kind s fz fc tz tc
     else m1.
 midpoint : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .
