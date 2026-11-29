@@ -95,7 +95,7 @@ cue riff variation = Sfx.playVar variation riff.
 
 liveUpdate msg m = Gm.updateAt (Sys.uptimeMs Unit) msg m.
 
-main = Run.run { name = "terra2", width = 960, height = 600, meshes = models, frame = 160000,
+main = Run.run { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
                  flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }
                (Game.app Gm.init liveUpdate Gm.subs view).
 

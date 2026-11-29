@@ -49,8 +49,7 @@ keymap =
    (3, "P / F1", "screenshot"), (3, "Q", "quit")].
 
 # ---- the 2D UI: scene2d over the board -------------------------------------------------
-# A 480 x 300 virtual screen (the 960 x 600 window at an integer 2x, so
-# every glyph cell is exactly 2 x 2 real pixels): a status bar and the
+# The HUD uses a fixed 960 x 600 layout. It places the status bar and the
 # message at the top, a unit panel at the right, the banner in the middle,
 # the hand along the bottom as cards facing the viewer -- rebuilt from the
 # model every frame and drawn by the walker's second pass, in front of

@@ -18,7 +18,7 @@ readMaybe path = case Stream.openRead path 65536 of
 waitCapture : String -> (tries : Int | measure tries) -> Bytes .
 waitCapture path tries | tries <= 0 = error "snapshot timed out: {path}".
 waitCapture path tries = case readMaybe path of
-    Ok b -> if Bytes.len b == 15 + 960*600*3 then b
+    Ok b -> if Bytes.len b == 17 + 1920*1080*3 then b
       else _ = sleepMs 100; waitCapture path (tries - 1)
   | Err why -> _ = sleepMs 100; waitCapture path (tries - 1).
 waitReady : String -> (tries : Int | measure tries) -> Unit .
@@ -34,8 +34,8 @@ shot tag fifo n label =
   _ = C.check "existing snapshot {source}" (not present);
   _ = key fifo 25;
   b = waitCapture source 200;
-  header = C.need (Bytes.slice 0 15 b);
-  _ = C.check "wrong snapshot dimensions" (header == C.need (Utf8.encode "P6\n960 600\n255\n"));
+  header = C.need (Bytes.slice 0 17 b);
+  _ = C.check "wrong snapshot dimensions" (header == C.need (Utf8.encode "P6\n1920 1080\n255\n"));
   _ = C.need (Fs.renameNow source "evidence/{label}.ppm" True);
   _ = C.command ["/usr/bin/sips","-s","format","png","evidence/{label}.ppm","--out","evidence/{label}.png"];
   b.

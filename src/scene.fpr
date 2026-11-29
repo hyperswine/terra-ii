@@ -210,7 +210,9 @@ facOf m s = m.enFac.
 hqEnts es m s =
   p = Bd.sideOf m s;
   (x, y, z) = Bd.hqPos s;
-  col = Pl.facHqCol (facOf m s);
+  (fr, fg, fb) = Pl.facHqCol (facOf m s);
+  (sr, sg, sb) = if s == 0 then (170, 420, 830) else (850, 225, 175);
+  col = ((2 * sr + fr) / 3, (2 * sg + fg) / 3, (2 * sb + fb) / 3);
   stage = Bd.hqDamage p.hq;
   (r, g, b) = col;
   tint = 100 - stage * 17;
@@ -220,14 +222,60 @@ hqEnts es m s =
   hy = if s == 0 then 0 else 3142;
   height = if stage == 3 then 720 else 1000;
   tower = Ent "hq" (x, y, z) hy (1000, height, 1000) hl ::
-          Ent "hq_fence" (x, y, z) hy (1000, height, 1000) (620 - stage * 95, 660 - stage * 95, 720 - stage * 95) :: es;
+          Ent "hq_fence" (x, y, z) hy (1000, height, 1000) (mixCol (fade hl 1000) (430, 480, 540) 510) :: es;
   dish = if stage == 3
     then Ent "hq_dish" (x + 1760 * d, 160, z + 1420 * d) (1100, hy, 620) (1000, 1000, 1000) (360, 320, 300)
     else Ent "hq_dish" (x + 1350 * d, 1080, z - 700 * d) (m.ms / 60 % 6284) (1000, 1000, 1000) (950, 950, 950);
-  damaged = hqWreckage (dish :: tower) stage x z d height (m.ms + s * 641);
+  detail = hqFacade (dish :: tower) x z (0 - d) height (fade hl 1000) s stage;
+  damaged = hqWreckage detail stage x z d height (m.ms + s * 641);
   if s == 1
     then txtC damaged "HQ {p.hq}" x 3400 (z + 750) 95 Pl.white
     else damaged.
+
+# Facade coordinates follow the STL's local axes. Shrink both the offsets and
+# the thickness of the fittings with the shell when the HQ partially collapses.
+hqPanel es x z facing h px py pz w t depth col =
+  Ent "cube" (x + facing * px, py * h / 1000, z + facing * pz) 0
+      (w, t * h / 1000, depth) col :: es.
+
+hqFacade es x z f h paint side stage =
+  steel = tintDark paint;
+  trim = tintHi paint;
+  glass = if stage == 3 then steel
+          else if side == 0 then mixCol paint (420, 915, 990) 750
+          else mixCol paint (1000, 680, 310) 750;
+  # A raised command deck sits over the east half of the bunker roof.
+  deck = hqPanel es x z f h (0 - 450) 1250 170 1530 355 760 steel;
+  cap = hqPanel deck x z f h (0 - 450) 1470 170 1650 115 880 trim;
+  bays = hqWindowBays cap x z f h steel glass 0;
+  # Rooftop heat exchanger with raised blades and deep grooves.
+  plant = hqPanel bays x z f h (0 - 1100) 1390 450 560 140 560 steel;
+  vents = hqLouvers plant x z f h (tintMid paint) 0;
+  # Deep sill and contrasting vision band on both perimeter guard towers.
+  west = hqGuardCab vents x z f h (0 - 1850) steel glass;
+  hqGuardCab west x z f h 1850 steel glass.
+
+hqWindowBays : _ -> _ -> _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
+hqWindowBays es x z f h steel glass i | i >= 4 = es.
+hqWindowBays es x z f h steel glass i =
+  px = 0 - 1010 + i * 365;
+  front = hqPanel es x z f h px 1270 556 265 170 28 glass;
+  back = hqPanel front x z f h px 1270 (0 - 216) 265 170 28 glass;
+  # Projecting wall ribs divide the lower concrete panels on both elevations.
+  rib = hqPanel back x z f h px 530 813 105 850 110 steel;
+  hqWindowBays (hqPanel rib x z f h px 530 (0 - 414) 105 850 110 steel)
+               x z f h steel glass (i + 1).
+
+hqLouvers : _ -> _ -> _ -> _ -> _ -> _ -> (i : Int | measure (4 - i)) -> _ .
+hqLouvers es x z f h col i | i >= 4 = es.
+hqLouvers es x z f h col i =
+  blade = hqPanel es x z f h (0 - 1100) 1500 (260 + 125 * i) 510 95 55 col;
+  hqLouvers blade x z f h col (i + 1).
+
+hqGuardCab es x z f h px steel glass =
+  sill = hqPanel es x z f h px 1525 950 555 85 555 steel;
+  front = hqPanel sill x z f h px 1695 1205 362 156 32 glass;
+  hqPanel front x z f h px 1695 695 362 156 32 glass.
 
 hqWreckage es 0 x z d height ms = es.
 hqWreckage es stage x z d height ms =

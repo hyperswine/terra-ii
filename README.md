@@ -1,6 +1,6 @@
 # Terra II
 
-The original Terra II positional card game in a standalone 3D QOS Portable window, including its embedded unit meshes.
+The original Terra II positional card game in a resizable 1920×1080 QOS Portable 3D window, including its embedded unit meshes.
 
 ## Install and run
 
@@ -15,6 +15,8 @@ qos run
 ```
 
 Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space or E ends the turn. A attacks, O overwatches, R retreats, V advances, C charges and F fires artillery. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
+
+The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel and amber glazing. Smoke, fire and structural collapse show the three damage stages. [View both HQs at all four health states](evidence/hq-detail.png).
 
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, RECALL, requisition or a mulligan.
 
