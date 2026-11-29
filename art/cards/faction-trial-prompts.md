@@ -63,3 +63,9 @@ Five cards per faction were selected from the remaining mesh plates. Each prompt
 | 73 | celestial-interdiction-wing | 324 s |
 
 [Preview the twenty baked illustrations](../../evidence/imagegen-twenty-card-plates.png)
+
+## Final thirty illustrations
+
+The remaining six Republic VI cards and eight cards from each other faction received individual illustrations. The thirty ImageGen requests took 8 minutes 25 seconds from batch submission to the last returned image. Baking and game validation ran separately.
+
+[View all 64 baked card illustrations by faction](../../evidence/all-card-illustrations.png)
