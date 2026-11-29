@@ -34,3 +34,32 @@ Two additional cards were selected per faction to cover people, vehicles, aircra
 | 75 | eternal-archangel | 127 s |
 
 [Preview at the game’s 92 × 56 resolution, enlarged for inspection](../../evidence/imagegen-eight-card-plates.png)
+
+## Twenty-card follow-up
+
+Five cards per faction were selected from the remaining mesh plates. Each prompt drew its scene from the card’s field note. Timing runs from batch submission to return of the source illustration.
+
+| Card ID | Illustration | Elapsed |
+| ---: | --- | ---: |
+| 1 | field-depot | 50 s |
+| 3 | civil-registry | 31 s |
+| 5 | civil-defence-corps | 108 s |
+| 8 | republic-guard | 70 s |
+| 14 | commander-jake | 210 s |
+| 20 | forward-depot | 87 s |
+| 21 | war-industry-depot | 129 s |
+| 24 | conscript-levy | 159 s |
+| 28 | storm-battalion | 175 s |
+| 29 | field-commissar | 341 s |
+| 40 | terminal-supply-relay | 192 s |
+| 41 | distributed-repair-convoy | 265 s |
+| 45 | cascading-probe-lattice | 227 s |
+| 46 | primary-sequence-infantry | 285 s |
+| 55 | the-remainder | 247 s |
+| 60 | the-anointing | 305 s |
+| 61 | ministry-of-sanctuary | 363 s |
+| 65 | sword-wardens | 385 s |
+| 67 | preservation-order | 405 s |
+| 73 | celestial-interdiction-wing | 324 s |
+
+[Preview the twenty baked illustrations](../../evidence/imagegen-twenty-card-plates.png)
