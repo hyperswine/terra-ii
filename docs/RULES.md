@@ -1,0 +1,312 @@
+# Terra II — current rules, settled points and open questions
+
+Kind: living reference (kept current, not dated). Written 2026-11-29 from the
+game code at `4f64970`.
+
+## How to read this
+
+- **The game code is the authority for how anything works today.** Where the
+  design documents disagree with the code, this document describes the code
+  and lists the disagreement.
+- **Almost everything is still up for debate, including names.** "Current"
+  means "what the code does now", not "decided". The few things that look
+  settled are collected in [Settled](#4-what-looks-settled) with the evidence.
+- The other documents are history and source material:
+
+| Document | What it is | Status |
+|---|---|---|
+| [TERRA-II-DESIGN-AGGREGATION-2026.md](TERRA-II-DESIGN-AGGREGATION-2026.md) | The whole game across formats (4X, card game, campaign, art), compiled from the design conversations | Source material; card-game rules superseded by the code |
+| [2026-09-04-TERRA2-V1.md](2026-09-04-TERRA2-V1.md) | The card game's first cut: what to build first and why it deviates from the aggregation | History; the code follows most of it, differences in §5 |
+| [2026-09-04-TERRA2.md](2026-09-04-TERRA2.md), [-POLISH](2026-09-06-TERRA2-POLISH.md), [-LIFECYCLE](2026-09-07-TERRA2-LIFECYCLE.md), [2026-11-12-GAME-MVU.md](2026-11-12-GAME-MVU.md) | Implementation records | History |
+| [prototype/](prototype/) | One HTML deck page per faction (all eight), 48 cards in four decks each | Card ideas; uses a different rules model (§3) |
+| [TERRA-II-UNIT-GEN.html](TERRA-II-UNIT-GEN.html) | Unit generator; the Automaton Network and Silver Angels cards came from it | Tool |
+
+## 1. Factions and names
+
+Every name below is provisional.
+
+| # | Name in code | Other names in the documents | Card ids | In the game |
+|---|---|---|---|---|
+| 0 | Republic VI | Neo Republic of the People; "Neo Republican Empire" (prototype deck title); founded by Commander Jake | 0–15 | Playable; always the player's side. Own 3D models; steel blue |
+| 1 | Southern Empire | — | 20–35 | Playable; always the AI's side. Own 3D models; brick red |
+| 2 | Automaton Network | Robos | 40–55 | Cards and deck defined; **not selectable**. Generic models by unit type |
+| 3 | Silver Angels | "Human Continuity Project" (prototype deck title); leader Count Gloria | 60–75 | Cards and deck defined; **not selectable**. Generic models by unit type |
+| — | — | The Recreators / Junkers | — | Prototype deck only |
+| — | — | Northeastern Reconnaissance / Thieves | — | Prototype deck only |
+| — | — | Hiveform | — | Prototype deck only |
+| — | — | Wasteland Residuum / Golems | — | Prototype deck only |
+
+`initWith` always starts Republic VI (side 0) against the Southern Empire
+(side 1). `myFac`/`enFac` are saved with the game, but no screen chooses them.
+
+## 2. The rules as the code plays them
+
+### 2.1 Cards
+
+A card is `Card id name cost atk def gen drain kind soft` (`src/cards.fpr`):
+
+| Field | Meaning |
+|---|---|
+| `cost` | CALL cost in supply |
+| `atk` | Damage dealt by an attack (flat; no modifiers exist) |
+| `def` | Health. Damage reduces it; 0 destroys the unit |
+| `gen` | Supply generated per turn while face-up in the rear (support units) |
+| `drain` | Supply upkeep per turn while on the board (face-up or face-down) |
+| `kind` | 0 combat, 1 support, 2 artillery |
+| `soft` | 1 Soft (the ENV track damages it at 4+), 0 Hard/Structure |
+
+Names are at most 8 glyphs. There is no card text: no keywords, abilities or
+tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
+
+### 2.2 Board and setup
+
+- Each side has a **forward** row and a **rear** row of 5 columns, and an HQ
+  with **15** health.
+- Each deck is shuffled from a seed. Each player draws **5**. Supply starts at 0.
+- The player (side 0) always goes first and may act on turn 1.
+
+### 2.3 A turn
+
+1. **Ready.** Every unit becomes able to act; overwatch intercepts reset. Each
+   unit's age goes up by 1; every 3rd turn a non-support unit gains a
+   veterancy token (+1 ATK, +1 current and maximum health). A face-down card
+   placed earlier becomes able to ambush.
+2. **Repair.** Combat and artillery units in the rear recover 1 health, or 2
+   if an Engineering Corps, Distributed Repair Convoy or Radiant Almoners is in
+   the rear. Repair stops at maximum health.
+3. **Supply.** Rate = HQ (2, or 1 at ENV 7+) + GEN of face-up support units in
+   the rear − DRAIN of every unit on the board. New supply = max(0,
+   min(supply, 3) + rate): at most 3 carries over, and a negative rate eats
+   into what carried over, never below 0.
+4. **Draw** one card. From an empty deck: the HQ takes 2 damage instead.
+5. **Main phase**, in any order: call cards and act with units.
+6. **End.** ENV damage (§2.6), discard down to 7 (the newest cards go), units
+   at 0 are destroyed.
+
+### 2.4 Calling cards
+
+- Pay the cost and place the card in an empty slot. A called unit cannot act
+  until your next turn.
+- **Support** units go in the rear, face-up (the input refuses the forward row).
+- **Combat and artillery** units go forward face-up, or in the rear **face-down
+  for 1 less** (no minimum: a cost-1 card is free face-down).
+
+### 2.5 Actions (each spends the unit's action for the turn)
+
+Only a face-up unit that is ready can act.
+
+- **Attack** (forward combat unit in attack mode). Target, within ±1 column of
+  the attacker:
+  - an enemy forward unit;
+  - an enemy rear unit whose column has no forward unit (**cover**);
+  - the enemy HQ, if a column next to or equal to the chosen one has both
+    enemy slots empty (a **lane**). The rules check (`targetOk`) accepts a
+    chosen column ±1 from the attacker, so a lane up to 2 columns away can
+    count, depending on which column the input passes.
+
+  Before the blow lands:
+  1. **Overwatch:** the first enemy forward unit in overwatch within ±1 of the
+     target column that hasn't intercepted this turn deals ATK/2 (rounded
+     down) to the attacker.
+  2. **Ambush:** if the target isn't the HQ and the enemy rear slot in the
+     target column holds a face-down card that is ready, it flips face-up
+     automatically and deals its full ATK to the attacker.
+
+  If the attacker survives both, it deals its ATK. The defender never strikes
+  back otherwise.
+- **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
+  overwatch cannot attack.
+- **Retreat / advance** (combat or artillery): move to the empty slot in the
+  same column, in the other row. The unit returns to attack mode and loses
+  any charge.
+- **Charge, then fire** (forward artillery): charge on one turn; on a later
+  turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
+  Firing triggers neither overwatch nor ambush. Damage doesn't remove the
+  charge. Artillery cannot enter overwatch.
+
+### 2.6 ENV track
+
+- Shared, 0–10, only rises: +1 when a Soft unit dies, +2 for any other unit.
+- At the end of each player's turn:
+  - **ENV 4–9:** every Soft unit that player controls takes 1 damage;
+  - **ENV 10:** every unit takes 1 damage (Soft units still take 1, not 2).
+- **ENV 7+:** each HQ generates 1 supply instead of 2.
+- A note in `src/rules.fpr` (2026-11-17) says ENV damage seems to scale too fast.
+
+### 2.7 Winning
+
+Reduce the enemy HQ to 0. Deck-out damage counts.
+
+### 2.8 The AI
+
+Greedy and positional (`src/ai.fpr`). It calls up to three cards a turn,
+dearest affordable first, support to covered rear slots. Each ready forward
+unit hits the HQ through a lane if it can, else an uncovered rear unit, else
+the weakest forward unit in reach, else enters overwatch. Artillery charges,
+then fires at the richest rear unit or the HQ. It plays the same way for every
+faction.
+
+## 3. Decks today
+
+| Deck | Cards | Distinct | GEN ≥ 1 | Artillery |
+|---|---|---|---|---|
+| Republic VI | **35** (its comment says 34) | 16 | 6 | 2 |
+| Southern Empire | 34 | 16 | 7 | 2 |
+| Automaton Network | 34 | 16 | 7 | 2 |
+| Silver Angels | 34 | 16 | 7 | 2 |
+
+All four use the same shape: 3 or 2 copies of cheap cards, 1 copy of the
+three top cards. "Tactics cut" explains 34 rather than V1's 40. Compared with
+V1's construction rules (§13 there):
+
+- three decks run 3 copies of a cost-3 card (Grenadr, RetenCrp, SerphCht)
+  where V1 allows 2;
+- every deck is below V1's logistics floor of 8 cards with GEN ≥ 1.
+
+The prototype pages use a different model: 48 cards split across four decks
+(Infantry/Light, Heavy/Specialist, Support/Rear, Effects/Tactics); Forward/Mid
+zones; Attack/Health/Call/Drain stats; and card text for every card
+(Respawn, Corrode, Burrow, Civic Morale, Pack Rush, …).
+
+## 4. What looks settled
+
+The code implements these, and V1 and the aggregation agree with it (or the
+aggregation's §16 lists it as settled):
+
+- **HQ destruction is the only win condition.**
+- **Supply comes from the board and can be attacked.** Support units in the
+  rear generate it; heavy units cost upkeep every turn; a 3-supply carry cap
+  keeps it a rate, not a bank.
+- **The rear is protected geometrically:** cover by the forward unit in the
+  same column; lanes to reach the HQ; artillery as the expensive exception.
+- **Hidden information is face-down ambush cards.** Trap cards are cut.
+- **Overwatch:** a mode that gives up attacking to intercept for 50% ATK, once
+  per enemy turn.
+- **Universal veterancy:** +1/+1 every 3 turns survived.
+- **The ENV track** as a shared clock that punishes attrition, with tier 1
+  effects only.
+- **Faction-locked cards only:** no neutral or cross-faction player cards.
+- **The pure MVU architecture:** `init`/`update`/`subs`/`view`, with effects
+  returned as requests (`src/game.fpr`).
+- **The eight-faction roster**, as concepts. Names, leaders and how each plays
+  in the card game are not settled.
+
+## 5. Designed but not built
+
+From V1 (the README and the note at the end of `src/terra2.fpr` list the
+same cut):
+
+- card texts and tactics cards (Rally, Last Stand, Breakthrough, Hammer Strike…);
+- the **Unsupplied** rule (a negative rate halves ATK on units you choose);
+- **RECALL** (a full-health rear unit returns to hand; veterancy lost);
+- **redraw** (1 supply), **requisition** (3 supply, once a game) and the
+  **mulligan**;
+- turn 1's skipped action phase for the first player;
+- choosing whether to reveal an ambush (bluffing);
+- losing an artillery charge when damaged;
+- the cost-1 minimum for face-down calls.
+
+From the aggregation (V1 deferred these to V2):
+
+- a **Mid** zone and MP-based movement; separate AP and MP;
+- the **four draw decks**;
+- **ENV tier 2:** neutral creatures spawning in free zones;
+- the **orbital phase** (a shared event deck or phase card);
+- **2× damage in home zones**;
+- activated and triggered effects (effect tiers 2–3), multiplicative
+  modifiers, unit type tags beyond Soft/Hard;
+- per-faction mechanics: calibration in place of veterancy (Automaton
+  Network), Biomass/Spread (Hiveform), Entropy/Reclamation (Wasteland
+  Residuum), Schematics (Recreators), network teleport (Northeastern Recon),
+  force-field links (Silver Angels).
+
+## 6. Open questions
+
+Each lists what the code does now, so the question is whether to keep it.
+
+### Deck and draw
+
+1. **Deck size.** Code: 34 (35 for Republic VI). V1: 40. Prototypes: 48. Also
+   whether every faction uses the same size.
+2. **One deck or four?** Code and V1: one. Aggregation and prototypes: four,
+   with a free draw from one deck a turn and supply to draw more. V1 argues
+   four decks guarantee convoy draws and remove a deckbuilding decision.
+3. **Copy limits and construction floors.** Code ignores V1's limits (3/2/1
+   copies by cost), its logistics floor (8 GEN cards) and its artillery
+   ceiling (3). Keep the rules and fix the decks, or drop the rules?
+4. **Opening hand, mulligan, hand limit.** Code: 5 cards, no mulligan, hand
+   limit 7. Aggregation: opening hand of 7 drawn from Light and Support.
+5. **Redraw, requisition, deck-building by players.** Are decks fixed per
+   faction or built by players?
+
+### Board and actions
+
+6. **Two zones or three?** Code: forward and rear. Aggregation: Forward, Mid,
+   Rear. V1 says Mid only earns its place with MP movement.
+7. **AP/MP.** Code: one action per unit per turn, no stats for it. The
+   aggregation calls the AP/MP split settled. Does the card game need it?
+8. **Face-down rules.** Any combat unit at −1 cost with no minimum (code), or
+   V1's minimum of 1? Support units can't go face-down (code); V1 allowed any
+   unit.
+9. **Ambush:** automatic (code) or optional, which allows bluffing (V1)?
+10. **HQ lane reach:** the rules check can accept a lane up to 2 columns
+    away (§2.5); V1 says within ±1 of the attacker.
+11. **Artillery charge** survives damage (code); V1 says damage removes it.
+12. **First-turn advantage:** the first player may attack on turn 1 (code); V1
+    skips it.
+
+### Economy
+
+13. **Supply: board-derived only, or a ramp?** The aggregation's biggest open
+    question. Code: board-derived, HQ 2 plus support GEN.
+14. **Carry cap of 3, and what a negative rate does.** Code: it eats carried
+    supply, floor 0. V1: the Unsupplied rule. The aggregation frames supply as
+    percentages with upkeep commitments.
+15. **Supply display:** integers 0–10 (code and V1) or 0–100%?
+
+### ENV and pacing
+
+16. **ENV tuning.** The code note says it scales too fast. The levers are
+    thresholds (4/7/10), per-death increments (+1/+2) and HQ health (15).
+    V1's target game length: 8–12 turns.
+17. **ENV tier 2 and the orbital phase:** in, out, or later?
+
+### Cards and effects
+
+18. **Stat model.** Code: ATK/DEF(health)/GEN/DRAIN/kind/soft. Prototypes:
+    Attack/Health/Call/Drain. Aggregation: ATK/DEF/AP/MP/CALL/DRAIN plus seven
+    type tags. Is health "DEF" or "Health"? Do tags beyond Soft/Hard matter?
+19. **Card text.** Which effect tiers come first, and the exact rule for each
+    keyword the prototypes use.
+20. **Damage modifiers:** flat (code) or multiplicative buffs (aggregation)?
+21. **Veterancy per faction:** universal (code) or faction-modified
+    (calibration for the Automaton Network)?
+
+### Factions
+
+22. **How each faction's 4X identity becomes card-game rules.** The six newer
+    factions have 4X mechanics but no card-game version yet. The two in code
+    (Automaton Network, Silver Angels) follow the same 16-card template as
+    Republic VI with different stats; the clearest identity so far is that
+    Automaton infantry is Hard, so ENV 4+ doesn't hurt it.
+23. **Cost curves per faction.** The aggregation wants different curves per
+    faction and "legible imbalance". All four decks in code share one shape.
+24. **Matchup balance:** tracked per pair (28 pairs for 8 factions) or left
+    to curve design?
+25. **Faction choice:** a selection screen, both sides chosen, AI per faction?
+26. **Names:** faction names (Republic VI vs Neo Republican Empire, Silver
+    Angels vs Human Continuity Project, the Junkers/Thieves/Robos/Golems
+    nicknames), card names (8-glyph limit today), leaders.
+
+### Scope
+
+27. **Early vs late eras:** a different ruleset, or a different card pool?
+28. **How much the card game shares with the 4X format**, and whether the
+    tabletop format is a real target.
+
+## 7. Inconsistencies found while writing this
+
+- The Republic VI deck has 35 cards; its comment says 34.
+- `README.md` and comments in `src/cards.fpr`, `src/ui.fpr` and
+  `src/terra2.fpr` still say "the two factions"; the code defines four.
+- The prototype deck titles use names the rest of the documents don't.

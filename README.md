@@ -63,6 +63,10 @@ The SDK's `qos` command needs Python 3.11+, Clang and lld. macOS `sips` exports 
 
 Extracted from [hyperswine/qos](https://github.com/hyperswine/qos/tree/7b5f9c122ada1fe429a865a0a48fdd59d2aa1e2f) at `7b5f9c122ada1fe429a865a0a48fdd59d2aa1e2f`. See [ORIGIN.md](ORIGIN.md) for the source map and local changes, and [LICENSE](LICENSE) for the upstream MIT license. No existing application data, private credentials, deployed host configuration or original source checkout is required.
 
+## Rules and design
+
+[docs/RULES.md](docs/RULES.md) describes the rules as the code plays them, what looks settled, and the open questions (deck size, zones, supply, factions, names). The design aggregation and dated documents in `docs/` are source material and history.
+
 ## Architecture proposal
 
 [Migration to pure game MVU](docs/2026-11-12-GAME-MVU.md)
