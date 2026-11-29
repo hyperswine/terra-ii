@@ -1,17 +1,12 @@
-# ---- stylized card artwork & sculpted badges (pure scene2d geometry) ------------------
-# Builds minimalist geometric illustrations, layered backdrops, elite trims,
-# and colour-coded stat medallions for hand cards, the card detail panel,
-# and the Cards gallery screen.
-
+# Printed card plates and stat badges shared by the hand and inspection panel.
 Cd = use "cards".
 Pl = use "palette".
-Mo = use "motion".
+Print = use "cardplates".
 S2 = use "mods/scene2d".
 
 Box = S2.Box.
 Lbl = S2.Lbl.
 Row = S2.Row.
-Col = S2.Col.
 Pad = S2.Pad.
 Gap = S2.Gap.
 W = S2.W.
@@ -22,7 +17,6 @@ Fg = S2.Fg.
 Bord = S2.Bord.
 Fs = S2.Fs.
 Round = S2.Round.
-Bga = S2.Bga.
 Center = S2.Center.
 Mid = S2.Mid.
 
@@ -38,30 +32,6 @@ bandOf cd | Cd.cKind cd == 2 = Pl.bandArt.
 bandOf cd | Cd.cSoft cd == 1 = Pl.bandInf.
 bandOf cd = Pl.bandArm.
 
-artSkyOf cd | isElite cd = (72, 58, 34).
-artSkyOf cd | Cd.cKind cd == 1 = (24, 58, 52).
-artSkyOf cd | Cd.cKind cd == 2 = (74, 42, 34).
-artSkyOf cd | Cd.cSoft cd == 1 = (30, 48, 76).
-artSkyOf cd = (46, 46, 66).
-
-artGroundOf cd | isElite cd = (48, 38, 24).
-artGroundOf cd | Cd.cKind cd == 1 = (18, 38, 34).
-artGroundOf cd | Cd.cKind cd == 2 = (46, 28, 24).
-artGroundOf cd | Cd.cSoft cd == 1 = (22, 34, 52).
-artGroundOf cd = (30, 32, 46).
-
-silMainOf cd | isElite cd = Pl.yellow.
-silMainOf cd | Cd.cKind cd == 1 = (110, 220, 175).
-silMainOf cd | Cd.cKind cd == 2 = (240, 145, 95).
-silMainOf cd | Cd.cSoft cd == 1 = (135, 185, 245).
-silMainOf cd = (175, 170, 215).
-
-silDarkOf cd | isElite cd = (185, 145, 55).
-silDarkOf cd | Cd.cKind cd == 1 = (65, 145, 115).
-silDarkOf cd | Cd.cKind cd == 2 = (165, 85, 55).
-silDarkOf cd | Cd.cSoft cd == 1 = (80, 120, 175).
-silDarkOf cd = (115, 112, 150).
-
 kindTag cd | Cd.cId cd == 13 or Cd.cId cd == 53 or Cd.cId cd == 73 = "AIR WING".
 kindTag cd | Cd.cId cd == 14 or Cd.cId cd == 34 or Cd.cId cd == 54 or Cd.cId cd == 74 = "COMMANDER".
 kindTag cd | Cd.cId cd == 55 or Cd.cId cd == 75 = "SUPERUNIT".
@@ -70,123 +40,68 @@ kindTag cd | Cd.cKind cd == 2 = "ARTILLERY".
 kindTag cd | Cd.cSoft cd == 1 = "INFANTRY".
 kindTag cd = "ARMOUR".
 
-# ---- geometric art window (fixed height, no Clip so Scroll parent stays intact) --------
-artBox cd ms sel h =
-  sky = artSkyOf cd;
-  gnd = artGroundOf cd;
-  rim = if sel then Pl.yellow else if isElite cd then Pl.goldDim else Pl.cardArtRim;
-  pulse = (Mo.tri 1400 ms + 1000) / 2;
-  sheenA = if sel then 160 + pulse * 180 / 1000 else if isElite cd then 90 else 0;
-  glint = if sheenA > 0
-    then [Box [Row, H 2, Bga (1000, 920, 620, sheenA)] Nil]
-    else Nil;
-  Box [Col, H h, Round 6, Bg sky, Bord rim]
-      (glint +
-       [Box [Col, Grow, Center, Mid] [emblem cd],
-        Box [Row, H 10, Bg gnd, Center, Mid] [horizonAccent cd]]).
+ink f 0 = case f of 0 -> (720,835,825) | 1 -> (910,715,530) | 2 -> (580,815,820) | _ -> (895,835,720).
+ink f 1 = (990,925,710).
+ink f 2 = case f of 0 -> (530,685,645) | 1 -> (740,520,405) | 2 -> (395,620,665) | _ -> (740,635,580).
+ink f 3 = case f of 0 -> (390,515,490) | 1 -> (560,360,310) | 2 -> (285,445,520) | _ -> (565,470,470).
+ink f 4 = (88,119,146).
+ink f 5 = (180,235,255).
+ink f 6 = case f of 0 -> (305,420,405) | 1 -> (490,285,220) | 2 -> (230,360,450) | _ -> (455,380,405).
+ink f 7 = case f of 0 -> (525,620,500) | 1 -> (720,435,315) | 2 -> (430,600,625) | _ -> (740,665,565).
+ink f 8 = case f of 0 -> (715,540,290) | 1 -> (760,440,230) | 2 -> (240,670,710) | _ -> (790,630,355).
+ink f 9 = (970,815,535).
+# The upper sky cools towards the top of the plate in five printed tones.
+ink f i =
+  (r,g,b) = ink f 0;
+  step = 15 - i;
+  (r - step * 20, g - step * 14, b - step * 7).
 
-# Subtle ground / horizon detail strip at the bottom of the art window
-horizonAccent cd | isElite cd =
-  Box [Row, Gap 4, Center, Mid]
-      [dot 4 Pl.yellow, Box [Row, W 38, H 2, Bg Pl.goldDim] Nil, dot 4 Pl.yellow].
-horizonAccent cd =
-  Box [Row, Gap 6, Center, Mid]
-      [Box [Row, W 20, H 2, Bg (silDarkOf cd)] Nil,
-       Box [Row, W 10, H 2, Bg (silMainOf cd)] Nil,
-       Box [Row, W 20, H 2, Bg (silDarkOf cd)] Nil].
+plateInk id i | Print.hasPoster id = Print.cardInk id i.
+plateInk id i = ink (id / 20) i.
 
-dot sz col = Box [Row, W sz, H sz, Round (sz / 2), Bg col] Nil.
+# A compact run stores (x, y, width-1, height-1, ink and high bits).
+# Span endpoints use the same rounding so adjoining inks leave no cracks.
+spans data i end g acc | i >= end = acc.
+spans data i end g acc =
+  (vp, x, y, w, h, crop, id) = g;
+  flags = charAt data (i+4) - 48;
+  sx = charAt data i - 48 + 64 * ((flags / 16) % 2);
+  sy = charAt data (i+1) - 48;
+  sw = charAt data (i+2) - 47 + 64 * (flags / 32);
+  sh = charAt data (i+3) - 47;
+  inside = 92 - 2 * crop;
+  left = x + Int.max 0 (sx-crop) * w / inside;
+  right = x + Int.min inside (sx+sw-crop) * w / inside;
+  top = y + sy * h / 56;
+  bottom = y + (sy+sh) * h / 56;
+  rest = if right > left and bottom > top
+    then S2.exent vp left top (right-left) (bottom-top) 31 (S2.opaque (plateInk id (flags % 16))) :: acc
+    else acc;
+  spans data (i+5) end g rest.
 
-# ---- unit-specific geometric silhouettes ----------------------------------------------
-emblem cd | Cd.cId cd == 13 or Cd.cId cd == 53 or Cd.cId cd == 73 = airWingArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cId cd == 14 or Cd.cId cd == 34 or Cd.cId cd == 54 or Cd.cId cd == 74 = commanderArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cId cd == 15 = fuelArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cKind cd == 2 = artilleryArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cKind cd == 1 = supportArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cSoft cd == 0 = armourArt (silMainOf cd) (silDarkOf cd).
-emblem cd = infantryArt (silMainOf cd) (silDarkOf cd).
+# Fine survey lines carry the landscape into the lower readout. Keep them
+# beneath the smoke tint so their intersections stay quieter than the glyphs.
+surveyGrid vp x y w h col =
+  vertical = fn i -> S2.exent vp (x + i*w/8) y 1 h 31 col;
+  horizontal = fn i -> S2.exent vp x (y+i*h/3) w 1 31 col;
+  [vertical 1,vertical 2,vertical 3,vertical 4,vertical 5,vertical 6,vertical 7,
+   horizontal 1,horizontal 2].
 
-# Infantry: three-troop squad silhouette (flanking soldiers + central helmeted leader)
-infantryArt main sub =
-  Box [Row, Gap 7, Center, Mid]
-      [troop 8 10 sub,
-       troop 11 14 main,
-       troop 8 10 sub].
-troop headW bodyH col =
-  Box [Col, Gap 2, Center, Mid]
-      [Box [Row, W headW, H headW, Round (headW / 2), Bg col] Nil,
-       Box [Row, W (headW + 6), H bodyH, Round 4, Bg col] Nil].
-
-# Armour: heavy tank profile (turret + extended cannon barrel + hull + 4 roadwheels)
-armourArt main sub =
-  Box [Col, Gap 2, Center, Mid]
-      [Box [Row, Mid]
-           [Box [Row, W 22, H 9, Round 3, Bg main] Nil,
-            Box [Row, W 24, H 3, Round 1, Bg Pl.white] Nil],
-       Box [Row, W 52, H 11, Round 4, Bg main] Nil,
-       Box [Row, Gap 5, Center, Mid]
-           [dot 6 sub, dot 6 sub, dot 6 sub, dot 6 sub]].
-
-# Artillery: ballistic arc dots + elevated barrel + gun carriage
-artilleryArt main sub =
-  Box [Col, Gap 3, Center, Mid]
-      [Box [Row, Gap 7, Center, Mid]
-           [dot 3 sub, dot 4 main, dot 5 Pl.yellow, dot 4 main],
-       Box [Row, Gap 2, Mid]
-           [Box [Row, W 18, H 11, Round 3, Bg sub] Nil,
-            Box [Row, W 26, H 4, Round 2, Bg main] Nil],
-       Box [Row, Gap 10, Center, Mid]
-           [dot 8 main, Box [Row, W 20, H 4, Round 2, Bg sub] Nil, dot 8 main]].
-
-# Support: supply crate + bold amber + emblem
-supportArt main sub =
-  Box [Row, Gap 5, Center, Mid]
-      [Box [Row, W 12, H 18, Round 3, Bg sub] Nil,
-       Box [Col, W 26, H 26, Round 6, Bg main, Center, Mid]
-           [Lbl [Fs 16, Fg Pl.paper] "+"],
-       Box [Row, W 12, H 18, Round 3, Bg sub] Nil].
-
-# FuelDump: three upright fuel drums with centre hazard stripes
-fuelArt main sub =
-  Box [Row, Gap 5, Center, Mid]
-      [barrel 12 22 sub, barrel 14 26 main, barrel 12 22 sub].
-barrel w h col =
-  Box [Col, W w, H h, Round 3, Bg col, Center, Mid]
-      [Box [Row, W (w - 2), H 3, Bg Pl.yellow] Nil].
-
-# AirWing: swept delta wings + central fuselage + twin jet trails
-airWingArt main sub =
-  Box [Col, Gap 2, Center, Mid]
-      [Box [Row, W 10, H 6, Round 3, Bg main] Nil,
-       Box [Row, W 54, H 8, Round 3, Bg main] Nil,
-       Box [Row, W 28, H 6, Round 2, Bg sub] Nil,
-       Box [Row, Gap 14, Center, Mid]
-           [Box [Row, W 4, H 6, Round 2, Bg Pl.white] Nil,
-            Box [Row, W 4, H 6, Round 2, Bg Pl.white] Nil]].
-
-# Commander: golden star crest flanked by rank bars
-commanderArt main sub =
-  Box [Row, Gap 6, Center, Mid]
-      [Box [Col, Gap 3, Center, Mid]
-           [Box [Row, W 14, H 3, Round 1, Bg sub] Nil,
-            Box [Row, W 10, H 3, Round 1, Bg sub] Nil],
-       Box [Col, W 26, H 26, Round 13, Bg main, Bord Pl.white, Center, Mid]
-           [Lbl [Fs 14, Fg Pl.paper] "*"],
-       Box [Col, Gap 3, Center, Mid]
-           [Box [Row, W 14, H 3, Round 1, Bg sub] Nil,
-            Box [Row, W 10, H 3, Round 1, Bg sub] Nil]].
-
-# ---- role + drain micro-bar -----------------------------------------------------------
-roleRow cd =
-  dr = Cd.cDrain cd;
-  tag = Lbl [Fs 9, Fg (if isElite cd then Pl.yellow else Pl.inkDim)] (kindTag cd);
-  if dr > 0
-    then Box [Row, H 14, Mid] [tag, Box [Grow] Nil, drainPill dr]
-    else Box [Row, H 14, Center, Mid] [tag].
-
-drainPill dr =
-  Box [Row, Pad 2, Round 4, Bg Pl.drainBg, Bord Pl.drainRim, Center, Mid]
-      [Lbl [Fs 8, Fg Pl.yellow] "-{dr} SUP"].
+# Continue the plate's sky and ground through the HUD. The subject and crest
+# share one linear projection, including the portions beneath the fading tint.
+portrait id vp x y w h titleH artH =
+  fac = id / 20;
+  data = Print.plate id;
+  crop = if w < 150 then 6 else 0;
+  artY = y + titleH - 8;
+  windowH = artH + 20;
+  groundY = artY + windowH;
+  sky = S2.exent vp x y w (artY-y) 30 (S2.opaque (ink fac 10));
+  paper = S2.exent vp x artY w windowH 30 (S2.opaque (plateInk id 0));
+  ground = S2.exent vp x groundY w (y+h-groundY) 30 (S2.opaque (ink fac 3));
+  (r,g,b) = ink fac 1;
+  grid = surveyGrid vp x groundY w (y+h-groundY) (r,g,b,340);
+  spans data 0 (strlen data) (vp,x,artY,w,windowH,crop,id) ([sky,paper,ground] + grid).
 
 # ---- sculpted stat medallions ---------------------------------------------------------
 statBadges cd | Cd.cKind cd == 1 =
@@ -197,7 +112,7 @@ statBadges cd =
    medallion Pl.defBg Pl.defRim Pl.ink "{Cd.cDef cd}" "DEF"].
 
 medallion bg rim col v cap =
-  Box [Row, Grow, H 30, Pad 4, Gap 4, Round 7, Bg bg, Bord rim, Center, Mid]
+  Box [Row, Grow, H 24, Pad 2, Gap 4, Round 3, Bg bg, Bord rim, Center, Mid]
       [Lbl [Fs 17, Fg col] v,
        Lbl [Fs 8, Fg Pl.inkDim] cap].
 

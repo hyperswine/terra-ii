@@ -102,7 +102,7 @@ Canonical names have shifted over time. Both formal and colloquial names are in 
 | The Southern Empire | S. Empire | Lt. Maximillan | War economy, veterancy, Operational Tempo |
 | The Recreators | Junkers | Master Lucas | Steampunk engineering, slow start, high ceiling |
 | Northeastern Reconnaissance | Scouts / Thieves | Analyst Jack | Decentralised, infiltration, intel dominance |
-| Human Preservation Project | Silver Angels | Count Gloria | Psychic, defensive, transcendence |
+| Human Continuity Project | Silver Angels | Count Gloria | Psychic, defensive, transcendence |
 | The Hiveform | Bugs / Insects | — | Biomass snowball, mutation, no diplomacy |
 | The Automaton Network / New Robotic Republic | Robos | — | Environment-immune, grid-dependent, tech ceiling |
 | The Wasteland Residuum | Golems | — | Entropy, no bases, patient accumulation |

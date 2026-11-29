@@ -3,83 +3,82 @@
 Pr = use "prelude".
 
 # Card id name cost atk def gen drain kind soft   kind 0 combat, 1 support,
-# 2 artillery.  soft 1 = Soft (ENV bites), 0 = Hard/Structure.  Names are
-# at most 8 glyphs (the card face).
+# 2 artillery.  soft 1 = Soft (ENV bites), 0 = Hard/Structure.  Names follow the unit roster.
 
 Card = Type (Card id name cost atk def gen drain kind soft).
 
 # 0-14: Republic VI, 20-35: Southern Empire
-cardOf 0 = Card 0 "Convoy" 2 0 4 1 0 1 0.
-cardOf 1 = Card 1 "Depot" 3 0 5 2 0 1 0.
-cardOf 2 = Card 2 "EngCorps" 3 0 3 0 0 1 1.
-cardOf 3 = Card 3 "Registry" 1 0 2 0 0 1 0.
-cardOf 4 = Card 4 "Conscrpt" 1 1 3 0 0 0 1.
-cardOf 5 = Card 5 "CivDef" 2 2 3 0 0 0 1.
-cardOf 6 = Card 6 "Medic" 2 0 2 0 0 0 1.
-cardOf 7 = Card 7 "LightInf" 2 2 2 0 0 0 1.
-cardOf 8 = Card 8 "Guard" 3 2 4 0 0 0 1.
-cardOf 9 = Card 9 "Recon" 1 1 1 0 0 0 1.
-cardOf 10 = Card 10 "MechInf" 3 3 4 0 1 0 0.
-cardOf 11 = Card 11 "CombArms" 4 4 5 0 1 0 0.
-cardOf 12 = Card 12 "Coilgun" 4 4 2 0 1 2 0.
-cardOf 13 = Card 13 "AirWing" 5 3 3 0 1 0 0.
-cardOf 14 = Card 14 "CmdrJake" 5 2 5 0 0 0 1.
+cardOf 0 = Card 0 "Mobile Convoy MkII" 2 0 4 1 0 1 0.
+cardOf 1 = Card 1 "Field Depot" 3 0 5 2 0 1 0.
+cardOf 2 = Card 2 "Engineering Corps" 3 0 3 0 0 1 1.
+cardOf 3 = Card 3 "Civil Registry" 1 0 2 0 0 1 0.
+cardOf 4 = Card 4 "Republic Conscript" 1 1 3 0 0 0 1.
+cardOf 5 = Card 5 "Civil Defence Corps" 2 2 3 0 0 0 1.
+cardOf 6 = Card 6 "Field Medic" 2 0 2 0 0 0 1.
+cardOf 7 = Card 7 "Light Infantry" 2 2 2 0 0 0 1.
+cardOf 8 = Card 8 "Republic Guard" 3 2 4 0 0 0 1.
+cardOf 9 = Card 9 "Recon Section" 1 1 1 0 0 0 1.
+cardOf 10 = Card 10 "Mechanised Infantry" 3 3 4 0 1 0 0.
+cardOf 11 = Card 11 "Combined Arms Battalion" 4 4 5 0 1 0 0.
+cardOf 12 = Card 12 "Coilgun Battery" 4 4 2 0 1 2 0.
+cardOf 13 = Card 13 "Strategic Air Wing" 5 3 3 0 1 0 0.
+cardOf 14 = Card 14 "Commander Jake" 5 2 5 0 0 0 1.
 # drawn as three fuel barrels pulled from Poly Haven (models/fuel, scripts/fetch-model.sol)
-cardOf 15 = Card 15 "FuelDump" 3 0 4 2 0 1 0.
+cardOf 15 = Card 15 "Fuel Dump" 3 0 4 2 0 1 0.
 
 # Southern Empire
-cardOf 20 = Card 20 "FwdDepot" 2 0 3 1 0 1 0.
-cardOf 21 = Card 21 "WarInd" 4 0 5 1 0 1 0.
-cardOf 22 = Card 22 "Salvage" 2 0 2 0 0 1 1.
-cardOf 23 = Card 23 "ExplPost" 3 0 2 2 0 1 0.
-cardOf 24 = Card 24 "Levy" 1 2 2 0 0 0 1.
-cardOf 25 = Card 25 "Ironclad" 2 2 4 0 0 0 1.
-cardOf 26 = Card 26 "VetSquad" 2 3 2 0 0 0 1.
-cardOf 27 = Card 27 "Grenadr" 3 3 3 0 0 0 1.
-cardOf 28 = Card 28 "Storm" 3 3 2 0 0 0 1.
-cardOf 29 = Card 29 "Commisar" 2 1 3 0 0 0 1.
-cardOf 30 = Card 30 "AsltGun" 3 4 3 0 1 0 0.
-cardOf 31 = Card 31 "Railgun" 4 5 2 0 1 2 0.
-cardOf 32 = Card 32 "IronCol" 4 4 6 0 1 0 0.
-cardOf 33 = Card 33 "HvyArmor" 5 5 7 0 2 0 0.
-cardOf 34 = Card 34 "Maximlan" 5 3 4 0 0 0 1.
-cardOf 35 = Card 35 "Executrs" 5 4 4 0 0 0 1.
+cardOf 20 = Card 20 "Forward Depot" 2 0 3 1 0 1 0.
+cardOf 21 = Card 21 "War Industry Depot" 4 0 5 1 0 1 0.
+cardOf 22 = Card 22 "Salvage Crew" 2 0 2 0 0 1 1.
+cardOf 23 = Card 23 "Exploitation Post" 3 0 2 2 0 1 0.
+cardOf 24 = Card 24 "Conscript Levy" 1 2 2 0 0 0 1.
+cardOf 25 = Card 25 "Ironclad Infantry" 2 2 4 0 0 0 1.
+cardOf 26 = Card 26 "Veteran Assault Squad" 2 3 2 0 0 0 1.
+cardOf 27 = Card 27 "Grenadier Corps" 3 3 3 0 0 0 1.
+cardOf 28 = Card 28 "Storm Battalion" 3 3 2 0 0 0 1.
+cardOf 29 = Card 29 "Field Commissar" 2 1 3 0 0 0 1.
+cardOf 30 = Card 30 "Assault Gun" 3 4 3 0 1 0 0.
+cardOf 31 = Card 31 "Railgun Battery" 4 5 2 0 1 2 0.
+cardOf 32 = Card 32 "Iron Column" 4 4 6 0 1 0 0.
+cardOf 33 = Card 33 "Heavy Armour Division" 5 5 7 0 2 0 0.
+cardOf 34 = Card 34 "Lt. Maximillan" 5 3 4 0 0 0 1.
+cardOf 35 = Card 35 "The Executors" 5 4 4 0 0 0 1.
 
 # Automaton Network (40-55, generated via TERRA-II-UNIT-GEN.html)
-cardOf 40 = Card 40 "SupRelay" 2 0 4 1 0 1 0.    # Terminal Supply Relay
-cardOf 41 = Card 41 "RepConvy" 3 0 3 0 0 1 0.    # Distributed Repair Convoy (+1 rear repair)
-cardOf 42 = Card 42 "AllocCrp" 3 0 5 2 0 1 0.    # Standing Allocation Corps
-cardOf 43 = Card 43 "MaintRly" 2 0 3 1 0 1 0.    # Deterministic Maintenance Relay
-cardOf 44 = Card 44 "DrnFleet" 1 1 2 0 0 0 0.    # Persistent Drone Fleet
-cardOf 45 = Card 45 "PrbLattc" 1 1 1 0 0 0 0.    # Cascading Probe Lattice
-cardOf 46 = Card 46 "SeqInf"   2 2 3 0 0 0 0.    # Primary Sequence Infantry
-cardOf 47 = Card 47 "ComplSqd" 2 2 2 0 0 0 0.    # Terminal Compliance Squad
-cardOf 48 = Card 48 "RetenCrp" 3 2 4 0 0 0 0.    # Sequential Retention Corps
-cardOf 49 = Card 49 "AdvUnit"  3 3 3 0 1 0 0.    # Deterministic Advance Unit
-cardOf 50 = Card 50 "Mechatrn" 4 4 5 0 1 0 0.    # Secondary Sequence Mechatron
-cardOf 51 = Card 51 "CalAuto"  4 3 6 0 1 0 0.    # Calibrated Response Automaton
-cardOf 52 = Card 52 "FirePlat" 4 4 2 0 1 2 0.    # Distributed Fire Platform
-cardOf 53 = Card 53 "SurvWing" 5 3 3 0 1 0 0.    # Continuous Surveillance Wing
-cardOf 54 = Card 54 "ConsNode" 4 2 5 0 0 0 0.    # Central Consensus Node
-cardOf 55 = Card 55 "Remaindr" 5 5 6 0 2 0 0.    # The Remainder
+cardOf 40 = Card 40 "Terminal Supply Relay" 2 0 4 1 0 1 0.
+cardOf 41 = Card 41 "Distributed Repair Convoy" 3 0 3 0 0 1 0.   # (+1 rear repair)
+cardOf 42 = Card 42 "Standing Allocation Corps" 3 0 5 2 0 1 0.
+cardOf 43 = Card 43 "Deterministic Maintenance Relay" 2 0 3 1 0 1 0.
+cardOf 44 = Card 44 "Persistent Drone Fleet" 1 1 2 0 0 0 0.
+cardOf 45 = Card 45 "Cascading Probe Lattice" 1 1 1 0 0 0 0.
+cardOf 46 = Card 46 "Primary Sequence Infantry"   2 2 3 0 0 0 0.
+cardOf 47 = Card 47 "Terminal Compliance Squad" 2 2 2 0 0 0 0.
+cardOf 48 = Card 48 "Sequential Retention Corps" 3 2 4 0 0 0 0.
+cardOf 49 = Card 49 "Deterministic Advance Unit"  3 3 3 0 1 0 0.
+cardOf 50 = Card 50 "Secondary Sequence Mechatron" 4 4 5 0 1 0 0.
+cardOf 51 = Card 51 "Calibrated Response Automaton"  4 3 6 0 1 0 0.
+cardOf 52 = Card 52 "Distributed Fire Platform" 4 4 2 0 1 2 0.
+cardOf 53 = Card 53 "Continuous Surveillance Wing" 5 3 3 0 1 0 0.
+cardOf 54 = Card 54 "Central Consensus Node" 4 2 5 0 0 0 0.
+cardOf 55 = Card 55 "The Remainder" 5 5 6 0 2 0 0.
 
 # Silver Angels (60-75, generated via TERRA-II-UNIT-GEN.html)
-cardOf 60 = Card 60 "Anointng" 2 0 4 1 0 1 0.    # The Anointing
-cardOf 61 = Card 61 "SanctMin" 3 0 5 2 0 1 0.    # Ministry of Sanctuary
-cardOf 62 = Card 62 "Almoners" 3 0 3 0 0 1 1.    # Radiant Almoners (+1 rear repair)
-cardOf 63 = Card 63 "Sustainr" 2 0 3 1 0 1 0.    # The Sustaining
-cardOf 64 = Card 64 "Acolytes" 1 1 2 0 0 0 1.    # Strike Acolytes
-cardOf 65 = Card 65 "Wardens"  1 2 1 0 0 0 1.    # Sword Wardens
-cardOf 66 = Card 66 "Vanguard" 2 2 3 0 0 0 1.    # Glorious Vanguard
-cardOf 67 = Card 67 "PresOrdr" 2 2 4 0 0 0 1.    # Preservation Order
-cardOf 68 = Card 68 "SerphCht" 3 3 3 0 0 0 1.    # Seraphic Cohort
-cardOf 69 = Card 69 "SanctGrd" 3 2 5 0 0 0 1.    # Sanctuary Guard
-cardOf 70 = Card 70 "AsltSrph" 4 4 5 0 1 0 0.    # Assault Seraph
-cardOf 71 = Card 71 "Dominion" 4 4 4 0 1 0 0.    # Assault Dominion
-cardOf 72 = Card 72 "Reckonng" 4 5 2 0 1 2 0.    # Holy Reckoning
-cardOf 73 = Card 73 "CelWing"  5 4 3 0 1 0 0.    # Celestial Interdiction Wing
-cardOf 74 = Card 74 "Revelatr" 4 3 4 0 0 0 1.    # The Revelator
-cardOf 75 = Card 75 "Archangl" 5 5 6 0 2 0 0.    # Eternal Archangel
+cardOf 60 = Card 60 "The Anointing" 2 0 4 1 0 1 0.
+cardOf 61 = Card 61 "Ministry of Sanctuary" 3 0 5 2 0 1 0.
+cardOf 62 = Card 62 "Radiant Almoners" 3 0 3 0 0 1 1.   # (+1 rear repair)
+cardOf 63 = Card 63 "The Sustaining" 2 0 3 1 0 1 0.
+cardOf 64 = Card 64 "Strike Acolytes" 1 1 2 0 0 0 1.
+cardOf 65 = Card 65 "Sword Wardens"  1 2 1 0 0 0 1.
+cardOf 66 = Card 66 "Glorious Vanguard" 2 2 3 0 0 0 1.
+cardOf 67 = Card 67 "Preservation Order" 2 2 4 0 0 0 1.
+cardOf 68 = Card 68 "Seraphic Cohort" 3 3 3 0 0 0 1.
+cardOf 69 = Card 69 "Sanctuary Guard" 3 2 5 0 0 0 1.
+cardOf 70 = Card 70 "Assault Seraph" 4 4 5 0 1 0 0.
+cardOf 71 = Card 71 "Assault Dominion" 4 4 4 0 1 0 0.
+cardOf 72 = Card 72 "Holy Reckoning" 4 5 2 0 1 2 0.
+cardOf 73 = Card 73 "Celestial Interdiction Wing"  5 4 3 0 1 0 0.
+cardOf 74 = Card 74 "The Revelator" 4 3 4 0 0 0 1.
+cardOf 75 = Card 75 "Eternal Archangel" 5 5 6 0 2 0 0.
 
 # fallback for unknown card ids
 cardOf k = Card k "?" 99 0 1 0 0 0 0.
@@ -143,12 +142,12 @@ numFactions = 4.
 facName 0 = "Republic VI".
 facName 1 = "Southern Empire".
 facName 2 = "Automaton Network".
-facName f = "Silver Angels".
+facName f = "Human Continuity Project".
 
 facShort 0 = "REPUBLIC VI".
 facShort 1 = "SOUTHERN EMPIRE".
 facShort 2 = "AUTOMATON NETWORK".
-facShort f = "SILVER ANGELS".
+facShort f = "HUMAN CONTINUITY PROJECT".
 
 facDeck 0 = deckRep.
 facDeck 1 = deckSou.

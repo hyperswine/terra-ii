@@ -24,7 +24,14 @@ uMax u = Cd.cDef (uCard u) + u.vet.
 emptyRow = [noU, noU, noU, noU, noU].
 
 # side = { hq, stock, deck, hand, fwd, rear }
-mkSide deck hand = { hq = 15, stock = 0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
+# HQ damage remains visible after loading a match: only current HP matters.
+hqMax = 15.
+hqDamage hp | hp >= hqMax = 0.
+hqDamage hp | hp >= 11 = 1.
+hqDamage hp | hp >= 6 = 2.
+hqDamage hp = 3.
+
+mkSide deck hand = { hq = hqMax, stock = 0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
 rowOf p 1 = p.fwd.
 rowOf p z = p.rear.
 setRow p 1 row = { p | fwd = row }.

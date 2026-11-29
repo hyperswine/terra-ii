@@ -29,24 +29,25 @@ goBack m = { m | screen = m.back }.
 # sel: SNone | SCard i | SPlace i z | SUnit z c | STarget z c (the attacker)
 # zone: the cursor's zone (0 hand, 1 my fwd, 2 my rear; under STarget 1 enemy
 # fwd, 2 enemy rear, 3 enemy HQ), cur: its index.
-Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c).
+Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c).
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | AAttack s z c tz tc | AOver s c | ARetreat s c
-          | AAdvance s c | ACharge s c | AFire s c tz tc | AEnd s | AStart s | ABeat).
+          | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat).
 
-# the animation in flight: kind 0 none, 1 lunge, 2 shot, 3 slide, 4 pause
+# the animation in flight: kind 0 none, 1 lunge, 2 shot, 3 slide, 4 pause, 5 summon, 6 ability
 An = Type (An kind s fz fc tz tc t done).
 
 # no animation in flight
 noAn = An 0 0 0 0 0 0 0 0.
 
 # how long each animation runs, ms: 1 attack, 2 artillery shot, 3 slide,
-# 5 summon (4 is the pause, whose length the queue carries)
+# 5 summon, 6 ability (4 is the pause, whose length the queue carries)
 durOf 1 = 560.
 durOf 2 = 700.
 durOf 3 = 360.
 durOf 5 = 400.
+durOf 6 = 460.
 durOf k = 0.
 
 # per-unit attack duration: planes fly a full strike-and-circle loop,

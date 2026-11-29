@@ -6,6 +6,7 @@ Cd = use "cards".
 Bd = use "board".
 Md = use "model".
 Ru = use "rules".
+Ef = use "effects".
 
 # calls: up to three, dearest affordable first, supports to a covered rear
 # slot, combat to a forward slot in front of its own rear; acts: every ready
@@ -67,18 +68,55 @@ aiActs m p c acc | c > 4 = L.reverse acc.
 aiActs m p c acc =
   u = Bd.slotOf p 1 c;
   ru = Bd.slotOf p 2 c;
-  acc2 = if Ru.canAct ru and Bd.uKind ru != 1 and not (Bd.occ p 1 c)
+  acc1 = if Ru.canAct ru and Bd.uKind ru != 1 and not (Bd.occ p 1 c)
     then Md.AAdvance 1 c :: acc
-    else acc;
+    else aiRearAbil m p c ru acc;
   if Ru.canAct u and u.mode == 0
-    then aiActs m p (c + 1) (aiUnit m p c u :: acc2)
-    else aiActs m p (c + 1) acc2.
+    then aiActs m p (c + 1) (aiUnit m p c u :: acc1)
+    else aiActs m p (c + 1) acc1.
+aiRearAbil m p c ru acc | not (Ru.canAct ru) = acc.
+aiRearAbil m p c ru acc = case Ef.abilOf ru.id of
+    Ef.Abil nm Ef.ShAlly (Ef.EfHeal amt) co d ->
+      (hz, hc) = hurtAlly p;
+      if p.stock >= co and hc >= 0 then Md.AAbil 1 2 c hz hc :: acc else acc
+  | a -> acc.
+hurtAlly p =
+  c1 = hurtIn p.fwd 0;
+  if c1 >= 0 then (1, c1) else (2, hurtIn p.rear 0).
+hurtIn : (l : List _ | measure l) -> Int -> Int .
+hurtIn l i = case l of
+    Nil -> 0 - 1
+  | u :: r -> if Bd.alive u and Bd.uMax u - u.hp >= 2 then i else hurtIn r (i + 1).
 aiUnit m p c u | Bd.uKind u == 2 = aiArt m c u.
 aiUnit m p c u =
-  o = m.me;
-  if Ru.targetOk m 1 c 3 c
+  fallback = if Ru.targetOk m 1 c 3 c
     then Md.AAttack 1 1 c 3 c
-    else aiPick m c (bestIn m c 2) (bestIn m c 1).
+    else aiPick m c (bestIn m c 2) (bestIn m c 1);
+  aiUnitAbil m p c u fallback.
+aiUnitAbil m p c u fb = case Ef.abilOf u.id of
+    Ef.Abil nm Ef.ShAlly (Ef.EfHeal amt) co d ->
+      (hz, hc) = hurtAlly p;
+      if p.stock >= co and hc >= 0 then Md.AAbil 1 1 c hz hc else fb
+  | Ef.Abil nm Ef.ShAllAllies (Ef.EfHeal amt) co d ->
+      (hz, hc) = hurtAlly p;
+      if p.stock >= co and hc >= 0 then Md.AAbil 1 1 c 1 c else fb
+  | Ef.Abil nm Ef.ShEnemySplash (Ef.EfDmg amt) co d ->
+      tc = firstOcc m.me.fwd 0;
+      if p.stock >= co and tc >= 0 and List.len (Ru.abilSlots m 1 1 tc Ef.ShEnemySplash) >= 2
+        then Md.AAbil 1 1 c 1 tc
+        else fb
+  | Ef.Abil nm Ef.ShEnemyRow (Ef.EfDmg amt) co d ->
+      if p.stock >= co and List.len (Ru.abilSlots m 1 1 0 Ef.ShEnemyRow) >= 2
+        then Md.AAbil 1 1 c 1 0
+        else fb
+  | Ef.Abil nm Ef.ShEnemy (Ef.EfDmg amt) co d ->
+      tc = firstOcc m.me.rear 0;
+      if p.stock >= co and tc >= 0 then Md.AAbil 1 1 c 2 tc else fb
+  | a -> fb.
+firstOcc : (l : List _ | measure l) -> Int -> Int .
+firstOcc l i = case l of
+    Nil -> 0 - 1
+  | u :: r -> if Bd.alive u then i else firstOcc r (i + 1).
 aiPick m c rc fc | rc >= 0 = Md.AAttack 1 1 c 2 rc.
 aiPick m c rc fc | fc >= 0 = Md.AAttack 1 1 c 1 fc.
 aiPick m c rc fc = Md.AOver 1 c.

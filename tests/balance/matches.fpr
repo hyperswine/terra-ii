@@ -1,0 +1,50 @@
+# Hosted balance workload. The driver stages this entry beside the game modules.
+unsafe program.
+String = use "std/string".
+Md = use "model".
+AI = use "ai".
+Ac = use "actions".
+Ru = use "rules".
+L = use "std/list".
+V = use "std/vector".
+
+forSide s a = case a of
+    Md.ACall _ i z c -> Md.ACall s i z c
+  | Md.AAttack _ z c tz tc -> Md.AAttack s z c tz tc
+  | Md.AFire _ c tz tc -> Md.AFire s c tz tc
+  | Md.AAbil _ z c tz tc -> Md.AAbil s z c tz tc
+  | Md.AAdvance _ c -> Md.AAdvance s c
+  | Md.ARetreat _ c -> Md.ARetreat s c
+  | Md.AOver _ c -> Md.AOver s c
+  | Md.ACharge _ c -> Md.ACharge s c
+  | Md.ABeat -> Md.ABeat
+  | other -> error "unexpected AI turn boundary".
+
+playActions s m Nil = m.
+playActions s m (a :: rest) = if m.over != 0 then m else
+  playActions s (Ac.advance (Ac.startAct m (forSide s a)) 10000) rest.
+turn state =
+  (s, m) = state;
+  started = Ru.startTurn m s;
+  view = if s == 1 then started else
+    { started | me=started.en,en=started.me,myFac=started.enFac,enFac=started.myFac,turn=1 };
+  played = if started.over != 0 then started else playActions s started (AI.aiPlan view);
+  ended = if played.over != 0 then played else Ru.endTurn played s;
+  next = { ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil };
+  if next.tno > 150 then error "match exceeded 150 rounds" else
+    (next.over == 0, (1 - s, next)).
+match seed =
+  f = seed % 4;
+  g = (f + 1 + (seed / 4) % 3) % 4;
+  initial = Md.initMatch f g (8675309 + seed * 1973) (4242 + seed * 997);
+  (s, end) = Sys.loop (0, initial) turn;
+  (seed,end.over,end.tno,end.me.hq,end.en.hq).
+runSeed seed = Sys.arena (fn u -> match seed).
+runMatches mode n =
+  seeds = Vec.iota n;
+  rows = if mode == "serial" then Vec.map runSeed seeds else V.parMap runSeed seeds;
+  _ = L.map (fn row -> print "{row}") (Vec.toList rows);
+  Unit.
+main = case Sys.args Unit of
+    mode :: count :: Nil -> (case String.toInt count of Ok n -> runMatches mode n | Err e -> error "invalid count")
+  | args -> error "expected mode and match count".

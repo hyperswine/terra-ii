@@ -1,0 +1,89 @@
+# ---- effects: pure ADTs for unit passive auras and active abilities --------------------
+
+# Scope of a passive aura relative to the source unit at (s, z, c)
+Scope = Type (ScSelf | ScAdj | ScRow | ScAll).
+
+# Purely derived passive modifiers (computed on read, never stored on target units)
+Aura = Type (NoAura | AuraAtk scope bonus | AuraArmor scope bonus | AuraRepair bonus).
+
+# Targeting shape for an active ability
+Shape = Type (ShAlly | ShEnemy | ShEnemySplash | ShEnemyRow | ShAllAllies).
+
+# Effect payload applied to every resolved target slot
+EffKind = Type (EfHeal amt | EfDmg amt).
+
+# Active ability: name, targeting shape, effect payload, supply cost, short description
+Ability = Type (NoAbil | Abil name shape kind cost desc).
+
+# ---- card auras (pure lookup by card id) -----------------------------------------------
+
+auraOf 2  = AuraRepair 1.              # EngCorps (Republic)
+auraOf 8  = AuraArmor ScAdj 1.         # Guard (Republic)
+auraOf 14 = AuraAtk ScRow 1.           # CmdrJake (Republic)
+auraOf 29 = AuraAtk ScAdj 1.           # Commisar (Empire)
+auraOf 34 = AuraAtk ScAll 1.           # Maximlan (Empire)
+auraOf 41 = AuraRepair 1.              # RepConvy (Network)
+auraOf 48 = AuraArmor ScAdj 1.         # RetenCrp (Network)
+auraOf 54 = AuraAtk ScRow 1.           # ConsNode (Network)
+auraOf 62 = AuraRepair 1.              # Almoners (Angels)
+auraOf 69 = AuraArmor ScAdj 1.         # SanctGrd (Angels)
+auraOf 74 = AuraAtk ScRow 1.           # Revelatr (Angels)
+auraOf id = NoAura.
+
+# ---- card active abilities (pure lookup by card id) ------------------------------------
+
+abilOf 6  = Abil "Triage" ShAlly        (EfHeal 2) 0 "heal ally +2 HP".
+abilOf 27 = Abil "Frag"   ShEnemySplash (EfDmg 2)  1 "2 dmg + splash (1 sup)".
+abilOf 35 = Abil "Purge"  ShEnemy       (EfDmg 3)  1 "3 dmg any enemy (1 sup)".
+abilOf 51 = Abil "Pulse"  ShEnemyRow    (EfDmg 1)  1 "1 dmg enemy row (1 sup)".
+abilOf 54 = Abil "Sync"   ShAllAllies   (EfHeal 1) 1 "heal all allies +1 (1 sup)".
+abilOf 62 = Abil "Mend"   ShAlly        (EfHeal 2) 0 "heal ally +2 HP".
+abilOf 75 = Abil "Smite"  ShEnemySplash (EfDmg 2)  1 "2 dmg + splash (1 sup)".
+abilOf id = NoAbil.
+
+# ---- pure helpers ----------------------------------------------------------------------
+
+hasAura id = case auraOf id of NoAura -> False | a -> True.
+hasAbil id = case abilOf id of NoAbil -> False | a -> True.
+
+isAllyShape ShAlly = True.
+isAllyShape ShAllAllies = True.
+isAllyShape s = False.
+
+isAoeShape ShEnemySplash = True.
+isAoeShape ShEnemyRow = True.
+isAoeShape ShAllAllies = True.
+isAoeShape s = False.
+
+inScope ScSelf sz sc tz tc = sz == tz and sc == tc.
+inScope ScAdj  sz sc tz tc = sz == tz and Int.abs (sc - tc) == 1.
+inScope ScRow  sz sc tz tc = sz == tz and sc != tc.
+inScope ScAll  sz sc tz tc = not (sz == tz and sc == tc).
+
+auraDesc NoAura = "".
+auraDesc (AuraAtk ScAdj b) = "Aura: adj allies +{b} ATK".
+auraDesc (AuraAtk ScRow b) = "Aura: row allies +{b} ATK".
+auraDesc (AuraAtk ScAll b) = "Aura: all allies +{b} ATK".
+auraDesc (AuraAtk ScSelf b) = "Aura: +{b} ATK".
+auraDesc (AuraArmor ScAdj b) = "Aura: adj allies -{b} dmg".
+auraDesc (AuraArmor ScRow b) = "Aura: row allies -{b} dmg".
+auraDesc (AuraArmor ScAll b) = "Aura: all allies -{b} dmg".
+auraDesc (AuraArmor ScSelf b) = "Aura: -{b} dmg".
+auraDesc (AuraRepair b) = "Aura: +{b} rear repair".
+
+abilDesc NoAbil = "".
+abilDesc (Abil nm sh kd co d) = "{nm}: {d}".
+
+abilName NoAbil = "".
+abilName (Abil nm sh kd co d) = nm.
+
+abilCost NoAbil = 0.
+abilCost (Abil nm sh kd co d) = co.
+
+# combined single-line summary for card panels & gallery
+cardEffLine id =
+  a = auraDesc (auraOf id);
+  b = abilDesc (abilOf id);
+  if a != "" and b != "" then "{a}  |  {b}"
+  else if a != "" then a
+  else b.

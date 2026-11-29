@@ -8,8 +8,12 @@ Cd = use "cards".
 Bd = use "board".
 Pl = use "palette".
 Md = use "model".
+Ru = use "rules".
+Ef = use "effects".
 S2 = use "mods/scene2d".
 Ca = use "cardart".
+Font = use "mods/fontm".
+Flavor = use "flavor".
 
 Box = S2.Box.
 Lbl = S2.Lbl.
@@ -38,7 +42,7 @@ Ellip = S2.Ellip.
 keymap =
   [(1, "arrows", "move the cursor"), (1, "1-5", "jump to a column"),
    (1, "enter", "pick / confirm"), (1, "esc", "cancel, or pause"),
-   (2, "A", "attack"), (2, "O", "overwatch"), (2, "R", "retreat"),
+   (2, "A", "attack"), (2, "E", "unit ability"), (2, "O", "overwatch"), (2, "R", "retreat"),
    (2, "V", "advance"), (2, "C", "charge (artillery)"), (2, "F", "fire (artillery)"),
    (3, "space", "end the turn"), (3, "M", "music on / off"), (3, "K", "keys"),
    (3, "S", "stats"), (3, "C", "cards"), (3, "T", "terminal"),
@@ -57,13 +61,34 @@ uiW = 960.
 uiH = 600.
 ui m =
   (ents, slots) = S2.buildW (uiW, uiH) (uiTree m);
-  all = if m.screen == Md.scrPause then ents + pauseEnts m else ents;
+  printed = ents + printedFaces slots Nil;
+  all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
   (all, S2.camAt uiH).
 
 grow = Box [Grow] Nil.
 spacer h = Box [H h, W 1] Nil.
 # text in the proportional face at em px
 lbl em col s = Lbl [Fs em, Fg col] s.
+# Wrap at word boundaries using the same glyph advances as scene2d. Try the
+# preferred size first; each layout supplies an actual pixel width and height.
+titleLines name start i n lineWidth lastSpace limit =
+  if i == n then [substr name start (n - start)]
+  else
+    c = charAt name i;
+    next = lineWidth + Font.adv c;
+    gap = if c == 32 then i else lastSpace;
+    if next > limit and gap > start then
+      substr name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit
+    else titleLines name start (i+1) n next gap limit.
+
+fitTitle name w h em = fittedText name w h em Pl.white.
+fittedText name w h em color =
+  lines = titleLines name 0 0 (strlen name) 0 0 (w * 1000 / em);
+  fits = L.length lines * S2.propH em <= h and
+         L.all (fn line -> Font.width line * em <= w * 1000) lines;
+  if fits or em <= 1 then Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines)
+  else fittedText name w h (em - 1) color.
+
 # text capped at w px, cut with ".." when longer
 tE em col w s = Lbl [Fs em, Fg col, Ellip w] s.
 centred kid = Box [Row, Center] [kid].
@@ -87,16 +112,18 @@ uiTree m | m.title == 1 = titleTree m.
 uiTree m =
   Box [Col, W uiW, H uiH]
       [topBar m, msgLine m, middle m, handBar m].
-# the title: a glass card over the drifting board, with faction matchup picker
+# the title: a glass card over the drifting board, with fixed-width faction matchup picker
+facPill f =
+  Box [Row, W 216, Pad 5, Round 9, Bg (Pl.facDark f), Center, Mid] [lbl 12 (Pl.facLight f) (Cd.facShort f)].
 titleTree m =
   blink = if Mo.tri 1200 m.ms > 0 then Pl.ink else Pl.inkDim;
   matchup = Box [Row, Gap 14, Center, Mid]
                 [lbl 11 Pl.inkDim "YOU",
-                 tag (Pl.facDark m.myFac) (Pl.facLight m.myFac) (Cd.facShort m.myFac),
+                 facPill m.myFac,
                  lbl 12 Pl.yellow "VS",
-                 tag (Pl.facDark m.enFac) (Pl.facLight m.enFac) (Cd.facShort m.enFac),
+                 facPill m.enFac,
                  lbl 11 Pl.inkDim "ENEMY"];
-  logo = Box [Col, Pad 26, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
+  logo = Box [Col, W 648, Pad 26, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (centred (lbl 64 Pl.yellow "TERRA II") ::
               centred (lbl 14 Pl.inkDim "a positional card game  |  4 factions") ::
               spacer 4 ::
@@ -119,7 +146,7 @@ pauseTree m =
               (centred (lbl 14 Pl.ink "Abandon this game and deal a new one?") :: spacer 6 ::
                [centred (lbl 12 Pl.inkDim "enter  yes      esc  no")])
     else menuCard "PAUSED"
-              (menuItems m 0 ["Resume", "Restart", "Cards", "Stats", "Keys", "Quit"] +
+              (menuItems m 0 ["Resume", "Restart", "Cards", "Stats", "Keys", "Main Menu", "Quit"] +
                [spacer 4, centred (lbl 12 Pl.inkDim "arrows  enter      esc  resume")]);
   Box [Col, W uiW, H uiH, Center, Mid, Bga (0, 0, 0, 520)] [card].
 menuCard title kids =
@@ -137,11 +164,12 @@ cardsTree m =
   (fac, i) = m.ccur;
   cd = Cd.cardOf (L.getWithDefault 0 i (Cd.facIds fac));
   tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac];
-  card = Box [Col, W 920, Pad 18, Gap 12, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
+  card = Box [Col, W 900, Pad 14, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "up/down  faction      left/right  card      esc  back"] ::
               tabs ::
               gridOf (Cd.facIds fac) i ::
-              [Box [Row, Pad 10, Round 8, Bg Pl.chip, Mid, Gap 16] (detailOf cd)]);
+              [Box [Col, Pad 10, Round 8, Bg Pl.chip, Gap 4]
+                [Box [Row, Mid, Gap 16] (detailOf cd), lbl 13 Pl.inkDim (Flavor.text (Cd.cId cd))]]);
   Box [Col, W uiW, H uiH, Center, Mid] [card].
 facTab f cur =
   if f == cur
@@ -158,14 +186,16 @@ minis l i seli = case l of
 mini cd sel =
   face = if sel then Pl.cardFaceLit else Pl.cardFace;
   rim = if sel then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.cardRimDim;
-  Box [Col, W 104, H 82, Pad 4, Gap 3, Round 8, Bg face, Bord rim]
-      (Box [Row, H 24, Pad 4, Round 6, Bg (Ca.bandOf cd), Mid, Gap 3]
-           [tE 11 Pl.white 62 (Cd.cName cd), grow, costBadge True (Cd.cCost cd)] ::
-       Box [Row, Grow, Center, Mid] [lbl 9 (if Ca.isElite cd then Pl.yellow else Pl.inkDim) (Ca.kindTag cd)] ::
-       [Box [Row, Mid, Pad 1] (Ca.miniBadges cd)]).
+  Box [Col, W 104, H 90, Pad 4, Gap 3, Round 8, Bg face, Bord rim]
+      [Box [Col, H 36, Pad 2, Round 4, Bg (Ca.bandOf cd)]
+           [fitTitle (Cd.cName cd) 92 32 12],
+       Box [Row,H 18,Mid] [grow, lbl 9 Pl.inkDim (Ca.kindTag cd), grow, lbl 11 Pl.yellow "{Cd.cCost cd}"],
+       Box [Row, Mid] (Ca.miniBadges cd)].
 detailOf cd =
-  lbl 15 Pl.white (Cd.cName cd) :: lbl 12 Pl.inkDim (kindName cd) :: lbl 12 Pl.ink "cost {Cd.cCost cd}" ::
-  [statsText cd, lbl 12 Pl.ink "drain {Cd.cDrain cd}", tE 12 Pl.inkDim 330 (kindText cd)].
+  ef = Ef.cardEffLine (Cd.cId cd);
+  fitTitle (Cd.cName cd) 175 36 15 :: lbl 12 Pl.inkDim (kindName cd) :: lbl 12 Pl.ink "cost {Cd.cCost cd}" ::
+  [statsText cd, lbl 12 Pl.ink "drain {Cd.cDrain cd}",
+   if ef != "" then tE 12 Pl.yellow 340 ef else tE 12 Pl.inkDim 330 (kindText cd)].
 statsText cd | Cd.cKind cd == 1 = lbl 12 Pl.ink "GEN +{Cd.cGen cd}   DEF {Cd.cDef cd}".
 statsText cd = lbl 12 Pl.ink "ATK {Cd.cAtk cd}   DEF {Cd.cDef cd}".
 kindText cd | Cd.cKind cd == 1 = "a rear unit: earns supply every turn".
@@ -238,16 +268,22 @@ recentRows l i = case l of
            Box [Row, W 90] [lbl 12 Pl.inkDim "HQ {hqMe} : {hqEn}"] ::
            [lbl 12 Pl.inkDim "called {cl}   lost {lo}   destroyed {ki}   damage {dm}"]) :: recentRows r (i + 1).
 
+hqStat hp = case Bd.hqDamage hp of
+    0 -> stat "HQ" Pl.ink "{hp}"
+  | 1 -> stat "HQ" (985, 835, 505) "{hp}  LIGHT"
+  | 2 -> stat "HQ" (1000, 620, 320) "{hp}  MODERATE"
+  | n -> stat "HQ" Pl.danger "{hp}  HEAVY".
+
 topBar m =
   Box [Row, H 46, Pad 8, Gap 14, Mid, Bga Pl.glass]
       (tag Pl.yellow Pl.paper "TURN {m.tno}" ::
        tag (Pl.facDark m.myFac) (Pl.facLight m.myFac) "YOU" ::
-       stat "HQ" Pl.ink "{m.me.hq}" ::
+       hqStat m.me.hq ::
        stat "SUPPLY" (supplyCol m) "{supplyShown m}" ::
        stat "DECK" Pl.ink "{List.len m.me.deck}" ::
        stat "HAND" Pl.ink "{List.len m.me.hand}" ::
        grow ::
-       stat "HQ" Pl.ink "{m.en.hq}" ::
+       hqStat m.en.hq ::
        stat "SUPPLY" Pl.ink "{m.en.stock}" ::
        tag (Pl.facDark m.enFac) (Pl.facLight m.enFac) "ENEMY" ::
        [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) "ENV {m.env}"]).
@@ -263,7 +299,7 @@ msgLine m =
   Box [Row, H 30, Pad 4, Center, Mid] [tE 14 (960, 930, 720) 760 m.msg].
 
 middle m =
-  Box [Row, Grow, Pad 10]
+  Box [Row, H (uiH - 46 - 30 - handBarH), Pad 10]
       [Box [Col, Grow] [grow, bannerBox m, grow], panel m].
 bannerBox m | m.bt > 0 =
   age = if m.title == 1 then 1000 else Mo.clampK ((900 - m.bt) * 1000 / 260);
@@ -282,27 +318,132 @@ handCard m = case m.sel of
 cardPanelOf m i = case L.getWithDefault (0 - 1) i m.me.hand of
     k -> (if k < 0 then spacer 1 else Box [Col] [cardPanel m (Cd.cardOf k), grow]).
 cardPanel m cd =
-  k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
   afford = m.me.stock >= Cd.cCost cd;
-  placing = (case m.sel of Md.SPlace i z -> True | s -> False);
-  Box [Col, W 250, Pad 6, Gap 7, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord Pl.yellow]
-      [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
-           [tE 17 Pl.white 150 (Cd.cName cd), grow, costBadge afford (Cd.cCost cd)],
-       Ca.artBox cd m.ms True 58,
-       Box [Col, Pad 4, Gap 7]
-           [tE 12 Pl.inkDim 226 "{Ca.kindTag cd}   call {Cd.cCost cd}   drain {Cd.cDrain cd}",
-            Box [Row, Gap 8] (Ca.statBadges cd),
-            tE 11 (if afford then Pl.inkDim else Pl.danger) 226
-              (if afford then "supply {m.me.stock}: you can call it" else "needs {Cd.cCost cd} supply, you have {m.me.stock}"),
-            (if placing
-               then helpLines [keyLineW 44 "enter" "call it here", keyLineW 44 "esc" "put it back"]
-               else helpLines [keyLineW 44 "enter" "pick it up", keyLineW 44 "esc" "back"])]].
+  placing = case m.sel of Md.SPlace i z -> True | s -> False;
+  supply = if afford then "{m.me.stock} supply" else "{m.me.stock}/{Cd.cCost cd} supply";
+  controls = Box [Row, Pad 4, Gap 6, Round 4, Bg Pl.paper, Mid]
+    [keyLineW 32 "enter" (if placing then "call" else "pick up"), keyLineW 23 "esc" "back",
+     grow, lbl 10 (if afford then Pl.inkDim else Pl.danger) supply];
+  Box [Col, W 246, Gap 2] [printedCard cd True afford False, controls].
+
+# One printed face at two sizes. The inspection copy adds rules under the art.
+ruleLines cd =
+  id = Cd.cId cd;
+  aura = Ef.auraDesc (Ef.auraOf id);
+  passive = if aura == "" then Nil else [lbl 12 Pl.ink aura];
+  case Ef.abilOf id of
+      Ef.NoAbil -> if aura == "" then [lbl 12 Pl.ink (printedRole cd)] else passive
+    | Ef.Abil nm sh kd cost desc ->
+        amt = case kd of Ef.EfDmg n -> n | Ef.EfHeal n -> n;
+        details = case sh of
+            Ef.ShEnemySplash -> ["Deal {amt} damage to the target", "and its adjacent units in that row."]
+          | Ef.ShEnemyRow -> ["Deal {amt} damage to each enemy", "in the selected row."]
+          | Ef.ShEnemy -> ["Deal {amt} damage to one enemy."]
+          | Ef.ShAllAllies -> ["Restore {amt} HP to every ally."]
+          | Ef.ShAlly -> ["Restore {amt} HP to one ally."];
+        [lbl 13 Pl.ink "{nm}  /  {cost} supply"] + L.map (fn line -> lbl 12 Pl.ink line) details + passive.
+
+printedRole cd | Cd.cKind cd == 1 and Cd.cGen cd > 0 = "In rear: generates {Cd.cGen cd} supply.".
+printedRole cd | Cd.cKind cd == 1 = "Support unit. Deploy in rear.".
+printedRole cd | Cd.cKind cd == 2 = "Charge, then fire past cover.".
+printedRole cd | Cd.cSoft cd == 1 = "Takes damage at ENV 4+.".
+printedRole cd = "Takes damage at ENV 10.".
+
+# The stamped mark stays recognizable without the faction colour.
+factionStamp 0 = Box [Row, W 15, H 10, Gap 2, Mid]
+  [Box [W 4, H 6, Bg Pl.white] Nil, Box [W 7, H 10, Bg Pl.white] Nil].
+factionStamp 1 = Box [Col, W 14, H 12, Center, Mid]
+  [Box [W 13,H 3,Bg Pl.white] Nil, Box [W 9,H 3,Bg Pl.white] Nil, Box [W 5,H 3,Bg Pl.white] Nil].
+factionStamp 2 = Box [Row, W 15, Gap 2, Mid]
+  [Box [W 3,H 8,Bg Pl.white] Nil, Box [W 3,H 4,Bg Pl.white] Nil, Box [W 3,H 8,Bg Pl.white] Nil].
+factionStamp f = Box [W 13,H 13,Pad 3,Round 6,Bg Pl.white] [Box [W 7,H 7,Round 3,Bg (Pl.facDark f)] Nil].
+
+# A bevelled steel rim, dark bronze, square circuitry and rounded ivory.
+frameFinish 0 = ((210,270,300), 4).
+frameFinish 1 = ((295,195,155), 3).
+frameFinish 2 = ((120,270,295), 0).
+frameFinish f = ((610,560,440), 9).
+
+# The HUD is a separate transparent pass over a continuous printed plate.
+# Its opacity tapers into the illustration on both edges of the art window.
+hudWash vp x y w h titleH artH ink row acc | row >= h = acc.
+hudWash vp x y w h titleH artH ink row acc =
+  (r,g,b) = ink;
+  upper = Pr.clampTo ((titleH + 10 - row) * 46) 790;
+  lower = Pr.clampTo ((row - titleH - artH + 12) * 42) 780;
+  alpha = Int.max upper lower;
+  next = if alpha == 0 then acc else
+    S2.exent vp x (y+row) w (Int.min 2 (h-row)) 32 (r,g,b,alpha) :: acc;
+  hudWash vp x y w h titleH artH ink (row+2) next.
+
+# A low-opacity reflection crosses the title glass. Adjacent strips share
+# endpoints at both card sizes, and the reflection dies out before the art.
+titleGlint phase color vp x y w h i acc | i >= 24 = acc.
+titleGlint phase color vp x y w h i acc =
+  start = i * w / 24;
+  width = (i+1) * w / 24 - start;
+  alpha = Int.max 0 (135 - 15 * Int.abs (i - phase));
+  (r,g,b) = color;
+  next = if alpha == 0 then acc else S2.exent vp (x+start) y width h 33 (r,g,b,alpha) :: acc;
+  titleGlint phase color vp x y w h (i+1) next.
+
+printedFaces Nil acc = acc.
+printedFaces (S2.Sl key x y h fg w vp fs :: slots) acc =
+  id = key / 2;
+  large = w > cardW;
+  cd = Cd.cardOf id;
+  fac = id / 20;
+  titleH = if large then 42 else 33;
+  artH = if large then 86 else 64;
+  left = Int.max 0 x;
+  right = Int.min uiW (x+w);
+  base = Ca.portrait id vp x y w h titleH artH;
+  ink = mixC Pl.paper (Pl.facDark fac) 540;
+  wash = hudWash vp x y w h titleH artH ink 0 Nil;
+  foil = if Ca.isElite cd then Pl.goldLight else Pl.facLight fac;
+  glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 0 Nil;
+  hud = faceLabels cd large (key % 2 == 1) (w - 6) titleH artH;
+  (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
+  next = if right <= left then acc else
+    S2.clipEnt vp left y (right-left) h :: (base + wash + glint + labels + (S2.clipOff :: acc));
+  printedFaces slots next.
+printedFaces (other :: slots) acc = printedFaces slots acc.
+
+faceLabels cd large afford inside titleH artH =
+  fac = Cd.cId cd / 20;
+  header = Box [Row, W inside, H titleH, Pad 2, Gap 3, Mid]
+    [fitTitle (Cd.cName cd) (inside - 34) (if large then 38 else 29) (if large then 17 else 13), grow, costBadge afford (Cd.cCost cd)];
+  signature = Box [Row, H 14, Pad 1, Gap 4, Mid]
+    [factionStamp fac, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (Ca.kindTag cd), grow,
+     if Cd.cDrain cd > 0 then lbl 9 Pl.yellow "-{Cd.cDrain cd} SUP" else spacer 1];
+  rules = if large then [Box [Col, Pad 5, Gap 1] (ruleLines cd)] else Nil;
+  inscription = Box [Col, Pad 2]
+    [fittedText (Flavor.text (Cd.cId cd)) (inside - 4) (if large then 28 else 24)
+       (if large then 12 else 10) (980,930,825)];
+  Box [Col,W inside,Gap 2] ([header, spacer artH, signature] + rules + [inscription]).
+
+printedCard cd large afford selected =
+  id = Cd.cId cd;
+  fac = id / 20;
+  w = if large then 246 else cardW;
+  inside = w - 8;
+  titleH = if large then 42 else 33;
+  artH = if large then 86 else 64;
+  (faceW,faceH) = S2.measure (faceLabels cd large afford (inside - 6) titleH artH);
+  face = S2.Slot [W inside,H faceH,S2.Sc faceH] (id * 2 + (if afford then 1 else 0)) inside;
+  edge = if selected then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.facLight fac;
+  (metal, corner) = frameFinish fac;
+  attrs = [Col, W w, Pad 4, Gap 2, Round corner, Shadow, Bg metal, Bord edge];
+  Box (if large then attrs else H cardH :: attrs)
+    [face, Box [Row, H 26, Gap 4, Mid] (Ca.statBadges cd)].
+
 cardChips cd | Cd.cKind cd == 1 = [chipOf "GEN" "+{Cd.cGen cd}", chipOf "DEF" "{Cd.cDef cd}"].
 cardChips cd = [chipOf "ATK" "{Cd.cAtk cd}", chipOf "DEF" "{Cd.cDef cd}"].
 panelOf m (s, z, c) | s < 0 = spacer 1.
 panelOf m (s, z, c) = Box [Col] [panelFor m s z c (Bd.slotOf (Bd.sideOf m s) z c), grow].
 panelUnit m = case m.sel of
     Md.SUnit z c -> (0, z, c)
+  | Md.SAbil z c -> (0, z, c)
   | Md.STarget z c -> panelTarget m z c
   | Md.SPlace i z -> (0 - 1, 0, 0)
   | s -> if m.zone == 0
@@ -319,13 +460,17 @@ panelFor m s z c u =
     else if u.mode == 1 then "OVERWATCH" else (if u.chg == 1 then "CHARGED" else "attack mode");
   k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
   rim = Pl.facLight (if s == 0 then m.myFac else m.enFac);
-  Box [Col, W 250, Pad 6, Gap 8, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
+  arm = Ru.effArmor m s z c;
+  armStr = if arm > 0 then "   armor -{arm}" else "";
+  ef = Ef.cardEffLine u.id;
+  Box [Col, W 250, Pad 6, Gap 7, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
       [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
-           [tE 17 Pl.white 150 (Cd.cName cd), grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
-       Box [Col, Pad 4, Gap 8]
+           [fitTitle (Cd.cName cd) 154 38 17, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
+       Box [Col, Pad 4, Gap 7]
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
-            Box [Row, Gap 8] (statChips cd u),
-            lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}",
+            Box [Row, Gap 8] (statChips m s z c cd u),
+            lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
+            if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             panelHint m s z c,
             panelHelp m s z u]].
 panelHint m 0 z c | m.hint != "" =
@@ -333,8 +478,11 @@ panelHint m 0 z c | m.hint != "" =
       Md.SUnit sz sc -> if sz == z and sc == c then tE 11 Pl.yellow 226 m.hint else spacer 1
     | s -> spacer 1.
 panelHint m s z c = spacer 1.
-statChips cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Cd.cGen cd}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
-statChips cd u = [chipOf "ATK" "{u.atk}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
+statChips m s z c cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Cd.cGen cd}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
+statChips m s z c cd u =
+  ea = Ru.effAtk m s z c;
+  aStr = if ea > u.atk then "{ea} (+{ea - u.atk})" else "{ea}";
+  [chipOf "ATK" aStr, chipOf "HP" "{u.hp}/{Bd.uMax u}"].
 chipOf cap v =
   Box [Col, Grow, Pad 6, Round 8, Bg Pl.chip, Center, Mid]
       [lbl 10 Pl.inkDim cap, lbl 20 Pl.ink v].
@@ -345,16 +493,19 @@ vetTag u | u.vet > 0 = "   vet {u.vet}".
 vetTag u = "".
 readyTag u | u.ready == 1 = "   ready".
 readyTag u = "   spent".
-panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines [keyLine "C" "charge", keyLine "F" "fire", keyLine "R" "retreat", keyLine "esc" "back"].
-panelHelp m 0 1 u = helpLines [keyLine "A" "attack", keyLine "O" "overwatch", keyLine "R" "retreat", keyLine "esc" "back"].
-panelHelp m 0 2 u | Bd.uKind u != 1 = helpLines [keyLine "V" "advance", keyLine "esc" "back"].
+abilKey u = case Ef.abilOf u.id of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [keyLine "E" nm].
+panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire"] + abilKey u + [keyLine "R" "retreat", keyLine "esc" "back"]).
+panelHelp m 0 1 u = helpLines ([keyLine "A" "attack"] + abilKey u + [keyLine "O" "overwatch", keyLine "R" "retreat", keyLine "esc" "back"]).
+panelHelp m 0 2 u | Bd.uKind u == 1 = if Ef.hasAbil u.id then helpLines (abilKey u + [keyLine "esc" "back"]) else spacer 1.
+panelHelp m 0 2 u = helpLines ([keyLine "V" "advance"] + abilKey u + [keyLine "esc" "back"]).
 panelHelp m s z u = spacer 1.
 
 # the hand: stylized double-rimmed cards with geometric art & sculpted stat badges
-cardW = 126.
-cardH = 156.
+cardW = 148.
+cardH = 181.
+handBarH = 215.
 handBar m =
-  Box [Row, H 190, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards m m.me.hand 0).
+  Box [Row, H handBarH, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards m m.me.hand 0).
 # the departing card's ghost shrinks in place over 200 ms so the hand
 # closes the gap; the last card, just dealt, grows in over 200 ms
 cards : _ -> (l : List _ | measure l) -> Int -> _ .
@@ -375,20 +526,8 @@ card m cd i w | w < cardW = stub w.
 card m cd i w =
   sel = case m.sel of Md.SNone -> m.zone == 0 and m.cur == i | Md.SPlace j z -> j == i | s -> False;
   afford = m.me.stock >= Cd.cCost cd;
-  elite = Ca.isElite cd;
   k = if sel then Mo.easeOut (Mo.clampK (m.hovT * 1000 / 140)) else 0;
-  baseFace = if afford then Pl.cardFacePlay else Pl.cardFace;
-  face = mixC baseFace Pl.cardFaceLit k;
-  baseRim = if elite then Pl.goldDim else if afford then Pl.cardRimPlay else Pl.cardRimDim;
-  outerRim = if sel then mixC baseRim Pl.yellow k else baseRim;
-  innerRim = if sel then Pl.goldDim else if elite then Pl.goldDim else Pl.cardArtRim;
-  inner = Box [Col, Grow, Pad 4, Gap 4, Round 8, Bg face, Bord innerRim]
-              [Box [Row, H 28, Pad 4, Round 6, Bg (Ca.bandOf cd), Mid, Gap 4]
-                   [tE 12 Pl.white 74 (Cd.cName cd), grow, costBadge afford (Cd.cCost cd)],
-               Ca.artBox cd m.ms sel 54,
-               Ca.roleRow cd,
-               Box [Row, H 30, Gap 5, Mid] (Ca.statBadges cd)];
-  body = Box [Col, W cardW, H cardH, Pad 3, Round 11, Shadow, Bg Pl.cardBezel, Bord outerRim] [inner];
+  body = printedCard cd False afford sel;
   lift = 14 - k * 14 / 1000;
   Box [Col, W cardW, H (cardH + 14)] [spacer lift, body].
 costBadge afford cost =

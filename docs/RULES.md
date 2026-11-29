@@ -23,21 +23,20 @@ game code at `4f64970`.
 
 ## 1. Factions and names
 
-Every name below is provisional.
+Human Continuity Project is the official faction title. Silver Angels is its common name.
 
-| # | Name in code | Other names in the documents | Card ids | In the game |
+| # | In-game title | Other names in the documents | Card ids | In the game |
 | --- | --- | --- | --- | --- |
-| 0 | Republic VI | Neo Republic of the People; "Neo Republican Empire" (prototype deck title); founded by Commander Jake | 0–15 | Playable; always the player's side. Own 3D models; steel blue |
-| 1 | Southern Empire | — | 20–35 | Playable; always the AI's side. Own 3D models; brick red |
-| 2 | Automaton Network | Robos | 40–55 | Cards and deck defined; **not selectable**. Generic models by unit type |
-| 3 | Silver Angels | "Human Continuity Project" (prototype deck title); leader Count Gloria | 60–75 | Cards and deck defined; **not selectable**. Generic models by unit type |
+| 0 | Republic VI | Neo Republic of the People; "Neo Republican Empire" (prototype deck title); founded by Commander Jake | 0–15 | Selectable on either side. Own 3D models; steel blue |
+| 1 | Southern Empire | — | 20–35 | Selectable on either side. Own 3D models; brick red |
+| 2 | Automaton Network | Robos | 40–55 | Selectable on either side |
+| 3 | Human Continuity Project | Silver Angels; leader Count Gloria | 60–75 | Selectable on either side |
 | — | — | The Recreators / Junkers | — | Prototype deck only |
 | — | — | Northeastern Reconnaissance / Thieves | — | Prototype deck only |
 | — | — | Hiveform | — | Prototype deck only |
 | — | — | Wasteland Residuum / Golems | — | Prototype deck only |
 
-`initWith` always starts Republic VI (side 0) against the Southern Empire
-(side 1). `myFac`/`enFac` are saved with the game, but no screen chooses them.
+The default matchup is Republic VI against the Southern Empire. On the title screen, left/right selects your faction and up/down selects the enemy faction.
 
 ## 2. The rules as the code plays them
 
@@ -153,7 +152,7 @@ faction.
 | Republic VI | **35** (its comment says 34) | 16 | 6 | 2 |
 | Southern Empire | 34 | 16 | 7 | 2 |
 | Automaton Network | 34 | 16 | 7 | 2 |
-| Silver Angels | 34 | 16 | 7 | 2 |
+| Human Continuity Project | 34 | 16 | 7 | 2 |
 
 All four use the same shape: 3 or 2 copies of cheap cards, 1 copy of the
 three top cards. "Tactics cut" explains 34 rather than V1's 40. Compared with
