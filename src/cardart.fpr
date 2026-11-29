@@ -29,7 +29,7 @@ Mid = S2.Mid.
 # High-tier / signature cards get gold trim and a subtle crest accent
 isElite cd =
   id = Cd.cId cd;
-  id == 13 or id == 14 or id == 33 or id == 34 or id == 35.
+  id == 13 or id == 14 or id == 33 or id == 34 or id == 35 or id == 53 or id == 54 or id == 55 or id == 73 or id == 74 or id == 75.
 
 # Card class accent colours
 bandOf cd | isElite cd = Pl.bandElite.
@@ -62,8 +62,9 @@ silDarkOf cd | Cd.cKind cd == 2 = (165, 85, 55).
 silDarkOf cd | Cd.cSoft cd == 1 = (80, 120, 175).
 silDarkOf cd = (115, 112, 150).
 
-kindTag cd | Cd.cId cd == 13 = "AIR WING".
-kindTag cd | Cd.cId cd == 14 or Cd.cId cd == 34 = "COMMANDER".
+kindTag cd | Cd.cId cd == 13 or Cd.cId cd == 53 or Cd.cId cd == 73 = "AIR WING".
+kindTag cd | Cd.cId cd == 14 or Cd.cId cd == 34 or Cd.cId cd == 54 or Cd.cId cd == 74 = "COMMANDER".
+kindTag cd | Cd.cId cd == 55 or Cd.cId cd == 75 = "SUPERUNIT".
 kindTag cd | Cd.cKind cd == 1 = "SUPPORT".
 kindTag cd | Cd.cKind cd == 2 = "ARTILLERY".
 kindTag cd | Cd.cSoft cd == 1 = "INFANTRY".
@@ -97,8 +98,8 @@ horizonAccent cd =
 dot sz col = Box [Row, W sz, H sz, Round (sz / 2), Bg col] Nil.
 
 # ---- unit-specific geometric silhouettes ----------------------------------------------
-emblem cd | Cd.cId cd == 13 = airWingArt (silMainOf cd) (silDarkOf cd).
-emblem cd | Cd.cId cd == 14 or Cd.cId cd == 34 = commanderArt (silMainOf cd) (silDarkOf cd).
+emblem cd | Cd.cId cd == 13 or Cd.cId cd == 53 or Cd.cId cd == 73 = airWingArt (silMainOf cd) (silDarkOf cd).
+emblem cd | Cd.cId cd == 14 or Cd.cId cd == 34 or Cd.cId cd == 54 or Cd.cId cd == 74 = commanderArt (silMainOf cd) (silDarkOf cd).
 emblem cd | Cd.cId cd == 15 = fuelArt (silMainOf cd) (silDarkOf cd).
 emblem cd | Cd.cKind cd == 2 = artilleryArt (silMainOf cd) (silDarkOf cd).
 emblem cd | Cd.cKind cd == 1 = supportArt (silMainOf cd) (silDarkOf cd).

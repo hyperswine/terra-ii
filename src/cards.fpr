@@ -45,6 +45,42 @@ cardOf 33 = Card 33 "HvyArmor" 5 5 7 0 2 0 0.
 cardOf 34 = Card 34 "Maximlan" 5 3 4 0 0 0 1.
 cardOf 35 = Card 35 "Executrs" 5 4 4 0 0 0 1.
 
+# Automaton Network (40-55, generated via TERRA-II-UNIT-GEN.html)
+cardOf 40 = Card 40 "SupRelay" 2 0 4 1 0 1 0.    # Terminal Supply Relay
+cardOf 41 = Card 41 "RepConvy" 3 0 3 0 0 1 0.    # Distributed Repair Convoy (+1 rear repair)
+cardOf 42 = Card 42 "AllocCrp" 3 0 5 2 0 1 0.    # Standing Allocation Corps
+cardOf 43 = Card 43 "MaintRly" 2 0 3 1 0 1 0.    # Deterministic Maintenance Relay
+cardOf 44 = Card 44 "DrnFleet" 1 1 2 0 0 0 0.    # Persistent Drone Fleet
+cardOf 45 = Card 45 "PrbLattc" 1 1 1 0 0 0 0.    # Cascading Probe Lattice
+cardOf 46 = Card 46 "SeqInf"   2 2 3 0 0 0 0.    # Primary Sequence Infantry
+cardOf 47 = Card 47 "ComplSqd" 2 2 2 0 0 0 0.    # Terminal Compliance Squad
+cardOf 48 = Card 48 "RetenCrp" 3 2 4 0 0 0 0.    # Sequential Retention Corps
+cardOf 49 = Card 49 "AdvUnit"  3 3 3 0 1 0 0.    # Deterministic Advance Unit
+cardOf 50 = Card 50 "Mechatrn" 4 4 5 0 1 0 0.    # Secondary Sequence Mechatron
+cardOf 51 = Card 51 "CalAuto"  4 3 6 0 1 0 0.    # Calibrated Response Automaton
+cardOf 52 = Card 52 "FirePlat" 4 4 2 0 1 2 0.    # Distributed Fire Platform
+cardOf 53 = Card 53 "SurvWing" 5 3 3 0 1 0 0.    # Continuous Surveillance Wing
+cardOf 54 = Card 54 "ConsNode" 4 2 5 0 0 0 0.    # Central Consensus Node
+cardOf 55 = Card 55 "Remaindr" 5 5 6 0 2 0 0.    # The Remainder
+
+# Silver Angels (60-75, generated via TERRA-II-UNIT-GEN.html)
+cardOf 60 = Card 60 "Anointng" 2 0 4 1 0 1 0.    # The Anointing
+cardOf 61 = Card 61 "SanctMin" 3 0 5 2 0 1 0.    # Ministry of Sanctuary
+cardOf 62 = Card 62 "Almoners" 3 0 3 0 0 1 1.    # Radiant Almoners (+1 rear repair)
+cardOf 63 = Card 63 "Sustainr" 2 0 3 1 0 1 0.    # The Sustaining
+cardOf 64 = Card 64 "Acolytes" 1 1 2 0 0 0 1.    # Strike Acolytes
+cardOf 65 = Card 65 "Wardens"  1 2 1 0 0 0 1.    # Sword Wardens
+cardOf 66 = Card 66 "Vanguard" 2 2 3 0 0 0 1.    # Glorious Vanguard
+cardOf 67 = Card 67 "PresOrdr" 2 2 4 0 0 0 1.    # Preservation Order
+cardOf 68 = Card 68 "SerphCht" 3 3 3 0 0 0 1.    # Seraphic Cohort
+cardOf 69 = Card 69 "SanctGrd" 3 2 5 0 0 0 1.    # Sanctuary Guard
+cardOf 70 = Card 70 "AsltSrph" 4 4 5 0 1 0 0.    # Assault Seraph
+cardOf 71 = Card 71 "Dominion" 4 4 4 0 1 0 0.    # Assault Dominion
+cardOf 72 = Card 72 "Reckonng" 4 5 2 0 1 2 0.    # Holy Reckoning
+cardOf 73 = Card 73 "CelWing"  5 4 3 0 1 0 0.    # Celestial Interdiction Wing
+cardOf 74 = Card 74 "Revelatr" 4 3 4 0 0 0 1.    # The Revelator
+cardOf 75 = Card 75 "Archangl" 5 5 6 0 2 0 0.    # Eternal Archangel
+
 # fallback for unknown card ids
 cardOf k = Card k "?" 99 0 1 0 0 0 0.
 
@@ -73,6 +109,16 @@ deckSou = reps 20 3 + reps 21 2 + reps 22 2 + reps 23 2 + reps 24 3
         + reps 25 3 + reps 26 3 + reps 27 3 + reps 28 2 + reps 29 2
         + reps 30 2 + reps 31 2 + reps 32 2 + reps 33 1 + reps 34 1 + reps 35 1.
 
+# the Automaton Network deck (34 cards)
+deckNet = reps 40 3 + reps 41 2 + reps 42 2 + reps 43 2 + reps 44 3
+        + reps 45 2 + reps 46 3 + reps 47 3 + reps 48 3 + reps 49 2
+        + reps 50 2 + reps 51 2 + reps 52 2 + reps 53 1 + reps 54 1 + reps 55 1.
+
+# the Silver Angels deck (34 cards)
+deckAng = reps 60 3 + reps 61 2 + reps 62 2 + reps 63 2 + reps 64 3
+        + reps 65 2 + reps 66 3 + reps 67 3 + reps 68 3 + reps 69 2
+        + reps 70 2 + reps 71 2 + reps 72 2 + reps 73 1 + reps 74 1 + reps 75 1.
+
 # Draw a card at random from the cards left and deal it onto the pile, until
 # none are left.  The cards left are a linear Vector (written in place): the
 # drawn card's place is closed up so the rest keep their order, which is what
@@ -92,8 +138,27 @@ closeUp v i last =
   (y, v1) = Vec.get (i + 1) v;
   closeUp (Vec.set i y v1) (i + 1) last.
 
+numFactions = 4.
+
+facName 0 = "Republic VI".
+facName 1 = "Southern Empire".
+facName 2 = "Automaton Network".
+facName f = "Silver Angels".
+
+facShort 0 = "REPUBLIC VI".
+facShort 1 = "SOUTHERN EMPIRE".
+facShort 2 = "AUTOMATON NETWORK".
+facShort f = "SILVER ANGELS".
+
+facDeck 0 = deckRep.
+facDeck 1 = deckSou.
+facDeck 2 = deckNet.
+facDeck f = deckAng.
+
 facIds 0 = range 0 15.
-facIds f = range 20 35.
+facIds 1 = range 20 35.
+facIds 2 = range 40 55.
+facIds f = range 60 75.
 range : (a : Int | measure (b - a)) -> (b : Int) -> List Int .
 range a b | a > b = Nil.
 range a b = a :: range (a + 1) b.

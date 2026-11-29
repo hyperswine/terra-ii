@@ -51,9 +51,9 @@ durOf k = 0.
 
 # per-unit attack duration: planes fly a full strike-and-circle loop,
 # automatic-rifle squads fire a sustained burst, tanks recoil in place
-attackDur 13 = 1080.
-attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 or id == 24 or id == 25 or id == 26 or id == 28 or id == 35 = 680.
-attackDur id | id == 11 or id == 27 or id == 30 or id == 32 or id == 33 = 580.
+attackDur id | id == 13 or id == 53 or id == 73 = 1080.
+attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 or id == 24 or id == 25 or id == 26 or id == 28 or id == 35 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48 or id == 49 or id == 64 or id == 65 or id == 66 or id == 67 or id == 68 or id == 69 = 680.
+attackDur id | id == 11 or id == 27 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 = 580.
 attackDur id = 520.
 
 animDur m 1 s fz fc =
@@ -65,12 +65,12 @@ animDur m kind s fz fc = durOf kind.
 # animation and the visual clock (ms, shake, marks, floating numbers), the
 # profile and the pending disk writes, and the screens' own state.  Only the
 # rules' fields are ever loaded back from the disk (see save).
-initWith s0 s1 =
-  d0 = Cd.shuffle s0 Cd.deckRep;
-  d1 = Cd.shuffle s1 Cd.deckSou;
+initMatch f0 f1 s0 s1 =
+  d0 = Cd.shuffle s0 (Cd.facDeck f0);
+  d1 = Cd.shuffle s1 (Cd.facDeck f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { me = Bd.mkSide r0 h0, en = Bd.mkSide r1 h1, turn = 0, tno = 0, env = 0,
+  { me = Bd.mkSide r0 h0, en = Bd.mkSide r1 h1, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0,
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
     msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,
     snap = 0, auto = 0, banner = "TERRA II", bt = 100000, seed = 99, over = 0, fx = Nil, ms = 0, log = Nil,
@@ -82,6 +82,8 @@ initWith s0 s1 =
     cont = 0, dirty = 0, hs = 0, ss = 0, tin = "", tout = Nil,
     mus = Nil, out = Nil, seq = 0, busy = 0, wait = 0,
     hintRev = 0, hint = "" }.
+
+initWith s0 s1 = initMatch 0 1 s0 s1.
 
 initModel = initWith 8675309 4242.
 

@@ -1,0 +1,6 @@
+// net_fireplat_turret -- Distributed Fire Platform turret
+cradle = box 64 72 34 |> move 0 -8 66
+rack = box 78 96 42 |> rotx 32 |> move 0 16 96
+railL = box 12 126 14 |> rotx 32 |> move -28 38 110
+railR = box 12 126 14 |> rotx 32 |> move 28 38 110
+main = cradle |> add rack |> add railL |> add railR

@@ -1,0 +1,9 @@
+// net_alloccrp -- Standing Allocation Corps (Automaton Network)
+base = box 136 116 16 |> move 0 0 8
+bank1 = box 34 92 66 |> move -42 0 48
+bank2 = box 34 92 78 |> move 0 0 54
+bank3 = box 34 92 66 |> move 42 0 48
+bridge = box 118 28 16 |> move 0 0 84
+spireL = box 10 10 56 |> move -42 -26 104
+spireR = box 10 10 56 |> move 42 -26 104
+main = base |> add bank1 |> add bank2 |> add bank3 |> add bridge |> add spireL |> add spireR

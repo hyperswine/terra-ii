@@ -14,7 +14,7 @@ game code at `4f64970`.
 - The other documents are history and source material:
 
 | Document | What it is | Status |
-|---|---|---|
+| --- | --- | --- |
 | [TERRA-II-DESIGN-AGGREGATION-2026.md](TERRA-II-DESIGN-AGGREGATION-2026.md) | The whole game across formats (4X, card game, campaign, art), compiled from the design conversations | Source material; card-game rules superseded by the code |
 | [2026-09-04-TERRA2-V1.md](2026-09-04-TERRA2-V1.md) | The card game's first cut: what to build first and why it deviates from the aggregation | History; the code follows most of it, differences in §5 |
 | [2026-09-04-TERRA2.md](2026-09-04-TERRA2.md), [-POLISH](2026-09-06-TERRA2-POLISH.md), [-LIFECYCLE](2026-09-07-TERRA2-LIFECYCLE.md), [2026-11-12-GAME-MVU.md](2026-11-12-GAME-MVU.md) | Implementation records | History |
@@ -26,7 +26,7 @@ game code at `4f64970`.
 Every name below is provisional.
 
 | # | Name in code | Other names in the documents | Card ids | In the game |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 0 | Republic VI | Neo Republic of the People; "Neo Republican Empire" (prototype deck title); founded by Commander Jake | 0–15 | Playable; always the player's side. Own 3D models; steel blue |
 | 1 | Southern Empire | — | 20–35 | Playable; always the AI's side. Own 3D models; brick red |
 | 2 | Automaton Network | Robos | 40–55 | Cards and deck defined; **not selectable**. Generic models by unit type |
@@ -46,7 +46,7 @@ Every name below is provisional.
 A card is `Card id name cost atk def gen drain kind soft` (`src/cards.fpr`):
 
 | Field | Meaning |
-|---|---|
+| --- | --- |
 | `cost` | CALL cost in supply |
 | `atk` | Damage dealt by an attack (flat; no modifiers exist) |
 | `def` | Health. Damage reduces it; 0 destroys the unit |
@@ -149,7 +149,7 @@ faction.
 ## 3. Decks today
 
 | Deck | Cards | Distinct | GEN ≥ 1 | Artillery |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Republic VI | **35** (its comment says 34) | 16 | 6 | 2 |
 | Southern Empire | 34 | 16 | 7 | 2 |
 | Automaton Network | 34 | 16 | 7 | 2 |
@@ -241,67 +241,67 @@ Each lists what the code does now, so the question is whether to keep it.
 
 ### Board and actions
 
-6. **Two zones or three?** Code: forward and rear. Aggregation: Forward, Mid,
+1. **Two zones or three?** Code: forward and rear. Aggregation: Forward, Mid,
    Rear. V1 says Mid only earns its place with MP movement.
-7. **AP/MP.** Code: one action per unit per turn, no stats for it. The
+2. **AP/MP.** Code: one action per unit per turn, no stats for it. The
    aggregation calls the AP/MP split settled. Does the card game need it?
-8. **Face-down rules.** Any combat unit at −1 cost with no minimum (code), or
+3. **Face-down rules.** Any combat unit at −1 cost with no minimum (code), or
    V1's minimum of 1? Support units can't go face-down (code); V1 allowed any
    unit.
-9. **Ambush:** automatic (code) or optional, which allows bluffing (V1)?
-10. **HQ lane reach:** the rules check can accept a lane up to 2 columns
+4. **Ambush:** automatic (code) or optional, which allows bluffing (V1)?
+5. **HQ lane reach:** the rules check can accept a lane up to 2 columns
     away (§2.5); V1 says within ±1 of the attacker.
-11. **Artillery charge** survives damage (code); V1 says damage removes it.
-12. **First-turn advantage:** the first player may attack on turn 1 (code); V1
+6. **Artillery charge** survives damage (code); V1 says damage removes it.
+7. **First-turn advantage:** the first player may attack on turn 1 (code); V1
     skips it.
 
 ### Economy
 
-13. **Supply: board-derived only, or a ramp?** The aggregation's biggest open
+ 1. **Supply: board-derived only, or a ramp?** The aggregation's biggest open
     question. Code: board-derived, HQ 2 plus support GEN.
-14. **Carry cap of 3, and what a negative rate does.** Code: it eats carried
+ 2. **Carry cap of 3, and what a negative rate does.** Code: it eats carried
     supply, floor 0. V1: the Unsupplied rule. The aggregation frames supply as
     percentages with upkeep commitments.
-15. **Supply display:** integers 0–10 (code and V1) or 0–100%?
+ 3. **Supply display:** integers 0–10 (code and V1) or 0–100%?
 
 ### ENV and pacing
 
-16. **ENV tuning.** The code note says it scales too fast. The levers are
+ 1. **ENV tuning.** The code note says it scales too fast. The levers are
     thresholds (4/7/10), per-death increments (+1/+2) and HQ health (15).
     V1's target game length: 8–12 turns.
-17. **ENV tier 2 and the orbital phase:** in, out, or later?
+ 2. **ENV tier 2 and the orbital phase:** in, out, or later?
 
 ### Cards and effects
 
-18. **Stat model.** Code: ATK/DEF(health)/GEN/DRAIN/kind/soft. Prototypes:
+ 1. **Stat model.** Code: ATK/DEF(health)/GEN/DRAIN/kind/soft. Prototypes:
     Attack/Health/Call/Drain. Aggregation: ATK/DEF/AP/MP/CALL/DRAIN plus seven
     type tags. Is health "DEF" or "Health"? Do tags beyond Soft/Hard matter?
-19. **Card text.** Which effect tiers come first, and the exact rule for each
+ 2. **Card text.** Which effect tiers come first, and the exact rule for each
     keyword the prototypes use.
-20. **Damage modifiers:** flat (code) or multiplicative buffs (aggregation)?
-21. **Veterancy per faction:** universal (code) or faction-modified
+ 3. **Damage modifiers:** flat (code) or multiplicative buffs (aggregation)?
+ 4. **Veterancy per faction:** universal (code) or faction-modified
     (calibration for the Automaton Network)?
 
 ### Factions
 
-22. **How each faction's 4X identity becomes card-game rules.** The six newer
+ 1. **How each faction's 4X identity becomes card-game rules.** The six newer
     factions have 4X mechanics but no card-game version yet. The two in code
     (Automaton Network, Silver Angels) follow the same 16-card template as
     Republic VI with different stats; the clearest identity so far is that
     Automaton infantry is Hard, so ENV 4+ doesn't hurt it.
-23. **Cost curves per faction.** The aggregation wants different curves per
+ 2. **Cost curves per faction.** The aggregation wants different curves per
     faction and "legible imbalance". All four decks in code share one shape.
-24. **Matchup balance:** tracked per pair (28 pairs for 8 factions) or left
+ 3. **Matchup balance:** tracked per pair (28 pairs for 8 factions) or left
     to curve design?
-25. **Faction choice:** a selection screen, both sides chosen, AI per faction?
-26. **Names:** faction names (Republic VI vs Neo Republican Empire, Silver
+ 4. **Faction choice:** a selection screen, both sides chosen, AI per faction?
+ 5. **Names:** faction names (Republic VI vs Neo Republican Empire, Silver
     Angels vs Human Continuity Project, the Junkers/Thieves/Robos/Golems
     nicknames), card names (8-glyph limit today), leaders.
 
 ### Scope
 
-27. **Early vs late eras:** a different ruleset, or a different card pool?
-28. **How much the card game shares with the 4X format**, and whether the
+ 1. **Early vs late eras:** a different ruleset, or a different card pool?
+ 2. **How much the card game shares with the 4X format**, and whether the
     tabletop format is a real target.
 
 ## 7. Inconsistencies found while writing this

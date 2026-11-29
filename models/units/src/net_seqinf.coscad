@@ -1,0 +1,8 @@
+// net_seqinf -- Primary Sequence Infantry (Automaton Network)
+bot1 = (box 14 16 38 |> move -10 0 19)
+  |> add (box 14 16 38 |> move 10 0 19)
+  |> add (box 38 24 38 |> move 0 0 56)
+  |> add (box 22 20 18 |> move 0 0 84)
+  |> add (box 10 54 10 |> move 22 22 56)
+bot2 = bot1 |> move 36 -20 0
+main = (bot1 |> move -36 18 0) |> add bot2

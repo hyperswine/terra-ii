@@ -1,0 +1,8 @@
+// ang_vanguard -- Glorious Vanguard (Silver Angels)
+v1 = (box 34 26 44 |> move 0 0 22)
+  |> add (box 46 28 42 |> move 0 0 62)
+  |> add (box 24 24 24 |> move 0 0 92)
+  |> add (box 28 10 56 |> move -24 20 56)
+  |> add (box 8 78 8 |> move 26 28 66)
+v2 = v1 |> move 42 -18 0
+main = (v1 |> move -38 18 0) |> add v2

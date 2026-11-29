@@ -1,0 +1,9 @@
+// net_consnode -- Central Consensus Node (Automaton Network)
+base = prism 8 54 16 |> move 0 0 8
+spire = box 34 34 116 |> rotz 45 |> move 0 0 74
+halo1 = box 88 12 12 |> move 0 0 92
+halo2 = box 12 88 12 |> move 0 0 92
+ringL = box 10 12 68 |> move -44 0 92
+ringR = box 10 12 68 |> move 44 0 92
+crown = box 24 24 24 |> rotz 45 |> move 0 0 144
+main = base |> add spire |> add halo1 |> add halo2 |> add ringL |> add ringR |> add crown

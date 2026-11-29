@@ -50,6 +50,37 @@ blue = (270, 440, 860).
 blueLight = (520, 640, 940).
 red = (860, 330, 290).
 redLight = (960, 560, 500).
+cyan = (220, 760, 920).
+cyanLight = (520, 900, 990).
+cyanDark = (22, 86, 114).
+gold = (910, 790, 360).
+goldLight = (980, 910, 620).
+goldDark = (114, 90, 28).
+
+facCol 0 = blue.
+facCol 1 = red.
+facCol 2 = cyan.
+facCol f = gold.
+
+facLight 0 = blueLight.
+facLight 1 = redLight.
+facLight 2 = cyanLight.
+facLight f = goldLight.
+
+facDark 0 = blueDark.
+facDark 1 = redDark.
+facDark 2 = cyanDark.
+facDark f = goldDark.
+
+facHqCol 0 = (400, 480, 660).
+facHqCol 1 = (660, 420, 400).
+facHqCol 2 = (280, 580, 700).
+facHqCol f = (740, 690, 460).
+
+facSupCol 0 = (330, 640, 520).
+facSupCol 1 = (760, 560, 300).
+facSupCol 2 = (240, 660, 760).
+facSupCol f = (820, 780, 580).
 
 sideCol 0 = blue.
 sideCol s = red.

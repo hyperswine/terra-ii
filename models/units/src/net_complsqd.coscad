@@ -1,0 +1,9 @@
+// net_complsqd -- Terminal Compliance Squad (Automaton Network)
+bot1 = (box 16 18 40 |> move -12 0 20)
+  |> add (box 16 18 40 |> move 12 0 20)
+  |> add (box 44 26 42 |> move 0 0 58)
+  |> add (box 58 22 18 |> move 0 0 74)
+  |> add (box 24 22 20 |> move 0 0 88)
+  |> add (box 10 62 12 |> move 28 24 58)
+bot2 = bot1 |> move 40 -18 0
+main = (bot1 |> move -36 16 0) |> add bot2

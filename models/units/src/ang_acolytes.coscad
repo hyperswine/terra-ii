@@ -1,0 +1,7 @@
+// ang_acolytes -- Strike Acolytes (Silver Angels)
+ac1 = (box 30 24 44 |> move 0 0 22)
+  |> add (box 36 26 38 |> move 0 0 60)
+  |> add (box 22 22 22 |> move 0 0 88)
+  |> add (box 8 68 8 |> move 22 24 62)
+ac2 = ac1 |> move 38 -20 0
+main = (ac1 |> move -36 18 0) |> add ac2

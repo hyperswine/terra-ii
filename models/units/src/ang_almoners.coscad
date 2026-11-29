@@ -1,0 +1,8 @@
+// ang_almoners -- Radiant Almoners (Silver Angels)
+hull = box 86 138 36 |> move 0 0 28
+skidL = box 20 144 22 |> move -46 0 14
+skidR = box 20 144 22 |> move 46 0 14
+canopy = box 70 84 36 |> move 0 -10 62
+crossV = box 14 14 48 |> move 0 -10 98
+crossH = box 42 14 12 |> move 0 -10 104
+main = hull |> add skidL |> add skidR |> add canopy |> add crossV |> add crossH

@@ -1,0 +1,8 @@
+// ang_presordr -- Preservation Order (Silver Angels)
+body = box 48 34 86 |> move 0 -14 43
+pauld = box 68 32 22 |> move 0 -14 76
+helm = box 26 26 24 |> move 0 -14 98
+shield = box 84 16 106 |> move 0 28 54
+crest = box 32 20 26 |> rotz 45 |> move 0 32 76
+spear = box 10 88 10 |> move 36 24 72
+main = body |> add pauld |> add helm |> add shield |> add crest |> add spear

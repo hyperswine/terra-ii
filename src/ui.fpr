@@ -87,13 +87,22 @@ uiTree m | m.title == 1 = titleTree m.
 uiTree m =
   Box [Col, W uiW, H uiH]
       [topBar m, msgLine m, middle m, handBar m].
-# the title: a glass card over the drifting board, the prompt blinking
+# the title: a glass card over the drifting board, with faction matchup picker
 titleTree m =
   blink = if Mo.tri 1200 m.ms > 0 then Pl.ink else Pl.inkDim;
-  logo = Box [Col, Pad 30, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
+  matchup = Box [Row, Gap 14, Center, Mid]
+                [lbl 11 Pl.inkDim "YOU",
+                 tag (Pl.facDark m.myFac) (Pl.facLight m.myFac) (Cd.facShort m.myFac),
+                 lbl 12 Pl.yellow "VS",
+                 tag (Pl.facDark m.enFac) (Pl.facLight m.enFac) (Cd.facShort m.enFac),
+                 lbl 11 Pl.inkDim "ENEMY"];
+  logo = Box [Col, Pad 26, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (centred (lbl 64 Pl.yellow "TERRA II") ::
-              centred (lbl 14 Pl.inkDim "a positional card game  |  Republic VI against the Southern Empire") ::
-              spacer 10 ::
+              centred (lbl 14 Pl.inkDim "a positional card game  |  4 factions") ::
+              spacer 4 ::
+              centred matchup ::
+              centred (lbl 11 Pl.inkDim "left/right  your faction      up/down  enemy faction") ::
+              spacer 6 ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
               [centred (lbl 12 Pl.inkDim "C  cards      K  keys      S  stats      M  music      Q  quit")]);
@@ -123,18 +132,21 @@ menuItems m i l = case l of
 menuItem True s = Box [Row, Pad 8, Round 8, Bg Pl.chip, Bord Pl.yellow, Center] [lbl 15 Pl.ink s].
 menuItem False s = Box [Row, Pad 8, Round 8, Center] [lbl 15 Pl.inkDim s].
 
-# the Cards screen: both factions as small cards, the cursor's in detail
+# the Cards screen: faction tabs across the top, 2x8 card grid, selected card detail below
 cardsTree m =
   (fac, i) = m.ccur;
   cd = Cd.cardOf (L.getWithDefault 0 i (Cd.facIds fac));
-  card = Box [Col, W 920, Pad 18, Gap 8, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
-             (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "arrows  browse      esc  back"] ::
-              lbl 11 Pl.blueLight "REPUBLIC VI" ::
-              gridOf (Cd.facIds 0) (if fac == 0 then i else 0 - 1) ::
-              lbl 11 Pl.redLight "SOUTHERN EMPIRE" ::
-              gridOf (Cd.facIds 1) (if fac == 1 then i else 0 - 1) ::
-              [Box [Row, Pad 8, Round 8, Bg Pl.chip, Mid, Gap 16] (detailOf cd)]);
+  tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac];
+  card = Box [Col, W 920, Pad 18, Gap 12, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
+             (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "up/down  faction      left/right  card      esc  back"] ::
+              tabs ::
+              gridOf (Cd.facIds fac) i ::
+              [Box [Row, Pad 10, Round 8, Bg Pl.chip, Mid, Gap 16] (detailOf cd)]);
   Box [Col, W uiW, H uiH, Center, Mid] [card].
+facTab f cur =
+  if f == cur
+    then Box [Row, Pad 6, Round 8, Bg (Pl.facDark f), Bord Pl.yellow, Mid] [lbl 11 (Pl.facLight f) (Cd.facShort f)]
+    else Box [Row, Pad 6, Round 8, Bg Pl.chip, Mid] [lbl 11 Pl.inkDim (Cd.facShort f)].
 gridOf ids seli =
   Box [Col, Gap 6]
       (Box [Row, Gap 6] (minis (List.take ids 8) 0 seli) ::
@@ -229,7 +241,7 @@ recentRows l i = case l of
 topBar m =
   Box [Row, H 46, Pad 8, Gap 14, Mid, Bga Pl.glass]
       (tag Pl.yellow Pl.paper "TURN {m.tno}" ::
-       tag Pl.blueDark Pl.blueLight "YOU" ::
+       tag (Pl.facDark m.myFac) (Pl.facLight m.myFac) "YOU" ::
        stat "HQ" Pl.ink "{m.me.hq}" ::
        stat "SUPPLY" (supplyCol m) "{supplyShown m}" ::
        stat "DECK" Pl.ink "{List.len m.me.deck}" ::
@@ -237,7 +249,7 @@ topBar m =
        grow ::
        stat "HQ" Pl.ink "{m.en.hq}" ::
        stat "SUPPLY" Pl.ink "{m.en.stock}" ::
-       tag Pl.redDark Pl.redLight "ENEMY" ::
+       tag (Pl.facDark m.enFac) (Pl.facLight m.enFac) "ENEMY" ::
        [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) "ENV {m.env}"]).
 
 # the supply figure: counts up or down one a tick, amber while it moves
@@ -306,7 +318,7 @@ panelFor m s z c u =
     then "face down"
     else if u.mode == 1 then "OVERWATCH" else (if u.chg == 1 then "CHARGED" else "attack mode");
   k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
-  rim = if s == 0 then Pl.blueLight else Pl.redLight;
+  rim = Pl.facLight (if s == 0 then m.myFac else m.enFac);
   Box [Col, W 250, Pad 6, Gap 8, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
       [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
            [tE 17 Pl.white 150 (Cd.cName cd), grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],

@@ -44,6 +44,10 @@ key m 31 | m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrStats) Sfx.pick, Ni
 key m 46 | m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrCards) Sfx.pick, Nil).
 key m k | m.screen == Md.scrPause = pauseKey m k.
 key m 49 | m.title == 1 and m.cont == 1 = newGame m.
+key m 105 | m.title == 1 = pickFac m 0 (0 - 1).
+key m 106 | m.title == 1 = pickFac m 0 1.
+key m 103 | m.title == 1 = pickFac m 1 (0 - 1).
+key m 108 | m.title == 1 = pickFac m 1 1.
 key m 28 | m.title == 1 = begin m.
 key m 28 | m.over != 0 = newGame m.
 key m k | m.title == 1 or m.over != 0 = (m, Nil).
@@ -76,19 +80,32 @@ volNow m | m.music == 0 = 0.
 volNow m | m.screen == Md.scrPause = musicVol / 2.
 volNow m = musicVol.
 
+pickFac m 0 d =
+  f = (m.myFac + d + Cd.numFactions) % Cd.numFactions;
+  (Md.cue { m | myFac = f, cont = 0 } Sfx.cursor, Nil).
+pickFac m s d =
+  f = (m.enFac + d + Cd.numFactions) % Cd.numFactions;
+  (Md.cue { m | enFac = f, cont = 0 } Sfx.cursor, Nil).
+
 begin m | m.cont == 1 =
   (Md.tune (Md.cue (Md.note { m | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) musicVol, Nil).
 begin m =
-  (Md.tune (Md.cue (Sv.startRec { m | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", music = 1 }) Sfx.open) musicVol, Nil).
+  m2 = if m.myFac == 0 and m.enFac == 1
+    then m
+    else freshMatch m m.myFac m.enFac 8675309 4242;
+  (Md.tune (Md.cue (Sv.startRec { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", music = 1 }) Sfx.open) musicVol, Nil).
+
+freshMatch m f0 f1 s0 s1 =
+  m2 = Md.initMatch f0 f1 s0 s1;
+  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, keys = m.keys,
+         mus = m.mus, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
+         hintRev = m.hintRev + 1, hint = "" }.
 
 # a fresh deal from the next seed; the profile, the settings and the
 # snapshot counter carry over
 newGame m =
-  m2 = Md.initWith (Pr.rnd m.seed) (Pr.rnd (Pr.rnd m.seed));
-  m3 = { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", seed = Pr.rnd m.seed,
-              snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, keys = m.keys,
-              mus = m.mus, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
-              hintRev = m.hintRev + 1, hint = "" };
+  m2 = freshMatch m m.myFac m.enFac (Pr.rnd m.seed) (Pr.rnd (Pr.rnd m.seed));
+  m3 = { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", seed = Pr.rnd m.seed };
   (Md.tune (Md.cue (Md.note (Sv.startRec m3) "restart: a new game") Sfx.open) (volNow m3), Nil).
 pauseGame m =
   m2 = { m | screen = Md.scrPause, menu = 0, confirm = 0 };
@@ -120,14 +137,14 @@ cardsKey m 105 =
 cardsKey m 106 =
   (f, i) = m.ccur;
   (Md.cue { m | ccur = (f, Int.min (List.len (Cd.facIds f) - 1) (i + 1)) } Sfx.cursor, Nil).
-cardsKey m 103 = cardsFac m.
-cardsKey m 108 = cardsFac m.
+cardsKey m 103 = cardsFac m (0 - 1).
+cardsKey m 108 = cardsFac m 1.
 cardsKey m k | k == 1 or k == 28 or k == 46 = (Md.cue (Md.goBack m) Sfx.cancel, Nil).
 cardsKey m k = (m, Nil).
 
-cardsFac m =
+cardsFac m d =
   (f, i) = m.ccur;
-  f2 = 1 - f;
+  f2 = (f + d + Cd.numFactions) % Cd.numFactions;
   (Md.cue { m | ccur = (f2, Int.min (List.len (Cd.facIds f2) - 1) i) } Sfx.cursor, Nil).
 
 # esc: back to where the selection started -- the attacker's slot, the
@@ -194,8 +211,16 @@ unitKey m k = case m.sel of
   | s -> Md.oops m "select one of your units first".
 
 # unit action handling: called when a specific unit is selected and a key is pressed
-unitAct m 1 c 30 = { m | sel = Md.STarget 1 c, zone = 1, cur = c, msg = "target: arrows (up/down: forward, rear, HQ), enter" }.
-unitAct m 1 c 33 = { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "aim: arrows, enter (rear units or the HQ)" }.
+unitAct m 1 c 30 =
+  u = Bd.slotOf m.me 1 c;
+  if not (u.ready == 1 and u.down == 0 and u.mode == 0 and Bd.uKind u != 2)
+    then Md.oops m "that unit cannot attack now"
+    else { m | sel = Md.STarget 1 c, zone = 1, cur = c, msg = "target: arrows (up/down: forward, rear, HQ), enter" }.
+unitAct m 1 c 33 =
+  u = Bd.slotOf m.me 1 c;
+  if not (u.ready == 1 and u.down == 0 and Bd.uKind u == 2 and u.chg == 1)
+    then Md.oops m "artillery must be ready and charged to fire"
+    else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "aim: arrows, enter (rear units or the HQ)" }.
 unitAct m 1 c 24 = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
 unitAct m 1 c 19 = { m | queue = [Md.ARetreat 0 c], sel = Md.SNone }.
 unitAct m 1 c 46 = { m | queue = [Md.ACharge 0 c], sel = Md.SNone }.

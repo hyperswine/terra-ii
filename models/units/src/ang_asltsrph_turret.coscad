@@ -1,0 +1,8 @@
+// ang_asltsrph_turret -- Assault Seraph winged upper torso
+torso = box 66 54 52 |> move 0 0 100
+helm = box 28 28 24 |> move 0 4 134
+wingL = box 84 12 52 |> rotz -24 |> move -58 -24 114
+wingR = box 84 12 52 |> rotz 24 |> move 58 -24 114
+lanceL = box 14 106 16 |> move -42 46 96
+lanceR = box 14 106 16 |> move 42 46 96
+main = torso |> add helm |> add wingL |> add wingR |> add lanceL |> add lanceR

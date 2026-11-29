@@ -14,6 +14,9 @@ Sfx = use "mods/sfx".
 # ---- rules: validation ------------------------------------------------------------
 
 # a forward unit at column c on side s may hit (tz, tc) on the other side
+targetOk m s c 3 tc =
+  o = Bd.sideOf m (1 - s);
+  lane o (c - 1) or lane o c or lane o (c + 1).
 targetOk m s c tz tc =
   o = Bd.sideOf m (1 - s);
   if Int.abs (c - tc) <= 1
@@ -21,7 +24,6 @@ targetOk m s c tz tc =
     else False.
 targetOk2 o 1 tc = Bd.occ o 1 tc.
 targetOk2 o 2 tc = Bd.occ o 2 tc and not (Bd.occ o 1 tc).       # cover
-targetOk2 o 3 tc = lane o (tc - 1) or lane o tc or lane o (tc + 1).
 targetOk2 o z tc = False.
 lane o c | c < 0 or c > 4 = False.
 lane o c = not (Bd.occ o 1 c) and not (Bd.occ o 2 c).
@@ -146,7 +148,7 @@ hasId row k = row |> List.fold (fn u found -> found or Bd.alive u and u.id == k)
 startTurn : unsafe _ -> _ -> _ .
 startTurn m s =
   p = Bd.sideOf m s;
-  eng = Pr.bi (hasId p.rear 2);
+  eng = Pr.bi (hasId p.rear 2 or hasId p.rear 41 or hasId p.rear 62);
   p1 = { p | fwd = readyRow p.fwd, rear = repairRow (readyRow p.rear) (1 + eng) };
   m1 = Bd.setSide m s p1;
   r = Bd.rate m1 p1;
