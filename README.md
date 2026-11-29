@@ -22,6 +22,13 @@ The upstream V1 rules and existing exclusions are retained. This extraction does
 
 ![Game captured by the Sol test harness](evidence/game.png)
 
+The tests use `sol/lib/fifo` and `sol/lib/qos` from FP-RISC commit `8bf3d011` or later. To run them with a sibling FP-RISC checkout, install its standalone Sol bundle into a development prefix and put it on the test process's path.
+
+```sh
+make -C ../fprisc sol-install SOL_PREFIX="$HOME/.local/sol-dev"
+export PATH="$HOME/.local/sol-dev/bin:$PATH"
+```
+
 ```sh
 sol project.sol test
 ```

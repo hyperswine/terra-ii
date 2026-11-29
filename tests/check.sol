@@ -1,5 +1,6 @@
 #!/usr/bin/env sol
 
+Qos = use "sol/lib/qos".
 C = use "sol/lib/project".
 G = use "../scripts/gui".
 J = use "std/jsondoc".
@@ -8,9 +9,11 @@ testGame u =
   _ = C.setup Unit;
   # the game with no window: tests/headless is a small app project around
   # tests/headless/game.fpr, run by the SDK's host with no display
-  _ = C.command ["/bin/sh","-c","cd tests/headless && qos build"];
+  _ = C.need (Qos.buildAt "tests/headless");
   disk = "{tempDir "terra-ii-headless"}/disk";
-  played = C.command ["/bin/sh","-c","cd tests/headless && qos run . --disk \"$0\" 2>&1",disk];
+  ProcessResult code stdout stderr = C.need (Qos.runAt "tests/headless" ["--disk",disk]);
+  played = stdout + stderr;
+  _ = C.check "headless game exited {code}: {played}" (code == 0);
   _ = C.check "headless game failed" (not (Str.contains "FAIL" played) and Str.contains "terra2 game: done" played);
   _ = C.writeText "evidence/game-headless.log" (Str.join "\n" (List.filter (fn l -> Str.startsWith "ok " l or Str.startsWith "terra2 game" l) (Str.lines played)));
   (job,fifo,scratch) = G.start "terra-ii";

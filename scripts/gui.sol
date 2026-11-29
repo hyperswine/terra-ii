@@ -1,3 +1,5 @@
+Fifo = use "sol/lib/fifo".
+Unix = use "sol/lib/unix".
 C = use "sol/lib/project".
 P = use "sol/lib/proc".
 J = use "std/jsondoc".
@@ -5,10 +7,7 @@ J = use "std/jsondoc".
 event code value = C.need (Bytes.fromList (List.map (fn n -> 0) (List.range 1 16) +
   [1,0,code%256,code / 256,value,0,0,0])).
 key fifo code =
-  stage = P.spec ["/bin/sh","-c","cat > \"$1\"","keys",fifo];
-  PipelineResult status codes out err = C.need (Proc.pipeline (PipelineSpec [stage]
-    (PipeBytes (Bytes.concat [event code 1,event code 0])) (PipeCapture 1024) (PipeCapture 4096) 5000 PipeFail));
-  _ = C.check "key delivery failed" (status == 0);
+  _ = C.need (Fifo.write 5000 fifo (Bytes.concat [event code 1,event code 0]));
   sleepMs 300.
 readMaybe path = case Stream.openRead path 65536 of
     Err why -> Err why
@@ -31,8 +30,8 @@ waitReady path tries = case readMaybe path of
   | Err why -> _ = sleepMs 100; waitReady path (tries - 1).
 shot tag fifo n label =
   source = "/private/tmp/{tag}-{n}.ppm";
-  ProcessResult code out err = C.observe ["/bin/test","-e",source];
-  _ = C.check "existing snapshot {source}" (code == 1);
+  present = C.need (Unix.existsNow source);
+  _ = C.check "existing snapshot {source}" (not present);
   _ = key fifo 25;
   b = waitCapture source 200;
   header = C.need (Bytes.slice 0 15 b);
@@ -54,13 +53,11 @@ start id =
   root = C.need (IO.cwd Unit);
   scratch = tempDir "{id}-gui";
   fifo = "{scratch}/keys.evd";
-  _ = C.command ["/usr/bin/mkfifo",fifo];
+  _ = C.need (Fifo.create fifo);
   log = "{root}/evidence/game.log";
-  _ = C.command ["/bin/rm","-f",log];
+  _ = C.need (Unix.removeIfExists log);
   # `qos run` creates the fresh disk, checks the image against its SDK and execs the host.
-  stage = P.inDir scratch (P.withEnv "FPR_ASSETS" root (P.withEnv "FPR_EVDEV" fifo (P.spec ["/bin/sh","-c",
-    "exec > \"$2\" 2>&1; exec 3<> \"$1\"; shift 2; exec \"$@\"","game",fifo,log,"qos","run",root,"--disk","{scratch}/disk","--trace"])));
-  job = C.need (Proc.start (PipelineSpec [stage] (PipeBytes (Bytes.empty Unit))
-    (PipeCapture 4096) (PipeCapture 32768) 120000 PipeFail));
+  stage = P.inDir scratch (P.withEnv "FPR_ASSETS" root (P.withEnv "FPR_EVDEV" fifo (P.spec ["qos","run",root,"--disk","{scratch}/disk","--trace"])));
+  job = C.need (P.startLoggedWithFifo log fifo (P.withTimeout 120000 stage));
   _ = waitReady log 600;
   (job,fifo,scratch).
