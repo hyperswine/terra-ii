@@ -7,15 +7,10 @@ Pl = use "palette".
 Md = use "model".
 Ru = use "rules".
 Fm = use "mods/fontm".
+Tr = use "terrain".
 
-# the value the GLES walker draws: the scene's static and dynamic meshes, its
-# two light entries and the camera.  Declaring it is what names the `Scene`
-# and `Ent` constructors every function below builds.
-Gfx = Type (Scene statics dynamics lights camera | Ent mesh pos yaw scale color).
-
-# the sun, then the sky: (fog and clear colour, ambient) -- the walker's
-# second light entry
-lights = [((3000, 14000, 9000), Pl.sun), (Pl.sky, Pl.ambient)].
+Scene = Tr.Scene.
+Ent = Tr.Ent.
 camera = ((0, 12500, 16000), (0, 0, 1500), 1000).
 
 # ---- text in the scene -------------------------------------------------------------
@@ -34,7 +29,7 @@ textW s em = Fm.width s * em / 1000.
 # ---- the view: the whole board as a Scene, every frame ------------------------------------
 
 scene m =
-  es0 = markEnts m.marks (backdrop Nil);
+  es0 = markEnts m.marks (Tr.dynamics m Nil);
   es1 = cursorRing m (tiles m es0);
   es2 = hqEnts (hqEnts es1 m 0) m 1;
   es3 = rowEnts (rowEnts (rowEnts (rowEnts es2 m 0 1 0) m 0 2 0) m 1 1 0) m 1 2 0;
@@ -44,7 +39,7 @@ scene m =
   es6 = fxEnts m.fx es5b;
   es7 = numEnts m.nums es6;
   es8 = veil m es7;
-  Scene Nil es8 lights (cameraOf m).
+  Scene Tr.statics es8 (Tr.lightsOf m) (cameraOf m).
 
 # where a unit fell: a dark ellipse that fades over twenty seconds
 markEnts : (l : List _ | measure l) -> _ -> _ .
@@ -88,13 +83,7 @@ cameraOf m =
   dy = ((m.ms * 104729) % 300 - 150) * a / 300;
   ((dx, 12500 + dy, 16000), (dx, 0, 1500), 1000).
 
-# the world behind the board: the ground, a darker rim, and a far wall
-# for the sky gradient (the fog does the rest)
-backdrop es =
-  Ent "plane" (0, 0, 0) 0 (60000, 1000, 60000) Pl.groundEdge ::
-  Ent "cube" (0, 10, 0) 0 (26000, 20, 22000) Pl.ground ::
-  Ent "cube" (0, 9000, 0 - 30000) 0 (90000, 18000, 200) Pl.skyTop ::
-  Ent "cube" (0, 2500, 0 - 26000) 0 (90000, 5000, 200) Pl.sky :: es.
+
 
 # the cursor: a ring of four strips that GLIDES between slots (the model
 # keeps its position chasing the target) and breathes

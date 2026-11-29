@@ -1,21 +1,51 @@
 # ---- the palette: every colour the game uses, named once -------------------------------
 
-# A dusk board: a cool blue-grey sky and ground, two desaturated factions
-# (a steel blue and a brick red) with one saturated accent (the amber the
-# cursor, the hand's highlight and every "yours" pulse share), and a
-# danger red for what can be hit.  The 3D pass fogs toward `sky` and is
-# lit by `ambient` (cool) plus the warm sun; the 2D layer's ink and
-# paper are the last group.
+# A sunlit valley battlefield that darkens as the ENV track climbs:
+# two desaturated factions (steel blue and brick red) with an amber accent
+# (cursor, hand highlight, "yours" pulse) and danger red for valid targets.
+# The 3D pass fogs toward `sky` and is lit by `ambient` plus the warm sun;
+# the 2D layer's ink and paper are the last group.
 
 white = (1000, 1000, 1000).
 yellow = (1000, 860, 300).           # the accent (amber)
 danger = (960, 360, 300).
-sky = (190, 210, 260).
-skyTop = (110, 130, 190).
-ground = (215, 240, 232).
-groundEdge = (160, 185, 190).
-ambient = (330, 360, 430).
-sun = (900, 840, 720).
+sky = (460, 560, 680).
+skyTop = (240, 340, 520).
+skyHaze = (540, 480, 450).
+skyStorm = (220, 250, 330).
+ground = (310, 410, 275).
+groundEdge = (245, 335, 225).
+meadowLight = (370, 475, 305).
+meadowDark = (250, 345, 220).
+dirt = (435, 380, 295).
+dirtDark = (340, 295, 230).
+riverBed = (140, 245, 295).
+riverBank = (455, 415, 325).
+water = (190, 440, 560, 780).
+foam = (820, 910, 960, 440).
+wood = (470, 365, 255).
+woodDark = (335, 255, 180).
+stone = (465, 480, 495).
+rockCol = (410, 425, 440).
+rockDark = (320, 340, 370).
+ridgeFar = (305, 365, 425).
+ridgeMid = (270, 345, 335).
+trunk = (355, 255, 175).
+pineDark = (155, 285, 185).
+pineMid = (205, 345, 210).
+oakLight = (305, 445, 225).
+oakMid = (245, 385, 200).
+grassBright = (355, 495, 255).
+grassDeep = (240, 370, 195).
+cloud = (920, 940, 970, 760).
+cloudDusk = (890, 810, 760, 740).
+cloudStorm = (520, 560, 640, 780).
+ambient = (420, 450, 500).
+ambientHaze = (440, 410, 400).
+ambientStorm = (290, 320, 390).
+sun = (960, 910, 790).
+sunHaze = (960, 780, 560).
+sunStorm = (620, 660, 760).
 blue = (270, 440, 860).
 blueLight = (520, 640, 940).
 red = (860, 330, 290).
@@ -33,10 +63,10 @@ hqCol s = (660, 420, 400).
 dark = (95, 100, 125).
 khaki = (690, 630, 430).
 shadow = (95, 110, 120).
-tileMine = (350, 385, 372).
-tileTheirs = (385, 345, 360).
-tileRear = (318, 348, 348).
-tileEdge = (430, 470, 480).
+tileMine = (365, 415, 390).
+tileTheirs = (420, 365, 375).
+tileRear = (335, 375, 365).
+tileEdge = (480, 520, 515).
 ink = (930, 940, 960).
 inkDim = (600, 630, 700).
 paper = (34, 40, 56).
