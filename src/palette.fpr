@@ -83,6 +83,25 @@ bandInf = (58, 96, 156).
 bandArm = (92, 88, 120).
 bandArt = (150, 84, 58).
 bandSup = (40, 118, 96).
+bandElite = (146, 108, 36).
+
+# stylized card frames & stat medallions
+cardBezel = (22, 26, 38).
+cardFace = (32, 38, 54).
+cardFacePlay = (42, 50, 72).
+cardFaceLit = (56, 68, 98).
+cardRimDim = (85, 96, 122).
+cardRimPlay = (165, 205, 275).
+cardArtRim = (95, 110, 145).
+goldDim = (560, 440, 170).
+atkBg = (120, 42, 46).
+atkRim = (320, 120, 115).
+defBg = (38, 62, 108).
+defRim = (125, 185, 275).
+genBg = (30, 86, 66).
+genRim = (115, 235, 175).
+drainBg = (82, 56, 26).
+drainRim = (240, 165, 65).
 
 supCol 0 = (330, 640, 520).
 supCol s = (760, 560, 300).

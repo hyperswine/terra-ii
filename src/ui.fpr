@@ -9,6 +9,7 @@ Bd = use "board".
 Pl = use "palette".
 Md = use "model".
 S2 = use "mods/scene2d".
+Ca = use "cardart".
 
 Box = S2.Box.
 Lbl = S2.Lbl.
@@ -143,15 +144,13 @@ minis l i seli = case l of
     Nil -> Nil
   | k :: r -> mini (Cd.cardOf k) (i == seli) :: minis r (i + 1) seli.
 mini cd sel =
-  face = if sel then Pl.paperLit else Pl.paper;
-  rim = if sel then Pl.yellow else Pl.edge;
-  Box [Col, W 104, H 80, Pad 4, Gap 3, Round 8, Bg face, Bord rim]
-      (Box [Row, H 26, Pad 4, Round 6, Bg (bandOf cd), Mid, Gap 3]
+  face = if sel then Pl.cardFaceLit else Pl.cardFace;
+  rim = if sel then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.cardRimDim;
+  Box [Col, W 104, H 82, Pad 4, Gap 3, Round 8, Bg face, Bord rim]
+      (Box [Row, H 24, Pad 4, Round 6, Bg (Ca.bandOf cd), Mid, Gap 3]
            [tE 11 Pl.white 62 (Cd.cName cd), grow, costBadge True (Cd.cCost cd)] ::
-       Box [Row, Grow, Center, Mid] [lbl 9 Pl.inkDim (kindName cd)] ::
-       [Box [Row, Mid, Pad 2] (miniStats cd)]).
-miniStats cd | Cd.cKind cd == 1 = [lbl 14 Pl.yellow "+{Cd.cGen cd}", grow, lbl 14 Pl.ink "{Cd.cDef cd}"].
-miniStats cd = [lbl 14 Pl.ink "{Cd.cAtk cd}", grow, lbl 14 Pl.ink "{Cd.cDef cd}"].
+       Box [Row, Grow, Center, Mid] [lbl 9 (if Ca.isElite cd then Pl.yellow else Pl.inkDim) (Ca.kindTag cd)] ::
+       [Box [Row, Mid, Pad 1] (Ca.miniBadges cd)]).
 detailOf cd =
   lbl 15 Pl.white (Cd.cName cd) :: lbl 12 Pl.inkDim (kindName cd) :: lbl 12 Pl.ink "cost {Cd.cCost cd}" ::
   [statsText cd, lbl 12 Pl.ink "drain {Cd.cDrain cd}", tE 12 Pl.inkDim 330 (kindText cd)].
@@ -274,12 +273,13 @@ cardPanel m cd =
   k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
   afford = m.me.stock >= Cd.cCost cd;
   placing = (case m.sel of Md.SPlace i z -> True | s -> False);
-  Box [Col, W 250, Pad 6, Gap 8, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord Pl.yellow]
-      [Box [Row, Pad 8, Gap 8, Round 8, Bg (bandOf cd), Mid]
-           [tE 17 Pl.white 150 (Cd.cName cd), grow, lbl 11 (mixC Pl.white (bandOf cd) 300) "IN HAND"],
-       Box [Col, Pad 4, Gap 8]
-           [tE 12 Pl.inkDim 226 "{kindName cd}   call {Cd.cCost cd}   drain {Cd.cDrain cd}",
-            Box [Row, Gap 8] (cardChips cd),
+  Box [Col, W 250, Pad 6, Gap 7, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord Pl.yellow]
+      [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
+           [tE 17 Pl.white 150 (Cd.cName cd), grow, costBadge afford (Cd.cCost cd)],
+       Ca.artBox cd m.ms True 58,
+       Box [Col, Pad 4, Gap 7]
+           [tE 12 Pl.inkDim 226 "{Ca.kindTag cd}   call {Cd.cCost cd}   drain {Cd.cDrain cd}",
+            Box [Row, Gap 8] (Ca.statBadges cd),
             tE 11 (if afford then Pl.inkDim else Pl.danger) 226
               (if afford then "supply {m.me.stock}: you can call it" else "needs {Cd.cCost cd} supply, you have {m.me.stock}"),
             (if placing
@@ -308,8 +308,8 @@ panelFor m s z c u =
   k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
   rim = if s == 0 then Pl.blueLight else Pl.redLight;
   Box [Col, W 250, Pad 6, Gap 8, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
-      [Box [Row, Pad 8, Gap 8, Round 8, Bg (bandOf cd), Mid]
-           [tE 17 Pl.white 150 (Cd.cName cd), grow, lbl 11 (mixC Pl.white (bandOf cd) 300) who],
+      [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
+           [tE 17 Pl.white 150 (Cd.cName cd), grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
        Box [Col, Pad 4, Gap 8]
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips cd u),
@@ -338,18 +338,11 @@ panelHelp m 0 1 u = helpLines [keyLine "A" "attack", keyLine "O" "overwatch", ke
 panelHelp m 0 2 u | Bd.uKind u != 1 = helpLines [keyLine "V" "advance", keyLine "esc" "back"].
 panelHelp m s z u = spacer 1.
 
-# a card's header band by kind
-bandOf cd | Cd.cKind cd == 1 = Pl.bandSup.
-bandOf cd | Cd.cKind cd == 2 = Pl.bandArt.
-bandOf cd | Cd.cSoft cd == 1 = Pl.bandInf.
-bandOf cd = Pl.bandArm.
-
-# the hand: cards facing the viewer, centred; the cursor's card lifted,
-# lit and rimmed amber
-cardW = 124.
-cardH = 150.
+# the hand: stylized double-rimmed cards with geometric art & sculpted stat badges
+cardW = 126.
+cardH = 156.
 handBar m =
-  Box [Row, H 184, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards m m.me.hand 0).
+  Box [Row, H 190, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards m m.me.hand 0).
 # the departing card's ghost shrinks in place over 200 ms so the hand
 # closes the gap; the last card, just dealt, grows in over 200 ms
 cards : _ -> (l : List _ | measure l) -> Int -> _ .
@@ -365,32 +358,31 @@ dealtW m i | i == List.len m.me.hand - 1 and m.dealt < 200 = Int.max 1 (Mo.easeO
 dealtW m i = cardW.
 stub w =
   Box [Col, W w, H (cardH + 14)]
-      [spacer 14, Box [Col, Grow, Round 10, Bg Pl.paper, Bord Pl.edge] Nil].
+      [spacer 14, Box [Col, Grow, Round 11, Bg Pl.cardBezel, Bord Pl.cardRimDim] Nil].
 card m cd i w | w < cardW = stub w.
 card m cd i w =
   sel = case m.sel of Md.SNone -> m.zone == 0 and m.cur == i | Md.SPlace j z -> j == i | s -> False;
   afford = m.me.stock >= Cd.cCost cd;
+  elite = Ca.isElite cd;
   k = if sel then Mo.easeOut (Mo.clampK (m.hovT * 1000 / 140)) else 0;
-  face = mixC Pl.paper Pl.paperLit k;
-  rim = if sel then mixC Pl.edge Pl.yellow k else Pl.edge;
-  body = Box [Col, W cardW, H cardH, Pad 5, Gap 6, Round 10, Shadow, Bg face, Bord rim]
-             (Box [Row, H 32, Pad 6, Round 7, Bg (bandOf cd), Mid, Gap 4]
-                  [tE 13 Pl.white 76 (Cd.cName cd), grow, costBadge afford (Cd.cCost cd)] ::
-              Box [Row, Grow, Round 7, Bg (mixC face Pl.paper 500), Center, Mid]
-                  [lbl 11 (mixC Pl.inkDim (bandOf cd) 400) (kindName cd)] ::
-              [Box [Row, H 44, Pad 2, Gap 6, Mid] (bigStats cd)]);
+  baseFace = if afford then Pl.cardFacePlay else Pl.cardFace;
+  face = mixC baseFace Pl.cardFaceLit k;
+  baseRim = if elite then Pl.goldDim else if afford then Pl.cardRimPlay else Pl.cardRimDim;
+  outerRim = if sel then mixC baseRim Pl.yellow k else baseRim;
+  innerRim = if sel then Pl.goldDim else if elite then Pl.goldDim else Pl.cardArtRim;
+  inner = Box [Col, Grow, Pad 4, Gap 4, Round 8, Bg face, Bord innerRim]
+              [Box [Row, H 28, Pad 4, Round 6, Bg (Ca.bandOf cd), Mid, Gap 4]
+                   [tE 12 Pl.white 74 (Cd.cName cd), grow, costBadge afford (Cd.cCost cd)],
+               Ca.artBox cd m.ms sel 54,
+               Ca.roleRow cd,
+               Box [Row, H 30, Gap 5, Mid] (Ca.statBadges cd)];
+  body = Box [Col, W cardW, H cardH, Pad 3, Round 11, Shadow, Bg Pl.cardBezel, Bord outerRim] [inner];
   lift = 14 - k * 14 / 1000;
   Box [Col, W cardW, H (cardH + 14)] [spacer lift, body].
 costBadge afford cost =
-  Box [Row, W 22, H 22, Round 11, Bg (if afford then Pl.yellow else Pl.danger), Center, Mid]
-      [lbl 12 Pl.paper "{cost}"].
-bigStats cd | Cd.cKind cd == 1 = [figure "+{Cd.cGen cd}" "GEN" Pl.yellow, grow, figure "{Cd.cDef cd}" "DEF" Pl.ink].
-bigStats cd = [figure "{Cd.cAtk cd}" "ATK" Pl.ink, grow, figure "{Cd.cDef cd}" "DEF" Pl.ink].
-figure v cap col = Box [Col, Center, Mid] [lbl 22 col v, lbl 9 Pl.inkDim cap].
-kindName cd | Cd.cKind cd == 1 = "SUPPORT".
-kindName cd | Cd.cKind cd == 2 = "ARTILLERY".
-kindName cd | Cd.cSoft cd == 1 = "INFANTRY".
-kindName cd = "ARMOUR".
+  Box [Row, W 21, H 21, Round 10, Bg (if afford then Pl.yellow else Pl.danger), Bord (if afford then Pl.white else Pl.cardBezel), Center, Mid]
+      [lbl 11 Pl.paper "{cost}"].
+kindName cd = Ca.kindTag cd.
 
 # ---- the wheel: whatever is under the cursor scrolls in place ---------------------------
 # (dy in tenths of a notch, up positive): the hand while the cursor is
