@@ -1,14 +1,23 @@
-# Terra II music
+# Terra II soundtrack
 
-**Skyward, Little World** (`Skyward_Little_World.mp3`), an original NeoMusic instrumental:
-144 BPM, D major / B minor, about 95 seconds, synthesized from Haskell notes, patches and
-percussion without samples. M toggles it in the game.
+The game shuffles these six NeoMusic recordings. Each plays once per shuffle,
+and the final track of one shuffle cannot open the next. Music continues at
+half volume on pause. M toggles playback; unmuting restarts the current track.
 
-The reproducible score is in the NeoMusic repository
-([hyperswine/neomusic](https://github.com/hyperswine/neomusic)), `app/terra-bgm/Main.hs`, with
-the arrangement and rebuild notes beside it. This copy is the one QOS kept at
-`models/music/Skyward_Little_World.mp3`, byte for byte.
+| Track | Loop length |
+| --- | ---: |
+| Front Line | 1:56 |
+| Skyward, Little World | 1:35 |
+| Last Convoy | 1:20 |
+| Lantern Ferry | 1:05 |
+| Names in Glass | 1:00 |
+| Switchyard Seven | 1:05 |
 
-The game asks the host for `models/music/Skyward_Little_World.mp3` (`musicFile` in
-`src/input.fpr`). The host looks for that path as given (relative to where `qos run` is started,
-the project root when you follow the README), then under `FPR_ASSETS`, then beside the `.qa`.
+The scores are in the sibling NeoMusic repository. The four convoy pieces
+use the `examples/neomusic/terra-*.neomusic` scores and MP3 loop exports.
+The game uses a separate random seed for music, independent of the card draw.
+
+Run `qos run` from the Terra II project root. To launch from another
+directory, set `FPR_ASSETS` to the absolute Terra II project root so QOS can
+resolve the six `models/music/` paths. For a standalone build, place that
+directory alongside the .qa file.

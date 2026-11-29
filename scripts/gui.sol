@@ -58,8 +58,8 @@ start id =
   log = "{root}/evidence/game.log";
   _ = C.command ["/bin/rm","-f",log];
   # `qos run` creates the fresh disk, checks the image against its SDK and execs the host.
-  stage = P.inDir scratch (P.withEnv "FPR_EVDEV" fifo (P.spec ["/bin/sh","-c",
-    "exec > \"$2\" 2>&1; exec 3<> \"$1\"; shift 2; exec \"$@\"","game",fifo,log,"qos","run",root,"--disk","{scratch}/disk","--trace"]));
+  stage = P.inDir scratch (P.withEnv "FPR_ASSETS" root (P.withEnv "FPR_EVDEV" fifo (P.spec ["/bin/sh","-c",
+    "exec > \"$2\" 2>&1; exec 3<> \"$1\"; shift 2; exec \"$@\"","game",fifo,log,"qos","run",root,"--disk","{scratch}/disk","--trace"])));
   job = C.need (Proc.start (PipelineSpec [stage] (PipeBytes (Bytes.empty Unit))
     (PipeCapture 4096) (PipeCapture 32768) 120000 PipeFail));
   _ = waitReady log 600;

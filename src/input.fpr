@@ -16,13 +16,7 @@ Ef = use "effects".
 Tm = use "terminal".
 Sfx = use "mods/sfx".
 
-# The track, by its path in this repository: the host tries the path as given
-# (relative to where `qos run` starts, the project root), then FPR_ASSETS, then
-# beside the .qa. The bare file name this used to be was found by none of them
-# once the game left QOS, so the music never played. M toggles it.  Original
-# NeoMusic score; source and rebuild notes: models/music/README.md.
-musicFile = "models/music/Front_Line.mp3".
-musicVol = 450.
+Music = use "music".
 
 # the terminal takes every key while it is open; T opens it anywhere
 key m k | m.screen == Md.scrTerm = Tm.termKey m k.
@@ -32,7 +26,7 @@ key m 25 = ({ m | snap = m.snap + 1 }, Nil).
 key m 59 = ({ m | snap = m.snap + 1 }, Nil).
 key m 50 =
   on = 1 - m.music;
-  (Md.tune { m | music = on, msg = (if on == 1 then "music on" else "music off") } (on * volNow { m | music = on }), Nil).
+  (Md.tune { m | music = on, msg = (if on == 1 then "music on" else "music off") } (Music.volume on (m.screen == Md.scrPause)), Nil).
 # the Keys and Stats screens: esc, enter, K or S return
 key m k | m.screen == Md.scrCards = cardsKey m k.
 key m k | m.screen == Md.scrKeys or m.screen == Md.scrStats =
@@ -78,9 +72,7 @@ idleSel m = case m.sel of Md.SNone -> True | s -> False.
 
 # ---- the lifecycle: begin, pause, restart --------------------------------------------------
 # the music's volume for the screen: half while paused
-volNow m | m.music == 0 = 0.
-volNow m | m.screen == Md.scrPause = musicVol / 2.
-volNow m = musicVol.
+volNow m = Music.volume m.music (m.screen == Md.scrPause).
 
 pickFac m 0 d =
   f = (m.myFac + d + Cd.numFactions) % Cd.numFactions;
@@ -90,17 +82,17 @@ pickFac m s d =
   (Md.cue { m | enFac = f, cont = 0 } Sfx.cursor, Nil).
 
 begin m | m.cont == 1 =
-  (Md.tune (Md.cue (Md.note { m | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) musicVol, Nil).
+  (Md.tune (Md.cue (Md.note { m | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) (Music.volume 1 False), Nil).
 begin m =
   m2 = if m.myFac == 0 and m.enFac == 1 and m.tno == 0 and m.over == 0
     then m
     else freshMatch m m.myFac m.enFac (Pr.rnd m.seed) (Pr.rnd (Pr.rnd m.seed));
-  (Md.tune (Md.cue (Sv.startRec { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", music = 1, seed = Pr.rnd m.seed }) Sfx.open) musicVol, Nil).
+  (Md.tune (Md.cue (Sv.startRec { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", music = 1, seed = Pr.rnd m.seed }) Sfx.open) (Music.volume 1 False), Nil).
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.initMatch f0 f1 s0 s1;
   { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, keys = m.keys,
-         mus = m.mus, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
+         mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 
 # a fresh deal from the next seed; the profile, the settings and the

@@ -1,0 +1,37 @@
+# Soundtrack metadata and shuffle state. Durations are the exported loop
+# lengths in milliseconds. Only this playlist consumes the music RNG.
+L = use "std/list".
+Pr = use "prelude".
+
+entry 0 = ("models/music/Front_Line.mp3", 116129).
+entry 1 = ("models/music/Skyward_Little_World.mp3", 94983).
+entry 2 = ("models/music/last-convoy.mp3", 80000).
+entry 3 = ("models/music/lantern-ferry.mp3", 65455).
+entry 4 = ("models/music/names-in-glass.mp3", 60000).
+entry i = ("models/music/switchyard-seven.mp3", 64615).
+
+volume on paused = if on == 0 then 0 else if paused then 225 else 450.
+
+allTracks = [0,1,2,3,4,5].
+initial rng = { rng=rng, track=0 - 1, bag=Nil, deadline=0, volume=0 }.
+next st now =
+  fresh = st.bag == Nil;
+  pool = if fresh then allTracks else st.bag;
+  # Skip the last track only for the first draw of a new bag.
+  exclude = fresh and st.track >= 0;
+  rng = Pr.rnd st.rng;
+  count = L.length pool - (if exclude then 1 else 0);
+  pick = (rng / 256) % count;
+  index = if exclude and pick >= st.track then pick + 1 else pick;
+  id = L.getWithDefault 0 index pool;
+  (path, duration) = entry id;
+  { st | rng=rng, track=id, bag=L.removeAt index pool, deadline=now + duration }.
+
+# QOS releases the decoder on mute. Unmuting restarts the same track.
+setVolume st now volume =
+  if volume <= 0 then { st | volume=0, deadline=0 }
+  else if st.track < 0 then { (next st now) | volume=volume }
+  else if st.volume == 0 then
+    (path, duration) = entry st.track;
+    { st | volume=volume, deadline=now + duration }
+  else { st | volume=volume }.

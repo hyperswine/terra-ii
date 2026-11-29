@@ -16,6 +16,7 @@ O = use "std/option".
 Pr = use "prelude".
 L = use "std/list".
 Md = use "model".
+Music = use "music".
 Ac = use "actions".
 Ai = use "ai".
 Bd = use "board".
@@ -31,17 +32,17 @@ Sv = use "save".
 Msg = Type (Tick | KeyIn k | Wheel dy | GotProfile r | GotGame r | Wrote id r | Checked id r | GotHint rev res).
 
 tickMs = 40.
-# unsafe: input.fpr (where the name lives) is an unsafe module
-musicFile : unsafe _ .
-musicFile = Inp.musicFile.
-
 init : unsafe _ -> _ .
-init flags = (Md.initModel, Sv.loadTasks GotProfile GotGame).
+init flags = ({ Md.initModel | soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
 
+# Tests advance a logical clock. The live runner supplies monotonic time so
+# slow frames and paused game animations do not extend an audio track.
 update : unsafe _ -> _ -> _ .
-update msg m =
+update msg m = updateAt (m.musicClock + (case msg of Tick -> tickMs | other -> 0)) msg m.
+updateAt : unsafe _ -> _ -> _ -> _ .
+updateAt now msg m =
   (m1, cs) = step msg m;
-  (m2, tunes) = tuned m1;
+  (m2, tunes) = tuned now { m1 | musicClock=now };
   (m3, saves) = Sv.flush Wrote Checked m2;
   (m4, hints) = syncHint m msg m3;
   (m4, Game.batch (tunes + cs + captured m m4 + saves + hints)).
@@ -119,14 +120,20 @@ cues seed n l = case l of
     Nil -> Nil
   | riff :: r -> Game.sound riff (seed + n * 37) :: cues seed (n + List.len riff) r.
 
-# the music's volume requests, oldest first
-tuned : unsafe _ -> _ .
-tuned m = case m.mus of
-    Nil -> (m, Nil)
-  | vs -> ({ m | mus = Nil }, volumes (L.reverse vs)).
-volumes : unsafe _ -> _ .
-volumes Nil = Nil.
-volumes (v :: r) = Game.music musicFile v :: volumes r.
+musicCmd st =
+  (path, duration) = Music.entry st.track;
+  Game.music path st.volume.
+tuned now m =
+  (st, cmds) = volumes now m.soundtrack (L.reverse m.mus);
+  if st.volume > 0 and now >= st.deadline and m.qt == 0 then
+    next = Music.next st now;
+    ({ m | soundtrack=next, mus=Nil }, cmds + [musicCmd next])
+  else ({ m | soundtrack=st, mus=Nil }, cmds).
+volumes now st Nil = (st, Nil).
+volumes now st (v :: rest) =
+  changed = Music.setVolume st now v;
+  (final, cmds) = volumes now changed rest;
+  (final, musicCmd changed :: cmds).
 
 captured m m2 | m2.snap == m.snap = Nil.
 captured m m2 = [Game.capture].

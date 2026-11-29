@@ -16,6 +16,8 @@ FS = use "std/fs".
 Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
+Music = use "../../src/music".
+Md = use "../../src/model".
 Ru = use "../../src/rules".
 Sv = use "../../src/save".
 List = use "std/list".
@@ -239,7 +241,33 @@ realDisk u =
   (sn2, snes2) = settleReal me fs 32 sn1 sne1 Nil;
   check "real disk: failed snapshot write kept with retry wait" (List.length sn2.out == 1 and sn2.busy == 0 and sn2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged snes2))).
 
+# Check the real music commands at track boundaries without waiting for audio.
+shuffleCheck m seen n | n == 0 = True.
+shuffleCheck m seen n =
+  before = m.soundtrack;
+  (after, cmds) = Gm.tuned before.deadline m;
+  st = after.soundtrack;
+  (path, duration) = Music.entry st.track;
+  prior = if before.bag == Nil then Nil else seen;
+  good = st.track != before.track and not (List.member st.track prior) and
+         st.deadline == before.deadline + duration and
+         (case Game.effects (Game.batch cmds) of [Game.EMusic file vol] -> file == path and vol == 450 | _ -> False);
+  good and shuffleCheck after (st.track :: prior) (n - 1).
+playlist u =
+  m = started Unit;
+  (on, first) = Gm.tuned 1000 (Md.tune m 450);
+  (quiet, _) = Gm.tuned 1500 (Md.tune on 225);
+  (off, _) = Gm.tuned 2000 (Md.tune quiet 0);
+  (silent, none) = Gm.tuned 200000 off;
+  (again, _) = Gm.tuned 201000 (Md.tune silent 450);
+  (path, duration) = Music.entry on.soundtrack.track;
+  _ = check "playlist: two shuffled cycles without repeats" (shuffleCheck on [on.soundtrack.track] 12);
+  check "playlist: pause keeps position, mute waits, unmute restarts the track"
+    (quiet.soundtrack.deadline == on.soundtrack.deadline and quiet.soundtrack.volume == 225 and
+     none == Nil and again.soundtrack.track == on.soundtrack.track and again.soundtrack.deadline == 201000 + duration).
+
 main =
+  _ = playlist Unit;
   a = noDisk Unit;
   (b, heard) = withDisk Unit;
   _ = check "the disk does not change the match" (a == b);

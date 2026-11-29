@@ -51,6 +51,11 @@
 #: host gl
 #: expect game over
 #: music ../models/music/Front_Line.mp3
+#: music ../models/music/Skyward_Little_World.mp3
+#: music ../models/music/last-convoy.mp3
+#: music ../models/music/lantern-ferry.mp3
+#: music ../models/music/names-in-glass.mp3
+#: music ../models/music/switchyard-seven.mp3
 
 unsafe program.
 
@@ -88,9 +93,11 @@ view m = Game.layers (Sn.scene m) (Ui.ui m).
 # one cue is a riff of tones; the variation is the game's (the clock, per tone)
 cue riff variation = Sfx.playVar variation riff.
 
+liveUpdate msg m = Gm.updateAt (Sys.uptimeMs Unit) msg m.
+
 main = Run.run { name = "terra2", width = 960, height = 600, meshes = models, frame = 160000,
-                 flags = 0, sound = cue, storage = True }
-               (Game.app Gm.init Gm.update Gm.subs view).
+                 flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }
+               (Game.app Gm.init liveUpdate Gm.subs view).
 
 # ---- not in this cut --------------------------------------------------------------------------
 # Tactics cards, every card text (Rally, Last Stand, Breakthrough, Hammer

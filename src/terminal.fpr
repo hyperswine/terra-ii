@@ -7,6 +7,7 @@ L = use "std/list".
 Cd = use "cards".
 Bd = use "board".
 Md = use "model".
+Music = use "music".
 Ru = use "rules".
 Core = use "mods/coreutil".
 Sfx = use "mods/sfx".
@@ -110,7 +111,9 @@ zoneNo b = 2.
 setP m (a :: Nil) v | eq a "env" = ({ m | env = Int.max 0 (Int.min 10 v) }, "env = {Int.max 0 (Int.min 10 v)}" :: Nil).
 setP m (a :: Nil) v | eq a "tno" = ({ m | tno = v }, "tno = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {v}" :: Nil).
-setP m (a :: Nil) v | eq a "music" = ({ m | music = v }, "music = {v}" :: Nil).
+setP m (a :: Nil) v | eq a "music" =
+  on = if v == 0 then 0 else 1;
+  (Md.tune { m | music = on } (Music.volume on (m.back == Md.scrPause)), "music = {on}" :: Nil).
 setP m (a :: Nil) v | eq a "auto" = ({ m | auto = v }, "auto = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "hs" = ({ m | hs = v }, "hs = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "ss" = ({ m | ss = v }, "ss = {v}" :: Nil).
