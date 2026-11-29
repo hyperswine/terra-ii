@@ -22,15 +22,11 @@ The upstream V1 rules and existing exclusions are retained. This extraction does
 
 ![Game captured by the Sol test harness](evidence/game.png)
 
-The tests use `sol/lib/fifo` and `sol/lib/qos` from FP-RISC commit `8bf3d011` or later. To run them with a sibling FP-RISC checkout, install its standalone Sol bundle into a development prefix and put it on the test process's path.
+The tests use `sol/lib/fifo` and `sol/lib/qos` from FP-RISC commit `8bf3d011` or later. With a matching Sol installation, run `sol project.sol test`. With an FP-RISC source checkout alongside Terra II, run the same checks directly:
 
 ```sh
-make -C ../fprisc sol-install SOL_PREFIX="$HOME/.local/sol-dev"
-export PATH="$HOME/.local/sol-dev/bin:$PATH"
-```
-
-```sh
-sol project.sol test
+qos build
+FPR_HOME="$(cd ../fprisc && pwd)" ../fprisc/fpr sol tests/check.sol
 ```
 
 The Sol GUI harness captures the original title and game screens, sends cursor/card/end-turn input, checks changed frames, and verifies a clean quit. It runs against a fresh temporary disk; screenshots and JSON results are retained under `evidence/`.
