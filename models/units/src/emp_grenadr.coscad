@@ -1,0 +1,7 @@
+// emp_grenadr -- Terra II unit model (CoScad)
+legs = box 40 26 42 |> move 0 -6 21
+torso = box 50 32 46 |> move 0 -6 64
+shL = box 16 28 22 |> move -32 -6 74
+shR = box 16 28 22 |> move 32 -6 74
+helm = prism 8 16 22 |> move 0 -6 88
+main = legs |> add torso |> add shL |> add shR |> add helm

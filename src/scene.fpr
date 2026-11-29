@@ -221,9 +221,7 @@ unitEnts es m s z c u =
   es1 = if u.down == 1
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else (if u.id == 15
-      then fuelDump es x (y + lift) zz d k col
-      else solids es (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d k col (accent s u) (turretYaw m s z c x zz) m.ms (Mo.phaseOf s z c));
+    else unitModel es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d k col (accent s u) (turretYaw m s z c x zz) m.ms (Mo.phaseOf s z c);
   es2 = Ent "sphere" (x, 60, zz) 0 (1500 * k / 1000, 30, 1500 * k / 1000) Pl.shadow :: es1;
   es3 = unitTelegraphs es2 m s u x zz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
@@ -282,39 +280,139 @@ turretYaw m s z c x zz =
     then Bd.aimAt base s (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s)
     else base + idle.
 
-# each kind: a few primitives placed relative to the slot, scaled by k/1000
-solids es 1 soft x y z d k col acc ty ms ph =
+# ---- card-specific CoScad unit models (all 32 cards across Republic VI & Southern Empire) ----
+dualMesh es m1 m2 x y z hy yaw2 sc c1 c2 =
+  Ent m1 (x, y, z) hy (sc, sc, sc) c1 ::
+  Ent m2 (x, y, z) yaw2 (sc, sc, sc) c2 :: es.
+
+infSway x y z d k ms ph m1 m2 c1 c2 es =
+  hy = if d < 0 then 0 else 3142;
+  sway = Mo.tri 3400 (ms + ph);
+  turn = Mo.sweep 6100 (ms + ph * 3);
+  bx = x + sway * 30 / 1000;
+  by = hy + sway * 55 / 1000 + turn * 90 / 1000;
+  dualMesh es m1 m2 bx y z by by k c1 c2.
+
+# Republic VI (0-15)
+unitModel es 0 kind soft x y z d k col acc ty ms ph = truckModel es x y z d k col ms ph.
+unitModel es 1 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_depot" "rep_depot_roof" x y z hy hy (k * 105 / 100) col Pl.khaki.
+unitModel es 2 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  bob = (Mo.tri 160 (ms + ph) + 1000) * 6 / 2000;
+  dualMesh es "rep_eng" "rep_eng_blade" x (y + bob) z hy hy (k * 105 / 100) col Pl.yellow.
+unitModel es 3 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  spin = (ms / 55 + ph) % 6284;
+  dualMesh es "rep_registry" "rep_registry_dish" x y z hy spin (k * 105 / 100) col (920, 940, 960).
+unitModel es 4 kind soft x y z d k col acc ty ms ph = riflemanModel es x y z d k col ms ph.
+unitModel es 5 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_civdef" "rep_civdef_wall" x y z hy hy (k * 110 / 100) col Pl.stone.
+unitModel es 6 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_medic" "rep_medic_cross" x y z hy hy (k * 105 / 100) (900, 920, 940) (920, 220, 220).
+unitModel es 7 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 112 / 100) ms ph "rep_lightinf" "rep_lightinf_gear" col Pl.dark es.
+unitModel es 8 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 115 / 100) ms ph "rep_guard" "rep_guard_shield" col acc es.
+unitModel es 9 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  bob = (Mo.tri 140 (ms + ph) + 1000) * 8 / 2000;
+  dualMesh es "rep_recon" "rep_recon_kit" x (y + bob) z hy hy (k * 108 / 100) col Pl.dark.
+unitModel es 10 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_mechinf_hull" "rep_mechinf_turret" x y z hy ty (k * 102 / 100) col acc.
+unitModel es 11 kind soft x y z d k col acc ty ms ph = tankModel es x y z d k col acc ty.
+unitModel es 12 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_coilgun_base" "rep_coilgun_turret" x y z hy ty (k * 108 / 100) col acc.
+unitModel es 13 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
+  bank = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
+  dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z bank bank (k * 102 / 100) col (880, 920, 980).
+unitModel es 14 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_jake" "rep_jake_banner" x y z hy hy (k * 115 / 100) col Pl.yellow.
+unitModel es 15 kind soft x y z d k col acc ty ms ph = fuelDump es x y z d k col.
+# Southern Empire (20-35)
+unitModel es 20 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_fwddepot" "emp_fwddepot_trim" x y z hy hy (k * 105 / 100) col Pl.dark.
+unitModel es 21 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_warind" "emp_warind_stacks" x y z hy hy (k * 105 / 100) col Pl.dark.
+unitModel es 22 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  bob = (Mo.tri 160 (ms + ph) + 1000) * 6 / 2000;
+  dualMesh es "emp_salvage" "emp_salvage_crane" x (y + bob) z hy hy (k * 105 / 100) col Pl.khaki.
+unitModel es 23 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_explpost" "emp_explpost_drill" x y z hy hy (k * 105 / 100) col Pl.dark.
+unitModel es 24 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 112 / 100) ms ph "emp_levy" "emp_levy_gear" col Pl.dark es.
+unitModel es 25 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 115 / 100) ms ph "emp_ironclad" "emp_ironclad_kit" col Pl.dark es.
+unitModel es 26 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 110 / 100) ms ph "emp_vetsquad" "emp_vetsquad_gear" col Pl.dark es.
+unitModel es 27 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 115 / 100) ms ph "emp_grenadr" "emp_grenadr_kit" col Pl.khaki es.
+unitModel es 28 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 112 / 100) ms ph "emp_storm" "emp_storm_gear" col Pl.dark es.
+unitModel es 29 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_commisar" "emp_commisar_trim" x y z hy hy (k * 115 / 100) col Pl.yellow.
+unitModel es 30 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z hy hy (k * 102 / 100) col Pl.dark.
+unitModel es 31 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_railgun_base" "emp_railgun_turret" x y z hy ty (k * 105 / 100) col acc.
+unitModel es 32 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_ironcol_hull" "emp_ironcol_turret" x y z hy ty (k * 100 / 100) col acc.
+unitModel es 33 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z hy ty (k * 96 / 100) col acc.
+unitModel es 34 kind soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z hy hy (k * 112 / 100) col Pl.yellow.
+unitModel es 35 kind soft x y z d k col acc ty ms ph =
+  infSway x y z d (k * 112 / 100) ms ph "emp_executrs" "emp_executrs_kit" col Pl.yellow es.
+# Fallback for any future card id
+unitModel es id 1 soft x y z d k col acc ty ms ph = truckModel es x y z d k col ms ph.
+unitModel es id 2 soft x y z d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "rep_coilgun_base" "rep_coilgun_turret" x y z hy ty (k * 108 / 100) col acc.
+unitModel es id kind 1 x y z d k col acc ty ms ph = riflemanModel es x y z d k col ms ph.
+unitModel es id kind soft x y z d k col acc ty ms ph = tankModel es x y z d k col acc ty.
+
+truckModel es x y z d k col ms ph =
   hy = if d < 0 then 0 else 3142;
   bob = (Mo.tri 140 (ms + ph) + 1000) * 8 / 2000;
   Ent "truck" (x, y + bob, z) hy (k, k, k) col ::
   Ent "truck_kit" (x, y, z) hy (k, k, k) Pl.dark ::
   Ent "truck_canvas" (x, y + bob + (Mo.tri 290 (ms + ph) + 1000) * 6 / 2000, z) hy (k, k, k) Pl.khaki :: es.
-solids es 2 soft x y z d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  sc = k * 110 / 100;
-  Ent "artillery_base" (x, y, z) hy (sc, sc, sc) col ::
-  Ent "artillery_gun" (x, y, z) ty (sc, sc, sc) acc :: es.
-solids es kind 1 x y z d k col acc ty ms ph =
+riflemanModel es x y z d k col ms ph =
   hy = if d < 0 then 0 else 3142;
   sc = k * 13 / 10;
-  sway = Mo.tri 3400 (ms + ph);                      # weight, side to side
-  turn = Mo.sweep 6100 (ms + ph * 3);                # squaring up, now and then
-  stride = Mo.sweep 5300 (ms + ph * 5);                # the rifle, forward and back
+  sway = Mo.tri 3400 (ms + ph);
+  turn = Mo.sweep 6100 (ms + ph * 3);
+  stride = Mo.sweep 5300 (ms + ph * 5);
   bx = x + sway * 40 / 1000;
   by = hy + sway * 70 / 1000 + turn * 120 / 1000;
-  rz = z + d * (0 - (stride + 1000) * 60 / 2000);   # forward = toward the enemy
+  rz = z + d * (0 - (stride + 1000) * 60 / 2000);
   Ent "infantry" (bx, y, z) by (sc, sc, sc) col ::
   Ent "infantry_kit" (bx, y, z) by (sc, sc, sc) Pl.dark ::
   Ent "infantry_rifle" (bx, y + (stride + 1000) * 30 / 2000, rz) (by + stride * 160 / 1000) (sc, sc, sc) Pl.dark :: es.
-# FuelDump: three barrels from Poly Haven's barrel_03 (models/fuel), two up
-# front in the side's colour and one behind in drab, each turned a little
 fuelDump es x y z d k col =
   b = k * 9 / 10;
   Ent "fuel_barrel" (x - 380 * k / 1000, y, z + d * 260 * k / 1000) 400 (b, b, b) col ::
   Ent "fuel_barrel" (x + 380 * k / 1000, y, z + d * 260 * k / 1000) 1900 (b, b, b) col ::
   Ent "fuel_barrel" (x, y, z - d * 330 * k / 1000) 1100 (b, b, b) Pl.khaki :: es.
-# heavy: the CoScad tank (models/tank), hull + turret, 1 model unit = 1000
-solids es kind soft x y z d k col acc ty ms ph =
+tankModel es x y z d k col acc ty =
   hy = if d < 0 then 0 else 3142;
   sc = k * 115 / 100;
   Ent "tank_hull" (x, y, z) hy (sc, sc, sc) col ::

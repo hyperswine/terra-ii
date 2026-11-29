@@ -1,0 +1,6 @@
+// emp_ironcol_turret -- Terra II unit model (CoScad)
+tur = box 86 92 38 |> move 0 -4 82
+bL = prism 6 8 118 |> rotx -90 |> move -16 42 84
+bR = prism 6 8 118 |> rotx -90 |> move 16 42 84
+cup = prism 8 18 14 |> move -18 -20 100
+main = tur |> add bL |> add bR |> add cup

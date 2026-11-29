@@ -1,0 +1,6 @@
+// rep_medic -- Terra II unit model (CoScad)
+floor = box 138 118 10 |> move 0 0 5
+wall = box 122 104 46 |> move 0 0 33
+ridge = box 126 68 24 |> move 0 0 66
+top = box 126 32 14 |> move 0 0 82
+main = floor |> add wall |> add ridge |> add top

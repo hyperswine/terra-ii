@@ -1,0 +1,5 @@
+// rep_medic_cross -- Terra II unit model (CoScad)
+c1 = box 48 16 12 |> move 0 0 92
+c2 = box 16 48 12 |> move 0 0 92
+door = box 34 10 38 |> move 0 52 24
+main = c1 |> add c2 |> add door

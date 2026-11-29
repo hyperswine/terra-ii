@@ -1,0 +1,6 @@
+// emp_salvage_crane -- Terra II unit model (CoScad)
+legL = box 12 16 84 |> rotx -28 |> move -28 -24 72
+legR = box 12 16 84 |> rotx -28 |> move 28 -24 72
+bar = box 72 16 14 |> move 0 -48 106
+hook = box 22 22 24 |> move 0 -48 76
+main = legL |> add legR |> add bar |> add hook

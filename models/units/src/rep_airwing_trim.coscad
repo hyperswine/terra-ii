@@ -1,0 +1,7 @@
+// rep_airwing_trim -- Terra II unit model (CoScad)
+canopy = box 22 48 18 |> move 0 34 34
+engL = prism 8 13 54 |> rotx -90 |> move -28 -36 16
+engR = prism 8 13 54 |> rotx -90 |> move 28 -36 16
+misL = prism 6 5 44 |> rotx -90 |> move -64 6 10
+misR = prism 6 5 44 |> rotx -90 |> move 64 6 10
+main = canopy |> add engL |> add engR |> add misL |> add misR

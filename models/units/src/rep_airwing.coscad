@@ -1,0 +1,9 @@
+// rep_airwing -- Terra II unit model (CoScad)
+fuse = box 34 156 26 |> move 0 0 18
+nose = box 22 46 18 |> move 0 88 16
+wing = box 176 58 10 |> move 0 -10 18
+tipL = box 38 42 10 |> rotz 28 |> move -74 -24 18
+tipR = box 38 42 10 |> rotz -28 |> move 74 -24 18
+finL = box 8 36 32 |> move -24 -64 36
+finR = box 8 36 32 |> move 24 -64 36
+main = fuse |> add nose |> add wing |> add tipL |> add tipR |> add finL |> add finR

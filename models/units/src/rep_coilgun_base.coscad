@@ -1,0 +1,7 @@
+// rep_coilgun_base -- Terra II unit model (CoScad)
+tl = box 30 144 32 |> move -52 0 16
+tr = box 30 144 32 |> move 52 0 16
+deck = box 82 126 30 |> move 0 0 30
+spL = box 24 34 26 |> move -44 -74 13
+spR = box 24 34 26 |> move 44 -74 13
+main = tl |> add tr |> add deck |> add spL |> add spR

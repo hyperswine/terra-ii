@@ -1,0 +1,7 @@
+// emp_railgun_base -- Terra II unit model (CoScad)
+tl = box 36 164 36 |> move -60 0 18
+tr = box 36 164 36 |> move 60 0 18
+deck = box 96 144 36 |> move 0 0 36
+spL = box 28 42 30 |> move -52 -88 15
+spR = box 28 42 30 |> move 52 -88 15
+main = tl |> add tr |> add deck |> add spL |> add spR

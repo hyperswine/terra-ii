@@ -1,0 +1,7 @@
+// emp_ironclad -- Terra II unit model (CoScad)
+legs = box 48 32 44 |> move 0 -8 22
+torso = box 62 38 48 |> move 0 -8 66
+shL = box 22 36 28 |> move -38 -8 78
+shR = box 22 36 28 |> move 38 -8 78
+helm = box 30 28 26 |> move 0 -8 100
+main = legs |> add torso |> add shL |> add shR |> add helm

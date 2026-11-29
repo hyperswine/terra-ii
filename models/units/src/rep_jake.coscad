@@ -1,0 +1,9 @@
+// rep_jake -- Terra II unit model (CoScad)
+plinth = prism 8 46 14 |> move 0 0 0
+legs = box 36 24 42 |> move 0 0 35
+torso = box 48 30 44 |> move 0 0 76
+pauldL = box 16 28 22 |> move -30 0 86
+pauldR = box 16 28 22 |> move 30 0 86
+head = prism 8 15 22 |> move 0 0 98
+cape = box 46 10 66 |> rotx -14 |> move 0 -22 62
+main = plinth |> add legs |> add torso |> add pauldL |> add pauldR |> add head |> add cape

@@ -1,0 +1,6 @@
+// rep_civdef -- Terra II unit model (CoScad)
+legs = box 34 22 34 |> move 0 -24 17
+torso = box 40 24 38 |> move 0 -24 52
+head = prism 8 14 18 |> move 0 -24 74
+gun = box 10 64 10 |> move 10 6 58
+main = legs |> add torso |> add head |> add gun

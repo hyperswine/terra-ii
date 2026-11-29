@@ -63,7 +63,8 @@ Truck = use "../models/truck/truck".
 Hq = use "../models/hq/hq".
 Fuel = use "../models/fuel/fuel".
 Terrain = use "../models/terrain/terrain".
-Artillery = use "../models/artillery/artillery".
+Rep = use "../models/units/republic".
+Emp = use "../models/units/empire".
 
 Pr = use "prelude".
 Md = use "model".
@@ -74,7 +75,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Artillery.meshes.
+models = Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable

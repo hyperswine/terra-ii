@@ -1,0 +1,6 @@
+// rep_registry_dish -- Terra II unit model (CoScad)
+mast = prism 6 6 48 |> move 0 0 92
+bar = box 68 8 8 |> move 0 0 132
+dishL = prism 8 20 8 |> rotx 70 |> move -32 6 136
+dishR = prism 8 16 8 |> rotx 70 |> move 32 6 134
+main = mast |> add bar |> add dishL |> add dishR

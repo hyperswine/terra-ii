@@ -1,0 +1,4 @@
+// emp_levy -- Terra II unit model (CoScad)
+s1 = (box 26 20 36 |> move -30 8 18) |> add (box 32 22 36 |> move -30 8 52) |> add (prism 6 14 20 |> move -30 8 72)
+s2 = (box 26 20 36 |> move 30 -8 18) |> add (box 32 22 36 |> move 30 -8 52) |> add (prism 6 14 20 |> move 30 -8 72)
+main = s1 |> add s2
