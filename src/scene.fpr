@@ -41,13 +41,18 @@ scene m =
   es8 = veil m es7;
   Scene Tr.statics es8 (Tr.lightsOf m) (cameraOf m).
 
-# where a unit fell: a dark ellipse that fades over twenty seconds
+# where a unit fell: a charred impact crater with ash halo & debris rim fading over 20s
 markEnts : (l : List _ | measure l) -> _ -> _ .
 markEnts l es = case l of
     Nil -> es
   | (x, z, t) :: r ->
-      a = 520 - t * 520 / 20000;
-      markEnts r (Ent "sphere" (x, 64, z) 0 (1900, 24, 1500) (40, 35, 35, a) :: es).
+      a = 620 - t * 620 / 20000;
+      es1 =
+        Ent "coin" (x, 58, z) 0 (2150, 1000, 1850) (55, 50, 48, a * 55 / 100) ::
+        Ent "coin" (x, 63, z) 0 (1350, 1000, 1180) (26, 22, 22, a) ::
+        Ent "rock" (x - 520, 45, z + 380) 400 (240, 130, 220) (75, 68, 65, a) ::
+        Ent "rock" (x + 480, 45, z - 340) 1900 (210, 115, 200) (65, 60, 58, a) :: es;
+      markEnts r es1.
 
 # the enemy's turn under a veil: a translucent dark sheet over the board,
 # fading in and out over 400 ms, so their moves read as theirs
@@ -220,10 +225,43 @@ unitEnts es m s z c u =
       then fuelDump es x (y + lift) zz d k col
       else solids es (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d k col (accent s u) (turretYaw m s z c x zz) m.ms (Mo.phaseOf s z c));
   es2 = Ent "sphere" (x, 60, zz) 0 (1500 * k / 1000, 30, 1500 * k / 1000) Pl.shadow :: es1;
+  es3 = unitTelegraphs es2 m s u x zz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
   if u.down == 1
-    then es2
-    else labelEnts es2 u x zz hot.
+    then es3
+    else labelEnts es3 u x zz hot.
+
+# tactical 3D telegraphs: summon drop-in ring, artillery charge glow, overwatch sightline
+unitTelegraphs es m s u x z d | u.dead == 1 = es.
+unitTelegraphs es m s u x z d =
+  es1 = summonBurst es s u.born x z;
+  es2 = chargeGlow es1 m u x z;
+  overwatchMarker es2 m u x z d.
+summonBurst es s born x z | born >= 380 = es.
+summonBurst es s born x z =
+  k = Mo.easeOut (Mo.clampK (born * 1000 / 380));
+  r = 700 + k * 1650 / 1000;
+  a = 680 - k * 680 / 1000;
+  (cr, cg, cb) = Pl.sideLight s;
+  dOff = 320 + k * 560 / 1000;
+  da = 480 - k * 480 / 1000;
+  Ent "coin" (x, 72, z) 0 (r, 1000, r) (cr, cg, cb, a) ::
+  Ent "sphere" (x - dOff, 140 + k * 240 / 1000, z - dOff / 2) 0 (240, 180, 240) (520, 490, 440, da) ::
+  Ent "sphere" (x + dOff, 140 + k * 240 / 1000, z + dOff / 2) 0 (240, 180, 240) (520, 490, 440, da) :: es.
+chargeGlow es m u x z | u.chg == 0 = es.
+chargeGlow es m u x z =
+  pulse = (Mo.tri 800 m.ms + 1000) / 2;
+  r = 1450 + pulse * 320 / 1000;
+  sz = 260 + pulse * 140 / 1000;
+  Ent "coin" (x, 68, z) 0 (r, 1000, r) (1000, 620, 180, 280 + pulse * 200 / 1000) ::
+  Ent "sphere" (x, 960, z) 0 (sz, sz, sz) (1000, 820, 300, 620 + pulse * 260 / 1000) :: es.
+overwatchMarker es m u x z d | u.mode != 1 = es.
+overwatchMarker es m u x z d =
+  pulse = (Mo.tri 1100 m.ms + 1000) / 2;
+  a = 380 + pulse * 360 / 1000;
+  fz = z + d * 1020;
+  Ent "cube" (x - 420, 86, fz) (0 - d * 350) (580, 45, 70) (320, 860, 1000, a) ::
+  Ent "cube" (x + 420, 86, fz) (d * 350) (580, 45, 70) (320, 860, 1000, a) :: es.
 unitCol s u | Bd.uKind u == 1 = Pl.supCol s.
 unitCol s u = Pl.sideCol s.
 accent s u | Bd.uSoft u == 0 and Bd.uKind u == 0 = lighter (Pl.sideCol s).
@@ -252,8 +290,10 @@ solids es 1 soft x y z d k col acc ty ms ph =
   Ent "truck_kit" (x, y, z) hy (k, k, k) Pl.dark ::
   Ent "truck_canvas" (x, y + bob + (Mo.tri 290 (ms + ph) + 1000) * 6 / 2000, z) hy (k, k, k) Pl.khaki :: es.
 solids es 2 soft x y z d k col acc ty ms ph =
-  Ent "cube" (x, y + 300 * k / 1000, z) 0 (1300 * k / 1000, 550 * k / 1000, 900 * k / 1000) col ::
-  Ent "cube" (x, y + 800 * k / 1000, z + d * 500 * k / 1000) 0 (240 * k / 1000, 240 * k / 1000, 1700 * k / 1000) acc :: es.
+  hy = if d < 0 then 0 else 3142;
+  sc = k * 110 / 100;
+  Ent "artillery_base" (x, y, z) hy (sc, sc, sc) col ::
+  Ent "artillery_gun" (x, y, z) ty (sc, sc, sc) acc :: es.
 solids es kind 1 x y z d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   sc = k * 13 / 10;
@@ -286,7 +326,16 @@ labelEnts es u x z hot =
   badge = if u.mode == 1 then " OW" else (if u.chg == 1 then " CHG" else "");
   vet = if u.vet > 0 then " *{u.vet}" else "";
   col = if hot then Pl.white else (if u.ready == 1 then Pl.yellow else (800, 800, 800));
-  txtC es "{s}{badge}{vet}" x 2750 (z - 300) (if hot then 80 else 70) col.
+  es1 = hpBarEnts es u x z;
+  txtC es1 "{s}{badge}{vet}" x 2850 (z - 300) (if hot then 80 else 70) col.
+hpBarEnts es u x z =
+  mx = Int.max 1 (Bd.uMax u);
+  pct = Int.min 1000 (Int.max 0 (u.hp * 1000 / mx));
+  barW = 1280;
+  fillW = Int.max 80 (barW * pct / 1000);
+  barCol = if pct > 600 then (280, 840, 460) else if pct > 300 then (960, 760, 220) else (940, 280, 260);
+  Ent "cube" (x, 2220, z - 300) 0 (barW + 80, 150, 50) (35, 42, 58, 860) ::
+  Ent "cube" (x - (barW - fillW) / 2, 2220, z - 270) 0 (fillW, 100, 50) barCol :: es.
 
 # an artillery or ambush shell in flight (kind 2), or the summon's card (kind 5)
 shotEnts m es =
@@ -311,8 +360,18 @@ cardFlight es m s i z c t =
   Ent "cube" (x, y + arc + 40, zz) (yaw + k * 3 / 10) (1500 * sc / 1000, 40, 2000 * sc / 1000) (Pl.paperLit) :: es.
 shell es from to t =
   k = Int.min 1000 (t * 1000 / Md.durOf 2);
+  es1 = shellTrail es from to (k - 135) 180 (920, 380, 140, 360);
+  es2 = shellTrail es1 from to (k - 90) 240 (980, 560, 180, 560);
+  es3 = shellTrail es2 from to (k - 45) 310 (1000, 780, 260, 780);
+  (x, y, z) = shellPos from to k;
+  Ent "sphere" (x, y, z) 0 (420, 420, 420) (1000, 920, 450) :: es3.
+shellPos from to k =
   (x, y, z) = lerp from to k;
-  Ent "sphere" (x, 700 + 6 * k * (1000 - k) / 1000, z) 0 (420, 420, 420) (1000, 800, 300) :: es.
+  (x, 700 + 6 * k * (1000 - k) / 1000, z).
+shellTrail es from to k sz col | k <= 0 = es.
+shellTrail es from to k sz col =
+  (x, y, z) = shellPos from to k;
+  Ent "sphere" (x, y, z) 0 (sz, sz, sz) col :: es.
 
 # kind 1: a soldier fires a burst of tracers from the rifle, a tank one
 # shell from the barrel, with a muzzle flash; both land at the midpoint
@@ -361,9 +420,26 @@ puffEnts l es = case l of
         sz = 160 + k * 7 / 10;
         a = 800 - k * 8 / 10;
         puffEnts r (Ent "sphere" (x, y + k * 6 / 10, z) 0 (sz, sz, sz) (520, 520, 550, a) :: es).
+# multi-stage impact burst: bright flash core, expanding fireball, ground shockwave & shrapnel
 fxEnts : (l : List _ | measure l) -> _ -> _ .
 fxEnts l es = case l of
     Nil -> es
   | (x, y, z, t) :: r ->
       k = Mo.easeOut (Mo.clampK (t * 1000 / 380));
-      fxEnts r (Ent "cube" (x, y + k * 11 / 10, z) 0 (160 - k / 8, 160 - k / 8, 160 - k / 8) (1000, 850 - k * 38 / 100, 300, 1000 - k * 7 / 10) :: es).
+      # Expanding orange-to-crimson fireball sphere
+      fbSz = 220 + k * 420 / 1000;
+      fbA = 880 - k * 880 / 1000;
+      # Expanding flat shockwave ring on the ground
+      swR = 350 + k * 1450 / 1000;
+      swA = 520 - k * 520 / 1000;
+      # Parabolic shrapnel spark
+      arcY = y + k * 95 / 100 - k * k / 1600;
+      spread = k * 36 / 100;
+      es1 =
+        Ent "sphere" (x, y + k * 35 / 100, z) 0 (fbSz, fbSz, fbSz) (1000, 720 - k * 42 / 100, 220, fbA) ::
+        Ent "coin" (x, 76, z) 0 (swR, 1000, swR) (1000, 840, 420, swA) ::
+        Ent "cube" (x + spread, Int.max 90 arcY, z - spread / 2) (k * 4) (120 - k / 12, 120 - k / 12, 120 - k / 12) (1000, 900 - k * 35 / 100, 340, 1000 - k * 8 / 10) :: es;
+      es2 = if t < 110
+        then Ent "sphere" (x, y + 120, z) 0 (460 - t * 2, 460 - t * 2, 460 - t * 2) (1000, 980, 760, 920 - t * 6) :: es1
+        else es1;
+      fxEnts r es2.
