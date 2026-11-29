@@ -99,6 +99,14 @@ def oval(image, ink, x, y, rx, ry):
 POSTERS = {
     0: "mobile-convoy-mkii", 6: "field-medic", 9: "recon-section",
     25: "ironclad-infantry", 53: "continuous-surveillance-wing", 74: "the-revelator",
+    2: "engineering-corps",
+    13: "strategic-air-wing",
+    22: "salvage-crew",
+    32: "iron-column",
+    44: "persistent-drone-fleet",
+    54: "central-consensus-node",
+    62: "radiant-almoners",
+    75: "eternal-archangel",
 }
 POSTER_INKS = (
     "85b9b4", "ffefc4", "498d94", "426467",
@@ -113,6 +121,14 @@ CARD_INKS = {
     25: "b2b0ac e4ded2 777d80 505457 191b1e 28282a 37383b 4e4946 ae6d43 e0ae77 41292b 673039 883d42 955c4d 8c8076 d1c4b2".split(),
     53: "51c6cc f7f0db 37acb1 26757e 0c1b1e 163a3f 13636a 198b8e a27022 ffc14d 2c4649 4e8188 71a5aa a6c8c3 d6dfcf f7a120".split(),
     74: "797087 fff4d6 bcb2ba 62566e 241f38 37304e 4b405d 9b8ca4 cb9e75 ffe1a8 676082 50466c d5c8be e5d9d4 f7cc85 f5e9da".split(),
+    2: "f8dfb1 e2c7a2 b1b9b9 93a3ab 18222e a68b65 698baf 6085ad b38e52 ffdda1 5783af 96763c 905b30 616057 3c6486 353a38".split(),
+    13: "fbd571 edb442 ea9827 ab8e4a 18222e 917640 606c4c 386663 b38e52 ffdda1 414e34 235353 1d5255 1c4c4d 1a4e51 14383a".split(),
+    22: "e2c99d c2a182 b08664 6d7f97 18222e a86637 677284 a43f1f b38e52 ffdda1 813923 654736 642f1f 4a3932 402c23 311e19".split(),
+    32: "f4d3a3 cbac8f c9885f 7e8189 18222e f1682a d35e2c 686462 b38e52 ffdda1 c54c23 b74a26 b54925 564e47 56392f 26292b".split(),
+    44: "f9e7cd f4d9b1 e8d8cb c6cbbf 18222e ee904c e07448 b39692 b38e52 ffdda1 677b7e da6534 655d60 446e77 426d76 2d343c".split(),
+    54: "f0d7bb dfbb8f 999e9b 93756e 18222e 5f6f86 4c6983 435a73 b38e52 ffdda1 714030 384558 2b3e53 2b3340 25384a 1c222b".split(),
+    62: "f8deb4 e5c79d d5ac88 a2a0bd 18222e c07e62 957b98 7472b0 b38e52 ffdda1 7b537c 604a8a 503e98 48399c 453491 382a67".split(),
+    75: "fae1bd e8c8af e8b395 bbadb7 18222e de8e8a ac92a0 8d85a6 b38e52 ffdda1 91698f 706494 57548d 393b76 282e72 242966".split(),
 }
 
 
