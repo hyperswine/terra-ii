@@ -22,6 +22,8 @@ Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms;
 
 The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel and amber glazing. Smoke, fire and structural collapse show the three damage stages. [View both HQs at all four health states](evidence/hq-detail.png).
 
+Units track their targets, settle back into faction-specific idle poses, and show wear as they lose health. The Eternal Archangel tilts its halo as Smite charges. [Watch a tank aim and the Archangel cast Smite](evidence/battlefield-motion.gif).
+
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, RECALL, requisition or a mulligan.
 
 ## Test

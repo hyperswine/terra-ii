@@ -149,7 +149,7 @@ healUnit m s z c amt =
     mx = Bd.uMax u;
     hp2 = Int.min mx (u.hp + amt);
     healed = hp2 - u.hp;
-    u2 = { u | hp = hp2, flash = 180 };
+    u2 = { u | hp = hp2, flash = 0 - 180 };
     m1 = Bd.setSide m s (Bd.setSlot p z c u2);
     Md.cue (Md.number (Md.note m1 "{Cd.cName (Bd.uCard u)} healed +{healed}") (Bd.posOf s z c) "+{healed}") Sfx.pick.
 
