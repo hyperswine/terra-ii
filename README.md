@@ -10,9 +10,10 @@ Needs QOS Portable 0.6.0 or later (`[sdk] version` in `qos.toml`), which adds `k
 brew install hyperswine/tap/fprisc hyperswine/tap/qos-portable  # fprisc provides sol
 git clone https://github.com/hyperswine/terra-ii.git
 cd terra-ii
-qos build
-qos run
+sol project.sol run
 ```
+
+The Sol launcher prefers the development SDK in `build/resize-sdk` when present and otherwise uses `qos` from PATH. The released 0.6.3 graphics host has a known heap corruption issue.
 
 Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space or E ends the turn. A attacks, O overwatches, R retreats, V advances, C charges and F fires artillery. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
