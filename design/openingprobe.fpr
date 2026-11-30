@@ -1,0 +1,64 @@
+unsafe program.
+G = use "actionpolicy".
+F = use "fullactions".
+C = use "cards".
+Bd = use "board".
+Md = use "model".
+L = use "std/list".
+Q = use "targetprobe".
+cards p = L.map (fn u -> u.id) (L.filter Bd.alive (p.fwd + p.rear)).
+price p id = cd = C.cardOf id; p.stock >= Ru.callCost cd 2.
+Ru = use "rules".
+calls m legal = L.unique (L.concatMap (fn a -> case a of
+  Md.ACall _ i _ _ -> [L.getWithDefault (0 - 1) i m.en.hand] | x -> Nil) legal).
+slotId p z c = u = Bd.slotOf p z c; u.id.
+actor p a = case a of
+    Md.AAttack _ z c _ _ -> slotId p z c
+  | Md.AAbil _ z c _ _ -> slotId p z c
+  | Md.AAdvance _ c -> slotId p 2 c
+  | Md.ARetreat _ c -> slotId p 1 c
+  | Md.AEnd _ -> 0 - 1
+  | Md.AOver _ c -> slotId p 1 c
+  | Md.ACharge _ c -> slotId p 1 c
+  | Md.AFire _ c _ _ -> slotId p 1 c
+  | other -> 0 - 1.
+X = use "fullfeatures".
+play m s =
+  v = F.observe m s; legal = F.legalActions v;
+  a = G.best G.liveWeights v legal;
+  id = case a of Md.ACall _ i _ _ -> L.getWithDefault (0 - 1) i v.en.hand | x -> actor v.en a;
+  _ = print "choice {calls v legal}~{L.unique (L.filter (price v.en) v.en.hand)}~{X.action a}~{id}";
+  case a of Md.AEnd _ -> m | other ->
+    n = F.resolve m s a;
+    if n.over != 0 then n else play n s.
+turn profile state =
+  (s,m) = state; p = Bd.sideOf m s;
+  n = Ru.startTurn m s;
+  q = Bd.sideOf n s;
+  extra = n.tno == 1 and s == 1;
+  opened = if extra and profile == "supply" then Bd.setSide n s {q | stock=q.stock + 1} else n;
+  _ = print "turn {n.tno} {s} {L.take 1 p.deck}";
+  stop = if opened.over != 0 then opened else play opened s;
+  end = if stop.over != 0 then stop else Ru.endTurn stop s;
+  r = Bd.sideOf stop s; enemy = Bd.sideOf stop (1 - s);
+  _ = print "board {r.hq} {enemy.hq} {r.stock} {Bd.genRow r.rear} {cards r}~{cards enemy}";
+  clean = {end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean)).
+one profile seed a b swap =
+  x = 8675309 + seed * 1973; y = 4242 + seed * 997;
+  base = if swap == 0 then Md.initMatch a b x y else Md.initMatch b a y x;
+  en = base.en;
+  init = if profile == "card" then {base | en={en | hand=en.hand + L.take 1 en.deck,deck=L.drop 1 en.deck}} else base;
+  _ = print "game {seed} {init.myFac} {init.enFac} {init.me.hand}~{init.en.hand}";
+  (_,last) = Sys.loop (0,init) (turn profile);
+  (nearHit,farHit) = last.firstHit;
+  print "end {last.over} {last.tno} {nearHit} {farHit}".
+main = case Sys.args Unit of
+  profile :: seed :: count :: scope :: Nil ->
+    L.fold (fn unused k ->
+      d = k / 2; pair = d % 6; a = if pair < 3 then 0 else if pair < 5 then 1 else 2;
+      b = if pair < 3 then pair + 1 else if pair < 5 then pair - 1 else 3;
+      if scope == "all" or (a == 0 and b == 3) then
+        Sys.arena (fn unused -> one profile (Q.number seed + d / 6) a b (k % 2)) else Unit)
+      Unit (L.range 0 (12 * Q.number count - 1))
+  | other -> error "expected profile, seed, deals and scope".

@@ -73,7 +73,8 @@ initMatch f0 f1 s0 s1 =
   d1 = Cd.shuffle s1 (Cd.facDeck f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { me = Bd.mkSide r0 h0, en = Bd.mkSide r1 h1, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0,
+  { dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
+    me = Bd.mkSide r0 h0, en = Bd.mkSide r1 h1, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0,
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
     msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,
     snap = 0, auto = 0, banner = "TERRA II", bt = 100000, seed = 99, over = 0, fx = Nil, ms = 0, log = Nil,
@@ -122,3 +123,11 @@ actionForSide s a = case a of
   | ACharge _ c -> ACharge s c
   | ABeat -> ABeat
   | other -> error "unexpected AI turn boundary".
+
+# Recap counters are always stored in board order: player, enemy.
+sideValue (a,b) s = if s == 0 then a else b.
+setValue (a,b) s v = if s == 0 then (v,b) else (a,v).
+firstAt pair s n = if sideValue pair s == 0 then setValue pair s n else pair.
+heavyUsed m s u =
+  cd = Bd.uCard u;
+  if Cd.cCost cd == 5 and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.

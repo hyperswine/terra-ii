@@ -66,7 +66,8 @@ endRec m won =
 
 gameUrl = "terra2/game".
 gameRec m =
-  "terra2 2\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac}\n" + sideRec m.me + sideRec m.en.
+  (h0,h1)=m.firstHit; (a0,a1)=m.firstHeavy; (g0,g1)=m.supplyMade;
+  "terra2 3\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {m.dealNear} {m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1}\n" + sideRec m.me + sideRec m.en.
 sideRec p =
   "s {p.hq} {p.stock}\nd {ints p.deck}\nh {ints p.hand}\nf {units p.fwd}\nr {units p.rear}\n".
 ints Nil = "".
@@ -78,7 +79,7 @@ units (u :: r) =
 loadGame m s =
   ls = Core.lines s;
   header = L.getWithDefault "" 0 ls;
-  if List.len ls == 12 and (header == "terra2 1" or header == "terra2 2")
+  if List.len ls == 12 and (header == "terra2 1" or header == "terra2 2" or header == "terra2 3")
     then loadGame2 m ls
     else m.
 loadGame2 m ls =
@@ -86,7 +87,10 @@ loadGame2 m ls =
   p0 = sideOfLines (L.getWithDefault "" 2 ls) (L.getWithDefault "" 3 ls) (L.getWithDefault "" 4 ls) (L.getWithDefault "" 5 ls) (L.getWithDefault "" 6 ls);
   p1 = sideOfLines (L.getWithDefault "" 7 ls) (L.getWithDefault "" 8 ls) (L.getWithDefault "" 9 ls) (L.getWithDefault "" 10 ls) (L.getWithDefault "" 11 ls);
   legacy = L.getWithDefault "" 0 ls == "terra2 1";
-  { m | me = restoreSide legacy p0, en = restoreSide legacy p1, seed = L.getWithDefault m.seed 0 g, turn = L.getWithDefault 0 1 g, tno = L.getWithDefault 0 2 g, env = L.getWithDefault 0 3 g,
+  get = fn i -> L.getWithDefault 0 i g;
+  { m | dealKnown=get 10,dealNear=get 11,dealFar=get 12,firstSide=get 13,
+        firstHit=(get 14,get 15),firstHeavy=(get 16,get 17),supplyMade=(get 18,get 19),
+        me = restoreSide legacy p0, en = restoreSide legacy p1, seed = L.getWithDefault m.seed 0 g, turn = L.getWithDefault 0 1 g, tno = L.getWithDefault 0 2 g, env = L.getWithDefault 0 3 g,
         called = L.getWithDefault 0 4 g, lostU = L.getWithDefault 0 5 g, kills = L.getWithDefault 0 6 g, dmg = L.getWithDefault 0 7 g,
         myFac = L.getWithDefault 0 8 g, enFac = L.getWithDefault 1 9 g, cont = 1 }.
 # Snapshots before the balance update stored absolute HP. Preserve damage

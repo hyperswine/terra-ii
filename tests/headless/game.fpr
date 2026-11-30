@@ -16,6 +16,7 @@ FS = use "std/fs".
 Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
+Inp = use "../../src/input".
 Ac = use "../../src/actions".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
@@ -490,7 +491,44 @@ liveEnemy u =
   check "trained enemy ends its turn and returns control to the player"
     (passed.over == 0 and passed.turn == 0 and passed.tno == quiet.tno + 1).
 
+rematchRecap u =
+  base = Md.initMatch 0 3 123 456;
+  over = {base | over=2,title=0,screen=Md.scrOver,tno=8};
+  (swapped,_) = Inp.key over 19;
+  _ = check "rematch swaps factions, hands, deck orders and starting controller"
+    (swapped.myFac == 3 and swapped.enFac == 0 and swapped.me.hand == base.en.hand and
+     swapped.en.deck == base.me.deck and swapped.en.hand == base.me.hand and swapped.me.deck == base.en.deck and
+     swapped.firstSide == 1 and swapped.queue == [Md.AStart 1]);
+  first = Ru.startTurn swapped 1;
+  second = Ru.startTurn first 0;
+  next = Ru.startTurn second 1;
+  _ = check "both sides share round one in the reversed game and earn their own income"
+    (first.tno == 1 and second.tno == 1 and next.tno == 2 and next.supplyMade == (2,4));
+  (again,_) = Inp.key {next | over=1,screen=Md.scrOver} 19;
+  (fresh,_) = Inp.key over 28;
+  _ = check "second rematch restores original deal and Enter deals a fresh game"
+    (again.firstSide == 0 and again.me.deck == base.me.deck and again.en.deck == base.en.deck and
+     again.supplyMade == (0,0) and fresh.dealNear != base.dealNear);
+  heavy = { (Bd.mkU (Cd.cardOf 33) 0) | ready=1};
+  side = Bd.setSlot next.en 1 2 heavy;
+  setup = {next | en=side};
+  refused = Ac.attack {setup | en=Bd.setSlot side 1 2 {heavy | ready=0}} 1 2 3 2;
+  strike = Ac.advance (Ac.attack setup 1 2 3 2) 10000;
+  later = Ru.landBlow {strike | tno=5} 1 2 3 2 1;
+  fatigue = Ru.damageHq next 0 2;
+  _ = check "only a successful heavy action and combat HQ hit start the recap clocks"
+    (refused.firstHeavy == (0,0) and strike.firstHeavy == (0,2) and later.firstHit == (0,2) and
+     fatigue.firstHit == (0,0));
+  restored = Sv.loadGame base (Sv.gameRec later);
+  legacy = Sv.loadGame base ("terra2 2\ng 1 0 1 0 0 0 0 0 0 1\n" + Sv.sideRec base.me + Sv.sideRec base.en);
+  (retained,_) = Inp.key {legacy | title=0,over=1,screen=Md.scrOver} 19;
+  check "save preserves swapped deal and both recaps while legacy games remain resumable"
+    (restored.firstSide == 1 and restored.dealNear == 456 and restored.dealFar == 123 and
+     restored.supplyMade == (2,4) and restored.firstHit == (0,2) and restored.firstHeavy == (0,2) and
+     legacy.cont == 1 and legacy.dealKnown == 0 and retained.over == 1).
+
 main =
+  _ = rematchRecap Unit;
   _ = liveEnemy Unit;
   _ = factionActions Unit;
   _ = ambientLayers Unit;

@@ -45,6 +45,7 @@ key m 106 | m.title == 1 = pickFac m 0 1.
 key m 103 | m.title == 1 = pickFac m 1 (0 - 1).
 key m 108 | m.title == 1 = pickFac m 1 1.
 key m 28 | m.title == 1 = begin m.
+key m 19 | m.screen == Md.scrOver and m.dealKnown == 1 = rematch m.
 key m 28 | m.over != 0 = newGame m.
 key m 1 | m.over != 0 = toTitle m.
 key m k | m.title == 1 or m.over != 0 = (m, Nil).
@@ -106,8 +107,14 @@ freshMatch m f0 f1 s0 s1 =
 # snapshot counter carry over
 newGame m =
   m2 = freshMatch m m.myFac m.enFac (Pr.rnd m.seed) (Pr.rnd (Pr.rnd m.seed));
-  m3 = { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", seed = Pr.rnd m.seed };
-  (Md.tune (Md.cue (Md.note (Sv.startRec m3) "restart: a new game") Sfx.open) (volNow m3), Nil).
+  beginFresh m2 0 "restart: a new game".
+rematch m =
+  swapped = freshMatch m m.enFac m.myFac m.dealFar m.dealNear;
+  beginFresh swapped (1 - m.firstSide) "rematch: sides swapped".
+beginFresh m first message =
+  started = {m | title=0,screen=Md.scrPlay,bt=0,firstSide=first,turn=first,
+                queue=[Md.AStart first],msg="",seed=Pr.rnd m.seed};
+  (Md.tune (Md.cue (Md.note (Sv.startRec started) message) Sfx.open) (volNow started), Nil).
 pauseGame m =
   m2 = { m | screen = Md.scrPause, menu = 0, confirm = 0 };
   (Md.tune (Md.cue (Md.note m2 "paused") Sfx.toggle) (volNow m2), Nil).

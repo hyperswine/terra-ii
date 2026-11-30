@@ -1,0 +1,92 @@
+{
+  "discovery-baseline": {
+    "games": 768,
+    "first_seat": 0.83984375,
+    "median_rounds": 10.0,
+    "heavy_act_rate": 0.146484375,
+    "median_first_heavy_act": 7,
+    "first_seat_delta_95": [
+      0,
+      0,
+      0
+    ],
+    "republic_project_score": 0.3515625,
+    "republic_project_delta_95": [
+      0,
+      0,
+      0
+    ]
+  },
+  "holdout-baseline": {
+    "games": 3072,
+    "first_seat": 0.8203125,
+    "median_rounds": 9.0,
+    "heavy_act_rate": 0.15706380208333334,
+    "median_first_heavy_act": 7,
+    "first_seat_delta_95": [
+      0,
+      0,
+      0
+    ],
+    "republic_project_score": 0.359375,
+    "republic_project_delta_95": [
+      0,
+      0,
+      0
+    ]
+  },
+  "holdout-supply": {
+    "games": 3072,
+    "first_seat": 0.6614583333333334,
+    "median_rounds": 10.0,
+    "heavy_act_rate": 0.19287109375,
+    "median_first_heavy_act": 7,
+    "first_seat_delta_95": [
+      -0.15885416666666666,
+      -0.17545572916666666,
+      -0.14225260416666666
+    ],
+    "republic_project_score": 0.26953125,
+    "republic_project_delta_95": [
+      -0.08984375,
+      -0.125,
+      -0.0546875
+    ]
+  },
+  "holdout-card": {
+    "games": 3072,
+    "first_seat": 0.8050130208333334,
+    "median_rounds": 9.0,
+    "heavy_act_rate": 0.15218098958333334,
+    "median_first_heavy_act": 7,
+    "first_seat_delta_95": [
+      -0.015299479166666666,
+      -0.023763020833333332,
+      -0.005859375
+    ],
+    "republic_project_score": 0.34375,
+    "republic_project_delta_95": [
+      -0.015625,
+      -0.041015625,
+      0.009765625
+    ]
+  },
+  "holdout-recon": {
+    "games": 3072,
+    "first_seat": 0.8245442708333334,
+    "median_rounds": 9.0,
+    "heavy_act_rate": 0.15690104166666666,
+    "median_first_heavy_act": 7.0,
+    "first_seat_delta_95": [
+      0.004231770833333333,
+      0.0,
+      0.008463541666666666
+    ],
+    "republic_project_score": 0.37890625,
+    "republic_project_delta_95": [
+      0.01953125,
+      0.001953125,
+      0.03515625
+    ]
+  }
+}

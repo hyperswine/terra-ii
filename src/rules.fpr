@@ -237,7 +237,7 @@ resolveShot m s c tz tc ordinary =
       landBlow (if ordinary then Md.cue shot (Voice.attack a.id) else shot) s c tz tc (effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
-landBlow m s c 3 tc dmg = damageHq m (1 - s) dmg.
+landBlow m s c 3 tc dmg = damageHq {m | firstHit=Md.firstAt m.firstHit s m.tno} (1 - s) dmg.
 landBlow m s c tz tc dmg = damageUnit m (1 - s) tz tc dmg.
 spend m s z c =
   p = Bd.sideOf m s;
@@ -308,9 +308,10 @@ startTurn m s =
   stock2 = Int.max 0 (Int.min p1.stock 3 + r);
   p2 = { p1 | stock = stock2 };
   (p3, m2) = draw (Bd.setSide m1 s p2) s p2;
-  m3 = Md.cue (Md.note { m2 | turn = s, tno = m2.tno + Pr.bi (s == 0),
+  m3 = Md.cue (Md.note { m2 | turn = s, tno = m2.tno + Pr.bi (s == m.firstSide),
+              supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.genRow p1.rear),
               banner = (if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
-              sel = Md.SNone } "turn {m2.tno + Pr.bi (s == 0)} side {s}: supply {stock2} (rate {r})")
+              sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r})")
            (if s == 0 then Sfx.yourTurn else Sfx.enemyTurn);
   m3.
 draw : unsafe _ -> _ -> _ -> _ .

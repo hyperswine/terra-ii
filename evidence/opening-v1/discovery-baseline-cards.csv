@@ -1,0 +1,65 @@
+id,name,faction,supply,kind,copies,eligible_games,drawn,affordable,legal,deployed,acted,attacked,ability,present,calls
+0,Mobile Convoy MkII,Republic VI,2,1,3,384,335,330,330,310,0,0,0,310,483
+1,Field Depot,Republic VI,3,1,2,384,266,240,238,203,0,0,0,203,248
+2,Engineering Corps,Republic VI,3,1,2,384,275,257,257,81,0,0,0,81,100
+3,Civil Registry,Republic VI,1,1,2,384,301,300,299,280,0,0,0,280,366
+4,Republic Conscript,Republic VI,1,0,2,384,278,278,276,263,206,206,0,263,351
+5,Civil Defence Corps,Republic VI,2,0,2,384,296,296,296,277,245,245,0,277,363
+6,Field Medic,Republic VI,2,0,2,384,294,291,291,155,77,69,28,155,203
+7,Light Infantry,Republic VI,2,0,2,384,268,267,266,249,195,195,0,249,333
+8,Republic Guard,Republic VI,3,0,2,384,276,268,267,197,146,146,0,197,246
+9,Recon Section,Republic VI,1,0,2,384,313,313,313,294,182,182,0,294,384
+10,Mechanised Infantry,Republic VI,3,0,2,384,306,305,304,257,201,201,0,257,347
+11,Combined Arms Battalion,Republic VI,4,0,2,384,283,263,263,210,150,150,0,210,255
+12,Coilgun Battery,Republic VI,4,2,2,384,276,267,267,199,48,32,0,199,242
+13,Strategic Air Wing,Republic VI,5,0,1,384,199,151,150,54,37,37,0,54,54
+14,Commander Jake,Republic VI,5,0,1,384,178,151,150,31,22,22,0,31,31
+15,Fuel Dump,Republic VI,3,1,1,384,174,153,153,117,0,0,0,117,117
+20,Forward Depot,Southern Empire,2,1,3,384,335,319,319,290,0,0,0,290,416
+21,War Industry Depot,Southern Empire,4,1,2,384,265,148,148,7,0,0,0,7,7
+22,Salvage Crew,Southern Empire,2,1,2,384,276,265,265,117,0,0,0,117,146
+23,Exploitation Post,Southern Empire,3,1,1,384,197,152,152,81,0,0,0,81,81
+24,Conscript Levy,Southern Empire,1,0,2,384,289,289,289,275,227,227,0,275,329
+25,Ironclad Infantry,Southern Empire,2,0,2,384,283,281,281,251,208,208,0,251,307
+26,Veteran Assault Squad,Southern Empire,2,0,3,384,320,314,314,297,249,249,0,297,483
+27,Grenadier Corps,Southern Empire,3,0,2,384,268,260,260,148,109,95,58,148,181
+28,Storm Battalion,Southern Empire,3,0,2,384,270,260,260,153,97,97,0,153,184
+29,Field Commissar,Southern Empire,2,0,2,384,306,303,303,178,123,123,0,178,202
+30,Assault Gun,Southern Empire,3,0,2,384,288,283,283,264,197,187,0,264,326
+31,Railgun Battery,Southern Empire,4,2,2,384,286,229,229,150,48,30,0,150,172
+32,Iron Column,Southern Empire,4,0,2,384,271,220,220,96,80,80,0,96,105
+33,Heavy Armour Division,Southern Empire,5,0,1,384,182,94,94,21,21,21,0,21,21
+34,Lt. Maximillan,Southern Empire,5,0,1,384,168,99,99,6,3,3,0,6,6
+35,The Executors,Southern Empire,5,0,1,384,172,85,85,14,8,8,5,14,14
+40,Terminal Supply Relay,Automaton Network,2,1,3,384,335,324,324,300,0,0,0,300,454
+41,Distributed Repair Convoy,Automaton Network,3,1,2,384,280,264,264,57,0,0,0,57,67
+42,Standing Allocation Corps,Automaton Network,3,1,2,384,295,274,274,228,0,0,0,228,273
+43,Deterministic Maintenance Relay,Automaton Network,2,1,1,384,212,202,202,169,0,0,0,169,169
+44,Persistent Drone Fleet,Automaton Network,1,0,2,384,288,288,288,243,181,181,0,243,297
+45,Cascading Probe Lattice,Automaton Network,1,0,2,384,286,286,286,243,161,161,0,243,312
+46,Primary Sequence Infantry,Automaton Network,2,0,3,384,315,314,314,302,273,273,0,302,487
+47,Terminal Compliance Squad,Automaton Network,2,0,2,384,297,294,294,285,233,233,0,285,387
+48,Sequential Retention Corps,Automaton Network,3,0,2,384,288,282,281,177,150,150,0,177,203
+49,Deterministic Advance Unit,Automaton Network,3,0,2,384,303,294,294,243,181,181,0,243,299
+50,Secondary Sequence Mechatron,Automaton Network,4,0,2,384,301,275,275,176,125,125,0,176,216
+51,Calibrated Response Automaton,Automaton Network,4,0,2,384,300,277,276,98,88,85,29,98,112
+52,Distributed Fire Platform,Automaton Network,4,2,2,384,272,250,249,192,55,33,0,192,228
+53,Continuous Surveillance Wing,Automaton Network,5,0,1,384,179,130,130,16,9,9,0,16,16
+54,Central Consensus Node,Automaton Network,4,0,1,384,173,156,156,22,19,17,7,22,22
+55,The Remainder,Automaton Network,5,0,1,384,201,159,158,67,58,58,0,67,67
+60,The Anointing,Human Continuity Project,2,1,4,384,347,345,345,311,0,0,0,311,531
+61,Ministry of Sanctuary,Human Continuity Project,3,1,2,384,283,269,269,197,0,0,0,197,232
+62,Radiant Almoners,Human Continuity Project,3,1,2,384,318,298,296,39,19,0,19,39,47
+63,The Sustaining,Human Continuity Project,2,1,2,384,275,271,271,208,0,0,0,208,245
+64,Strike Acolytes,Human Continuity Project,1,0,1,384,219,219,219,175,128,128,0,175,175
+65,Sword Wardens,Human Continuity Project,1,0,1,384,163,163,162,142,87,87,0,142,142
+66,Glorious Vanguard,Human Continuity Project,2,0,3,384,308,307,307,290,263,263,0,290,460
+67,Preservation Order,Human Continuity Project,2,0,2,384,307,307,307,297,262,262,0,297,409
+68,Seraphic Cohort,Human Continuity Project,3,0,2,384,285,285,283,243,199,199,0,243,298
+69,Sanctuary Guard,Human Continuity Project,3,0,2,384,294,291,289,160,121,121,0,160,184
+70,Assault Seraph,Human Continuity Project,4,0,2,384,288,265,265,147,102,102,0,147,170
+71,Assault Dominion,Human Continuity Project,4,0,2,384,299,289,288,197,138,138,0,197,229
+72,Holy Reckoning,Human Continuity Project,4,2,2,384,268,258,258,230,72,48,0,230,292
+73,Celestial Interdiction Wing,Human Continuity Project,5,0,1,384,170,147,147,28,17,17,0,28,28
+74,The Revelator,Human Continuity Project,4,0,1,384,163,152,152,50,27,27,0,50,50
+75,Eternal Archangel,Human Continuity Project,5,0,1,384,205,185,185,88,67,63,27,88,88

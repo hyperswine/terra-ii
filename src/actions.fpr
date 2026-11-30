@@ -45,7 +45,7 @@ overwatch m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
   if Ru.canOver u
-    then Bd.setSide (Md.cue { m | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Sfx.toggle)
+    then Bd.setSide (Md.cue { (Md.heavyUsed m s u) | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Sfx.toggle)
                     s (Bd.setSlot p 1 c { u | mode = 1 - u.mode, ready = 0 })
     else Md.oops m "that unit cannot change mode now".
 charge : unsafe _ -> _ -> _ -> _ .
@@ -61,7 +61,7 @@ slide m s fz fc tz tc =
   u = Bd.slotOf p fz fc;
   ok = Ru.canSlide p u tz tc;
   if ok
-    then Md.cue { m | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if tz == 2 then "retreat" else "advance") } Sfx.move
+    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if tz == 2 then "retreat" else "advance") } Sfx.move
     else Md.oops m "cannot move that unit".
 attack : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 attack m s c tz tc =
@@ -75,7 +75,7 @@ attack m s c tz tc =
                    (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
                    (if Bd.uSoft u == 1 then 4 else 6)
                    (if Bd.uSoft u == 1 then 20 else 60);
-      Md.cue (Md.note { m | anim = Md.An 1 s 1 c tz tc 0 0, puffs = puffs2 }
+      Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An 1 s 1 c tz tc 0 0, puffs = puffs2 }
                       "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
              (if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
     else Md.oops m "no valid attack there".
@@ -98,7 +98,7 @@ castAbil : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 castAbil m s fz fc tz tc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
   if Ru.abilTargetOk m s fz fc tz tc
-    then Md.note { m | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ef.abilOf u.id)}"
+    then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ef.abilOf u.id)}"
     else Md.oops m "cannot use that ability there".
 
 advance : unsafe _ -> _ -> _ .
