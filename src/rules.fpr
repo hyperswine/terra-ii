@@ -299,19 +299,22 @@ repairOne u amt = u.
 hasId row k = row |> List.fold (fn u found -> found or Bd.alive u and u.id == k) False.
 
 startTurn : unsafe _ -> _ -> _ .
-startTurn m s =
+startTurn m s = startTurnWithOpening m s Bal.secondOpeningSupply.
+startTurnWithOpening m s openingSupply =
   p = Bd.sideOf m s;
   eng = repairBonus p;
   p1 = { p | fwd = readyRow p.fwd, rear = repairRow (readyRow p.rear) (1 + eng) };
   m1 = Bd.setSide m s p1;
   r = Bd.rate m1 p1;
-  stock2 = Int.max 0 (Int.min p1.stock 3 + r);
+  bonus = if s != m.firstSide and m.tno == 1 then openingSupply else 0;
+  stock2 = Int.max 0 (Int.min p1.stock 3 + r) + bonus;
+  grantText = if bonus > 0 then " (opening +{bonus})" else "";
   p2 = { p1 | stock = stock2 };
   (p3, m2) = draw (Bd.setSide m1 s p2) s p2;
   m3 = Md.cue (Md.note { m2 | turn = s, tno = m2.tno + Pr.bi (s == m.firstSide),
               supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.genRow p1.rear),
               banner = (if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
-              sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r})")
+              sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r}){grantText}")
            (if s == 0 then Sfx.yourTurn else Sfx.enemyTurn);
   m3.
 draw : unsafe _ -> _ -> _ -> _ .

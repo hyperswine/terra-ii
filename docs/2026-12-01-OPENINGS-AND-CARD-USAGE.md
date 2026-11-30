@@ -2,6 +2,8 @@
 
 The live generalist played 13,056 cross-faction games. All 64 cards reached the board under the current rules. Several were rarely picked even when the AI had a legal deployment. Giving the second player one opening supply made heavies more common and reduced the opening advantage, but widened the Republic VI deficit against the Human Continuity Project.
 
+The second-seat supply profile was subsequently adopted for normal play. [Current rule and follow-up experiments](2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
+
 ## Matched opening experiments
 
 The discovery set contained 64 deal seeds starting at 965000. The holdout used 256 fresh seeds starting at 975000. Each seed covered the six distinct faction pairs, twice per pair with the same shuffled decks exchanging seats. Both seats used the shipping 12-weight generalist and public legal actions. Each holdout row below used the same 3,072 games, including 512 Republic–Project games. The supply bonus applies once after second-seat opening income. The extra card comes off the second player's own deck before the normal first draw.

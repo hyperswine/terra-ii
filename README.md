@@ -9,7 +9,7 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 In single-player games the enemy uses the trained 12-weight full-action generalist. After each animation it observes the public board and chooses its next legal action, including ending its turn. Inference runs locally in FP-RISC with the normal game catalogue. [Checkpoint and evaluation](docs/FACTION-DESIGN.md#results-after-retraining)
 
 
-After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance and usage of all 64 cards](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md)
+The second player receives one extra supply on their first turn. After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance study](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md) · [Which legal cards the AI passes over](docs/2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
 
 ## Install and run
 

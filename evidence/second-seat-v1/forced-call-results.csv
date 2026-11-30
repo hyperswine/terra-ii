@@ -1,0 +1,8 @@
+card,name,skipped_games,median_round,best_call_rear,called_later,later_same_round,never_called,ties,chosen_end,most_common_choice,choice_count,gained_wins,lost_wins,delta_pp,low95,high95
+14,Commander Jake,616,5.0,460,205,52,411,0,6,attack,319,24,49,-4.06,-7.32,-1.16
+21,War Industry Depot,609,6,609,39,5,570,0,0,attack,381,10,40,-4.93,-7.44,-2.61
+34,Lt. Maximillan,393,6,291,11,3,382,0,0,attack,251,13,19,-1.53,-4.4,1.46
+35,The Executors,464,6.0,365,95,22,369,0,0,attack,310,22,19,0.65,-2.43,3.81
+53,Continuous Surveillance Wing,623,5,438,104,23,519,0,2,attack,375,3,81,-12.52,-15.44,-9.61
+54,Central Consensus Node,702,4.0,526,114,21,588,0,0,attack,368,35,99,-9.12,-13.05,-5.35
+62,Radiant Almoners,1036,4.0,1036,191,21,845,0,0,attack,538,14,195,-17.47,-20.85,-14.16

@@ -1,0 +1,74 @@
+# Replay the first skipped legal call of each selected card from the same state.
+unsafe program.
+F = use "fullactions".
+G = use "actionpolicy".
+Roll = use "fullpolicy".
+Md = use "model".
+Ru = use "rules".
+X = use "fullfeatures".
+Q = use "targetprobe".
+L = use "std/list".
+
+card v (Md.ACall _ i _ _) = L.getWithDefault (0 - 1) i v.en.hand.
+card v other = 0 - 1.
+row (Md.ACall _ _ z _) = z.
+row other = 0.
+score v a = G.value G.liveWeights v a.
+higher v a b = if score v b > score v a then b else a.
+nextTurn m s = Ru.startTurn (Ru.endTurn m s) (1 - s).
+limit m s = s == 1 and m.tno >= 100.
+
+# The intervention is exactly one action. Both players then resume their live policy.
+finish m s =
+  (last,_) = Sys.loop (m,s) (fn pair ->
+    (state,side) = pair;
+    played = Roll.replan G.liveWeights side state;
+    if played.over != 0 or limit played side then (False,(played,side))
+    else next = nextTurn played side; (next.over == 0,(next,1 - side)));
+  last.over.
+
+inspect v m s chosen legal focus =
+  options = L.filter (fn a -> card v a == focus) legal;
+  case options of
+    first :: rest ->
+      best = L.fold (higher v) first rest;
+      forced = Sys.arena (fn unused -> finish (F.resolve m s best) s);
+      _ = print "skip {focus} {s} {m.tno} {v.en.stock} {row best} {score v best} {score v chosen} {card v chosen} {forced} {X.action chosen}";
+      True
+    | Nil -> False.
+
+actions endOnly m s seen =
+  v = F.observe m s; legal = F.legalActions v;
+  chosen = G.best G.liveWeights v legal;
+  targets = if endOnly and chosen != Md.AEnd 1 then Nil else L.filter (fn id -> id != card v chosen and not (L.member id seen)
+    and L.member id [34,21,54,53,62,35,14]) (L.unique v.en.hand);
+  skipped = L.filter (inspect v m s chosen legal) targets;
+  recorded = skipped + seen;
+  _ = case chosen of
+    Md.ACall _ _ _ _ -> print "call {card v chosen} {m.tno}"
+    | other -> Unit;
+  case chosen of
+    Md.AEnd _ -> (m,recorded)
+    | other -> n = F.resolve m s chosen;
+      if n.over != 0 then (n,recorded) else actions endOnly n s recorded.
+
+game endOnly seed a b x y =
+  _ = print "game {seed} {a} {b}";
+  start = Ru.startTurn (Md.initMatch a b x y) 0;
+  (last,_,_) = Sys.loop (start,0,Nil) (fn pair ->
+    (m,s,seen) = pair; (played,recorded) = actions endOnly m s seen;
+    if played.over != 0 or limit played s then (False,(played,s,recorded))
+    else n = nextTurn played s; (n.over == 0,(n,1 - s,recorded)));
+  print "end {last.over}".
+
+main = case Sys.args Unit of
+    start :: count :: mode :: Nil ->
+      L.fold (fn unused k ->
+        deal = k / 12; p = (k / 2) % 6;
+        a = if p < 3 then 0 else if p < 5 then 1 else 2;
+        b = if p < 3 then p + 1 else if p < 5 then p - 1 else 3;
+        seed = Q.number start + deal;
+        x = 8675309 + seed * 1973; y = 4242 + seed * 997;
+        Sys.arena (fn unused -> if k % 2 == 0 then game (mode == "end") seed a b x y else game (mode == "end") seed b a y x))
+        Unit (L.range 0 (12 * Q.number count - 1))
+  | other -> error "expected first seed, deal count and mode".

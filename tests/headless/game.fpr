@@ -17,6 +17,7 @@ Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
 Inp = use "../../src/input".
+Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
@@ -504,6 +505,16 @@ rematchRecap u =
   next = Ru.startTurn second 1;
   _ = check "both sides share round one in the reversed game and earn their own income"
     (first.tno == 1 and second.tno == 1 and next.tno == 2 and next.supplyMade == (2,4));
+  ordinary = Ru.startTurn base 0;
+  reply = Ru.startTurn ordinary 1;
+  replyAgain = Ru.startTurn (Ru.startTurn reply 0) 1;
+  reverseAgain = Ru.startTurn next 0;
+  openerView = Public.observe first 1;
+  replyView = Public.observe second 0;
+  _ = check "opening grant follows second seat exactly once and is separate from generated income"
+    (ordinary.me.stock == 2 and reply.en.stock == 3 and replyAgain.en.stock == 5 and
+     first.en.stock == 2 and second.me.stock == 3 and reverseAgain.me.stock == 5 and
+     reply.supplyMade == (2,2) and openerView.firstSide == 1 and replyView.firstSide == 0);
   (again,_) = Inp.key {next | over=1,screen=Md.scrOver} 19;
   (fresh,_) = Inp.key over 28;
   _ = check "second rematch restores original deal and Enter deals a fresh game"

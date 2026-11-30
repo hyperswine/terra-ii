@@ -1,0 +1,4 @@
+card,name,skipped_games,median_round,best_call_rear,called_later,later_same_round,never_called,ties,chosen_end,most_common_choice,choice_count,gained_wins,lost_wins,delta_pp,low95,high95
+14,Commander Jake,17,10,17,1,0,16,0,17,end,17,0,0,0.0,0.0,0.0
+53,Continuous Surveillance Wing,13,8,13,0,0,13,0,13,end,13,0,0,0.0,0.0,0.0
+54,Central Consensus Node,24,9.0,24,2,0,22,0,24,end,24,1,0,4.17,0.0,15.0

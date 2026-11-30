@@ -76,7 +76,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 3. **Supply.** Rate = HQ (2, or 1 at ENV 12+) + GEN of face-up support units in
    the rear, plus one delivery every second owner turn from each face-up starter convoy/relay in the rear, minus DRAIN of every unit on the board. New supply = max(0,
    min(supply, 3) + rate): at most 3 carries over, and a negative rate eats
-   into what carried over, never below 0.
+   into what carried over, never below 0. On their first turn only, the second player then receives one extra supply. With ordinary opening income the first player has 2 and the second has 3. The grant is separate from the recap’s generated supply.
 4. **Draw** one card. From an empty deck: the HQ takes 2 damage instead.
 5. **Main phase**, in any order: call cards and act with units.
 6. **End.** ENV damage (§2.6), discard down to 7 (the newest cards go), units
