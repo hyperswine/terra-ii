@@ -57,7 +57,7 @@ keymap =
 
 uiW = 960.
 uiH = 600.
-emptyFaces = { slots=Nil, entries=Nil, rendered=Nil }.
+emptyFaces = { slots=Nil, entries=Nil, rendered=Nil, art=Nil }.
 
 # Layout is authoritative for both hand cards and the inspection panel.
 # Each slot includes the card/affordability key, position, extent and viewport.
@@ -392,29 +392,43 @@ titleGlint phase color vp x y w h i acc =
 
 refreshFaces slots previous | slots == previous.slots = previous.
 refreshFaces slots previous =
-  entries = L.map (fn slot -> (slot, cachedFace slot previous.entries)) slots;
+  art = L.fold (fn acc slot -> rememberArt slot previous.art acc) Nil slots;
+  entries = L.map (fn slot -> (slot, cachedFace slot art previous.entries)) slots;
   # The original painter prepends each face, so later slots draw first.
   rendered = flattenFaces entries Nil;
-  { slots=slots, entries=entries, rendered=rendered }.
+  { slots=slots, entries=entries, rendered=rendered, art=art }.
 
 flattenFaces Nil acc = acc.
 flattenFaces ((slot, face) :: rest) acc = flattenFaces rest (L.append face acc).
 
-cachedFace slot Nil = drawFace slot.
-cachedFace slot ((key, face) :: rest) =
-  if key == slot then face else cachedFace slot rest.
+artHeight large = if large then 86 else 64.
 
-drawFace (S2.Sl key x y h fg w vp fs) | x >= uiW or x + w <= 0 = Nil.
-drawFace (S2.Sl key x y h fg w vp fs) =
+lookupArt key Nil = Nil.
+lookupArt key ((k, spans) :: rest) = if key == k then spans else lookupArt key rest.
+rememberArt (S2.Sl key x y h fg w vp fs) old acc =
+  id = key / 2;
+  k = (id, w);
+  if x >= uiW or x+w <= 0 or lookupArt k acc != Nil then acc else
+    prior = lookupArt k old;
+    local = if prior != Nil then prior else Ca.artwork id w (artHeight (w > cardW) + 20);
+    (k, local) :: acc.
+rememberArt other old acc = acc.
+
+cachedFace slot art Nil = drawFace slot art.
+cachedFace slot art ((key, face) :: rest) =
+  if key == slot then face else cachedFace slot art rest.
+
+drawFace (S2.Sl key x y h fg w vp fs) art | x >= uiW or x + w <= 0 = Nil.
+drawFace (S2.Sl key x y h fg w vp fs) art =
   id = key / 2;
   large = w > cardW;
   cd = Cd.cardOf id;
   fac = id / 20;
   titleH = if large then 42 else 33;
-  artH = if large then 86 else 64;
+  artH = artHeight large;
   left = Int.max 0 x;
   right = Int.min uiW (x+w);
-  base = Ca.portrait id vp x y w h titleH artH;
+  base = Ca.portrait (lookupArt (id,w) art) id vp x y w h titleH artH;
   ink = mixC Pl.paper (Pl.facDark fac) 540;
   wash = hudWash vp x y w h titleH artH ink 0 Nil;
   foil = if Ca.isElite cd then Pl.goldLight else Pl.facLight fac;
@@ -422,7 +436,7 @@ drawFace (S2.Sl key x y h fg w vp fs) =
   hud = faceLabels cd large (key % 2 == 1) (w - 6) titleH artH;
   (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
   S2.clipEnt vp left y (right-left) h :: (base + wash + glint + labels + [S2.clipOff]).
-drawFace other = Nil.
+drawFace other art = Nil.
 
 faceLabels cd large afford inside titleH artH =
   fac = Cd.cId cd / 20;
@@ -453,7 +467,7 @@ printedCard slots cd large afford selected =
   w = if large then 246 else cardW;
   inside = w - 8;
   titleH = if large then 42 else 33;
-  artH = if large then 86 else 64;
+  artH = artHeight large;
   faceH = faceHeight slots cd large afford inside titleH artH;
   face = S2.Slot [W inside,H faceH,S2.Sc faceH] (id * 2 + (if afford then 1 else 0)) inside;
   edge = if selected then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.facLight fac;

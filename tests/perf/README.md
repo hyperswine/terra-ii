@@ -1,12 +1,12 @@
 # Desktop action benchmark
 
-On macOS, build Terra II with QOS Portable 0.6.4. The driver uses Python 3, Homebrew GLFW, and Clang. Run from the project root and choose a fresh output directory for each run.
+On macOS, build Terra II with QOS Portable 0.6.5. The driver uses Python 3, Homebrew GLFW, and Clang. Run from the project root and choose a fresh output directory for each run.
 
 ```sh
-qos +0.6.4 build .
+qos +0.6.5 build .
 python3 tests/perf/actions.py . build/actions
 python3 tests/perf/actions.py . build/action-stages --stages
-python3 tests/perf/actions.py . build/action-long-hand --long-hand
+python3 tests/perf/actions.py . build/action-long-hand --long-hand --steady-seconds 60 --pixels
 ```
 
 The game starts at 1920×1080 with an isolated save. The driver places eight units, selects a tank, opens the hand preview, scrolls, casts Smite, ends the turn, and resizes the window from 1920×1080 to 1280×720 over 20 presented frames. The long-hand run deals three extra cards to exercise the card-art instance buffers.
@@ -15,7 +15,25 @@ The game starts at 1920×1080 with an isolated save. The driver places eight uni
 
 `--stages` builds a temporary instrumented copy of the game and installed runner. `stages.csv` reports rule update, HUD preparation, 3D scene construction, renderer draw submission and presentation in milliseconds. The between-renders interval includes the application stages, message delivery, scheduling and pacing. Drawing and swap timings measure host calls and can include driver waits. Use the normal run for the player-facing FPS comparison. The stage log also records the fractional animation time sampled by each view.
 
-## Apple M4 results
+The optional `--pixels` probe saves raw RGBA hand and preview crops at the start and end of scrolling. It reads the framebuffer between timing windows. Compare the corresponding files from two runs with `cmp`. Each run needs a fresh output directory and save disk.
+
+The instrumented run also writes `frame_trace.csv`. Join records by frame number to follow input polling, worker dispatch, draw, swap, reply and pacing. Timestamps use 10,000 guest ticks per millisecond. The `requested-sleep` value is a duration. The interval between `sleep-start` and `wake` measures elapsed pacing time. Graphics pool cleanups longer than 1 ms appear in `play.log` with their start and end ticks.
+
+## Nine-card results on Apple M4 with QOS 0.6.5
+
+Three independent runs at 1920×1080 used the installed macOS ARM64 release and a fresh disk per run. Each steady window lasted 60 seconds. The frame timer measured completed GLFW swaps.
+
+| Run | Steady intervals | FPS | p95 (ms) | Longest (ms) | Over 50 ms |
+|---|---:|---:|---:|---:|---:|
+| 1 | 2,827 | 47.11 | 21.70 | 27.83 | 0 |
+| 2 | 2,829 | 47.15 | 21.72 | 30.40 | 0 |
+| 3 | 2,824 | 47.07 | 21.73 | 29.27 | 0 |
+
+The instrumented 0.6.4 baseline recorded 33 steady intervals over 50 ms and peaked at 107.24 ms. A graphics-service trace showed a large cleanup every 90 frames. On frame 1539 the swap had finished, the service spent 40.30 ms reclaiming old render messages, and the MVU loop requested zero pacing sleep. QOS 0.6.5 releases each message after rendering and replying.
+
+In separate instrumented runs, nine-card scrolling HUD preparation fell from 11.485 ms p95 on Terra II `a55dfd4` with QOS 0.6.4 to 3.752 ms p95 with reusable card-local artwork and QOS 0.6.5. Hand and preview crops matched the baseline byte for byte before and after scrolling on all three release runs. All three also completed Smite, the turn change and the resize sequence without a measured interval over 50 ms.
+
+## Earlier seven-card results on Apple M4
 
 One matched seven-card run per build, QOS SDK 0.6.4. The baseline was Terra II commit `d673b06`. Numbers are 95th-percentile swap intervals in milliseconds. Short action windows make individual outliers sensitive to timing.
 

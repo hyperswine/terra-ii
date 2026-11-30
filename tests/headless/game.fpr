@@ -306,6 +306,12 @@ cardFaceCache u =
   changed = Ui.refreshFaces slots hand;
   cold = Ui.refreshFaces slots Ui.emptyFaces;
   hidden = Ui.refreshFaces Nil changed;
+  movedSlots = [face 17 0 140, face 22 (0 - 40) 140];
+  moved = Ui.refreshFaces movedSlots hand;
+  movedCold = Ui.refreshFaces movedSlots Ui.emptyFaces;
+  _ = check "card-local spans: scroll and cost change match a cold render, leaving the hand evicts art"
+    (moved.rendered == movedCold.rendered and
+     moved.art == hand.art and hidden.art == Nil);
   cd = Cd.cardOf 8;
   small = Ui.faceHeight Nil cd False True 140 33 64;
   large = Ui.faceHeight Nil cd True True 238 42 86;

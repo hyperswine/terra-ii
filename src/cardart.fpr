@@ -1,5 +1,6 @@
 # Printed card plates and stat badges shared by the hand and inspection panel.
 Cd = use "cards".
+L = use "std/list".
 Pl = use "palette".
 Print = use "cardplates".
 S2 = use "mods/scene2d".
@@ -65,27 +66,32 @@ plateInk id i = ink (id / 20) i.
 # card in one buffer so its spans retain their original paint order.
 quad = "-500 -500 0 500 -500 0 500 500 0 -500 -500 0 500 500 0 -500 500 0".
 meshes = [("ink_even", quad), ("ink_odd", quad)].
-inkSpan mesh vp x y w h color =
-  S2.Ent base pos yaw scale ink = S2.exent vp x y w h 31 color;
-  S2.Ent mesh pos yaw scale ink.
-spans data i end g acc | i >= end = acc.
-spans data i end g acc =
-  (vp, x, y, w, h, crop, id, mesh) = g;
+# Local geometry carries its scale and palette colour across hand movements.
+localSpans data i end w h crop id acc | i >= end = acc.
+localSpans data i end w h crop id acc =
   flags = charAt data (i+4) - 48;
   sx = charAt data i - 48 + 64 * ((flags / 16) % 2);
   sy = charAt data (i+1) - 48;
   sw = charAt data (i+2) - 47 + 64 * (flags / 32);
   sh = charAt data (i+3) - 47;
   inside = 92 - 2 * crop;
-  left = x + Int.max 0 (sx-crop) * w / inside;
-  right = x + Int.min inside (sx+sw-crop) * w / inside;
-  top = y + sy * h / 56;
-  bottom = y + (sy+sh) * h / 56;
-  (vw, vh) = vp;
-  rest = if right > left and bottom > top and right > 0 and left < vw
-    then inkSpan mesh vp left top (right-left) (bottom-top) (S2.opaque (plateInk id (flags % 16))) :: acc
-    else acc;
-  spans data (i+5) end g rest.
+  left = Int.max 0 (sx-crop) * w / inside;
+  right = Int.min inside (sx+sw-crop) * w / inside;
+  top = sy * h / 56;
+  bottom = (sy+sh) * h / 56;
+  rest = if right > left and bottom > top then
+      ((left+right)*S2.pxm, (top+bottom)*S2.pxm, ((right-left)*S2.pxm, (bottom-top)*S2.pxm, 1),
+       S2.opaque (plateInk id (flags % 16))) :: acc else acc;
+  localSpans data (i+5) end w h crop id rest.
+
+artwork id w h =
+  data = Print.plate id;
+  L.reverse (localSpans data 0 (strlen data) w h (if w < 150 then 6 else 0) id Nil).
+
+placeArt Nil mesh ox oy acc = acc.
+placeArt ((cx,cy,scale,color) :: rest) mesh ox oy acc =
+  pos = (S2.idiv2 (ox + cx), S2.idiv2 (oy - cy), 155);
+  placeArt rest mesh ox oy (S2.Ent mesh pos 0 scale color :: acc).
 
 # Fine survey lines carry the landscape into the lower readout. Keep them
 # beneath the smoke tint so their intersections stay quieter than the glyphs.
@@ -97,10 +103,8 @@ surveyGrid vp x y w h col =
 
 # Continue the plate's sky and ground through the HUD. The subject and crest
 # share one linear projection, including the portions beneath the fading tint.
-portrait id vp x y w h titleH artH =
+portrait art id vp x y w h titleH artH =
   fac = id / 20;
-  data = Print.plate id;
-  crop = if w < 150 then 6 else 0;
   artY = y + titleH - 8;
   windowH = artH + 20;
   groundY = artY + windowH;
@@ -111,7 +115,7 @@ portrait id vp x y w h titleH artH =
   grid = surveyGrid vp x groundY w (y+h-groundY) (r,g,b,340);
   (vw, vh) = vp;
   mesh = if ((vw + x) / w) % 2 == 0 then "ink_even" else "ink_odd";
-  spans data 0 (strlen data) (vp,x,artY,w,windowH,crop,id,mesh) ([sky,paper,ground] + grid).
+  placeArt art mesh ((2*x-vw)*S2.pxm) ((vh - 2*artY)*S2.pxm) ([sky,paper,ground] + grid).
 
 # ---- sculpted stat medallions ---------------------------------------------------------
 statBadges cd | Cd.cKind cd == 1 =

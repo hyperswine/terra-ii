@@ -4,13 +4,13 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 ## Install and run
 
-Requires QOS Portable SDK 0.6.4 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.
+Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.
 
 ```sh
 brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
 fprmeta install  # provides sol
-curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.6.4/qos-portable-0.6.4-macos-arm64.tar.gz
-qosmeta install --archive qos-portable-0.6.4-macos-arm64.tar.gz --sha256 4085e50ab129344f6fd19b7ffd4a14c630c8069461077fecff6c7b80c8a8aa4c
+curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.6.5/qos-portable-0.6.5-macos-arm64.tar.gz
+qosmeta install --archive qos-portable-0.6.5-macos-arm64.tar.gz --sha256 7313231417ba06e075654256b32d055f07d5de688ec0e3709f110d9d0664498f
 git clone https://github.com/hyperswine/terra-ii.git
 cd terra-ii
 sol project.sol run

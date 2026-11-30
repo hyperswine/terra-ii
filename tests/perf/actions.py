@@ -14,15 +14,21 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("project", type=Path)
 parser.add_argument("out", type=Path)
+parser.add_argument("--steady-seconds", type=int, default=6)
 parser.add_argument("--long-hand", action="store_true")
+parser.add_argument("--pixels", action="store_true", help="Save settled hand and preview crops outside the timing windows")
 parser.add_argument("--stages", action="store_true", help="Build a temporary instrumented copy")
-parser.add_argument("--runner", type=Path, default=Path.home() /
-                    ".qos/0.6.4/libexec/qos-portable/modules/programs/mods/gamerun.fpr")
+parser.add_argument("--sdk", type=Path, help="Use a standalone SDK executable instead of the version manager")
+parser.add_argument("--runner", type=Path, help="Override the gamerun module used for profiling")
 args = parser.parse_args()
+qos = [str(args.sdk.resolve())] if args.sdk else ["qos", "+0.6.5"]
 project, out = args.project.resolve(), args.out.resolve()
 out.mkdir(parents=True, exist_ok=False)
 source = Path(__file__).with_name("present.c").resolve()
 if args.stages:
+    sdk_root = args.sdk.resolve().parents[1] if args.sdk else Path.home() / ".qos/0.6.5/libexec/qos-portable"
+    if args.runner is None:
+        args.runner = sdk_root / "modules/programs/mods/gamerun.fpr"
     temporary = tempfile.TemporaryDirectory(prefix="terra-stages-")
     copy = Path(temporary.name)
     for folder in ["src", "models"]:
@@ -45,12 +51,46 @@ if args.stages:
     runner = replace_once(args.runner.read_text(), "vw app w = case G.view app w.game of",
                           'vw app w = start = Sys.mtime Unit; frame = G.view app w.game; '
                           'us = (Sys.mtime Unit - start) / 10; _ = print "[stage] scene {us}"; phase = w.game.phase; _ = print "[pose-ms] {phase}"; case frame of')
+    # Use the exact MVU loop from this SDK. Trace interval boundaries in
+    # guest monotonic ticks so actor waits and scheduled sleep can be separated.
+    mvu_path = args.runner.resolve().parents[3] / "compiler/std/mvu.fpr"
+    mvu = re.sub(r'= use "(?!std/)([^"]+)"', r'= use "std/\1"', mvu_path.read_text())
+    # The graphics service consumes the SDK's nominal protocol constructors.
+    mvu = re.sub(r'^Rv + = Type [^\n]+', '', mvu, flags=re.M)
+    mvu = re.sub(r'\b(Render|Dims|Poll|Rv)\b', r'Protocol.\1', mvu)
+    mvu = 'Protocol = use "std/mvu".\n' + mvu
+    mvu = replace_once(mvu, "  events = case AC.deadlineAfter", '  _ = traceFrame fr "poll"; events = case AC.deadlineAfter')
+    mvu = replace_once(mvu, "    | Ok evs0 -> loopEvents", '    | Ok evs0 -> _ = traceFrame fr "inputs-done"; loopEvents')
+    mvu = replace_once(mvu, "  result = case AC.deadlineAfter cfg.serviceMs of", '  _ = traceFrame fr "submit"; result = case AC.deadlineAfter cfg.serviceMs of')
+    mvu = replace_once(mvu, "        _ = drop lastR;\n        _ = tickWait cfg.mt t0 cfg.tick;",
+                       '        _ = traceFrame fr "reply"; _ = drop lastR; '
+                       'requested = Int.max 0 (cfg.tick - (Sys.mtime Unit - t0)); '
+                       '_ = print "[sleep] {fr} {requested}"; _ = traceFrame fr "sleep-start"; _ = tickWait cfg.mt t0 cfg.tick; '
+                       '_ = traceFrame fr "wake";')
+    mvu = replace_once(mvu, "  vs = vl self env (vw, vh) model;", '  _ = traceFrame fr "worker"; vs = vl self env (vw, vh) model;')
+    mvu = replace_once(mvu, "  result = AC.sendAwaitUntil deadline self render", '  _ = traceFrame fr "dispatch"; result = AC.sendAwaitUntil deadline self render')
+    mvu += '\ntraceFrame fr label = t = Sys.mtime Unit; print "[frame] {fr} {label} {t}".\n'
+    runner = replace_once(runner, 'use "std/mvu"', 'use "profile_mvu"')
+    traced = replace_once(mvu, "  _ = AC.sendSure self from (id, result);",
+                          '  _ = traceFrame fr "worker-reply"; _ = AC.sendSure self from (id, result);')
+    (copy / "src/profile_mvu.fpr").write_text(traced)
+    def sdk_module(name):
+        return re.sub(r'= use "(?!std/|mods/)([^"]+)"', r'= use "mods/\1"',
+                      args.runner.with_name(name + ".fpr").read_text())
+    services = sdk_module("services").replace('use "mods/graphics"', 'use "profile_graphics"')
+    graphics = sdk_module("graphics")
+    graphics = replace_once(graphics, "  (st2, tidy2) = AC.tidy me (st, tidy);",
+        '  start = Sys.mtime Unit; (st2, tidy2) = AC.tidy me (st, tidy); end = Sys.mtime Unit; '
+        '_ = (if end - start > 10000 then print "[cleanup] {start} {end}" else Unit);')
+    (copy / "src/profile_services.fpr").write_text(services)
+    (copy / "src/profile_graphics.fpr").write_text(graphics)
+    runner = replace_once(runner, 'use "mods/services"', 'use "profile_services"')
     (copy / "src/profile_runner.fpr").write_text(runner)
-    subprocess.run(["qos", "+0.6.4", "build", str(copy)], check=True)
+    subprocess.run(qos + ["build", str(copy)], check=True)
     project = copy
 os.chdir(out)
 glfw = subprocess.check_output(["brew", "--prefix", "glfw"], text=True).strip()
-subprocess.run(["clang", "-dynamiclib", f"-I{glfw}/include", f"-L{glfw}/lib",
+subprocess.run(["clang", "-dynamiclib", f"-I{glfw}/include", f"-L{glfw}/lib", "-framework", "OpenGL",
                 str(source), "-lglfw", "-o", "pace.dylib"], check=True)
 os.mkfifo("keys")
 fd = os.open("keys", os.O_RDWR)
@@ -83,6 +123,22 @@ def command(line):
     wait_for("term: > " + line)
 
 
+def capture(label):
+    if not args.pixels:
+        return
+    time.sleep(.5)
+    request = Path("capture-cards")
+    request.touch()
+    for _ in range(200):
+        if not request.exists():
+            break
+        time.sleep(.01)
+    else:
+        raise RuntimeError("Card capture timed out")
+    for part in ["hand", "preview"]:
+        Path(part + ".rgb").rename(label + "-" + part + ".rgb")
+
+
 def sample(name, action, settle):
     print("[action] " + name, file=log, flush=True)
     start = clock()
@@ -97,7 +153,7 @@ env = dict(os.environ, FPR_EVDEV=str(out / "keys"), FPR_ASSETS=str(project),
 if args.stages:
     env["FPR_GFX_PROFILE"] = "1"
 with open("play.log", "a") as log:
-    game = subprocess.Popen(["qos", "+0.6.4", "run", str(project), "--disk", str(out / "disk")],
+    game = subprocess.Popen(qos + ["run", str(project), "--disk", str(out / "disk")],
                             stdout=log, stderr=log, env=env)
     try:
         wait_for("[desktopgl] GLFW")
@@ -113,15 +169,17 @@ with open("play.log", "a") as log:
         key(1)
         for code in [103, 103, 3, 28, 30]:
             key(code)
-        sample("steady", lambda: None, 6)
+        sample("steady", lambda: None, args.steady_seconds)
         def preview():
             for code in [1, 108, 108, 2]:
                 key(code)
         sample("open preview", preview, .7)
+        capture("first")
         def scroll():
             for _ in range(8):
                 key(106)
         sample("scroll hand", scroll, .6)
+        capture("scrolled")
         for code in [103, 103, 4]:
             key(code)
         def cast():
@@ -164,8 +222,8 @@ if args.stages:
         writer.writerow(["action", "stage", "ms"])
         previous_submit = None
         for line in Path("play.log").read_text().splitlines():
-            if line.startswith("[action] "):
-                action = line[9:]
+            if "[action] " in line:
+                action = line.split("[action] ", 1)[1]
                 previous_submit = None
             elif action and action != "end":
                 stage = re.fullmatch(r"\[stage\] (\w+) (\d+)", line)
@@ -179,3 +237,25 @@ if args.stages:
                     previous_submit = submitted
                     writer.writerow([action, "draw", (drawn-start)/1000])
                     writer.writerow([action, "present", (submitted-drawn)/1000])
+
+    with open("frame_trace.csv", "w") as trace:
+        writer = csv.writer(trace)
+        writer.writerow(["action", "frame", "event", "guest_ticks"])
+        action = "setup"
+        render_frame = None
+        for line in Path("play.log").read_text().splitlines():
+            if "[action] " in line:
+                action = line.split("[action] ", 1)[1]
+            mark = re.search(r"\[frame\] (\d+) ([\w-]+) (\d+)", line)
+            if mark:
+                writer.writerow([action, *mark.groups()])
+                if mark[2] == "dispatch":
+                    render_frame = mark[1]
+            render = re.search(r"\[gfx-profile\] frame start_us=(\d+) drawn_us=(\d+) submitted_us=(\d+)", line)
+            if render and render_frame is not None:
+                for event, micros in zip(("draw", "drawn", "swap"), render.groups()):
+                    writer.writerow([action, render_frame, event, int(micros) * 10])
+                render_frame = None
+            delay = re.search(r"\[sleep\] (\d+) (\d+)", line)
+            if delay:
+                writer.writerow([action, delay[1], "requested-sleep", delay[2]])
