@@ -552,7 +552,48 @@ rematchRecap u =
      restored.supplyMade == (2,4) and restored.firstHit == (0,2) and restored.firstHeavy == (0,2) and
      legacy.cont == 1 and legacy.dealKnown == 0 and retained.over == 1).
 
+movement u =
+  base = Md.initMatch 0 1 11 17;
+  tank = Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0);
+  foot = Ru.rdyOne (Bd.mkU (Cd.cardOf 7) 0);
+  truck = Ru.rdyOne (Bd.mkU (Cd.cardOf 0) 0);
+  _ = check "owner refresh grants infantry one MP and vehicles two; fresh calls wait"
+    (tank.mp == 2 and truck.mp == 2 and foot.mp == 1 and not (Ru.canEnter (Bd.mkU (Cd.cardOf 7) 0) 1));
+  p = Bd.setSlot (Bd.setSlot (Bd.setSlot base.me 1 0 tank) 1 1 {foot | ready=0}) 2 1 truck;
+  m = {base | title=0,screen=Md.scrPlay,turn=0,me=p,zone=1,cur=0,sel=Md.SUnit 1 0};
+  (aim,_) = Inp.key m 34; (right,_) = Inp.key aim 106; (ok,_) = Inp.key right 28;
+  swapped = Ac.advance (Ac.startAct m (Md.AMove 0 1 0 1 1)) 10000;
+  a = Bd.slotOf swapped.me 1 1; b = Bd.slotOf swapped.me 1 0;
+  _ = check "G arrows Enter swaps neighbours, charges both and preserves combat readiness"
+    (ok.queue == [Md.AMove 0 1 0 1 1] and a.id == 33 and b.id == 7 and a.mp == 1 and
+     b.mp == 0 and a.ready == 1 and b.ready == 0);
+  denied = Ac.slide swapped 0 1 1 1 0;
+  moved = Ac.advance (Ac.slide swapped 0 1 1 1 2) 10000;
+  v = Bd.slotOf moved.me 1 2;
+  _ = check "vehicle can take second step; exhausted ally blocks reverse swap and third step"
+    (denied.anim == Md.noAn and denied.me == swapped.me and v.mp == 0 and v.ready == 1 and
+     not (Ru.canMove moved.me 1 2 1 3));
+  _ = check "movement respects board edges, diagonals, support row, and concealed units"
+    (not (Ru.canMove p 1 0 1 (0 - 1)) and not (Ru.canMove p 1 0 2 1) and
+     not (Ru.canMove p 1 1 2 1) and Ru.canMove p 2 1 2 2 and
+     not (Ru.canMove (Bd.setSlot p 1 1 {foot | down=1}) 1 0 1 1));
+  opts = Public.legalActions (Public.observe m 0);
+  acted = Ru.spend swapped 0 1 1;
+  opts2 = Public.legalActions (Public.observe acted 0);
+  restored = Sv.loadGame base (Sv.gameRec swapped);
+  loaded = Bd.slotOf restored.me 1 1;
+  _ = check "AI sees legal swaps and movement after spending readiness; partial MP survives save"
+    (has (Md.AMove 1 1 0 1 1) opts and has (Md.AMove 1 1 1 1 2) opts2 and loaded.mp == 1);
+  fired = Ac.advance (Ac.attack moved 0 2 3 2) 10000;
+  enemyTurn = Ru.startTurn fired 1;
+  before = Bd.slotOf enemyTurn.me 1 2;
+  ownerTurn = Ru.startTurn enemyTurn 0;
+  after = Bd.slotOf ownerTurn.me 1 2;
+  check "moving twice still permits attack; only the owner's turn refreshes MP"
+    (fired.en.hq < base.en.hq and before.mp == 0 and before.ready == 0 and after.mp == 2 and after.ready == 1).
+
 main =
+  _ = movement Unit;
   _ = rematchRecap Unit;
   _ = liveEnemy Unit;
   _ = factionActions Unit;

@@ -27,7 +27,7 @@ sol project.sol run
 
 The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
 
-Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. A attacks, O overwatches, R retreats, V advances, C charges and F fires artillery. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
+Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R retreats, V advances, C charges and F fires artillery. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
 The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel and amber glazing. Smoke, fire and structural collapse show the three damage stages. [View both HQs at all four health states](evidence/hq-detail.png).
 

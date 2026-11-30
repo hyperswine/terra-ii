@@ -29,7 +29,16 @@ value g m (Md.AFire s c tz tc) =
   if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
   else P.score champion m atk tz tc.
 value g m (Md.ACharge s c) = 20 + weight g 10.
-value g m (Md.AAdvance s c) = 30 + weight g 8.
+value g m (Md.AMove s z c tz tc) =
+  # Shift a ready attacker into an open HQ lane when its current lane is blocked.
+  u = Bd.slotOf m.en z c;
+  other = Bd.slotOf m.en tz tc;
+  if z == 1 and Ru.canAct u and Bd.uKind u == 0 and (not (Ru.canAct other) or other.atk < u.atk)
+    and not (Ru.targetOk m 1 c 3 c) and Ru.targetOk m 1 tc 3 tc then 32 else 0.
+value g m (Md.AAdvance s c) =
+  front = Bd.slotOf m.en 1 c; rear = Bd.slotOf m.en 2 c;
+  if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
+    then 0 else 30 + weight g 8.
 value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
 value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
 value g m (Md.AAbil s z c tz tc) =

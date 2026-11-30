@@ -67,19 +67,19 @@ endRec m won =
 gameUrl = "terra2/game".
 gameRec m =
   (h0,h1)=m.firstHit; (a0,a1)=m.firstHeavy; (g0,g1)=m.supplyMade;
-  "terra2 4\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {m.dealNear} {m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1}\n" + sideRec m.me + sideRec m.en.
+  "terra2 5\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {m.dealNear} {m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1}\n" + sideRec m.me + sideRec m.en.
 sideRec p =
   "s {p.hq} {p.stock}\nd {ints p.deck}\nh {ints p.hand}\nf {units p.fwd}\nr {units p.rear}\n".
 ints Nil = "".
 ints (x :: r) = "{x} " + ints r.
 units Nil = "".
 units (u :: r) =
-  "{u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.ow} " + units r.
+  "{u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.mp} " + units r.
 
 loadGame m s =
   ls = Core.lines s;
   header = L.getWithDefault "" 0 ls;
-  if List.len ls == 12 and (header == "terra2 1" or header == "terra2 2" or header == "terra2 3" or header == "terra2 4")
+  if List.len ls == 12 and (header == "terra2 1" or header == "terra2 2" or header == "terra2 3" or header == "terra2 4" or header == "terra2 5")
     then loadGame2 m ls
     else m.
 loadGame2 m ls =
@@ -95,18 +95,18 @@ loadGame2 m ls =
         myFac = L.getWithDefault 0 8 g, enFac = L.getWithDefault 1 9 g, cont = 1 }.
 # Snapshots before the balance update stored absolute HP. Preserve damage
 # taken and the remaining deck order when a player continues that match.
-restoreSide "terra2 4" p = p.
+restoreSide "terra2 5" p = p.
 restoreSide version p =
   legacy = version == "terra2 1";
   { p | hq = if legacy and p.hq > 0 then p.hq + Bd.hqMax - 15 else p.hq,
-        fwd = L.map (restoreUnit legacy) p.fwd, rear = L.map (restoreUnit legacy) p.rear }.
-restoreUnit legacy u | u.id < 0 or u.hp <= 0 = u.
-restoreUnit legacy u =
+        fwd = L.map (restoreUnit version) p.fwd, rear = L.map (restoreUnit version) p.rear }.
+restoreUnit version u | u.id < 0 or u.hp <= 0 = u.
+restoreUnit version u =
   cd = Bd.uCard u;
-  healthPass = if legacy then Cd.cDef cd - Cd.baseDef cd else 0;
+  healthPass = if version == "terra2 1" then Cd.cDef cd - Cd.baseDef cd else 0;
   # The separate v3 playtest already saved Maximillan at 4 ATK plus veterancy.
-  olderCommander = u.id == 34 and u.atk == 3 + u.vet;
-  { u | hp = u.hp + healthPass + (if olderCommander then Cd.baseDef cd - 4 else 0),
+  olderCommander = version != "terra2 4" and u.id == 34 and u.atk == 3 + u.vet;
+  { u | mp = if u.ready == 1 and u.down == 0 then Cd.moveAllowance u.id else 0, hp = u.hp + healthPass + (if olderCommander then Cd.baseDef cd - 4 else 0),
         atk = u.atk + (if olderCommander then Cd.cAtk cd - 3 else 0) }.
 # a line's numbers after its one-letter tag
 lineInts line =
@@ -122,7 +122,7 @@ unitsOf ns k = unitOf ns :: unitsOf (List.drop ns 11) (k - 1).
 unitOf ns =
   { Bd.noU | id = L.getWithDefault 0 0 ns - 1, hp = L.getWithDefault 0 1 ns, atk = L.getWithDefault 0 2 ns, mode = L.getWithDefault 0 3 ns, ready = L.getWithDefault 0 4 ns,
           down = L.getWithDefault 0 5 ns, rdy = L.getWithDefault 0 6 ns, chg = L.getWithDefault 0 7 ns, vet = L.getWithDefault 0 8 ns, age = L.getWithDefault 0 9 ns,
-          ow = L.getWithDefault 0 10 ns, born = 1000 }.
+          mp = L.getWithDefault 0 10 ns, born = 1000 }.
 
 # the snapshot joins the records; it is announced when the disk confirms it
 saveGame m = { m | recs = (gameUrl, gameRec m) :: m.recs, dirty = 0 }.

@@ -10,13 +10,13 @@ Mo = use "motion".
 # A slot holds a unit record; id < 0 is empty.  mode 0 attack / 1 overwatch,
 # ready = may act this turn, down = face-down ambush (rdy = became ready),
 # chg = artillery charged, vet = veterancy tokens, age = turns on board,
-# ow is reserved for compatibility with earlier saves.  flash/born/dead/dt are purely
+# mp is movement remaining this turn.  flash/born/dead/dt are purely
 # visual (ms). Positive flash marks damage, negative marks healing.
 
 noU = { id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
-        chg = 0, vet = 0, age = 0, ow = 0, flash = 0, born = 900, dead = 0, dt = 0 }.
+        chg = 0, vet = 0, age = 0, mp = 0, flash = 0, born = 900, dead = 0, dt = 0 }.
 mkU c down = { id = Cd.cId c, hp = Cd.cDef c, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
-               chg = 0, vet = 0, age = 0, ow = 0, flash = 0, born = 0, dead = 0, dt = 0 }.
+               chg = 0, vet = 0, age = 0, mp = 0, flash = 0, born = 0, dead = 0, dt = 0 }.
 alive u = u.id >= 0 and u.dead == 0.
 uCard u = Cd.cardOf u.id.
 uKind u = Cd.cKind (uCard u).

@@ -72,7 +72,7 @@ sameHintInput a b =
   sideKey a.me == sideKey b.me and sideKey a.en == sideKey b.en.
 
 sideKey p = (p.hq, rowKey p.fwd, rowKey p.rear).
-rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id)).
+rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id, u.mp)).
 
 syncHint m (GotHint rev res) m3 = (m3, Nil).
 syncHint m msg m3 | sameHintInput m m3 = (m3, Nil).

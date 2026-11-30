@@ -15,6 +15,7 @@ slotId p z c = u = Bd.slotOf p z c; u.id.
 actor p a = case a of
     Md.AAttack _ z c _ _ -> slotId p z c
   | Md.AAbil _ z c _ _ -> slotId p z c
+  | Md.AMove _ z c _ _ -> slotId p z c
   | Md.AAdvance _ c -> slotId p 2 c
   | Md.ARetreat _ c -> slotId p 1 c
   | Md.AEnd _ -> 0 - 1

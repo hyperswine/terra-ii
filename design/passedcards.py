@@ -24,6 +24,7 @@ ACTIONS = [
     "fire",
     "overwatch",
     "ability",
+    "move",
 ]
 
 

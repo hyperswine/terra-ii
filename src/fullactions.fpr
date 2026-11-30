@@ -36,9 +36,11 @@ abilities m u z c = case Ef.abilOf u.id of
 
 unitActions m (z,c) =
   u = Bd.slotOf m.en z c;
-  if not (Ru.canAct u) then Nil else
-    moves = if Ru.canSlide m.en u (3 - z) c then
-      [if z == 1 then Md.ARetreat 1 c else Md.AAdvance 1 c] else Nil;
+  moves = L.concatMap (fn pos -> (tz,tc) = pos;
+    if not (Ru.canMove m.en z c tz tc) then Nil
+    else [Md.moveAction 1 z c tz tc])
+    (Ru.neighbours z c);
+  if not (Ru.canAct u) then moves else
     front = if z != 1 then Nil else
       if Ru.canCharge u then
         [Md.ACharge 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AFire 1 c tz tc)

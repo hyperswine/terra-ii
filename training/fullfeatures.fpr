@@ -25,6 +25,7 @@ state m = L.concatMap unit (m.en.fwd + m.en.rear + m.me.fwd + m.me.rear)
 # Six additional integer fields for policy candidates. Value estimation sees state only.
 action (Md.AEnd _) = [0,0,0,0,0,0].
 action (Md.ACall _ i z c) = [1,i,0,0,z,c].
+action (Md.AMove _ z c tz tc) = [9,0,z,c,tz,tc].
 action (Md.AAdvance _ c) = [2,0,2,c,1,c].
 action (Md.ARetreat _ c) = [3,0,1,c,2,c].
 action (Md.AAttack _ z c tz tc) = [4,0,z,c,tz,tc].

@@ -44,7 +44,7 @@ keymap =
   [(1, "arrows", "move the cursor"), (1, "1-5", "jump to a column"),
    (1, "enter", "pick / confirm"), (1, "esc", "cancel, or pause"),
    (2, "A", "attack"), (2, "E", "unit ability"), (2, "O", "overwatch"), (2, "R", "retreat"),
-   (2, "V", "advance"), (2, "C", "charge (artillery)"), (2, "F", "fire (artillery)"),
+   (2, "G", "move / swap"), (2, "V", "advance"), (2, "C", "charge (artillery)"), (2, "F", "fire (artillery)"),
    (3, "space", "end the turn"), (3, "M", "music on / off"), (3, "K", "keys"),
    (3, "S", "stats"), (3, "C", "cards"), (3, "T", "terminal"),
    (3, "P / F1", "screenshot"), (3, "Q", "quit")].
@@ -484,7 +484,8 @@ cardChips cd = [chipOf "ATK" "{Cd.cAtk cd}", chipOf "DEF" "{Cd.cDef cd}"].
 panelOf m (s, z, c) | s < 0 = spacer 1.
 panelOf m (s, z, c) = Box [Col] [panelFor m s z c (Bd.slotOf (Bd.sideOf m s) z c), grow].
 panelUnit m = case m.sel of
-    Md.SUnit z c -> (0, z, c)
+    Md.SMove z c -> (0,z,c)
+  | Md.SUnit z c -> (0, z, c)
   | Md.SAbil z c -> (0, z, c)
   | Md.STarget z c -> panelTarget m z c
   | Md.SPlace i z -> (0 - 1, 0, 0)
@@ -511,13 +512,14 @@ panelFor m s z c u =
        Box [Col, Pad 4, Gap 7]
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
-            lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
+            lbl 11 Pl.inkDim "MP {u.mp}/{Cd.moveAllowance u.id}   drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             if z == 2 and Bal.delivery u.id then lbl 11 Pl.yellow "Next delivery in {2 - u.age % 2} turn(s)" else spacer 1,
             if z == 1 and u.mode == 1 then tE 11 Pl.yellow 226 "Watches enemy front {Int.max 1 c}-{Int.min 5 (c + 2)}: calls and attacks on others, half ATK." else spacer 1,
             panelHint m s z c,
             case m.sel of
-                Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
+                Md.SMove z c -> helpLines [keyLine "arrows" "move / swap",keyLine "enter" "confirm",keyLine "esc" "cancel"]
+              | Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
               | other -> panelHelp m s z u]].
 panelHint m 0 z c | m.hint != "" =
   case m.sel of
@@ -540,10 +542,10 @@ vetTag u = "".
 readyTag u | u.ready == 1 = "   ready".
 readyTag u = "   spent".
 abilKey u = case Ef.abilOf u.id of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [keyLine "E" nm].
-panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire"] + abilKey u + [keyLine "R" "retreat", keyLine "esc" "back"]).
-panelHelp m 0 1 u = helpLines ([keyLine "A" "attack"] + abilKey u + [keyLine "O" "overwatch", keyLine "R" "retreat", keyLine "esc" "back"]).
-panelHelp m 0 2 u | Bd.uKind u == 1 = if Ef.hasAbil u.id then helpLines (abilKey u + [keyLine "esc" "back"]) else spacer 1.
-panelHelp m 0 2 u = helpLines ([keyLine "V" "advance"] + abilKey u + [keyLine "esc" "back"]).
+panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire"] + abilKey u + [keyLine "R" "retreat", keyLine "G" "move / swap"]).
+panelHelp m 0 1 u = helpLines ([keyLine "A" "attack"] + abilKey u + [keyLine "O" "overwatch", keyLine "R" "retreat", keyLine "G" "move / swap"]).
+panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey u + [keyLine "G" "move / swap"]).
+panelHelp m 0 2 u = helpLines ([keyLine "V" "advance"] + abilKey u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
 panelHelp m s z u = spacer 1.
 
 # the hand: stylized double-rimmed cards with geometric art & sculpted stat badges

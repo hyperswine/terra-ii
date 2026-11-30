@@ -27,6 +27,7 @@ startAct m a = case a of
   | Md.ACall s i z c -> flyCard (Ru.callCard m s i z c) m s i z c
   | Md.AOver s c -> pause (overwatch m s c) 250
   | Md.ACharge s c -> pause (charge m s c) 250
+  | Md.AMove s z c tz tc -> slide m s z c tz tc
   | Md.ARetreat s c -> slide m s 1 c 2 c
   | Md.AAdvance s c -> slide m s 2 c 1 c
   | Md.AAttack s z c tz tc -> attack m s c tz tc
@@ -59,9 +60,9 @@ slide : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 slide m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
-  ok = Ru.canSlide p u tz tc;
+  ok = Ru.canMove p fz fc tz tc;
   if ok
-    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if tz == 2 then "retreat" else "advance") } Sfx.move
+    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Sfx.move
     else Md.oops m "cannot move that unit".
 attack : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 attack m s c tz tc =
@@ -117,10 +118,12 @@ midpoint m 1 s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
 midpoint m 2 s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
 midpoint m 6 s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.
 midpoint m k s fz fc tz tc = m.
+movedUnit u | Bd.alive u = {u | mp=u.mp - 1,chg=0,mode=0,born=600}.
+movedUnit u = Bd.noU.
 finishAn m 3 s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
-  m2 = Bd.setSide m s (Bd.setSlot (Bd.setSlot p fz fc Bd.noU) tz tc { u | ready = 0, chg = 0, born = 600, mode = 0 });
+  m2 = Bd.setSide m s (Bd.setSlot (Bd.setSlot p fz fc (movedUnit (Bd.slotOf p tz tc))) tz tc (movedUnit u));
   { m2 | anim = Md.noAn }.
 finishAn m k s fz fc tz tc = { m | anim = Md.noAn }.
 

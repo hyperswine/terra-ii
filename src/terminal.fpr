@@ -149,7 +149,7 @@ setUnitField u f v | eq f "down" = { u | down = v }.
 setUnitField u f v | eq f "chg" = { u | chg = v }.
 setUnitField u f v | eq f "vet" = { u | vet = v }.
 setUnitField u f v = u.
-unitText u | Bd.alive u = "{Cd.cName (Bd.uCard u)} {u.atk}/{u.hp} ready {u.ready} mode {u.mode} down {u.down} chg {u.chg} vet {u.vet}".
+unitText u | Bd.alive u = "{Cd.cName (Bd.uCard u)} {u.atk}/{u.hp} ready {u.ready} mode {u.mode} down {u.down} chg {u.chg} vet {u.vet} MP {u.mp}".
 unitText u = "empty".
 handText m s =
   p = Bd.sideOf m s;
@@ -168,7 +168,7 @@ placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}
 placeCmd m s z c id =
   p = Bd.sideOf m s;
   u = Bd.mkU (Cd.cardOf id) 0;
-  (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1 }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
+  (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
 clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).
 clearCmd m s z c =
   p = Bd.sideOf m s;

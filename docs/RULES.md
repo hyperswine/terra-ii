@@ -92,7 +92,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 
 ### 2.5 Actions (each spends the unit's action for the turn)
 
-Only a face-up unit that is ready can act.
+Combat actions require a ready, face-up unit. Movement uses a separate pool of movement points (MP).
 
 - **Attack** (forward combat unit in attack mode). Target, within ±1 column of
   the attacker:
@@ -113,9 +113,8 @@ Only a face-up unit that is ready can act.
   back otherwise.
 - **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
   overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
-- **Retreat / advance** (combat or artillery): move to the empty slot in the
-  same column, in the other row. The unit returns to attack mode and loses
-  any charge.
+- **Move or swap.** Select a friendly unit, press **G**, aim at a highlighted tile with the arrow keys, then press **Enter**. Each step goes one tile left, right, forward or back on your own side. An empty destination costs the mover 1 MP. An occupied destination swaps both friendly units and costs each 1 MP. Both must be eligible to enter their new tiles. Support units move along the rear row. Face-down ambushes stay in place until revealed.
+- Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** and **R** remain shortcuts for changing rows in the same column.
 - **Charge, then fire** (forward artillery): charge on one turn; on a later
   turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
   Firing can trigger overwatch from watchers covering the gun’s column. Artillery bypasses ambush. Damage doesn't remove the
@@ -197,7 +196,7 @@ same cut):
 
 From the aggregation (V1 deferred these to V2):
 
-- a **Mid** zone and MP-based movement; separate AP and MP;
+- a **Mid** zone;
 - the **four draw decks**;
 - **ENV tier 2:** neutral creatures spawning in free zones;
 - the **orbital phase** (a shared event deck or phase card);
@@ -232,8 +231,7 @@ Each lists what the code does now, so the question is whether to keep it.
 
 1. **Two zones or three?** Code: forward and rear. Aggregation: Forward, Mid,
    Rear. V1 says Mid only earns its place with MP movement.
-2. **AP/MP.** Code: one action per unit per turn, no stats for it. The
-   aggregation calls the AP/MP split settled. Does the card game need it?
+2. **AP/MP.** Units have combat readiness and a separate movement allowance. The current rules give mobile vehicles two steps and other units one.
 3. **Face-down rules.** Any combat unit at −1 cost with no minimum (code), or
    V1's minimum of 1? Support units can't go face-down (code); V1 allowed any
    unit.

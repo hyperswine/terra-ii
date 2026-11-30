@@ -23,9 +23,11 @@ def features(state, action):
         return state[start:start+17]
     src = slot(0,z,c)
     # Ally healers and all-team support encode allied targets; movement also targets own side.
-    ally = kind in (1,2,3,7) or (kind==8 and round(src[1]*16)-1 in (6,54,62))
+    ally = kind in (1,2,3,7,9) or (kind==8 and round(src[1]*16)-1 in (6,54,62))
     card = state[340+8*idx:348+8*idx] if kind==1 else [0.]*8
-    return state+[float(i==kind) for i in range(9)]+[v/16 for v in action[1:]]+src+slot(int(not ally),tz,tc)+card
+    # Keep the frozen input width; lateral moves share the move feature.
+    move_kind = 2 if kind == 9 else kind
+    return state+[float(i==move_kind) for i in range(9)]+[v/16 for v in action[1:]]+src+slot(int(not ally),tz,tc)+card
 
 
 def run(work,env,mode,seed,deals,weights,choose=None,replay=None):

@@ -7,7 +7,7 @@ Bd = use "board".
 Cd = use "cards".
 L = use "std/list".
 
-ready id = u = Bd.mkU (Cd.cardOf id) 0; {u | ready=1}.
+ready id = u = Bd.mkU (Cd.cardOf id) 0; {u | ready=1,mp=Cd.moveAllowance id}.
 need label ok = if ok then Unit else error label.
 main =
   base = Md.initMatch 0 1 15 19;
@@ -36,7 +36,7 @@ main =
   _ = need "ability cost" (not (L.member (Md.AAbil 1 1 0 2 1) limited));
   moved = F.step state 1 (Md.AAdvance 1 2);
   front = Bd.slotOf moved.en 1 2;
-  _ = need "resolved move" (not (Bd.occ moved.en 2 2) and front.ready == 0);
+  _ = need "resolved move" (not (Bd.occ moved.en 2 2) and front.ready == 1 and front.mp == 0);
   row = {state | en=Bd.setSlot en 2 4 (ready 51)};
   area = F.legalActions (F.observe row 1);
   _ = need "one target per occupied enemy row" (L.member (Md.AAbil 1 2 4 2 0) area and not (L.member (Md.AAbil 1 2 4 2 1) area));

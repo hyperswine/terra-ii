@@ -2,6 +2,7 @@ Bal = use "balance".
 # ---- cards: the two factions and what a card is ----------------------------------------
 
 Pr = use "prelude".
+L = use "std/list".
 
 # Card id name cost atk def gen drain kind soft   kind 0 combat, 1 support,
 # 2 artillery.  soft 1 = Soft (ENV bites), 0 = Hard/Structure.  Names follow the unit roster.
@@ -85,6 +86,8 @@ cardOf 75 = Card 75 "Eternal Archangel" 5 5 6 0 2 0 0.
 cardOf k = Card k "?" 99 0 1 0 0 0 0.
 
 cName (Card i n co a d g dr k s) = n.
+# Trucks, mechanised hulls, mobile drones and aircraft.
+moveAllowance id = if L.member id [0,2,9,10,11,13,22,30,32,33,41,44,45,50,51,53,62,68,70,71,73] then 2 else 1.
 cCost (Card i n co a d g dr k s) = co.
 cAtk (Card i n co a d g dr k s) = a.
 baseDef (Card i n co a d g dr k s) = d.

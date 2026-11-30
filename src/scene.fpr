@@ -120,7 +120,9 @@ cursorRing m es | m.zone == 0 or m.title == 1 or m.over != 0 = es.
 cursorRing m es = targetRings m (cursorRingAt m es).
 # while aiming, every slot the attacker can hit wears a breathing red ring
 targetRings m es = case m.sel of
-    Md.STarget az ac -> hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es))
+    Md.SMove z c -> List.fold (fn pos acc -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
+      if Ru.canMove m.me z c tz tc then ring acc x zz 2000 2400 (260,920,620) 84 else acc) es (Ru.neighbours z c)
+  | Md.STarget az ac -> hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es))
   | Md.SAbil az ac -> abilRings m az ac es
   | s -> es.
 abilRings m az ac es =
@@ -212,7 +214,8 @@ isCursor m z c = case m.sel of
   | Md.SNone -> m.zone == z and c == m.cur
   | s -> False.
 isSelected m z c = case m.sel of
-    Md.SUnit uz uc -> uz == z and uc == c
+    Md.SMove uz uc -> uz == z and uc == c
+  | Md.SUnit uz uc -> uz == z and uc == c
   | Md.STarget uz uc -> uz == z and uc == c
   | Md.SAbil uz uc -> uz == z and uc == c
   | s -> False.
@@ -357,7 +360,9 @@ unitPos m s z c =
   (x, y, zz) = Bd.posOf s z c;
   u = Bd.slotOf (Bd.sideOf m s) z c;
   if as == s and fz == z and fc == c and kind == 3
-    then lunge kind t (x, y, zz) (Bd.tgtPos (1 - s) tz tc s)
+    then lunge kind t (x, y, zz) (Bd.posOf s tz tc)
+    else if as == s and tz == z and tc == c and kind == 3
+      then lunge kind t (x, y, zz) (Bd.posOf s fz fc)
     else if as == s and fz == z and fc == c and kind == 1
       then if u.id == 13 or u.id == 53 or u.id == 73
         then airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t

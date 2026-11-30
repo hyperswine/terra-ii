@@ -29,7 +29,7 @@ callPlan g m n =
       (Md.ACall s i z c :: rest,last)
     | other -> (Nil,m).
 
-# Each non-end action consumes a hand card or a ready unit.
+# Each non-end action consumes a hand card, combat readiness or movement points.
 replan g s state =
   (_,last) = Sys.loop (False,state) (fn pair ->
     (_,m) = pair;

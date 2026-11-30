@@ -68,7 +68,7 @@ aiActs m p c acc | c > 4 = L.reverse acc.
 aiActs m p c acc =
   u = Bd.slotOf p 1 c;
   ru = Bd.slotOf p 2 c;
-  acc1 = if Ru.canAct ru and Bd.uKind ru != 1 and not (Bd.occ p 1 c)
+  acc1 = if Ru.canMove p 2 c 1 c and not (Bd.occ p 1 c)
     then Md.AAdvance 1 c :: acc
     else aiRearAbil m p c ru acc;
   if Ru.canAct u and u.mode == 0
@@ -163,7 +163,7 @@ hintCands m z c =
   u = Bd.slotOf m.me z c;
   if Ru.canAct u
     then (if z == 2
-      then (if Bd.uKind u != 1 and not (Bd.occ m.me 1 c)
+      then (if Bd.uKind u != 1 and Ru.canMove m.me 2 c 1 c
           then [(45, "advance to front (V)")]
           else Nil)
       else (if Bd.uKind u == 2
@@ -174,7 +174,7 @@ hintCands m z c =
 hintArt m c u | u.chg == 0 = [(50, "charge artillery (C)")].
 hintArt m c u =
   hqScore = 40 + u.atk * 3 + (if m.en.hq <= u.atk then 500 else 0);
-  retreat = if not (Bd.occ m.me 2 c) then [(10, "retreat to rear (R)")] else Nil;
+  retreat = if Ru.canMove m.me 1 c 2 c then [(10, "retreat to rear (R)")] else Nil;
   hintFireCands m u 0 ((hqScore, "fire at enemy HQ (F)") :: retreat).
 
 hintFireCands : _ -> _ -> (tc : Int | measure (4 - tc)) -> _ -> _ .
@@ -190,7 +190,7 @@ hintFireCands m u tc acc =
 
 hintFwd m c u =
   base = (if u.mode == 0 then [(25, "overwatch (O)")] else Nil) +
-         (if not (Bd.occ m.me 2 c) then [(10, "retreat to rear (R)")] else Nil);
+         (if Ru.canMove m.me 1 c 2 c then [(10, "retreat to rear (R)")] else Nil);
   if u.mode == 0
     then hintAtkCands m c u (Int.max 0 (c - 1)) (Int.min 4 (c + 1)) base
     else base.

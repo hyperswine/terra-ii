@@ -43,7 +43,14 @@ canAct u = Bd.alive u and u.ready == 1 and u.down == 0.
 
 canOver u = canAct u and Bd.uKind u != 2.
 canCharge u = canAct u and Bd.uKind u == 2.
-canSlide p u z c = canAct u and Bd.uKind u != 1 and not (Bd.occ p z c).
+canEnter u z = Bd.alive u and u.down == 0 and u.mp > 0 and (z == 2 or Bd.uKind u != 1).
+boardTile z c = (z == 1 or z == 2) and c >= 0 and c < 5.
+canMove p z c tz tc =
+  other = Bd.slotOf p tz tc;
+  boardTile z c and boardTile tz tc and Int.abs (z - tz) + Int.abs (c - tc) == 1
+    and canEnter (Bd.slotOf p z c) tz
+    and (not (Bd.alive other) or canEnter other z).
+neighbours z c = [(3 - z,c),(z,c - 1),(z,c + 1)].
 canAttack m s c u tz tc = canOver u and u.mode == 0 and targetOk m s c tz tc.
 canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s tz tc.
 
@@ -289,7 +296,7 @@ readyRow row = row |> List.map rdyOne.
 rdyOne u | Bd.alive u =
   age2 = u.age + 1;
   vet2 = if age2 % 3 == 0 and Bd.uKind u != 1 then 1 else 0;
-  { u | ready = 1, ow = 0, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
+  { u | ready = 1, mp = Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
         rdy = u.down }.
 rdyOne u = u.
 # repair: combat units in the rear recover 1 (2 with Engineering Corps)

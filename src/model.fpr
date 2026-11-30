@@ -30,11 +30,14 @@ goBack m = { m | screen = m.back }.
 # sel: SNone | SCard i | SPlace i z | SUnit z c | STarget z c (the attacker)
 # zone: the cursor's zone (0 hand, 1 my fwd, 2 my rear; under STarget 1 enemy
 # fwd, 2 enemy rear, 3 enemy HQ), cur: its index.
-Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c).
+Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c | SMove z c).
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | AAttack s z c tz tc | AOver s c | ARetreat s c
-          | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat).
+          | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat).
+
+moveAction s z c tz tc =
+  if tz == z then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
 
 # the animation in flight: kind 0 none, 1 lunge, 2 shot, 3 slide, 4 pause, 5 summon, 6 ability
 An = Type (An kind s fz fc tz tc t done).
@@ -117,6 +120,7 @@ actionForSide s a = case a of
   | AAttack _ z c tz tc -> AAttack s z c tz tc
   | AFire _ c tz tc -> AFire s c tz tc
   | AAbil _ z c tz tc -> AAbil s z c tz tc
+  | AMove _ z c tz tc -> AMove s z c tz tc
   | AAdvance _ c -> AAdvance s c
   | ARetreat _ c -> ARetreat s c
   | AOver _ c -> AOver s c
