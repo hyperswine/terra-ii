@@ -1,3 +1,4 @@
+Wr = use "wreck".
 Bal = use "balance".
 Tones = use "ambienttones".
 Voice = use "factionsound".
@@ -136,7 +137,7 @@ damageUnit m s z c dmg =
   arm = effArmor m s z c;
   dmg2 = Int.max 1 (dmg - arm);
   hp2 = u.hp - dmg2;
-  u2 = { u | hp = hp2, flash = 250 };
+  u2 = { u | hp = hp2, flash = Md.hitRecovery };
   m1 = { m | dmg = m.dmg + (if s == 1 then dmg2 else 0) };
   m2 = Md.cue (Md.number (Md.note (Bd.setSide m1 s (Bd.setSlot p z c u2)) "{Cd.cName (Bd.uCard u)} takes {dmg2}") (Bd.posOf s z c) "-{dmg2}") Sfx.hit;
   if Bd.alive u and hp2 <= 0
@@ -186,8 +187,9 @@ slay m s z c =
   u = Bd.slotOf p z c;
   m2 = Bd.setSide m s (Bd.setSlot p z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
+  wreck = if u.down == 0 then Wr.parts u.id else Wr.Plain;
   Md.cue (Md.note { m2 | env = Int.min Bal.maxEnv (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
-                   fx = sparks m2.fx (Bd.posOf s z c) 6, shake = 160, marks = (mx, mz, 0) :: m2.marks,
+                   fx = sparks m2.fx (Bd.posOf s z c) (case wreck of Wr.Plain -> 6 | other -> 2), shake = 160, marks = (mx, mz, 0, wreck) :: m2.marks,
                    lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") Sfx.kill.
 damageHq : unsafe _ -> _ -> _ -> _ .
 damageHq m s dmg =
@@ -196,7 +198,7 @@ damageHq m s dmg =
   m2 = Bd.setSide { m | dmg = m.dmg + (if s == 1 then dmg else 0) } s { p | hq = hq2 };
   (hx, hy, hz) = Bd.hqPos s;
   m3 = Md.cue (Md.number (Md.note { m2 | fx = sparks m2.fx (Bd.hqPos s) 8, shake = 320,
-                               marks = (hx + (p.hq * 1237) % 2400 - 1200, hz - Bd.dirOf s * ((p.hq * 811) % 900 + 300), 0) :: m2.marks }
+                               marks = (hx + (p.hq * 1237) % 2400 - 1200, hz - Bd.dirOf s * ((p.hq * 811) % 900 + 300), 0, Wr.Plain) :: m2.marks }
                         "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") Sfx.hqHit;
   if hq2 <= 0
     then Md.cue (Md.note (Sv.endRec { m3 | over = 1 + (1 - s), screen = Md.scrOver, banner = (if s == 1 then "VICTORY" else "DEFEAT"), bt = 100000, queue = Nil,
@@ -323,10 +325,10 @@ envRow row env | env >= Bal.maxEnv = envAll row.
 envRow row env | env >= Bal.softEnv = envSoft row.
 envRow row env = row.
 envSoft row = row |> List.map (fn u -> if Bd.alive u and Bd.uSoft u == 1
-    then { u | hp = u.hp - 1, flash = 250 }
+    then { u | hp = u.hp - 1, flash = Md.hitRecovery }
     else u).
 envAll row = row |> List.map (fn u -> if Bd.alive u
-    then { u | hp = u.hp - 1, flash = 250 }
+    then { u | hp = u.hp - 1, flash = Md.hitRecovery }
     else u).
 # units the ENV took to 0
 collect : unsafe _ -> _ -> _ -> _ -> _ .

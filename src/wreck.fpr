@@ -1,0 +1,29 @@
+Parts = Type (Payload spec | Plain).
+
+# Hull, detachable payload, body scale, payload origin height and truck blast.
+parts 0  = Payload ("truck","truck_canvas",1000,0,True).
+parts 2  = Payload ("rep_eng","rep_eng_blade",1050,0,True).
+parts 9  = Payload ("rep_recon","pressed_shell",1080,720,True).
+parts 10 = Payload ("rep_mechinf_hull","rep_mechinf_turret",1020,0,False).
+parts 11 = Payload ("tank_hull","tank_turret",1150,862,False).
+parts 12 = Payload ("rep_coilgun_base","rep_coilgun_turret",1080,0,False).
+parts 22 = Payload ("emp_salvage","emp_salvage_crane",1050,0,True).
+parts 30 = Payload ("emp_asltgun_hull","emp_asltgun_gun",1020,0,False).
+parts 31 = Payload ("emp_railgun_base","emp_railgun_turret",1050,0,False).
+parts 32 = Payload ("emp_ironcol_hull","emp_ironcol_turret",1000,0,False).
+parts 33 = Payload ("emp_hvyarmor_hull","emp_hvyarmor_turret",960,0,False).
+parts 41 = Payload ("net_repconvy","cube",1050,640,True).
+parts 50 = Payload ("net_mechatrn_hull","net_mechatrn_turret",1020,0,False).
+parts 51 = Payload ("net_calauto_hull","net_calauto_turret",1020,0,False).
+parts 52 = Payload ("net_fireplat_base","net_fireplat_turret",1050,0,False).
+parts 62 = Payload ("ang_almoners","cube",1050,660,True).
+parts 70 = Payload ("ang_asltsrph_hull","ang_asltsrph_turret",1040,0,False).
+parts 71 = Payload ("ang_dominion_hull","ang_dominion_turret",1020,0,False).
+parts 72 = Payload ("ang_reckonng_base","ang_reckonng_turret",1050,0,False).
+parts other = Plain.
+
+# The payload launches, lands beside its tile and bounces once.
+flight t | t < 760 = t * (760 - t) / 66.
+flight t | t < 1020 = (t - 760) * (1020 - t) / 70.
+flight t = 0.
+duration = 1460.

@@ -186,7 +186,7 @@ ageGone (i, t) dt = (i, Int.min 1000 (t + dt)).
 ageMarks : (l : List _ | measure l) -> _ -> _ -> _ .
 ageMarks l dt acc = case l of
     Nil -> acc
-  | (x, z, t) :: r -> if t + dt > 20000 then ageMarks r dt acc else ageMarks r dt ((x, z, t + dt) :: acc).
+  | (x, z, t, wreck) :: r -> if t + dt > 20000 then ageMarks r dt acc else ageMarks r dt ((x, z, t + dt, wreck) :: acc).
 ageNums : (l : List _ | measure l) -> _ -> _ -> _ .
 ageNums l dt acc = case l of
     Nil -> acc
@@ -218,4 +218,4 @@ visualAt m elapsed period =
   anim = if kind != 0 and dur > 0 then
       Md.An kind s fz fc tz tc (Int.max t (Int.min limit (t+dt))) done
     else m.anim;
-  { m | ms=m.ms+dt, aimPose=pose, anim=anim }.
+  { m | ms=m.ms+dt, frameOffset=dt, aimPose=pose, anim=anim }.

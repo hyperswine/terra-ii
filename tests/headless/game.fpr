@@ -23,6 +23,7 @@ Music = use "../../src/music".
 Amb = use "../../src/ambience".
 Tones = use "../../src/ambienttones".
 Md = use "../../src/model".
+Wr = use "../../src/wreck".
 Ru = use "../../src/rules".
 Sv = use "../../src/save".
 List = use "std/list".
@@ -326,6 +327,25 @@ cardFaceCache u =
     (changed.rendered == cold.rendered and changed.rendered != hand.rendered and
      hidden.rendered == Nil and hidden.entries == Nil).
 
+wreckTiming u =
+  base = started Unit;
+  tank = { (Bd.mkU (Cd.cardOf 11) 0) | hp=1 };
+  board = {base | en=Bd.setSlot base.en 1 1 tank,marks=Nil};
+  killed = Ru.damageUnit board 1 1 1 10;
+  cleared = Ac.ageAll killed 500;
+  hidden = Ru.damageUnit {board | en=Bd.setSlot board.en 1 1 {tank | down=1}} 1 1 1 10;
+  slot = Bd.slotOf cleared.en 1 1;
+  expired = Ac.ageAll cleared 20001;
+  _ = check "destruction: debris outlives the tank's slot and expires with the crater"
+    (slot.id < 0 and
+     (case cleared.marks of [(x,z,500,spec)] -> spec == Wr.parts 11 | other -> False) and
+     expired.marks == Nil);
+  _ = check "destruction: a concealed vehicle leaves an anonymous crater"
+    (case hidden.marks of [(x,z,t,Wr.Plain)] -> True | other -> False);
+  check "destruction: turret rises, lands, bounces and settles"
+    (Wr.flight 0 == 0 and Wr.flight 380 > 2000 and Wr.flight 760 == 0 and
+     Wr.flight 890 > 200 and Wr.flight 1020 == 0).
+
 visualTiming u =
   base = { (started Unit) | title=0, screen=Md.scrPlay, zone=1, cur=3, sel=Md.STarget 1 1 };
   a = Ac.visualAt base 10 Gm.tickMs;
@@ -427,6 +447,7 @@ main =
   _ = factionActions Unit;
   _ = ambientLayers Unit;
   _ = balanceRules Unit;
+  _ = wreckTiming Unit;
   _ = visualTiming Unit;
   _ = cardFaceCache Unit;
   _ = smiteInput Unit;

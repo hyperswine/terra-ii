@@ -1,5 +1,6 @@
 # ---- the view: the whole board as a Scene, every frame -----------------------------------
 
+Wr = use "wreck".
 Mo = use "motion".
 Cd = use "cards".
 Bd = use "board".
@@ -30,7 +31,7 @@ textW s em = Fm.width s * em / 1000.
 # ---- the view: the whole board as a Scene, every frame ------------------------------------
 
 scene m =
-  es0 = markEnts m.marks (Tr.dynamics m Nil);
+  es0 = markEnts m.frameOffset m.marks (Tr.dynamics m Nil);
   es1 = cursorRing m (tiles m es0);
   es2 = hqEnts (hqEnts es1 m 0) m 1;
   es3 = rowEnts (rowEnts (rowEnts (rowEnts es2 m 0 1 0) m 0 2 0) m 1 1 0) m 1 2 0;
@@ -43,17 +44,39 @@ scene m =
   Scene Tr.statics es8 (Tr.lightsOf m) (cameraOf m).
 
 # where a unit fell: a charred impact crater with ash halo & debris rim fading over 20s
-markEnts : (l : List _ | measure l) -> _ -> _ .
-markEnts l es = case l of
+markEnts : _ -> (l : List _ | measure l) -> _ -> _ .
+markEnts offset l es = case l of
     Nil -> es
-  | (x, z, t) :: r ->
+  | (x, z, t, wreck) :: r ->
       a = 620 - t * 620 / 20000;
       es1 =
         Ent "coin" (x, 58, z) 0 (2150, 1000, 1850) (55, 50, 48, a * 55 / 100) ::
         Ent "coin" (x, 63, z) 0 (1350, 1000, 1180) (26, 22, 22, a) ::
         Ent "rock" (x - 520, 45, z + 380) 400 (240, 130, 220) (75, 68, 65, a) ::
         Ent "rock" (x + 480, 45, z - 340) 1900 (210, 115, 200) (65, 60, 58, a) :: es;
-      markEnts r es1.
+      es2 = case wreck of
+          Wr.Payload spec -> if t + offset < Wr.duration then wreckEnts es1 spec x z (t + offset) else es1
+        | Wr.Plain -> es1;
+      markEnts offset r es2.
+
+wreckEnts es (hull,part,sc,mount,truck) x z t =
+  d = if z > 0 then 1 else 0 - 1;
+  hy = if z > 0 then 0 else 3142;
+  side = if x > 0 then 0 - d else d;
+  travel = Int.min 1020 t;
+  fire = recoilWave t 0 85 (if truck then 690 else 470);
+  radius = 320 + fire * (if truck then 19 else 13) / 10;
+  alpha = Int.min 1000 ((Wr.duration - t) * 4);
+  col = if z > 0 then (90,165,255,alpha) else (280,110,85,alpha);
+  spin = (side * travel * 2, hy + travel * 4, side * travel * 3);
+  size = if part == "cube" then (540,200,380) else if part == "pressed_shell" then (510,115,405) else (sc,sc,sc);
+  debris = Ent hull (x, 0, z) (d * 60,hy,side * 105) (sc,sc,sc) col ::
+           Ent part (x + side * travel, mount + Wr.flight t, z + d * travel / 2) spin size (matSteel col) :: es;
+  smoke = Ent "sphere" (x - side * t / 4, 550 + t, z) 0 (530+t,630+t,530+t)
+              (180,165,155,Int.min (t * 2) (alpha / 2)) :: debris;
+  if fire == 0 then smoke else
+    Ent "sphere" (x, 420 + t / 2, z) 0 (radius,radius*4/5,radius) (1380,480,85,fire) ::
+    Ent "sphere" (x + side * 320, 620 + t, z + d * 250) 0 (radius/2,radius*2/3,radius/2) (1520,1050,290,fire) :: smoke.
 
 # the enemy's turn under a veil: a translucent dark sheet over the board,
 # fading in and out over 400 ms, so their moves read as theirs
@@ -431,6 +454,7 @@ lerp (ax, ay, az) (bx, by, bz) k = (ax + (bx - ax) * k / 1000, ay + (by - ay) * 
 
 # the unit's solids, scaled by its birth pop and its death shrink
 unitEnts es m s z c u | u.born < 0 = es.
+unitEnts es m s z c u | u.dead == 1 and u.down == 0 and Wr.parts u.id != Wr.Plain = es.
 unitEnts es m s z c u =
   (x, y, zz) = unitPos m s z c;
   k = if u.dead == 1 then Int.max 50 (1000 - Mo.easeIn (u.dt * 1000 / 420)) else 150 + Mo.backOut (Int.min 1000 (u.born * 1000 / 340)) * 850 / 1000;
@@ -440,10 +464,16 @@ unitEnts es m s z c u =
   alpha = if u.dead == 1 then 1000 - Mo.easeIn (Mo.clampK (u.dt * 1000 / 420)) else 1000;
   enamel = mixCol (fade (unitCol m s u) alpha) (if s == 0 then (175, 425, 810) else (800, 255, 215)) 220;
   paint = mixCol enamel (145, 122, 116) (wear / 2);
-  col = mixCol paint (if u.flash < 0 then (650, 1000, 800) else Pl.white) (Int.abs u.flash * 3);
+  light = if u.flash < 0 then Int.abs u.flash else Int.max 0 (u.flash - (Md.hitRecovery - 250));
+  col = mixCol paint (if u.flash < 0 then (650, 1000, 800) else Pl.white) (light * 3);
   # A damaged figure stoops. A fresh impact pushes it back before it settles.
   stance = if Bd.uSoft u == 1 then wear * 135 / 1000 else 0;
-  stagger = if u.flash > 0 then u.flash * u.flash / 310 else 0;
+  t = Md.hitRecovery - u.flash + m.frameOffset;
+  foot = u.flash > 0 and ((Bd.uSoft u == 1 and Bd.uKind u == 0 and u.id != 9) or (u.id >= 46 and u.id <= 48));
+  kick = if foot then recoilWave t 0 100 420 else 0;
+  catchStep = if foot then recoilWave t 115 205 Md.hitRecovery else 0;
+  lateral = (if (s + c) % 2 == 0 then 1 else 0 - 1) * (kick / 5 - catchStep / 8);
+  stagger = if foot then kick / 2 + catchStep / 4 else if u.flash > 0 then recoilWave t 0 70 290 / 5 else 0;
   d = Bd.dirOf s;
   ph = Mo.phaseOf s z c;
   es0 = if u.down == 1 or u.dead == 1
@@ -454,7 +484,7 @@ unitEnts es m s z c u =
   es1 = if u.down == 1
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift - stance * k / 1000) (zz - d * stagger) d k col (accent m s u) (turretYaw m s z c x zz) m.ms ph;
+    else unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) (x + lateral) (y + lift - stance * k / 1000 + kick / 7 - catchStep / 14) (zz - d * stagger) d k col (accent m s u) (turretYaw m s z c x zz + lateral * 2) m.ms ph;
   shScale = if u.id == 13 or u.id == 53 or u.id == 73 then 1250 * k / 1000 else 1500 * k / 1000;
   es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: es1;
   (sx, sy, sz) = Bd.posOf s z c;

@@ -26,6 +26,8 @@ The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel an
 
 Units track their targets, settle back into faction-specific idle poses, and show wear as they lose health. The Eternal Archangel tilts its halo as Smite charges. [Watch a tank aim and the Archangel cast Smite](evidence/battlefield-motion.gif).
 
+Infantry stagger back on impact and take a second step to recover. Destroyed armour throws its turret into a tumbling arc. Trucks erupt in a wider fireball and shed their canopy or equipment. [Watch one Smite hit all three](evidence/vehicle-destruction.gif).
+
 Armoured vehicles have bevelled hulls, stepped hatches and dark gun collars. Infantry wear curved helmet rims, and the Recon Section has an open roll cage and amber rear marker. The comparison shows the original field above and the revised models below. [View the battlefield comparison](evidence/unit-detail-comparison.png).
 
 Nine infantry squads now wear fitted torso armour over tapered bodies, with raised harnesses, boots, pouches and linked ammunition. [Compare the original squads (top) with the updated field kit (bottom)](evidence/infantry-field-kit.png).
