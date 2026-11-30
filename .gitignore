@@ -6,3 +6,4 @@
 /evidence/*.ppm
 /evidence/*.evd
 .vscode/
+qos-store/terra-ii.kv
