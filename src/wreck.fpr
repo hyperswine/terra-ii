@@ -1,4 +1,5 @@
-Parts = Type (Payload spec | Plain).
+Cd = use "cards".
+Parts = Type (Payload spec | Aircraft id | Plain).
 
 # Hull, detachable payload, body scale, payload origin height and truck blast.
 parts 0  = Payload ("truck","truck_canvas",1000,0,True).
@@ -20,6 +21,7 @@ parts 62 = Payload ("ang_almoners","cube",1050,660,True).
 parts 70 = Payload ("ang_asltsrph_hull","ang_asltsrph_turret",1040,0,False).
 parts 71 = Payload ("ang_dominion_hull","ang_dominion_turret",1020,0,False).
 parts 72 = Payload ("ang_reckonng_base","ang_reckonng_turret",1050,0,False).
+parts id | Cd.airWing id = Aircraft id.
 parts other = Plain.
 
 # The payload launches, lands beside its tile and bounces once.
@@ -27,3 +29,13 @@ flight t | t < 760 = t * (760 - t) / 66.
 flight t | t < 1020 = (t - 760) * (1020 - t) / 70.
 flight t = 0.
 duration = 1460.
+
+# Milliseconds after the strike. The wings travel independently and settle
+# before the pilot finishes descending.
+airDuration = 2700.
+hasPilot id = id == 13 or id == 36.
+wingHeight t side =
+  end = if side < 0 then 890 else 1030;
+  Int.max 100 (750 + t * 2 - (t * t / end) * (750 + end * 2) / end).
+pilotHeight t | t <= 420 = 700 + t * (840 - t) / 96.
+pilotHeight t = Int.max 260 (2537 - (t - 420) * 11 / 10).

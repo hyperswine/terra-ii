@@ -344,6 +344,18 @@ wreckTiming u =
      expired.marks == Nil);
   _ = check "destruction: a concealed vehicle leaves an anonymous crater"
     (case hidden.marks of [(x,z,t,Wr.Plain)] -> True | other -> False);
+  _ = List.map (fn id ->
+    plane = {(Bd.mkU (Cd.cardOf id) 0) | hp=1};
+    shot = Ru.damageUnit {base | en=Bd.setSlot base.en 1 1 plane,marks=Nil,sfx=Nil} 1 1 1 4;
+    concealed = Ru.damageUnit {base | en=Bd.setSlot base.en 2 1 {plane | down=1},marks=Nil,sfx=Nil} 1 2 1 4;
+    check "aircraft {id}: breakup and faction death cue only on a revealed aircraft"
+      ((case shot.marks of [(x,z,0,Wr.Aircraft k)] -> k == id | other -> False) and
+       (has Tones.airShort shot.sfx == (id == 53)) and not (has Tones.airShort concealed.sfx) and
+       (case concealed.marks of [(x,z,0,Wr.Plain)] -> True | other -> False))) [13,36,53,73];
+  _ = check "destruction: wings settle independently and human pilots descend after ejection"
+    (Wr.wingHeight 890 (0 - 1) == 100 and Wr.wingHeight 890 1 > 100 and
+     Wr.pilotHeight 420 > Wr.pilotHeight 1000 and Wr.hasPilot 13 and Wr.hasPilot 36 and
+     not (Wr.hasPilot 53) and not (Wr.hasPilot 73));
   check "destruction: turret rises, lands, bounces and settles"
     (Wr.flight 0 == 0 and Wr.flight 380 > 2000 and Wr.flight 760 == 0 and
      Wr.flight 890 > 200 and Wr.flight 1020 == 0).

@@ -56,6 +56,7 @@ markEnts offset l es = case l of
         Ent "rock" (x + 480, 45, z - 340) 1900 (210, 115, 200) (65, 60, 58, a) :: es;
       es2 = case wreck of
           Wr.Payload spec -> if t + offset < Wr.duration then wreckEnts es1 spec x z (t + offset) else es1
+        | Wr.Aircraft id -> if t + offset < Wr.airDuration then airWreck es1 id x z (t + offset) else es1
         | Wr.Plain -> es1;
       markEnts offset r es2.
 
@@ -77,6 +78,43 @@ wreckEnts es (hull,part,sc,mount,truck) x z t =
   if fire == 0 then smoke else
     Ent "sphere" (x, 420 + t / 2, z) 0 (radius,radius*4/5,radius) (1380,480,85,fire) ::
     Ent "sphere" (x + side * 320, 620 + t, z + d * 250) 0 (radius/2,radius*2/3,radius/2) (1520,1050,290,fire) :: smoke.
+
+# A sheared fuselage and two swept wing panels leave the same impact point.
+airWreck es id x z t =
+  d = if z > 0 then 1 else 0 - 1;
+  yaw = if d > 0 then 0 else 3142;
+  alpha = Int.min 1000 ((Wr.airDuration - t) * 3);
+  paint = if d > 0 then (245,435,755,alpha) else (735,265,180,alpha);
+  fall = Int.min 780 t;
+  body = Ent "pressed_shell" (x + fall / 3, Int.max 125 (800 + fall / 2 - fall * fall / 510), z - d * fall)
+    (fall * 2,yaw + fall,fall / 2) (580,440,1830) (matSteel paint) :: es;
+  wings = airWingDebris (airWingDebris body x z t d yaw paint (0 - 1)) x z t d yaw paint 1;
+  flash = recoilWave t 0 80 510;
+  cloud = Ent "sphere" (x + t / 5,900 + t / 2,z) 0
+    (550 + t / 2,620 + t / 2,550 + t / 2) (165,155,145,Int.min (t * 2) (alpha / 2)) :: wings;
+  blast = if flash == 0 then cloud else
+    radius = 260 + flash * 11 / 10;
+    Ent "sphere" (x,800,z) 0 (radius,radius,radius) (1550,530,100,flash) ::
+    Ent "sphere" (x - 330,1100,z + 190) 0 (radius/2,radius/2,radius/2) (1580,1190,420,flash) :: cloud;
+  if Wr.hasPilot id then parachutist blast id x z d t alpha else blast.
+
+airWingDebris es x z t d yaw paint side =
+  flight = Int.min t (if side < 0 then 890 else 1030);
+  Ent "torn_wing" (x + side * (360 + flight), Wr.wingHeight flight side, z + d * flight / 3)
+    (side * flight * 2,yaw + (if side < 0 then 3142 else 0) + flight,side * flight * 5)
+    (1000,1000,1000) paint :: es.
+
+parachutist es id x z d t alpha =
+  px = x - 260 - t / 3 + Mo.sinM (t * 4) * 145 / 1000;
+  py = Wr.pilotHeight t;
+  pz = z + d * t / 5;
+  pilot = Ent "sphere" (px,py + 150,pz) 0 (145,150,145) (655,575,445,alpha) ::
+    Ent "pressed_shell" (px,py,pz) 0 (190,300,150) (180,220,240,alpha) :: es;
+  if t < 220 then pilot else
+    open = Int.min 1000 ((t - 220) * 5 + 80);
+    cloth = if id == 13 then (905,940,820,alpha) else (1000,560,245,alpha);
+    Ent "rescue_canopy" (px,py + 80,pz) 0 (open,open,open) cloth ::
+    Ent "rescue_lines" (px,py + 80,pz) 0 (open,open,open) (730,745,710,alpha) :: pilot.
 
 # the enemy's turn under a veil: a translucent dark sheet over the board,
 # fading in and out over 400 ms, so their moves read as theirs

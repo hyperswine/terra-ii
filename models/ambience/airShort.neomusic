@@ -1,0 +1,12 @@
+-- Motor bus collapses under three uneven bursts of electrical arcing.
+tempo 120
+tuning 12 at C4
+sound arc = noise
+sound inverter = tone square
+sound motor = tone triangle
+instrument noise = arc gain 0.33
+instrument square = inverter gain 0.19
+instrument triangle = motor gain 0.26
+noise: 0:1/12 _:1/16 0:1/24 _:1/8 0:1/6
+square: pitch (12 -> -8) [20:1/8] _:1/12 17:1/24 _:1/16 8:1/12
+triangle: pitch (5 -> -16) [-2:3/4]

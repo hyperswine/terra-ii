@@ -228,7 +228,7 @@ slay m s z c =
   wreck = if u.down == 0 then Wr.parts u.id else Wr.Plain;
   Md.cue (Md.note { m2 | env = Int.min Bal.maxEnv (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
                    fx = sparks m2.fx (Bd.posOf s z c) (case wreck of Wr.Plain -> 6 | other -> 2), shake = 160, marks = (mx, mz, 0, wreck) :: m2.marks,
-                   lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") Sfx.kill.
+                   lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") (if wreck == Wr.Aircraft 53 then Tones.airShort else Sfx.kill).
 damageHq : unsafe _ -> _ -> _ -> _ .
 damageHq m s dmg =
   p = Bd.sideOf m s;

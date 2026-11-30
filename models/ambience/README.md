@@ -15,3 +15,5 @@ cabal exec -- runghc -package=neomusic ../terra-ii/models/ambience/Bake.hs ../te
 The scheduler checks both armies once per 800 ms and emits one layer per visible unit family, regardless of how many matching units are deployed. Water and birds also play on an empty battlefield. Pausing or leaving the battlefield stops new pulses.
 
 Republic VI has a brief field-radio carrier, Southern Empire a bellows and vent, and Automaton Network a pair of quiet relay ticks. The four faction idles have staggered slots about nine seconds apart per faction. Visible units from either side share a single phrase. The scheduler skips faction phrases during action animations or on a tick with queued effects. [Compare each new idle with its attack and ability](../../evidence/faction-idles.mp3).
+
+The Automaton Network’s Continuous Surveillance Wing plays `airShort.neomusic` when it breaks up. Three staggered noise bursts run over a square-wave arc and a descending motor tone. The cue plays once, at destruction, and only for a revealed aircraft.
