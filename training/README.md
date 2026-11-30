@@ -135,3 +135,15 @@ python3 -B training/train.py neural --backend coreml --hidden 512,512 --batch-si
 python3 -B training/train.py neural --backend coreml-cpu --evaluate training/neural/coreml-wide/champion.json.gz --batch-size 16384 --seed 256384 --pairs 256 --out build/wide-check
 (cd training && python3 -B -m neural.scale --out /tmp/terra-scaling.json)
 ```
+
+### Play two checkpoints against each other
+
+From the repository root, put model A first and model B second. The report counts wins, losses and round-limit draws from A’s perspective.
+
+```sh
+python3 -B training/train.py duel training/neural/coreml-wide/champion.json.gz training/neural/coreml-v1/champion.json --seed 320000 --deals 256 --out build/wide-vs-small.json
+```
+
+Each checkpoint selects ordinary attack targets from its own public board view. Both seats use the same planner for other decisions. Each seed produces four games so each model plays both seats with each faction and shuffled deck. The command runs a same-model mirror control and checks that reversing the checkpoint arguments on one deal reverses the results. Core ML CPU-only is the default for these small inference batches. Use `--backend coreml` for the GPU-enabled policy.
+
+On seeds 320000–320255, the 16-unit model won 525 games and the 512×512 model won 499, with zero draws. The small model scored 51.27% with an approximate 95% interval of 50.39–52.15%, resampling whole four-game deals together. This is a modest advantage in this targeting matchup. The report includes checkpoint hashes, per-seat totals and all four outcomes for each deal. [Head-to-head results](neural/duels/wide-vs-small-320000.json)

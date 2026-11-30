@@ -24,7 +24,7 @@ features m c (z,k) =
    u.mode,u.chg,(if z == 3 then 0 else Cd.cGen (Bd.uCard u)),
    Int.min hit hp,Pr.bi (hit >= hp),Pr.bi (z == 3 and hit >= hp)].
 
-choose teacher teacherWeights state seat (Md.AAttack s az c tz tc) =
+choose duel teacher teacherWeights state seat (Md.AAttack s az c tz tc) =
   m = P.view state seat;
   legal = L.filter (fn pos -> (z,k) = pos; k >= 0 and k < 5 and Ru.targetOk m 1 c z k)
     [(3,c),(1,c - 1),(1,c),(1,c + 1),(2,c - 1),(2,c),(2,c + 1)];
@@ -38,20 +38,30 @@ choose teacher teacherWeights state seat (Md.AAttack s az c tz tc) =
         if v > high then (v,n,n + 1) else (high,idx,n + 1)) (0 - 100000000,0,0) labels;
       best
     else
-      _ = print "{rows}";
+      _ = if duel then print "{seat} {rows}" else print "{rows}";
       case Sys.readLine Unit of Ok line -> number line | Err e -> error "missing score reply";
     if i < 0 or i >= List.len legal then error "invalid candidate index" else
       (z,k) = L.getWithDefault (tz,tc) i legal;
       Md.AAttack s az c z k.
-choose teacher teacherWeights state seat a = a.
+choose duel teacher teacherWeights state seat a = a.
 
 run teacher weights first count = L.fold (fn acc i ->
   j = number first + i;
-  result = Sys.arena (fn unused -> T.match (choose teacher weights) (j / 2) (j % 2));
+  result = Sys.arena (fn unused -> T.match (choose False teacher weights) (j / 2) (j % 2));
   print "end {j} {result}") Unit (Vec.toList (Vec.iota (number count))).
+
+# Four jobs cross policy seat with the seat receiving the first seeded deck.
+# contest returns the outcome for deckSeat; report every result from policy A.
+duels first count = L.fold (fn acc i ->
+  j = number first + i;
+  deckSeat = (j / 2) % 2;
+  result = Sys.arena (fn unused -> T.contest True (choose True False (0,0,0,0,0)) (j / 4) deckSeat);
+  outcome = if j % 2 == deckSeat then result else 0 - result;
+  print "end {j} {outcome}") Unit (Vec.toList (Vec.iota (number count))).
 
 main = case Sys.args Unit of
   [first,count] -> run False (0,0,0,0,0) first count
+  | ["duel",first,count] -> duels first count
   | ["teacher",first,count,h,d,k,t,g] ->
       run True (number h,number d,number k,number t,number g) first count
-  | other -> error "expected first job and count, or teacher, jobs and five weights".
+  | other -> error "expected job range, duel and job range, or teacher, job range and five weights".

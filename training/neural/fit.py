@@ -205,6 +205,28 @@ def training_epoch(client, train, valid, batch, rng, order):
     return validate(client.predict,valid,batch)
 
 
+def read_checkpoint(path):
+    opener = gzip.open if path.suffix == '.gz' else open
+    with opener(path,'rt') as stream:
+        checkpoint = json.load(stream)
+    widths = checkpoint.get('hidden',[16])
+    if (not isinstance(widths,list) or not 1 <= len(widths) <= 2
+            or any(type(w) is not int or not 1 <= w <= 2048 for w in widths)):
+        raise ValueError('invalid checkpoint architecture')
+    schema = SCHEMA if widths == [16] else 'terra-neural-target-v2'
+    weights = checkpoint.get('weights', [])
+    if (checkpoint.get('schema') != schema or checkpoint.get('features') != 'terra-target-features-v1'
+            or len(weights) != parameter_count(widths)
+            or not all(type(x) in (float,int) and math.isfinite(x) for x in weights)):
+        raise ValueError('incompatible neural checkpoint')
+    return widths, weights
+
+
+def build_worker(work):
+    subprocess.run(['swiftc','-O','-parse-as-library','-module-cache-path',work/'swift',
+                    bench.HERE/'CoreMLWorker.swift','-o',work/'coreml'],check=True)
+
+
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--backend', choices=['coreml','coreml-cpu'], default='coreml')
@@ -221,12 +243,8 @@ def main(argv):
     if not (2 <= args.pairs <= 4096 and 0 <= args.seed <= 900000 and
             1 <= args.patience <= args.max_epochs):
         p.error('invalid seed, pair count or stopping schedule')
-    checkpoint = None
-    if args.evaluate:
-        opener = gzip.open if args.evaluate.suffix == '.gz' else open
-        with opener(args.evaluate,'rt') as stream:
-            checkpoint = json.load(stream)
-    widths = checkpoint.get('hidden',[16]) if checkpoint else [16]
+    widths, weights = read_checkpoint(args.evaluate) if args.evaluate else ([16],None)
+    saved_widths = widths
     if args.hidden is not None:
         try:
             widths = [int(w) for w in args.hidden.split(',')]
@@ -237,12 +255,8 @@ def main(argv):
             or not 1 <= args.batch_size <= 65536):
         p.error('expected one or two widths from 1 to 2048 and batch size from 1 to 65536')
     schema = SCHEMA if widths == [16] else 'terra-neural-target-v2'
-    if args.evaluate:
-        weights = checkpoint.get('weights', [])
-        if (checkpoint.get('schema') != schema or checkpoint.get('features') != 'terra-target-features-v1'
-                or widths != checkpoint.get('hidden',[16]) or len(weights) != parameter_count(widths)
-                or not all(type(x) in (float,int) and math.isfinite(x) for x in weights)):
-            p.error('incompatible neural checkpoint')
+    if args.evaluate and widths != saved_widths:
+        p.error('hidden widths differ from the checkpoint')
     args.out.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -250,8 +264,7 @@ def main(argv):
                    SOL_CACHE_DIR=tmp+'/sol',XDG_STATE_HOME=tmp+'/state',
                    SOL_GPU='0',SOL_JIT='0',SOL_TABLE='0',FPR_HARTS='4')
         bench.build_simulator(work,env,['probe'])
-        subprocess.run(['swiftc','-O','-parse-as-library','-module-cache-path',tmp+'/swift',
-                        bench.HERE/'CoreMLWorker.swift','-o',work/'coreml'],check=True)
+        build_worker(work)
         if args.evaluate:
             corpus = collect(work,env,args.seed,args.pairs)
             with worker(work,args.backend,widths) as request:

@@ -17,6 +17,9 @@ from run import adapt
 
 
 def main():
+    if sys.argv[1:2] == ["duel"]:
+        from neural.duel import main as duel_main
+        return duel_main(sys.argv[2:])
     if sys.argv[1:2] == ["neural"]:
         from neural.fit import main as neural_main
         return neural_main(sys.argv[2:])
