@@ -4,16 +4,19 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 ## Install and run
 
-Needs QOS Portable 0.6.0 or later (`[sdk] version` in `qos.toml`), which adds `kind = "app"` projects to `qos build` and `qos run`. Tested on macOS ARM64.
+Requires QOS Portable SDK 0.6.4 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.
 
 ```sh
-brew install hyperswine/tap/fprisc hyperswine/tap/qos-portable  # fprisc provides sol
+brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
+fprmeta install  # provides sol
+curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.6.4/qos-portable-0.6.4-macos-arm64.tar.gz
+qosmeta install --archive qos-portable-0.6.4-macos-arm64.tar.gz --sha256 4085e50ab129344f6fd19b7ffd4a14c630c8069461077fecff6c7b80c8a8aa4c
 git clone https://github.com/hyperswine/terra-ii.git
 cd terra-ii
 sol project.sol run
 ```
 
-The Sol launcher prefers the development SDK in `build/resize-sdk` when present and otherwise uses `qos` from PATH. The released 0.6.3 graphics host has a known heap corruption issue.
+The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
 
 Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space or E ends the turn. A attacks, O overwatches, R retreats, V advances, C charges and F fires artillery. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
