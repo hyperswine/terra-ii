@@ -41,5 +41,5 @@ main = do
   parts <- forM ["truck","tank","angels","river","ripples","reeds",
                  "repIdle","empIdle","netIdle",
                  "repAttack","repAbility","empAttack","empAbility",
-                 "netAttack","netAbility","angAttack","angAbility"] (bake root)
+                 "netAttack","netAbility","angAttack","angAbility","metalHit"] (bake root)
   writeFile (root </> "../../src/ambienttones.fpr") (unlines ("# Generated from models/ambience/*.neomusic by Bake.hs." : parts))

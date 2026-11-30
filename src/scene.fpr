@@ -227,7 +227,7 @@ aimOk m ac z c =
   if not (Ru.canAct u)
     then False
     else if Bd.uKind u == 2
-      then u.chg == 1 and Ru.fireOk m 0 z c
+      then u.chg == 1 and Ru.fireOk m 0 u z c
       else u.mode == 0 and Ru.targetOk m 0 ac z c.
 
 facOf m 0 = m.myFac.

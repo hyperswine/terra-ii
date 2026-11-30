@@ -647,7 +647,45 @@ airAndArtillery u =
   ground = {base | me=Bd.setSlot base.me 1 0 victim,en=target};
   check "ordinary armour retains its column limit" (not (Ru.targetOk ground 0 0 1 4)).
 
+armourMatchups unused =
+  base = Md.initMatch 0 1 11 17;
+  tank = Bd.mkU (Cd.cardOf 33) 0;
+  wing = Bd.mkU (Cd.cardOf 36) 0;
+  rifle = Ru.rdyOne (Bd.mkU (Cd.cardOf 26) 0);
+  board = {base | turn=0,me=Bd.setSlot base.me 1 0 rifle,en=Bd.setSlot base.en 1 0 tank};
+  hit = Ru.resolveAttack board 0 0 1 0;
+  after = Bd.slotOf hit.en 1 0;
+  _ = check "infantry hit against heavy halves odd ATK and plays plate impact"
+    (after.hp == tank.hp - 1 and has Tones.metalHit hit.sfx);
+  _ = check "heavy and artillery penetrate ground armour, aircraft and light units do not"
+    (Ru.matchupDamage 32 33 4 == 4 and Ru.matchupDamage 31 33 4 == 4 and
+     Ru.matchupDamage 36 33 4 == 2 and Ru.matchupDamage 46 33 4 == 2 and Ru.matchupDamage 26 46 4 == 4);
+  _ = check "air defence multiplier replaces resistance only on anti-air hits"
+    (Ru.matchupDamage 12 36 4 == 8 and Ru.matchupDamage 52 13 4 == 8 and
+     Ru.matchupDamage 31 36 4 == 2 and Ru.matchupDamage 33 36 4 == 2 and Ru.matchupDamage 36 13 4 == 2);
+  grenadier = {rifle | id=27};
+  splash = Ru.resolveAbility {board | me=Bd.setSlot {base.me | stock=2} 1 0 grenadier,en=Bd.setSlot board.en 1 1 wing} 0 1 0 1 0;
+  groundHit = Bd.slotOf splash.en 1 0;
+  airHit = Bd.slotOf splash.en 1 1;
+  _ = check "splash resolves each protected target with its own impact sound"
+    (groundHit.hp == tank.hp - 1 and airHit.hp == wing.hp - 1 and has Tones.metalHit splash.sfx);
+  watcher = {rifle | mode=1,atk=8};
+  intercept = Ru.watchFront {board | me=Bd.setSlot base.me 1 0 watcher} 1 0 (0 - 1);
+  intercepted = Bd.slotOf intercept.en 1 0;
+  _ = check "infantry overwatch halves reaction damage against a heavy"
+    (intercepted.hp == tank.hp - 2 and has Tones.metalHit intercept.sfx);
+  gun = {rifle | id=12,atk=2,chg=1};
+  sky = {board | me=Bd.setSlot base.me 1 0 gun,en=Bd.setSlot (Bd.setSlot base.en 1 4 wing) 1 1 tank};
+  opts = Public.legalActions (Public.observe sky 0);
+  burst = Public.step sky 0 (Md.AFire 1 0 1 4);
+  plane = Bd.slotOf burst.en 1 4;
+  check "charged AA can fire across front at aircraft only and applies double damage"
+    (has (Md.AFire 1 0 1 4) opts and not (has (Md.AFire 1 0 1 1) opts)
+     and not (Ru.canFire sky 0 {gun | id=31} 1 4) and not (Ru.canFire sky 0 {gun | chg=0} 1 4)
+     and plane.hp == wing.hp - 4 and not (has Tones.metalHit burst.sfx)).
+
 main =
+  _ = armourMatchups Unit;
   _ = airAndArtillery Unit;
   _ = recallRules Unit;
   _ = movement Unit;

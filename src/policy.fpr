@@ -19,12 +19,12 @@ view m s =
     firstSide=(if m.firstSide == s then 1 else 0),tno=m.tno,env=m.env,enFac=(if s == 1 then m.enFac else m.myFac),
     myFac=(if s == 1 then m.myFac else m.enFac)}.
 
-score (hq,damage,kill,threat,supply) m atk 3 c =
+score (hq,damage,kill,threat,supply) m source atk 3 c =
   if atk >= m.me.hq then 1000000 else hq + damage * Int.min atk m.me.hq.
-score (hq,damage,kill,threat,supply) m atk z c =
+score (hq,damage,kill,threat,supply) m source atk z c =
   u = Bd.slotOf m.me z c;
   if u.down == 1 then damage * Int.min 1 atk else
-    dealt = Int.max 1 (atk - Ru.effArmor m 0 z c);
+    dealt = Int.max 1 (Ru.matchupDamage source u.id atk - Ru.effArmor m 0 z c);
     damage * Int.min dealt u.hp + (if dealt >= u.hp then kill else 0) +
       threat * u.atk + supply * Cd.cGen (Bd.uCard u).
 
@@ -37,7 +37,7 @@ pick w m c z tc =
     (tz,col) = pos;
     (v,oldZ,oldC) = best;
     if col < 0 or col > 4 or not (Ru.targetOk m 1 c tz col) then best else
-      next = score w m atk tz col;
+      next = score w m u.id atk tz col;
       if next > v then (next,tz,col) else best) (0 - 100000000,z,tc) targets;
   Md.AAttack 1 1 c bz bc.
 choose w state seat (Md.AAttack s z c tz tc) = pick w (view state seat) c tz tc.

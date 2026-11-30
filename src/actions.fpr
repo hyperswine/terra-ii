@@ -105,7 +105,7 @@ fire m s c tz tc =
   ok = Ru.canFire m s u tz tc;
   if ok
     then Md.cue (Md.note { m | anim = Md.An 2 s 1 c tz tc 0 0 } "{Md.sideName s}: artillery fires at {tgtName tz (tc + 1)}") (Voice.attack u.id)
-    else Md.oops m "artillery must be charged, and aimed at the rear or the HQ".
+    else Md.oops m "charge artillery and choose a highlighted target".
 castAbil : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 castAbil m s fz fc tz tc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;

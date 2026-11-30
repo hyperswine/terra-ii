@@ -117,7 +117,7 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
 - Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** advances a rear unit to the front in the same column.
 - **Recall (R).** A face-up rear unit with at least 1 MP can spend 1 MP to return its card to the end of its owner’s hand. From the front, use **G** to move back first. Moving back and recalling costs 2 MP total. Recall costs no supply. Calling the card again costs its normal deployment cost and starts a fresh unit with its printed stats and zero MP. The usual end-of-turn hand limit applies.
 - **Charge, then fire** (forward artillery): charge on one turn; on a later
-  turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
+  turn fire at any enemy rear unit (any column, ignoring cover) or the HQ. A battery with **ANTI AIR** can also target an enemy aircraft anywhere in the forward row.
   Firing can trigger overwatch from watchers covering the gun’s column. Artillery bypasses ambush. Damage doesn't remove the
   charge. Artillery cannot enter overwatch.
 
@@ -308,3 +308,10 @@ Each lists what the code does now, so the question is whether to keep it.
 | Human Continuity Project | Holy Reckoning | Celestial Interdiction Wing |
 
 An air wing attacks from the forward row with **A** and can reach any occupied enemy forward tile. Rear targets retain their normal range and cover rules, and HQ attacks still need an open lane. Aircraft get 2 MP. Artillery uses **C** to charge and **F** on a later turn to fire at an enemy rear unit or HQ. The Imperial Gunship costs 3 supply, deploys with 3 ATK and 6 HP, and drains 1 supply per turn.
+
+
+**Heavy ground units** take full combat damage from other heavies and artillery. All other attackers deal half damage. The heavy roster is Combined Arms Battalion, Assault Gun, Iron Column, Heavy Armour Division, Secondary Sequence Mechatron, Calibrated Response Automaton, The Remainder, Assault Seraph, Assault Dominion and Eternal Archangel. Infantry hits on these units produce a short metallic ping.
+
+**Aircraft** take half combat damage from every source except **ANTI AIR** artillery. Republic VI’s Coilgun Battery and the Automaton Network’s Distributed Fire Platform have this passive and deal **double their normal damage** to aircraft in either row. They still spend a charge to fire.
+
+These modifiers apply to attacks, ambush, overwatch and damaging abilities. Halve or double the incoming damage first, round down, then subtract armour from auras. A hit always deals at least 1 HP. ENV attrition remains 1 HP when its threshold is reached.

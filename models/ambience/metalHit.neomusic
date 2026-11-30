@@ -1,0 +1,12 @@
+-- Short impact transient and two inharmonic ringing plate modes.
+tempo 120
+tuning 12 at C4
+sound crack = noise
+sound plate = tone triangle
+sound ring = tone sine
+instrument noise = crack gain 0.21
+instrument triangle = plate gain 0.22
+instrument sine = ring gain 0.15
+noise: 0:1/32
+triangle: 30:1/8
+sine: 39:1/4

@@ -36,7 +36,10 @@ targetOk2 o z tc = False.
 lane o c | c < 0 or c > 4 = False.
 lane o c = not (Bd.occ o 1 c) and not (Bd.occ o 2 c).
 # artillery ignores cover, columns and lanes: any rear unit, or the HQ
-fireOk m s tz tc =
+fireOk m s u 1 tc =
+  target = Bd.slotOf (Bd.sideOf m (1 - s)) 1 tc;
+  Cd.antiAir u.id and Bd.alive target and target.down == 0 and Cd.airWing target.id.
+fireOk m s u tz tc =
   o = Bd.sideOf m (1 - s);
   if tz == 3
     then True
@@ -56,7 +59,7 @@ canMove p z c tz tc =
     and (not (Bd.alive other) or canEnter other z).
 neighbours z c = [(3 - z,c),(z,c - 1),(z,c + 1)].
 canAttack m s c u tz tc = canOver u and u.mode == 0 and targetOk m s c tz tc.
-canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s tz tc.
+canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s u tz tc.
 
 callDown cd z = Pr.bi (z == 2 and Cd.cKind cd != 1).
 callCost cd z = Cd.cCost cd - callDown cd z.
@@ -152,8 +155,21 @@ splashGo p ts tz c hi =
 
 # ---- rules: effects -----------------------------------------------------------------
 
+matchupDamage source target dmg =
+  if Cd.airWing target then (if Cd.antiAir source then 2 * dmg else dmg / 2)
+  else if Cd.heavy target and not (Cd.heavy source or Cd.artillery source) then dmg / 2
+  else dmg.
+
+unitHit : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
+unitHit m source s z c dmg =
+  target = Bd.slotOf (Bd.sideOf m s) z c;
+  impact = if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
+  applyDamage m s z c (matchupDamage source target.id dmg) impact.
+
 damageUnit : unsafe _ -> _ -> _ -> _ -> _ -> _ .
-damageUnit m s z c dmg =
+damageUnit m s z c dmg = applyDamage m s z c dmg Sfx.hit.
+applyDamage : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
+applyDamage m s z c dmg impact =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
   arm = effArmor m s z c;
@@ -161,7 +177,7 @@ damageUnit m s z c dmg =
   hp2 = u.hp - dmg2;
   u2 = { u | hp = hp2, flash = Md.hitRecovery };
   m1 = { m | dmg = m.dmg + (if s == 1 then dmg2 else 0) };
-  m2 = Md.cue (Md.number (Md.note (Bd.setSide m1 s (Bd.setSlot p z c u2)) "{Cd.cName (Bd.uCard u)} takes {dmg2}") (Bd.posOf s z c) "-{dmg2}") Sfx.hit;
+  m2 = Md.cue (Md.number (Md.note (Bd.setSide m1 s (Bd.setSlot p z c u2)) "{Cd.cName (Bd.uCard u)} takes {dmg2}") (Bd.posOf s z c) "-{dmg2}") impact;
   if Bd.alive u and hp2 <= 0
     then slay m2 s z c
     else m2.
@@ -179,14 +195,14 @@ healUnit m s z c amt =
     m1 = Bd.setSide m s (Bd.setSlot p z c u2);
     Md.cue (Md.number (Md.note m1 "{Cd.cName (Bd.uCard u)} healed +{healed}") (Bd.posOf s z c) "+{healed}") Sfx.pick.
 
-applyEffList : unsafe _ -> _ -> (l : List _ | measure l) -> _ .
-applyEffList m kd l = case l of
+applyEffList : unsafe _ -> _ -> _ -> (l : List _ | measure l) -> _ .
+applyEffList m source kd l = case l of
     Nil -> m
   | (ts, tz, tc) :: r ->
       m2 = case kd of
           Ef.EfHeal amt -> healUnit m ts tz tc amt
-        | Ef.EfDmg amt -> damageUnit { m | fx = sparks m.fx (Bd.posOf ts tz tc) 4 } ts tz tc amt;
-      applyEffList m2 kd r.
+        | Ef.EfDmg amt -> unitHit { m | fx = sparks m.fx (Bd.posOf ts tz tc) 4 } source ts tz tc amt;
+      applyEffList m2 source kd r.
 
 resolveAbility : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 resolveAbility m s fz fc tz tc =
@@ -202,7 +218,7 @@ resolveAbility m s fz fc tz tc =
             m1 = Bd.setSide m s { p | stock = p.stock - co };
             m2 = spend m1 s fz fc;
             m3 = Md.note m2 "{Md.sideName s}: {Cd.cName (Bd.uCard u)} uses {nm}";
-            applyEffList (Md.cue m3 (Voice.ability u.id)) kd slots.
+            applyEffList (Md.cue m3 (Voice.ability u.id)) u.id kd slots.
 slay : unsafe _ -> _ -> _ -> _ -> _ .
 slay m s z c =
   p = Bd.sideOf m s;
@@ -249,7 +265,9 @@ resolveShot m s c tz tc ordinary =
     else Md.note m2 "the attacker fell before striking".
 landBlow : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 landBlow m s c 3 tc dmg = damageHq {m | firstHit=Md.firstAt m.firstHit s m.tno} (1 - s) dmg.
-landBlow m s c tz tc dmg = damageUnit m (1 - s) tz tc dmg.
+landBlow m s c tz tc dmg =
+  shooter = Bd.slotOf (Bd.sideOf m s) 1 c;
+  unitHit m shooter.id (1 - s) tz tc dmg.
 spend m s z c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
@@ -269,7 +287,7 @@ watchSlots m s c exempt k hi =
       then
         atk = effAtk m (1 - s) 1 k;
         if atk <= 0 then m else
-          hit = damageUnit (Md.cue m (Voice.attack guard.id)) s 1 c (Int.max 1 (atk / 2));
+          hit = unitHit (Md.cue m (Voice.attack guard.id)) guard.id s 1 c (Int.max 1 (atk / 2));
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
           Md.cue (Md.note {hit | fx=sparks hit.fx (Bd.posOf s 1 c) 4}
             "{Cd.cName (Bd.uCard guard)} overwatch hits {Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
@@ -291,8 +309,8 @@ reveal : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
   m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | down = 0, born = 0 });
-  m3 = damageUnit (Md.cue m2 (Voice.attack u.id)) s 1 c u.atk;
-  Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} hits for {u.atk}") Sfx.ambush.
+  m3 = unitHit (Md.cue m2 (Voice.attack u.id)) u.id s 1 c u.atk;
+  Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} strikes from ambush") Sfx.ambush.
 
 # ---- rules: phases --------------------------------------------------------------------
 

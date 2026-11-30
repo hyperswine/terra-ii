@@ -1,3 +1,4 @@
+Cd = use "cards".
 # ---- effects: pure ADTs for unit passive auras and active abilities --------------------
 
 # Scope of a passive aura relative to the source unit at (s, z, c)
@@ -80,9 +81,14 @@ abilName (Abil nm sh kd co d) = nm.
 abilCost NoAbil = 0.
 abilCost (Abil nm sh kd co d) = co.
 
+passiveDesc id | Cd.antiAir id = "ANTI AIR: double damage to aircraft".
+passiveDesc id | Cd.airWing id = "AIR: half damage except from ANTI AIR".
+passiveDesc id | Cd.heavy id = "HEAVY: resists light attacks".
+passiveDesc id = auraDesc (auraOf id).
+
 # combined single-line summary for card panels & gallery
 cardEffLine id =
-  a = auraDesc (auraOf id);
+  a = passiveDesc id;
   b = abilDesc (abilOf id);
   if a != "" and b != "" then "{a}  |  {b}"
   else if a != "" then a

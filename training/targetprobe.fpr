@@ -15,7 +15,7 @@ features m c (z,k) =
   hp = if z == 3 then m.me.hq else u.hp;
   atk = Ru.effAtk m 1 1 c;
   armor = if z == 3 or u.down == 1 then 0 else Ru.effArmor m 0 z k;
-  hit = Int.max 1 (atk - armor);
+  hit = if z == 3 then atk else Int.max 1 (Ru.matchupDamage a.id u.id atk - armor);
   [m.en.hq,m.me.hq,m.en.stock,m.me.stock,Bd.rate m m.en,Bd.rate m m.me,
    List.len m.en.hand,m.tno,m.env,m.enFac,m.myFac,c,a.hp,atk,a.vet,a.age,
    z,k,k - c,Pr.bi (z == 3),Pr.bi (z == 2),hp,u.atk,armor,u.vet,u.down,
@@ -30,7 +30,8 @@ choose duel teacher teacherWeights state seat (Md.AAttack s az c tz tc) =
     rows = L.map (features m c) legal;
     i = if teacher then
       atk = Ru.effAtk m 1 1 c;
-      labels = L.map (fn pos -> (z,k) = pos; P.score teacherWeights m atk z k) legal;
+      shooter = Bd.slotOf m.en 1 c;
+      labels = L.map (fn pos -> (z,k) = pos; P.score teacherWeights m shooter.id atk z k) legal;
       _ = print "{(rows,labels)}";
       (_,best,_) = L.fold (fn acc v -> (high,idx,n) = acc;
         if v > high then (v,n,n + 1) else (high,idx,n + 1)) (0 - 100000000,0,0) labels;

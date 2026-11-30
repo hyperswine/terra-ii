@@ -90,6 +90,11 @@ cardOf k = Card k "?" 99 0 1 0 0 0 0.
 cName (Card i n co a d g dr k s) = n.
 # Trucks, mechanised hulls, mobile drones and aircraft.
 airWing id = id == 13 or id == 36 or id == 53 or id == 73.
+# Ground armour is a combat role. Hard also includes structures and drones.
+heavy id = L.member id [11,30,32,33,50,51,55,70,71,75].
+artillery id = cKind (cardOf id) == 2.
+antiAir id = id == 12 or id == 52.
+infantry id = L.member id [4,5,6,7,8,10,14,24,25,26,27,28,29,34,35,46,47,48,49,64,65,66,67,68,69,74].
 moveAllowance id = if airWing id or L.member id [0,2,9,10,11,22,30,32,33,41,44,45,50,51,62,68,70,71] then 2 else 1.
 cCost (Card i n co a d g dr k s) = co.
 cAtk (Card i n co a d g dr k s) = a.

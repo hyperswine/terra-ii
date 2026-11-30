@@ -274,7 +274,7 @@ unitAct m 1 c 33 =
   u = Bd.slotOf m.me 1 c;
   if not (u.ready == 1 and u.down == 0 and Bd.uKind u == 2 and u.chg == 1)
     then Md.oops m "artillery must be ready and charged to fire"
-    else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "aim: arrows, enter (rear units or the HQ)" }.
+    else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = (if Cd.antiAir u.id then "ANTI AIR: aim at aircraft, rear units or HQ" else "aim: arrows, enter (rear units or the HQ)") }.
 unitAct m 1 c 24 = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
 unitAct m 1 c 19 = Md.oops m "move to the rear with G before recalling".
 unitAct m 2 c 19 =

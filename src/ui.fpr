@@ -337,7 +337,7 @@ cardPanel slots m cd =
 # One printed face at two sizes. The inspection copy adds rules under the art.
 ruleLines cd =
   id = Cd.cId cd;
-  aura = Ef.auraDesc (Ef.auraOf id);
+  aura = Ef.passiveDesc id;
   passive = if aura == "" then Nil else [lbl 12 Pl.ink aura];
   case Ef.abilOf id of
       Ef.NoAbil -> if aura == "" then [lbl 12 Pl.ink (printedRole cd)] else passive
