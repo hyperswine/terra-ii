@@ -81,7 +81,7 @@ attack m s c tz tc =
   ok = Ru.canAttack m s c u tz tc;
   if ok
     then
-      puffs2 = if u.id == 13 or u.id == 53 or u.id == 73
+      puffs2 = if Cd.airWing u.id
         then m.puffs
         else smoke m.puffs
                    (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))

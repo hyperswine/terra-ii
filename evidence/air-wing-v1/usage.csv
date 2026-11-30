@@ -1,0 +1,9 @@
+id,name,faction,supply,kind,copies,eligible_games,drawn,affordable,legal,deployed,acted,attacked,ability,present,calls
+12,Coilgun Battery,Republic VI,4,2,2,192,159,150,150,126,29,22,0,126,175
+13,Strategic Air Wing,Republic VI,5,0,1,192,90,82,81,44,21,21,0,44,44
+31,Railgun Battery,Southern Empire,4,2,2,192,148,119,119,69,19,8,0,69,86
+36,Imperial Gunship,Southern Empire,3,0,1,192,112,105,105,55,38,38,0,55,56
+52,Distributed Fire Platform,Automaton Network,4,2,2,192,133,120,118,80,26,7,0,80,121
+53,Continuous Surveillance Wing,Automaton Network,5,0,1,192,108,86,86,18,9,9,0,18,18
+72,Holy Reckoning,Human Continuity Project,4,2,2,192,122,118,117,108,37,21,0,108,166
+73,Celestial Interdiction Wing,Human Continuity Project,5,0,1,192,112,95,94,25,15,15,0,25,25

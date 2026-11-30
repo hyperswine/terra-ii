@@ -180,7 +180,9 @@ facTab f cur =
   if f == cur
     then Box [Row, Pad 6, Round 8, Bg (Pl.facDark f), Bord Pl.yellow, Mid] [lbl 11 (Pl.facLight f) (Cd.facShort f)]
     else Box [Row, Pad 6, Round 8, Bg Pl.chip, Mid] [lbl 11 Pl.inkDim (Cd.facShort f)].
-gridOf ids seli =
+gridOf allIds selected =
+  offset = (selected / 16) * 16;
+  ids = List.take (List.drop allIds offset) 16; seli = selected - offset;
   Box [Col, Gap 6]
       (Box [Row, Gap 6] (minis (List.take ids 8) 0 seli) ::
        [Box [Row, Gap 6] (minis (List.drop ids 8) 8 seli)]).
@@ -203,6 +205,7 @@ detailOf cd =
    if ef != "" then tE 12 Pl.yellow 340 ef else tE 12 Pl.inkDim 330 (kindText cd)].
 statsText cd | Cd.cKind cd == 1 = lbl 12 Pl.ink "GEN +{Cd.cGen cd}   DEF {Cd.cDef cd}".
 statsText cd = lbl 12 Pl.ink "ATK {Cd.cAtk cd}   DEF {Cd.cDef cd}".
+kindText cd | Cd.airWing (Cd.cId cd) = "Air strike: attack any occupied enemy front tile.".
 kindText cd | Cd.cKind cd == 1 = "a rear unit: earns supply every turn".
 kindText cd | Cd.cKind cd == 2 = "charges, then fires past cover".
 kindText cd | Cd.cSoft cd == 1 = "soft: the ENV track bites it".

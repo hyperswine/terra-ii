@@ -30,7 +30,9 @@ score (hq,damage,kill,threat,supply) m atk z c =
 
 pick w m c z tc =
   atk = Ru.effAtk m 1 1 c;
-  targets = [(3,c),(1,c - 1),(1,c),(1,c + 1),(2,c - 1),(2,c),(2,c + 1)];
+  u = Bd.slotOf m.en 1 c;
+  front = if Cd.airWing u.id then [0,1,2,3,4] else [c - 1,c,c + 1];
+  targets = [(3,c)] + L.map (fn col -> (1,col)) front + [(2,c - 1),(2,c),(2,c + 1)];
   (value,bz,bc) = L.fold (fn best pos ->
     (tz,col) = pos;
     (v,oldZ,oldC) = best;

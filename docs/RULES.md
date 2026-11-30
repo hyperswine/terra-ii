@@ -96,7 +96,7 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
 
 - **Attack** (forward combat unit in attack mode). Target, within ±1 column of
   the attacker:
-  - an enemy forward unit;
+  - an enemy forward unit. An air wing can strike an occupied forward tile in any column;
   - an enemy rear unit whose column has no forward unit (**cover**);
   - the enemy HQ, if a column next to or equal to the chosen one has both
     enemy slots empty (a **lane**). The rules check (`targetOk`) accepts a
@@ -151,7 +151,7 @@ faction.
 
 Southern Empire’s War Industry Depot costs 4 supply and generates 2 per turn while face-up in the rear. Lt. Maximillan costs 5 supply and deploys with 4 ATK and 8 HP. His army-wide attack aura gives other allies +1 ATK. [Credit-curve results](2026-12-01-EMPIRE-CARD-CURVE.md)
 
-The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. All decks retain their sixteen distinct cards.
+The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. Southern Empire trades one Veteran Assault Squad copy for its Imperial Gunship. It has seventeen distinct cards. The other three factions have sixteen.
 
 The prototype pages use a different model: 48 cards split across four decks
 (Infantry/Light, Heavy/Specialist, Support/Rear, Effects/Tactics); Forward/Mid
@@ -296,3 +296,15 @@ Each lists what the code does now, so the question is whether to keep it.
 - `README.md` and comments in `src/cards.fpr`, `src/ui.fpr` and
   `src/terra2.fpr` still say "the two factions"; the code defines four.
 - The prototype deck titles use names the rest of the documents don't.
+
+
+### Artillery and air roster
+
+| Faction | Artillery (two copies) | Air wing (one copy) |
+|---|---|---|
+| Republic VI | Coilgun Battery | Strategic Air Wing |
+| Southern Empire | Railgun Battery | Imperial Gunship |
+| Automaton Network | Distributed Fire Platform | Continuous Surveillance Wing |
+| Human Continuity Project | Holy Reckoning | Celestial Interdiction Wing |
+
+An air wing attacks from the forward row with **A** and can reach any occupied enemy forward tile. Rear targets retain their normal range and cover rules, and HQ attacks still need an open lane. Aircraft get 2 MP. Artillery uses **C** to charge and **F** on a later turn to fire at an enemy rear unit or HQ. The Imperial Gunship costs 3 supply, deploys with 3 ATK and 6 HP, and drains 1 supply per turn.

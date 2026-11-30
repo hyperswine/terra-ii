@@ -22,6 +22,9 @@ Sfx = use "mods/sfx".
 targetOk m s c 3 tc =
   o = Bd.sideOf m (1 - s);
   lane o (c - 1) or lane o c or lane o (c + 1).
+targetOk m s c 1 tc =
+  attacker = Bd.slotOf (Bd.sideOf m s) 1 c;
+  (Cd.airWing attacker.id or Int.abs (c - tc) <= 1) and Bd.occ (Bd.sideOf m (1 - s)) 1 tc.
 targetOk m s c tz tc =
   o = Bd.sideOf m (1 - s);
   if Int.abs (c - tc) <= 1

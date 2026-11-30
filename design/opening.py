@@ -26,9 +26,8 @@ COLUMNS = (
 CARDS = {
     int(r["id"]): r
     for r in csv.DictReader(
-        (GAME / "evidence/faction-design-v1/card-credit-audit.csv").open()
+        (GAME / "evidence/air-wing-v1/catalogue.csv").open()
     )
-    if r["profile"] == "common"
 }
 HEAVY = {i for i, r in CARDS.items() if r["supply"] == "5" and r["kind"] == "0"}
 

@@ -364,7 +364,7 @@ unitPos m s z c =
     else if as == s and tz == z and tc == c and kind == 3
       then lunge kind t (x, y, zz) (Bd.posOf s fz fc)
     else if as == s and fz == z and fc == c and kind == 1
-      then if u.id == 13 or u.id == 53 or u.id == 73
+      then if Cd.airWing u.id
         then airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t
         else recoil s u.id t (x, y, zz)
       else (x, y, zz).
@@ -490,7 +490,7 @@ unitEnts es m s z c u =
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
     else unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) (x + lateral) (y + lift - stance * k / 1000 + kick / 7 - catchStep / 14) (zz - d * stagger) d k col (accent m s u) (turretYaw m s z c x zz + lateral * 2) m.ms ph;
-  shScale = if u.id == 13 or u.id == 53 or u.id == 73 then 1250 * k / 1000 else 1500 * k / 1000;
+  shScale = if Cd.airWing u.id then 1250 * k / 1000 else 1500 * k / 1000;
   es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: es1;
   (sx, sy, sz) = Bd.posOf s z c;
   es3 = unitTelegraphs es2 m s u sx sz d;
@@ -581,7 +581,7 @@ unitAmbience es id kind soft x y z d col ms ph |
   id == 6 or id == 41 or id == 62 or id == 2 or id == 22 =
     risingMotes es x (y + 380) z (tintCool col) ms ph 420 0.
 unitAmbience es id kind soft x y z d col ms ph |
-  id == 13 or id == 53 or id == 73 =
+  Cd.airWing id =
     hoverAmbience es x y z (tintGlow col) ms ph 780.
 unitAmbience es id kind soft x y z d col ms ph |
   id == 44 or id == 45 or id == 68 =
@@ -971,6 +971,8 @@ unitModel es m s z c 51 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 52 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (180, 655, 220) "net_fireplat_base" "net_fireplat_turret" x y z0 hy ty 0 (turretKick m s z c 52) (k * 105 / 100) (matSteel col) (matAmber col).
+unitModel es m s z c 36 kind soft x y z0 d k col acc ty ms ph =
+  soloAirModel es m s z c "emp_gunship" x y z0 d k col ms ph.
 unitModel es m s z c 53 kind soft x y z0 d k col acc ty ms ph =
   soloAirModel es m s z c "net_survwing" x y z0 d k col ms ph.
 unitModel es m s z c 54 kind soft x y z0 d k col acc ty ms ph =
@@ -1241,7 +1243,7 @@ projOf m es s c tz tc t =
   yaw = Bd.aimYaw m s c tz tc;
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if id == 13 or id == 53 or id == 73
+  if Cd.airWing id
     then airStrikeFx es (Bd.posOf s 1 c) to (Bd.dirOf s) yaw t
     else if id == 27
       then grenadeArc es from to t

@@ -15,7 +15,7 @@ WIDTH, HEIGHT = 92, 56
 # Parts with the same stem share the model's original registration coordinates.
 SUBJECTS = (
     "truck rep_depot rep_eng rep_registry infantry rep_civdef rep_medic rep_lightinf rep_guard rep_recon rep_mechinf tank rep_coilgun rep_airwing rep_jake fuel_barrel",
-    "emp_fwddepot emp_warind emp_salvage emp_explpost emp_levy emp_ironclad emp_vetsquad emp_grenadr emp_storm emp_commisar emp_asltgun emp_railgun emp_ironcol emp_hvyarmor emp_maximlan emp_executrs",
+    "emp_fwddepot emp_warind emp_salvage emp_explpost emp_levy emp_ironclad emp_vetsquad emp_grenadr emp_storm emp_commisar emp_asltgun emp_railgun emp_ironcol emp_hvyarmor emp_maximlan emp_executrs emp_gunship",
     "net_suprelay net_repconvy net_alloccrp net_maintrly net_drnfleet net_prblattc net_seqinf net_complsqd net_retencrp net_advunit net_mechatrn net_calauto net_fireplat net_survwing net_consnode net_remaindr",
     "ang_anointng ang_sanctmin ang_almoners ang_sustainr ang_acolytes ang_wardens ang_vanguard ang_presordr ang_serphcht ang_sanctgrd ang_asltsrph ang_dominion ang_reckonng ang_celwing ang_revelatr ang_archangl",
 )

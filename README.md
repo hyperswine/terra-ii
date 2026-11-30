@@ -11,6 +11,8 @@ In single-player games the enemy uses the trained 12-weight full-action generali
 
 The second player receives one extra supply on their first turn. After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance study](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md) · [Which legal cards the AI passes over](docs/2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
 
+Each faction fields two artillery batteries and one air wing. Air wings can attack across the full enemy front row. Southern Empire’s Imperial Gunship costs 3 supply and has 2 MP. [Faction roster and targeting rules](docs/RULES.md#artillery-and-air-roster)
+
 ## Install and run
 
 Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.

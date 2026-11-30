@@ -46,6 +46,8 @@ cardOf 33 = Card 33 "Heavy Armour Division" 5 5 7 0 2 0 0.
 cardOf 34 = Card 34 "Lt. Maximillan" 5 4 6 0 0 0 1.
 cardOf 35 = Card 35 "The Executors" 5 4 4 0 0 0 1.
 
+cardOf 36 = Card 36 "Imperial Gunship" 3 3 4 0 1 0 0.
+
 # Automaton Network (40-55, generated via TERRA-II-UNIT-GEN.html)
 cardOf 40 = Card 40 "Terminal Supply Relay" 2 0 4 1 0 1 0.
 cardOf 41 = Card 41 "Distributed Repair Convoy" 3 0 3 0 0 1 0.   # (+1 rear repair)
@@ -87,7 +89,8 @@ cardOf k = Card k "?" 99 0 1 0 0 0 0.
 
 cName (Card i n co a d g dr k s) = n.
 # Trucks, mechanised hulls, mobile drones and aircraft.
-moveAllowance id = if L.member id [0,2,9,10,11,13,22,30,32,33,41,44,45,50,51,53,62,68,70,71,73] then 2 else 1.
+airWing id = id == 13 or id == 36 or id == 53 or id == 73.
+moveAllowance id = if airWing id or L.member id [0,2,9,10,11,22,30,32,33,41,44,45,50,51,62,68,70,71] then 2 else 1.
 cCost (Card i n co a d g dr k s) = co.
 cAtk (Card i n co a d g dr k s) = a.
 baseDef (Card i n co a d g dr k s) = d.
@@ -110,8 +113,8 @@ deckRep = reps 0 3 + reps 1 2 + reps 2 2 + reps 3 (Bal.copies 3 2) + reps 4 (Bal
 
 # the Southern Empire deck: a list of card ids with repetitions according to the deck composition
 deckSou = reps 20 3 + reps 21 2 + reps 22 2 + reps 23 (Bal.copies 2 1) + reps 24 (Bal.copies 3 2)
-        + reps 25 (Bal.copies 3 2) + reps 26 3 + reps 27 (Bal.copies 3 2) + reps 28 2 + reps 29 2
-        + reps 30 2 + reps 31 2 + reps 32 2 + reps 33 1 + reps 34 1 + reps 35 1.
+        + reps 25 (Bal.copies 3 2) + reps 26 2 + reps 27 (Bal.copies 3 2) + reps 28 2 + reps 29 2
+        + reps 30 2 + reps 31 2 + reps 32 2 + reps 33 1 + reps 34 1 + reps 35 1 + reps 36 1.
 
 # the Automaton Network deck
 deckNet = reps 40 3 + reps 41 2 + reps 42 2 + reps 43 (Bal.copies 2 1) + reps 44 (Bal.copies 3 2)
@@ -160,7 +163,7 @@ facDeck 2 = deckNet.
 facDeck f = deckAng.
 
 facIds 0 = range 0 15.
-facIds 1 = range 20 35.
+facIds 1 = range 20 36.
 facIds 2 = range 40 55.
 facIds f = range 60 75.
 range : (a : Int | measure (b - a)) -> (b : Int) -> List Int .

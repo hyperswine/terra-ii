@@ -57,7 +57,7 @@ durOf k = 0.
 
 # per-unit attack duration: planes fly a full strike-and-circle loop,
 # automatic-rifle squads fire a sustained burst, tanks recoil in place
-attackDur id | id == 13 or id == 53 or id == 73 = 1080.
+attackDur id | Cd.airWing id = 1080.
 attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 or id == 24 or id == 25 or id == 26 or id == 28 or id == 35 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48 or id == 49 or id == 64 or id == 65 or id == 66 or id == 67 or id == 68 or id == 69 = 680.
 attackDur id | id == 11 or id == 27 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 = 580.
 attackDur id = 520.

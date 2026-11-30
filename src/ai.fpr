@@ -121,6 +121,7 @@ aiPick m c rc fc | rc >= 0 = Md.AAttack 1 1 c 2 rc.
 aiPick m c rc fc | fc >= 0 = Md.AAttack 1 1 c 1 fc.
 aiPick m c rc fc = Md.AOver 1 c.
 # the weakest valid target in zone tz within reach of column c, or -1
+bestIn m c 1 | Cd.airWing (Cd.cId (Bd.uCard (Bd.slotOf m.en 1 c))) = biGo m c 1 0 4 (0 - 1) 999.
 bestIn m c tz = biGo m c tz (Int.max 0 (c - 1)) (Int.min 4 (c + 1)) (0 - 1) 999.
 biGo : _ -> Int -> Int -> (k : Int | measure (hi - k)) -> (hi : Int) -> Int -> Int -> Int .
 biGo m c tz k hi best bhp | k > hi = best.
@@ -192,7 +193,7 @@ hintFwd m c u =
   base = (if u.mode == 0 then [(25, "overwatch (O)")] else Nil) +
          (if Ru.canMove m.me 1 c 2 c then [(10, "move to rear (G)")] else Nil);
   if u.mode == 0
-    then hintAtkCands m c u (Int.max 0 (c - 1)) (Int.min 4 (c + 1)) base
+    then hintAtkCands m c u (if Cd.airWing u.id then 0 else Int.max 0 (c - 1)) (if Cd.airWing u.id then 4 else Int.min 4 (c + 1)) base
     else base.
 
 hintAtkCands : _ -> Int -> _ -> (tc : Int | measure (hi - tc)) -> (hi : Int) -> _ -> _ .

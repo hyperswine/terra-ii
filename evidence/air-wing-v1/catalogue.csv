@@ -1,0 +1,66 @@
+id,name,faction,supply,kind,copies
+0,Mobile Convoy MkII,Republic VI,2,1,3
+1,Field Depot,Republic VI,3,1,2
+2,Engineering Corps,Republic VI,3,1,2
+3,Civil Registry,Republic VI,1,1,2
+4,Republic Conscript,Republic VI,1,0,2
+5,Civil Defence Corps,Republic VI,2,0,2
+6,Field Medic,Republic VI,2,0,2
+7,Light Infantry,Republic VI,2,0,2
+8,Republic Guard,Republic VI,3,0,2
+9,Recon Section,Republic VI,1,0,2
+10,Mechanised Infantry,Republic VI,3,0,2
+11,Combined Arms Battalion,Republic VI,4,0,2
+12,Coilgun Battery,Republic VI,4,2,2
+13,Strategic Air Wing,Republic VI,5,0,1
+14,Commander Jake,Republic VI,5,0,1
+15,Fuel Dump,Republic VI,3,1,1
+20,Forward Depot,Southern Empire,2,1,3
+21,War Industry Depot,Southern Empire,4,1,2
+22,Salvage Crew,Southern Empire,2,1,2
+23,Exploitation Post,Southern Empire,3,1,1
+24,Conscript Levy,Southern Empire,1,0,2
+25,Ironclad Infantry,Southern Empire,2,0,2
+26,Veteran Assault Squad,Southern Empire,2,0,2
+27,Grenadier Corps,Southern Empire,3,0,2
+28,Storm Battalion,Southern Empire,3,0,2
+29,Field Commissar,Southern Empire,2,0,2
+30,Assault Gun,Southern Empire,3,0,2
+31,Railgun Battery,Southern Empire,4,2,2
+32,Iron Column,Southern Empire,4,0,2
+33,Heavy Armour Division,Southern Empire,5,0,1
+34,Lt. Maximillan,Southern Empire,5,0,1
+36,Imperial Gunship,Southern Empire,3,0,1
+35,The Executors,Southern Empire,5,0,1
+40,Terminal Supply Relay,Automaton Network,2,1,3
+41,Distributed Repair Convoy,Automaton Network,3,1,2
+42,Standing Allocation Corps,Automaton Network,3,1,2
+43,Deterministic Maintenance Relay,Automaton Network,2,1,1
+44,Persistent Drone Fleet,Automaton Network,1,0,2
+45,Cascading Probe Lattice,Automaton Network,1,0,2
+46,Primary Sequence Infantry,Automaton Network,2,0,3
+47,Terminal Compliance Squad,Automaton Network,2,0,2
+48,Sequential Retention Corps,Automaton Network,3,0,2
+49,Deterministic Advance Unit,Automaton Network,3,0,2
+50,Secondary Sequence Mechatron,Automaton Network,4,0,2
+51,Calibrated Response Automaton,Automaton Network,4,0,2
+52,Distributed Fire Platform,Automaton Network,4,2,2
+53,Continuous Surveillance Wing,Automaton Network,5,0,1
+54,Central Consensus Node,Automaton Network,4,0,1
+55,The Remainder,Automaton Network,5,0,1
+60,The Anointing,Human Continuity Project,2,1,4
+61,Ministry of Sanctuary,Human Continuity Project,3,1,2
+62,Radiant Almoners,Human Continuity Project,3,1,2
+63,The Sustaining,Human Continuity Project,2,1,2
+64,Strike Acolytes,Human Continuity Project,1,0,1
+65,Sword Wardens,Human Continuity Project,1,0,1
+66,Glorious Vanguard,Human Continuity Project,2,0,3
+67,Preservation Order,Human Continuity Project,2,0,2
+68,Seraphic Cohort,Human Continuity Project,3,0,2
+69,Sanctuary Guard,Human Continuity Project,3,0,2
+70,Assault Seraph,Human Continuity Project,4,0,2
+71,Assault Dominion,Human Continuity Project,4,0,2
+72,Holy Reckoning,Human Continuity Project,4,2,2
+73,Celestial Interdiction Wing,Human Continuity Project,5,0,1
+74,The Revelator,Human Continuity Project,4,0,1
+75,Eternal Archangel,Human Continuity Project,5,0,1
