@@ -1,0 +1,650 @@
+{
+  "schema": "terra-full-policy-v1",
+  "initial": [
+    20,
+    8,
+    8,
+    -1,
+    -3,
+    -63,
+    3,
+    6
+  ],
+  "candidate": [
+    20,
+    8,
+    8,
+    -1,
+    -3,
+    -63,
+    3,
+    6
+  ],
+  "rounds": [
+    {
+      "opponent": "greedy",
+      "scores": [
+        4,
+        -64
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    },
+    {
+      "opponent": "pilot",
+      "scores": [
+        12,
+        12
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    },
+    {
+      "opponent": "champion",
+      "scores": [
+        26,
+        26
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    },
+    {
+      "opponent": "small",
+      "scores": [
+        12,
+        12
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    },
+    {
+      "opponent": "wide",
+      "scores": [
+        20,
+        -60
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    },
+    {
+      "opponent": "rl",
+      "scores": [
+        8,
+        8
+      ],
+      "selected": [
+        20,
+        8,
+        8,
+        -1,
+        -3,
+        -63,
+        3,
+        6
+      ]
+    }
+  ],
+  "test_seed": 684096,
+  "test": [
+    [
+      {
+        "left": "full",
+        "right": "greedy",
+        "wins": 39,
+        "losses": 25,
+        "draws": 0,
+        "net": 14,
+        "seconds": 0.0690274579974357,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 14,
+            "losses": 18,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          2,
+          2,
+          0,
+          4,
+          0,
+          0,
+          0,
+          -2,
+          4,
+          -2,
+          0,
+          -2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "pilot",
+        "wins": 42,
+        "losses": 22,
+        "draws": 0,
+        "net": 20,
+        "seconds": 0.08786558400606737,
+        "seat": [
+          {
+            "wins": 26,
+            "losses": 6,
+            "draws": 0
+          },
+          {
+            "wins": 16,
+            "losses": 16,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          4,
+          0,
+          2,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "champion",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.07750541700806934,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "small",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.9320255409984384,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          784
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "wide",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 1.308884375001071,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          771
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "rl",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.8615707080025459,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          772
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      }
+    ],
+    [
+      {
+        "left": "full",
+        "right": "greedy",
+        "wins": 39,
+        "losses": 25,
+        "draws": 0,
+        "net": 14,
+        "seconds": 0.06776120800350327,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 14,
+            "losses": 18,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          2,
+          2,
+          0,
+          4,
+          0,
+          0,
+          0,
+          -2,
+          4,
+          -2,
+          0,
+          -2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "pilot",
+        "wins": 42,
+        "losses": 22,
+        "draws": 0,
+        "net": 20,
+        "seconds": 0.08548762499412987,
+        "seat": [
+          {
+            "wins": 26,
+            "losses": 6,
+            "draws": 0
+          },
+          {
+            "wins": 16,
+            "losses": 16,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          4,
+          0,
+          2,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "champion",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.06573937500070315,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          0
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "small",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.4843282499932684,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          784
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "wide",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.6869345419981983,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          771
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      },
+      {
+        "left": "full",
+        "right": "rl",
+        "wins": 40,
+        "losses": 24,
+        "draws": 0,
+        "net": 16,
+        "seconds": 0.7224184999940917,
+        "seat": [
+          {
+            "wins": 25,
+            "losses": 7,
+            "draws": 0
+          },
+          {
+            "wins": 15,
+            "losses": 17,
+            "draws": 0
+          }
+        ],
+        "neural_decisions": [
+          0,
+          772
+        ],
+        "faction_net": [
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          -2
+        ]
+      }
+    ]
+  ]
+}

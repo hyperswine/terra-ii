@@ -1,0 +1,21 @@
+unsafe program.
+Q = use "targetprobe".
+T = use "trainingmatch".
+G = use "fullpolicy".
+P = use "policy".
+L = use "std/list".
+play mode g state s = if mode == 0 then T.planned False (P.choose G.champion) (1 - s) state s
+  else if mode == 1 then T.planned True (P.choose (3,0 - 5,8,10,0 - 7)) s state s
+  else if mode == 2 then G.play 0 g state s
+  else if mode == 3 then G.play 2 g state s
+  else T.planned True (Q.choose True False (0,0,0,0,0)) s state s.
+main = case Sys.args Unit of
+  first :: count :: left :: right :: genes ->
+    g = L.map Q.number genes;
+    L.fold (fn acc i ->
+      j = Q.number first + i;
+      seat = j % 2; d = (j / 2) % 2;
+      result = Sys.arena (fn unused -> T.game (fn state s ->
+        play (if s == seat then Q.number left else Q.number right) g state s) (j / 4) d);
+      print "end {j} {if seat == d then result else 0 - result}") Unit (L.range 0 (Q.number count - 1))
+  | other -> error "expected schedule, policy codes and weights".

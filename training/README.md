@@ -164,3 +164,23 @@ During rollout only the learner samples targets, using a softmax over legal move
 Every fourth round and at the end, the trainer evaluates greedy play on fixed validation deals against both parents. It saves the highest-scoring trained checkpoint, retaining the earlier one on ties. Only after selection does it test that candidate and its initialization on separate deals. The saved candidate can be loaded by the existing `duel` command.
 
 The first pilot ran 12 updates from 576 games. Rounds 4, 8 and 12 tied on the validation pool, so round 4 was retained. On 512 fresh games per opponent it won 259 against the small parent and 257 against the wide parent. The initial ensemble won 258 and 256 on the same deals. In a separate direct matchup the RL candidate and its initialization split 256–256. This pilot verifies the training and checkpoint workflow. It provides no evidence for replacing either parent. A fresh CPU-only round also successfully loaded and updated the selected candidate. [Candidate](neural/rl-pilot/candidate.json.gz) · [Training and held-out results](neural/rl-pilot/evaluation.json) · [Direct duel](neural/rl-pilot/vs-initial.json)
+
+## Full-action policy and search
+
+The native full-action experiments let either side choose deployment, movement, attacks, artillery, abilities, overwatch or the end of its turn. The eight-weight checkpoint is the reference for the value, league and search studies. Each command below creates a fresh output directory. The value and distillation runs use the macOS Core ML worker. [Dated results and limitations](../docs/2026-12-01-FULL-POLICY-RESULTS.md) · [Checkpoints and evaluations](full-v1/)
+
+```sh
+policy=training/full-v1/champion.json
+python3 -B training/train.py full --seed 630000 --out build/full-evolution
+python3 -B training/train.py full --start "$policy" --rounds 16 --seed 780000 --out build/full-movement
+python3 -B training/train.py confirm --out build/full-confirmation.json
+python3 -B training/train.py value --policy "$policy" --out build/full-value
+python3 -B training/train.py search --policy "$policy" --out build/full-search
+python3 -B training/train.py league --policy "$policy" --out build/full-league
+python3 -B training/train.py distill-search --policy "$policy" --value training/full-v1/value/value.json --out build/full-distillation
+python3 -B training/train.py play-full-model training/full-v1/distillation/policy.json --opponent "$policy" --out build/student-duel.json
+python3 -B training/train.py replay training/full-v1/distillation/replay.json
+python3 -B training/islands.py --policy "$policy" --out build/full-islands
+```
+
+For two physical workers, add `--remote user@host` to the islands command. The remote worker needs Python 3, SSH access and a compatible simulator binary. Use `--remote-binary PATH` for a different target architecture. The coordinator checks candidate scores against its local simulator before admitting the worker.

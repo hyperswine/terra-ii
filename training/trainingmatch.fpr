@@ -11,27 +11,30 @@ play choose trained s m (a :: rest) =
     next = Ac.advance (Ac.startAct m (Md.actionForSide s selected)) 10000;
     play choose trained s next rest.
 
-turn both choose seat state =
-  (s,m) = state;
-  start = Ru.startTurn m s;
-  # Preserve the original greedy opponent, including its original observation.
+planned both choose seat start s =
+  trained = both or seat == s;
   baseline = if s == 1 then start else
     {start | me=start.en,en=start.me,myFac=start.enFac,enFac=start.myFac,turn=1};
-  played = if start.over != 0 then start else
-    trained = both or seat == s;
-    plan = if trained then AI.aiPlan (P.view start s) else AI.aiPlan baseline;
-    play choose trained s start plan;
+  plan = if trained then AI.aiPlan (P.view start s) else AI.aiPlan baseline;
+  play choose trained s start plan.
+
+turn policy state =
+  (s,m) = state;
+  start = Ru.startTurn m s;
+  played = if start.over != 0 then start else policy start s;
   ended = if played.over != 0 then played else Ru.endTurn played s;
   clean = {ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
   (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean)).
 
-contest both choose seed seat =
+game policy seed seat =
   a = seed % 4;
   b = (seed / 4) % 4;
   deckA = 8675309 + seed * 1973;
   deckB = 4242 + seed * 997;
   start = if seat == 0 then Md.initMatch a b deckA deckB else Md.initMatch b a deckB deckA;
-  (_,end) = Sys.loop (0,start) (turn both choose seat);
+  (_,end) = Sys.loop (0,start) (turn policy);
   if end.over == 0 then 0 else if end.over == seat + 1 then 1 else 0 - 1.
+
+contest both choose seed seat = game (planned both choose seat) seed seat.
 
 match choose seed seat = contest False choose seed seat.

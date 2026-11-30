@@ -1,0 +1,71 @@
+# All search starts from the actor's public view. Unassigned faction copies
+# represent unobserved discards; hypothetical hands and decks never read the deal.
+F = use "fullactions".
+G = use "fullpolicy".
+Bd = use "board".
+Cd = use "cards".
+Md = use "model".
+Ru = use "rules".
+Pr = use "prelude".
+L = use "std/list".
+Ord = use "std/order".
+
+without id Nil = Nil.
+without id (x :: xs) = if x == id then xs else x :: without id xs.
+consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
+  p.
+sample p fac own seed =
+  exposed = fn u -> own or u.down == 0;
+  available = consume (consume (Cd.facDeck fac) exposed p.fwd) exposed p.rear;
+  pool = Cd.shuffle seed (if own then L.fold (fn bag id -> without id bag) available p.hand else available);
+  # Face-down calls are always combat or artillery. Assign these before hands.
+  (side,remaining) = L.fold (fn acc c -> (current,bag) = acc;
+    u = Bd.slotOf p 2 c;
+    if own or u.down != 1 then acc else
+      viable = L.filter (fn id -> Cd.cKind (Cd.cardOf id) != 1) bag;
+      case viable of
+        Nil -> error "impossible public ambush"
+        | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
+  (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
+  {side | hand=hand,deck=L.take (List.len p.deck) deck}.
+world m seed = {m | seed=seed,en=sample m.en m.enFac True seed,
+  me=sample m.me m.myFac False (Pr.rnd seed)}.
+
+strength p =
+  unit = fn total u -> if not (Bd.alive u) then total else
+    total + 8 * u.hp + 16 * u.atk + 14 * Cd.cGen (Bd.uCard u) + 4 * u.chg;
+  48 * p.hq + L.fold unit 0 p.fwd + L.fold unit 0 p.rear + 3 * Int.min 8 p.stock.
+utility m | m.over == 2 = 100000.
+utility m | m.over == 1 = 0 - 100000.
+utility m = strength m.en - strength m.me.
+ended (Md.AEnd _) = True.
+ended other = False.
+top k scored = L.take k (L.sortBy Ord.int (fn pair -> (v,x) = pair; 0 - v) scored).
+
+expand g width state first root =
+  view = F.observe state 1;
+  L.map (fn a ->
+    next = F.resolve state 1 a;
+    # Keep a small positional prior to distinguish equal immediate material.
+    v = utility next * 16 + Int.min 128 (G.value g view a);
+    (v,(next,(if root then a else first),ended a or next.over != 0))) (F.legalActions view).
+deepen g width nodes = top width (L.concatMap (fn node ->
+  (_,body) = node; (state,first,done) = body;
+  if done then [node] else expand g width state first False) nodes).
+beam g m width depth seed =
+  start = world m seed;
+  roots = top width (expand g width start (Md.AEnd 1) True);
+  nodes = L.fold (fn current i -> deepen g width current) roots (L.range 2 depth);
+  case nodes of
+    (_,(_,a,_)) :: rest -> a
+    | Nil -> Md.AEnd 1.
+
+play chooser s state =
+  (_,last) = Sys.loop (0,state) (fn pair ->
+    (k,m) = pair;
+    if m.over != 0 then (False,pair) else
+      public = F.observe m s;
+      case Sys.arena (fn unused -> chooser public (1951 + 197 * m.tno + 17 * k + s)) of
+        Md.AEnd _ -> (False,pair)
+        | action -> (True,(k + 1,F.resolve m s action)));
+  last.

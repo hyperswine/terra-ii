@@ -1,0 +1,37 @@
+unsafe program.
+G = use "fullpolicy".
+M = use "fullmcts".
+B = use "fullsearch".
+F = use "fullactions".
+X = use "fullfeatures".
+Q = use "targetprobe".
+Md = use "model".
+T = use "trainingmatch".
+L = use "std/list".
+
+select mode g public seed =
+  options = F.legalActions public;
+  preferred = G.choose g public;
+  _ = print "state {X.state public}";
+  _ = print "legal {L.map X.action options}";
+  _ = print "prior {X.action preferred}";
+  if mode == "predict" or mode == "replay" or mode == "value" then
+    _ = if mode == "value" then
+      w = B.world public seed;
+      L.fold (fn unused a -> print "after {X.state (F.observe (F.resolve w 1 a) 1)}") Unit options else Unit;
+    i = case Sys.readLine Unit of Ok line -> Q.number line | Err e -> error "missing choice";
+    if i < 0 or i >= List.len options then error "illegal replay index" else L.getWithDefault (Md.AEnd 1) i options
+  else
+    expert = if mode == "search" then M.choose g public 12 seed else preferred;
+    _ = print "pick {X.action expert}";
+    expert.
+main = case Sys.args Unit of
+  mode :: first :: deals :: weights ->
+    g = L.map Q.number weights;
+    L.fold (fn acc j ->
+      seat = j % 2; deck = (j / 2) % 2;
+      play = fn state side -> if side == seat then B.play (select mode g) side state
+        else G.play 2 g state side;
+      result = Sys.arena (fn unused -> T.game play (Q.number first + j / 4) deck);
+      print "end {j} {if seat == deck then result else 0 - result}") Unit (L.range 0 (4 * Q.number deals - 1))
+  | other -> error "expected mode, first deal, count and weights".

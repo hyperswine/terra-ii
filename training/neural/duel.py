@@ -13,13 +13,14 @@ import tempfile
 from . import bench, fit
 
 
-def play(work, env, models, seed, deals, sample=None):
+def play(work, env, models, seed, deals, sample=None, native=None):
     results = []
     decisions = [0, 0]
     # seat changes also within a match. Each request carries the acting seat.
     first = 4 * seed
     job = first
-    command = [work/'probe', 'duel', str(first), str(4*deals)]
+    command = ([work/'probe','duel',str(first),str(4*deals)] if native is None else
+               [work/'leagueprobe',str(first),str(4*deals),*map(str,native)])
     with subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         try:
             for line in proc.stdout:

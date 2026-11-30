@@ -1,0 +1,52 @@
+unsafe program.
+Search = use "fullsearch".
+F = use "fullactions".
+P = use "policy".
+Md = use "model".
+Bd = use "board".
+Cd = use "cards".
+L = use "std/list".
+
+ready id = u = Bd.mkU (Cd.cardOf id) 0; {u | ready=1}.
+need label ok = if ok then Unit else error label.
+main =
+  base = Md.initMatch 0 1 15 19;
+  en = Bd.setSlot (Bd.setSlot (Bd.setSlot {base.en | hand=[0,4],stock=2} 1 0 (ready 75))
+    1 4 {(ready 12) | chg=1}) 2 2 (ready 6);
+  target = Bd.setSlot base.me 2 1 (Bd.mkU (Cd.cardOf 7) 1);
+  state = {base | en=en,me=target,turn=1};
+  actions = F.legalActions (F.observe state 1);
+  has = fn a -> L.member a actions;
+  _ = need "duplicate action" (List.len actions == List.len (L.unique actions));
+  _ = need "attack and reaction" (has (Md.AAttack 1 1 0 2 1) and has (Md.AOver 1 0));
+  _ = need "canonical HQ" (has (Md.AAttack 1 1 0 3 0) and not (has (Md.AAttack 1 1 0 3 1)));
+  _ = need "support placement" (has (Md.ACall 1 0 2 0) and not (has (Md.ACall 1 0 1 1)));
+  _ = need "moves" (has (Md.ARetreat 1 0) and has (Md.AAdvance 1 2));
+  _ = need "artillery" (has (Md.AFire 1 4 3 4) and has (Md.AFire 1 4 2 1) and has (Md.ACharge 1 4));
+  _ = need "abilities" (has (Md.AAbil 1 1 0 2 1) and has (Md.AAbil 1 2 2 1 4));
+  other = {state | en={en | deck=L.map (fn id -> 72) en.deck},me=Bd.setSlot {target | hand=L.map (fn id -> 74) target.hand,deck=L.map (fn id -> 70) target.deck} 2 1 (Bd.mkU (Cd.cardOf 75) 1)};
+  _ = need "private observation" (F.observe state 1 == F.observe other 1);
+  sampled = Search.world (F.observe state 1) 1234;
+  ambush = Bd.slotOf sampled.me 2 1;
+  _ = need "public determinization" (sampled == Search.world (F.observe other 1) 1234
+    and sampled.en.hand == en.hand and ambush.down == 1 and Bd.uKind ambush != 1);
+  poor = {state | en={en | stock=0}};
+  limited = F.legalActions (F.observe poor 1);
+  _ = need "ambush discount" (L.member (Md.ACall 1 1 2 0) limited and not (L.member (Md.ACall 1 1 1 1) limited));
+  _ = need "ability cost" (not (L.member (Md.AAbil 1 1 0 2 1) limited));
+  moved = F.step state 1 (Md.AAdvance 1 2);
+  front = Bd.slotOf moved.en 1 2;
+  _ = need "resolved move" (not (Bd.occ moved.en 2 2) and front.ready == 0);
+  row = {state | en=Bd.setSlot en 2 4 (ready 51)};
+  area = F.legalActions (F.observe row 1);
+  _ = need "one target per occupied enemy row" (L.member (Md.AAbil 1 2 4 2 0) area and not (L.member (Md.AAbil 1 2 4 2 1) area));
+  team = F.legalActions (F.observe {state | en=Bd.setSlot en 2 4 (ready 54)} 1);
+  _ = need "whole-team heal" (L.member (Md.AAbil 1 2 4 2 4) team and not (L.member (Md.AAbil 1 2 4 1 0) team));
+  flipped = {state | me=en,en=target,turn=0};
+  _ = need "seat symmetry" (F.legalActions (F.observe flipped 0) == actions);
+  resolved = F.step flipped 0 (Md.AFire 1 4 3 4);
+  _ = need "second seat artillery" (resolved.en.hq < flipped.en.hq);
+  _ = need "end turn" (has (Md.AEnd 1) and (F.step state 1 (Md.AEnd 1)) != state);
+  _ = need "inactive seat" (List.len (F.legalActions (F.observe state 0)) == 0 and F.step state 0 (Md.AEnd 1) == state);
+  _ = need "terminal" (List.len (F.legalActions (F.observe {state | over=2} 1)) == 0);
+  print "legal action checks passed".

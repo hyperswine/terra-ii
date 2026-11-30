@@ -41,6 +41,17 @@ fireOk m s tz tc =
 
 canAct u = Bd.alive u and u.ready == 1 and u.down == 0.
 
+canOver u = canAct u and Bd.uKind u != 2.
+canCharge u = canAct u and Bd.uKind u == 2.
+canSlide p u z c = canAct u and Bd.uKind u != 1 and not (Bd.occ p z c).
+canAttack m s c u tz tc = canOver u and u.mode == 0 and targetOk m s c tz tc.
+canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s tz tc.
+
+callDown cd z = Pr.bi (z == 2 and Cd.cKind cd != 1).
+callCost cd z = Cd.cCost cd - callDown cd z.
+canPlace p cd z c = c >= 0 and c < 5 and (z == 2 or (z == 1 and Cd.cKind cd != 1))
+  and p.stock >= callCost cd z and not (Bd.occ p z c).
+
 # ---- pure passive auras (derived on read, zero stale buff state) -----------------------
 
 auraAtkBonus m s tz tc =
@@ -357,9 +368,9 @@ callCard m s i z c =
   p = Bd.sideOf m s;
   k = L.getWithDefault (0 - 1) i p.hand;
   cd = Cd.cardOf k;
-  down = Pr.bi (z == 2 and Cd.cKind cd != 1);
-  cost = Cd.cCost cd - down;
-  if k >= 0 and p.stock >= cost and not (Bd.occ p z c) and (z == 1 or z == 2)
+  down = callDown cd z;
+  cost = callCost cd z;
+  if k >= 0 and canPlace p cd z c
     then called m s p i z c cd (Bd.mkU cd down) cost
     else Md.oops m "cannot call {Cd.cName cd} there".
 called : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .

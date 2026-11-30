@@ -1,0 +1,67 @@
+# Root-sampled open-loop UCT. Edges are identified by observable action history;
+# candidate legality is rechecked in each sampled world. Returns are from seat 1.
+B = use "fullsearch".
+F = use "fullactions".
+G = use "fullpolicy".
+Ru = use "rules".
+Md = use "model".
+Pr = use "prelude".
+L = use "std/list".
+
+result m = if m.over == 2 then 1000 else if m.over == 1 then 0 - 1000 else 0.
+next m s a = if B.ended a then
+  ended = F.resolve m s a;
+  (Ru.startTurn ended (1 - s),1 - s)
+  else (F.resolve m s a,s).
+
+# Roll out the remainder of the current turn before starting the next side.
+rollout g m s =
+  (_,last) = Sys.loop (s,m) (fn pair ->
+    (side,state) = pair;
+    if state.over != 0 or state.tno >= 100 then (False,pair) else
+      played = G.play 2 g state side;
+      after = if played.over != 0 then played else Ru.startTurn (Ru.endTurn played side) (1 - side);
+      (after.over == 0,(1 - side,after)));
+  result last.
+
+stats path Nil = (0,0).
+stats path ((key,n,total) :: rest) = if key == path then (n,total) else stats path rest.
+record path reward Nil = [(path,1,reward)].
+record path reward ((key,n,total) :: rest) = if key == path then (key,n + 1,total + reward) :: rest
+  else (key,n,total) :: record path reward rest.
+
+# Progressive shortlist in policy order with a guaranteed turn-ending branch.
+shortlist g m s =
+  public = F.observe m s;
+  ranked = B.top 4 (L.map (fn a -> (G.value g public a,a)) (F.legalActions public));
+  choices = L.map (fn pair -> (v,a) = pair; a) ranked;
+  if L.member (Md.AEnd 1) choices then choices else choices + [Md.AEnd 1].
+ucb table path side parent a =
+  (n,total) = stats (a :: path) table;
+  if n == 0 then 1000000 else
+    explore = F64.toInt (1400.0 * F64.sqrt (F64.log (F64.ofInt (parent + 1)) / F64.ofInt n));
+    (if side == 1 then total else 0 - total) / n + explore.
+
+visit g m s table path depth =
+  if m.over != 0 or depth <= 0 then (table,rollout g m s) else
+    (parent,_) = stats path table;
+    ranked = B.top 1 (L.map (fn a -> (ucb table path s parent a,a)) (shortlist g m s));
+    (_,action) = L.getWithDefault (0,Md.AEnd 1) 0 ranked;
+    key = action :: path;
+    (visits,_) = stats key table;
+    (state,side) = next m s action;
+    (updated,reward) = if visits == 0 then (table,rollout g state side)
+      else visit g state side table key (depth - 1);
+    (record key reward updated,reward).
+
+analyze g m rounds seed =
+  table = L.fold (fn tree i ->
+    world = B.world m (Pr.rnd (seed + i * 7919));
+    (updated,r) = visit g world 1 tree Nil 6;
+    record Nil r updated) Nil (L.range 1 rounds);
+  ranked = B.top 1 (L.map (fn a -> (n,total) = stats [a] table;
+    (n * 10000 + total / Int.max 1 n,a)) (shortlist g m 1));
+  (_,best) = L.getWithDefault (0,Md.AEnd 1) 0 ranked;
+  nodes = L.fold (fn sum entry -> (path,n,_) = entry; if List.len path == 0 then sum else sum + n) 0 table;
+  (best,nodes).
+choose g m rounds seed = (a,n) = analyze g m rounds seed; a.

@@ -1,0 +1,190 @@
+{
+  "seed": 670000,
+  "deals": 16,
+  "matches": {
+    "2_vs_2": {
+      "wins": 32,
+      "losses": 32,
+      "draws": 0,
+      "score": 0.5,
+      "score_interval": [
+        0.5,
+        0.5
+      ],
+      "matches_s": 167.17684992972912,
+      "seat": [
+        {
+          "wins": 26,
+          "losses": 6,
+          "draws": 0
+        },
+        {
+          "wins": 6,
+          "losses": 26,
+          "draws": 0
+        }
+      ]
+    },
+    "3_vs_2": {
+      "wins": 10,
+      "losses": 54,
+      "draws": 0,
+      "score": 0.15625,
+      "score_interval": [
+        0.0625,
+        0.25
+      ],
+      "matches_s": 410.9387820005663,
+      "seat": [
+        {
+          "wins": 9,
+          "losses": 23,
+          "draws": 0
+        },
+        {
+          "wins": 1,
+          "losses": 31,
+          "draws": 0
+        }
+      ]
+    },
+    "4_vs_3": {
+      "wins": 35,
+      "losses": 29,
+      "draws": 0,
+      "score": 0.546875,
+      "score_interval": [
+        0.453125,
+        0.65625
+      ],
+      "matches_s": 249.4962154756975,
+      "seat": [
+        {
+          "wins": 20,
+          "losses": 12,
+          "draws": 0
+        },
+        {
+          "wins": 15,
+          "losses": 17,
+          "draws": 0
+        }
+      ]
+    },
+    "4_vs_2": {
+      "wins": 7,
+      "losses": 57,
+      "draws": 0,
+      "score": 0.109375,
+      "score_interval": [
+        0.046875,
+        0.1875
+      ],
+      "matches_s": 362.12041237718546,
+      "seat": [
+        {
+          "wins": 6,
+          "losses": 26,
+          "draws": 0
+        },
+        {
+          "wins": 1,
+          "losses": 31,
+          "draws": 0
+        }
+      ]
+    },
+    "5_vs_4": {
+      "wins": 57,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.890625,
+      "score_interval": [
+        0.828125,
+        0.953125
+      ],
+      "matches_s": 1.3789313120642528,
+      "seat": [
+        {
+          "wins": 31,
+          "losses": 1,
+          "draws": 0
+        },
+        {
+          "wins": 26,
+          "losses": 6,
+          "draws": 0
+        }
+      ]
+    },
+    "5_vs_2": {
+      "wins": 44,
+      "losses": 20,
+      "draws": 0,
+      "score": 0.6875,
+      "score_interval": [
+        0.625,
+        0.75
+      ],
+      "matches_s": 1.2779247673123206,
+      "seat": [
+        {
+          "wins": 31,
+          "losses": 1,
+          "draws": 0
+        },
+        {
+          "wins": 13,
+          "losses": 19,
+          "draws": 0
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "2": {
+      "games": 8,
+      "decisions": 656,
+      "actions": {
+        "1": 198,
+        "0": 186,
+        "4": 264,
+        "5": 6,
+        "6": 2
+      },
+      "legal_options": 8658,
+      "nodes": 0,
+      "nodes_s": 0.0,
+      "decisions_s": 2064.9686025109427,
+      "seconds": 0.3176803749956889,
+      "disagreement": 0.0,
+      "mean_turns": 12.5,
+      "mean_stock": 2.4451219512195124,
+      "mean_env": 7.414634146341464,
+      "mean_units": 3.9939024390243905,
+      "peak_rss_bytes": 4308992
+    },
+    "5": {
+      "games": 8,
+      "decisions": 540,
+      "actions": {
+        "1": 159,
+        "0": 147,
+        "4": 222,
+        "8": 11,
+        "5": 1
+      },
+      "legal_options": 8078,
+      "nodes": 6135,
+      "nodes_s": 966.1404263960435,
+      "decisions_s": 85.03925513510407,
+      "seconds": 6.350008583001909,
+      "disagreement": 0.03333333333333333,
+      "mean_turns": 10.125,
+      "mean_stock": 1.9351851851851851,
+      "mean_env": 5.9,
+      "mean_units": 3.716666666666667,
+      "peak_rss_bytes": 13058048
+    }
+  }
+}

@@ -1,0 +1,24 @@
+unsafe program.
+G = use "fullpolicy".
+T = use "trainingmatch".
+L = use "std/list".
+V = use "std/vector".
+S = use "std/string".
+integer x = case S.toInt x of Ok n -> n | Err e -> error "expected integer".
+one mode g rival other seed j =
+  seat = j % 2;
+  deckSeat = (j / 2) % 2;
+  result = T.game (fn m s -> if s == seat then G.play mode g m s else G.play rival other m s)
+    (seed + j / 4) deckSeat;
+  if seat == deckSeat then result else 0 - result.
+main = case Sys.args Unit of
+  "compare" :: seed :: deals :: width :: genes ->
+    (left,right) = L.splitAt (integer width) (L.map integer genes);
+    run = fn j -> Sys.arena (fn unused -> one 2 left 2 right (integer seed) j);
+    print "{Vec.toList (V.parMap run (Vec.iota (4 * integer deals)))}"
+  | mode :: rival :: seed :: deals :: genes ->
+    g = L.map integer genes;
+    if List.len g != 8 and List.len g != 12 then error "expected eight or twelve weights" else
+      run = fn j -> Sys.arena (fn unused -> one (integer mode) g (integer rival) G.initial (integer seed) j);
+      print "{Vec.toList (V.parMap run (Vec.iota (4 * integer deals)))}"
+  | other -> error "expected modes, seed, deals, genome".

@@ -60,7 +60,7 @@ struct Network {
     }
 
     func evaluate(_ n: Int, gradient: Bool, policyDerivative: Bool = false) throws -> MLTensor {
-        var activation = MLTensor(shape: [n,32], scalars: try floats(n * 32))
+        var activation = MLTensor(shape: [n,layers[0].inputs], scalars: try floats(n * layers[0].inputs))
         var inputs: [MLTensor] = []
         for (i, layer) in layers.enumerated() {
             inputs.append(activation)
@@ -108,16 +108,18 @@ struct Optimizer {
 
 @main struct Worker {
     static func main() async throws {
-        guard (2...3).contains(CommandLine.arguments.count),
+        guard (2...4).contains(CommandLine.arguments.count),
               ["coreml", "coreml-cpu"].contains(CommandLine.arguments[1]) else {
             throw WorkerError.invalidRequest
         }
-        let shape = CommandLine.arguments.count == 3 ? CommandLine.arguments[2] : "16"
+        let shape = CommandLine.arguments.count >= 3 ? CommandLine.arguments[2] : "16"
         let parts = shape.split(separator: ",", omittingEmptySubsequences: false)
         let widths = parts.compactMap { Int($0) }
         guard (1...2).contains(widths.count), widths.count == parts.count,
               widths.allSatisfy({ (1...2048).contains($0) }) else { throw WorkerError.invalidRequest }
-        let sizes = [32] + widths + [1]
+        guard let inputs = Int(CommandLine.arguments.count == 4 ? CommandLine.arguments[3] : "32"),
+              (1...1024).contains(inputs) else { throw WorkerError.invalidRequest }
+        let sizes = [inputs] + widths + [1]
         let count = zip(sizes,sizes.dropFirst()).reduce(0) { $0 + ($1.0 + 1) * $1.1 }
         var optimizer: Optimizer?
         var resident: Network?

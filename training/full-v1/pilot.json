@@ -1,0 +1,409 @@
+{
+  "schema": "terra-full-policy-v1",
+  "seed": 550000,
+  "rounds": [
+    {
+      "epoch": 1,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        -18,
+        4,
+        -78,
+        -22,
+        -46
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 2,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        2,
+        -98,
+        -128,
+        -104,
+        -38
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 3,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        12,
+        -2,
+        10,
+        -68,
+        -54
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 4,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        6,
+        -120,
+        -26,
+        -56,
+        -54
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 5,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        2,
+        -4,
+        -56,
+        -68,
+        -78
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 6,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        0,
+        -116,
+        0,
+        -54,
+        -60
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 7,
+      "genome": [
+        21,
+        10,
+        13,
+        2,
+        -12,
+        -20,
+        12,
+        10
+      ],
+      "fitness": [
+        12,
+        -86,
+        -62,
+        8,
+        2
+      ],
+      "validation_net": 4
+    },
+    {
+      "epoch": 8,
+      "genome": [
+        21,
+        -2,
+        1,
+        -5,
+        -9,
+        -14,
+        6,
+        21
+      ],
+      "fitness": [
+        -16,
+        -70,
+        -116,
+        -6,
+        -12
+      ],
+      "validation_net": 10
+    },
+    {
+      "epoch": 9,
+      "genome": [
+        21,
+        -2,
+        1,
+        -5,
+        -9,
+        -14,
+        6,
+        21
+      ],
+      "fitness": [
+        -4,
+        -54,
+        -120,
+        -106,
+        -90
+      ],
+      "validation_net": 10
+    },
+    {
+      "epoch": 10,
+      "genome": [
+        21,
+        -2,
+        1,
+        -5,
+        -9,
+        -14,
+        6,
+        21
+      ],
+      "fitness": [
+        6,
+        -128,
+        -94,
+        -72,
+        -128
+      ],
+      "validation_net": 10
+    },
+    {
+      "epoch": 11,
+      "genome": [
+        21,
+        -2,
+        1,
+        -5,
+        -9,
+        -14,
+        6,
+        21
+      ],
+      "fitness": [
+        16,
+        -50,
+        -104,
+        -58,
+        -124
+      ],
+      "validation_net": 10
+    },
+    {
+      "epoch": 12,
+      "genome": [
+        21,
+        -2,
+        1,
+        -5,
+        -9,
+        -14,
+        6,
+        21
+      ],
+      "fitness": [
+        0,
+        -46,
+        -70,
+        -110,
+        -72
+      ],
+      "validation_net": 10
+    }
+  ],
+  "deals": 32,
+  "validation_seed": 560000,
+  "test_seed": 570000,
+  "control": {
+    "wins": 128,
+    "losses": 128,
+    "draws": 0,
+    "score": 0.5,
+    "score_interval": [
+      0.5,
+      0.5
+    ],
+    "matches_s": 829.5169773928345,
+    "seat": [
+      {
+        "wins": 95,
+        "losses": 33,
+        "draws": 0
+      },
+      {
+        "wins": 33,
+        "losses": 95,
+        "draws": 0
+      }
+    ]
+  },
+  "deployment": {
+    "wins": 143,
+    "losses": 113,
+    "draws": 0,
+    "score": 0.55859375,
+    "score_interval": [
+      0.51171875,
+      0.6015625
+    ],
+    "matches_s": 1646.4553341304882,
+    "seat": [
+      {
+        "wins": 104,
+        "losses": 24,
+        "draws": 0
+      },
+      {
+        "wins": 39,
+        "losses": 89,
+        "draws": 0
+      }
+    ]
+  },
+  "replan_vs_deployment": {
+    "wins": 117,
+    "losses": 139,
+    "draws": 0,
+    "score": 0.45703125,
+    "score_interval": [
+      0.4296875,
+      0.484375
+    ],
+    "matches_s": 686.5672842861433,
+    "seat": [
+      {
+        "wins": 87,
+        "losses": 41,
+        "draws": 0
+      },
+      {
+        "wins": 30,
+        "losses": 98,
+        "draws": 0
+      }
+    ]
+  },
+  "selected": [
+    21,
+    -2,
+    1,
+    -5,
+    -9,
+    -14,
+    6,
+    21
+  ],
+  "initial_vs_champion": {
+    "wins": 503,
+    "losses": 521,
+    "draws": 0,
+    "score": 0.4912109375,
+    "score_interval": [
+      0.466796875,
+      0.5166015625
+    ],
+    "matches_s": 3078.281997843524,
+    "seat": [
+      {
+        "wins": 353,
+        "losses": 159,
+        "draws": 0
+      },
+      {
+        "wins": 150,
+        "losses": 362,
+        "draws": 0
+      }
+    ]
+  },
+  "selected_vs_champion": {
+    "wins": 524,
+    "losses": 500,
+    "draws": 0,
+    "score": 0.51171875,
+    "score_interval": [
+      0.48828125,
+      0.5341796875
+    ],
+    "matches_s": 3544.917725147496,
+    "seat": [
+      {
+        "wins": 357,
+        "losses": 155,
+        "draws": 0
+      },
+      {
+        "wins": 167,
+        "losses": 345,
+        "draws": 0
+      }
+    ]
+  },
+  "selected_vs_initial": {
+    "wins": 457,
+    "losses": 567,
+    "draws": 0,
+    "score": 0.4462890625,
+    "score_interval": [
+      0.4208984375,
+      0.470703125
+    ],
+    "matches_s": 2804.2402697459233,
+    "seat": [
+      {
+        "wins": 320,
+        "losses": 192,
+        "draws": 0
+      },
+      {
+        "wins": 137,
+        "losses": 375,
+        "draws": 0
+      }
+    ]
+  }
+}

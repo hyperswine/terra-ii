@@ -1,0 +1,27 @@
+unsafe program.
+B = use "fullsearch".
+M = use "fullmcts".
+F = use "fullactions".
+G = use "fullpolicy".
+X = use "fullfeatures".
+Q = use "targetprobe".
+Bd = use "board".
+T = use "trainingmatch".
+Md = use "model".
+L = use "std/list".
+
+select mode g side public seed =
+  legal = F.legalActions public;
+  greedy = G.best g public legal;
+  (a,n) = if mode == 5 then M.analyze g public 12 seed else (greedy,0);
+  _ = print "{(side,public.enFac,public.tno,public.env,public.en.stock,public.en.hq,L.count Bd.alive (public.en.fwd + public.en.rear),List.len legal,n,X.action a,X.action greedy)}";
+  a.
+main = case Sys.args Unit of
+  mode :: seed :: deals :: genes ->
+    g = L.map Q.number genes;
+    L.fold (fn acc j ->
+      seat = j % 2; deck = (j / 2) % 2;
+      play = fn state s -> B.play (select (if seat == s then Q.number mode else 2) g s) s state;
+      result = Sys.arena (fn unused -> T.game play (Q.number seed + j / 4) deck);
+      print "end {j} {if seat == deck then result else 0 - result}") Unit (L.range 0 (Q.number deals * 4 - 1))
+  | other -> error "expected mode, first deal, count and weights".

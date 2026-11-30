@@ -1,0 +1,65 @@
+# Public observation in actor-relative coordinates (actor = 1).
+P = use "policy".
+Bd = use "board".
+Md = use "model".
+Ru = use "rules".
+Ac = use "actions".
+Cd = use "cards".
+Ef = use "effects".
+L = use "std/list".
+
+observe state s =
+  m = P.view state s;
+  ours = Bd.sideOf state s;
+  theirs = Bd.sideOf state (1 - s);
+  {m | turn=(if state.turn == s then 1 else 0),over=(if state.over == 0 then 0 else if state.over == s + 1 then 2 else 1),
+    en={m.en | deck=unknown ours.deck},
+    me={m.me | hand=unknown theirs.hand,deck=unknown theirs.deck}}.
+unknown cards = L.map (fn id -> 0 - 1) cards.
+cols = [0,1,2,3,4].
+slots = L.concatMap (fn z -> L.map (fn c -> (z,c)) cols) [1,2].
+
+placements m (i,id) =
+  cd = Cd.cardOf id;
+  L.map (fn pos -> (z,c) = pos; Md.ACall 1 i z c)
+    (L.filter (fn pos -> (z,c) = pos; Ru.canPlace m.en cd z c) slots).
+
+abilities m u z c = case Ef.abilOf u.id of
+    Ef.NoAbil -> Nil
+  | Ef.Abil name shape kind cost desc ->
+    targets = case shape of
+        Ef.ShAllAllies -> [(z,c)]
+      | Ef.ShEnemyRow -> [(1,0),(2,0)]
+      | other -> slots;
+    L.map (fn pos -> (tz,tc) = pos; Md.AAbil 1 z c tz tc)
+      (L.filter (fn pos -> (tz,tc) = pos; Ru.abilTargetOk m 1 z c tz tc) targets).
+
+unitActions m (z,c) =
+  u = Bd.slotOf m.en z c;
+  if not (Ru.canAct u) then Nil else
+    moves = if Ru.canSlide m.en u (3 - z) c then
+      [if z == 1 then Md.ARetreat 1 c else Md.AAdvance 1 c] else Nil;
+    front = if z != 1 then Nil else
+      if Ru.canCharge u then
+        [Md.ACharge 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AFire 1 c tz tc)
+          (L.filter (fn pos -> (tz,tc) = pos; Ru.canFire m 1 u tz tc)
+            ([(3,c)] + L.map (fn k -> (2,k)) cols))
+      else [Md.AOver 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
+        (L.filter (fn pos -> (tz,tc) = pos; Ru.canAttack m 1 c u tz tc) ([(3,c)] + slots));
+    moves + front + abilities m u z c.
+
+legalActions m = if m.over != 0 or m.turn != 1 then Nil else
+  [Md.AEnd 1] + L.concatMap (placements m) (L.indexed m.en.hand) + L.concatMap (unitActions m) slots.
+
+# At a turn boundary the caller consumes the queued start once.
+resolve state s (Md.AEnd _) = Ru.endTurn state s.
+resolve state s action = Ac.advance (Ac.startAct state (Md.actionForSide s action)) 10000.
+
+# Public boundary for untrusted replay/input actions. Search and the match loop
+# already select from legalActions and use resolve to avoid a second enumeration.
+step state s action =
+  if not (L.member action (legalActions (observe state s))) then state else
+    next = resolve state s action;
+    case action of
+      Md.AEnd _ -> { (Ru.startTurn next (1 - s)) | queue=Nil }
+      | other -> next.

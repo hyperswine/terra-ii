@@ -46,7 +46,7 @@ overwatch : unsafe _ -> _ -> _ -> _ .
 overwatch m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
-  if Ru.canAct u and Bd.uKind u != 2
+  if Ru.canOver u
     then Bd.setSide (Md.cue { m | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Sfx.toggle)
                     s (Bd.setSlot p 1 c { u | mode = 1 - u.mode, ready = 0 })
     else Md.oops m "that unit cannot change mode now".
@@ -54,21 +54,21 @@ charge : unsafe _ -> _ -> _ -> _ .
 charge m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
-  if Ru.canAct u and Bd.uKind u == 2
+  if Ru.canCharge u
     then Bd.setSide (Md.cue { m | msg = "charging" } Sfx.charge) s (Bd.setSlot p 1 c { u | chg = 1, ready = 0 })
     else Md.oops m "only ready artillery charges".
 slide : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 slide m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
-  ok = Ru.canAct u and Bd.uKind u != 1 and not (Bd.occ p tz tc);
+  ok = Ru.canSlide p u tz tc;
   if ok
     then Md.cue { m | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if tz == 2 then "retreat" else "advance") } Sfx.move
     else Md.oops m "cannot move that unit".
 attack : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 attack m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
-  ok = Ru.canAct u and u.mode == 0 and Bd.uKind u != 2 and Ru.targetOk m s c tz tc;
+  ok = Ru.canAttack m s c u tz tc;
   if ok
     then
       puffs2 = if u.id == 13 or u.id == 53 or u.id == 73
@@ -92,7 +92,7 @@ tgtName z c = "{Md.zoneName z} {c}".
 fire : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 fire m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
-  ok = Ru.canAct u and u.chg == 1 and Bd.uKind u == 2 and Ru.fireOk m s tz tc;
+  ok = Ru.canFire m s u tz tc;
   if ok
     then Md.cue (Md.note { m | anim = Md.An 2 s 1 c tz tc 0 0 } "{Md.sideName s}: artillery fires at {tgtName tz (tc + 1)}") (Voice.attack u.id)
     else Md.oops m "artillery must be charged, and aimed at the rear or the HQ".

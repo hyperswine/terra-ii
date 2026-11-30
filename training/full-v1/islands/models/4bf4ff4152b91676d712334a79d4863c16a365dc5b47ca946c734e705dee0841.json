@@ -1,0 +1,13 @@
+{
+  "schema": "terra-full-policy-v1",
+  "weights": [
+    20,
+    7,
+    8,
+    0,
+    -2,
+    -62,
+    3,
+    6
+  ]
+}

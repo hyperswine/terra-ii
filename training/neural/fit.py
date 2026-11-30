@@ -49,15 +49,16 @@ def collect(work, env, seed, pairs):
     return rows, targets, groups, outcomes
 
 
-def parameter_count(widths):
-    sizes = [32, *widths, 1]
+def parameter_count(widths, inputs=32):
+    sizes = [inputs, *widths, 1]
     return sum((a+1)*b for a,b in zip(sizes,sizes[1:]))
 
 
 class Client:
-    def __init__(self, proc, widths):
+    def __init__(self, proc, widths, inputs=32):
         self.proc = proc
-        self.count = parameter_count(widths)
+        self.inputs = inputs
+        self.count = parameter_count(widths, inputs)
 
     def exchange(self, op, n, payload, outputs=0):
         if not 1 <= n <= 65536:
@@ -79,7 +80,7 @@ class Client:
             raise ValueError('invalid model or batch')
         payload = array('f', weights)
         for row in rows:
-            if len(row) != 32:
+            if len(row) != self.inputs:
                 raise ValueError('invalid feature width')
             payload.extend(row)
         if targets is not None:
@@ -99,7 +100,7 @@ class Client:
         for row in rows:
             payload.extend(row)
         payload.extend(targets)
-        if len(payload) != 33*len(rows) or len(targets) != len(rows):
+        if len(payload) != (1+self.inputs)*len(rows) or len(targets) != len(rows):
             raise ValueError('invalid training batch')
         self.exchange(6 if policy_derivative else 3,len(rows),payload)
 
@@ -110,19 +111,19 @@ class Client:
         payload = array('f')
         for row in rows:
             payload.extend(row)
-        if len(payload) != 32*len(rows):
+        if len(payload) != self.inputs*len(rows):
             raise ValueError('invalid prediction batch')
         return self.exchange(5,len(rows),payload,len(rows))
 
 
 @contextlib.contextmanager
-def worker(work, backend, widths=(16,)):
-    cmd = [work/'coreml',backend,','.join(map(str,widths))]
+def worker(work, backend, widths=(16,), inputs=32):
+    cmd = [work/'coreml',backend,','.join(map(str,widths)),str(inputs)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         try:
             if proc.stdout.read(1) != b'R':
                 raise RuntimeError('Core ML worker failed to start')
-            yield Client(proc,widths)
+            yield Client(proc,widths,inputs)
         finally:
             proc.stdin.close()
             if proc.wait():
@@ -188,9 +189,9 @@ def wins(outcomes):
     return dict(wins=outcomes.count(1), losses=outcomes.count(-1), draws=outcomes.count(0))
 
 
-def initialize(rng, widths):
+def initialize(rng, widths, inputs=32):
     weights = []
-    sizes = [32,*widths,1]
+    sizes = [inputs,*widths,1]
     for a,b in zip(sizes,sizes[1:]):
         scale = .25 if list(widths) == [16] else math.sqrt(6/(a+b))
         weights.extend(array('f',(rng.uniform(-scale,scale) for _ in range((a+1)*b))))

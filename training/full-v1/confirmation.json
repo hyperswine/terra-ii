@@ -1,0 +1,184 @@
+{
+  "seed": 840000,
+  "deals": 256,
+  "control": {
+    "wins": 512,
+    "losses": 512,
+    "draws": 0,
+    "score": 0.5,
+    "score_interval": [
+      0.5,
+      0.5
+    ],
+    "matches_s": 5777.23240090931,
+    "seat": [
+      {
+        "wins": 378,
+        "losses": 134,
+        "draws": 0
+      },
+      {
+        "wins": 134,
+        "losses": 378,
+        "draws": 0
+      }
+    ],
+    "by_own_faction": [
+      {
+        "wins": 89,
+        "losses": 167,
+        "draws": 0
+      },
+      {
+        "wins": 130,
+        "losses": 126,
+        "draws": 0
+      },
+      {
+        "wins": 151,
+        "losses": 105,
+        "draws": 0
+      },
+      {
+        "wins": 142,
+        "losses": 114,
+        "draws": 0
+      }
+    ]
+  },
+  "enumerate": {
+    "wins": 512,
+    "losses": 512,
+    "draws": 0,
+    "score": 0.5,
+    "score_interval": [
+      0.5,
+      0.5
+    ],
+    "matches_s": 4513.854259543548,
+    "seat": [
+      {
+        "wins": 378,
+        "losses": 134,
+        "draws": 0
+      },
+      {
+        "wins": 134,
+        "losses": 378,
+        "draws": 0
+      }
+    ],
+    "by_own_faction": [
+      {
+        "wins": 89,
+        "losses": 167,
+        "draws": 0
+      },
+      {
+        "wins": 130,
+        "losses": 126,
+        "draws": 0
+      },
+      {
+        "wins": 151,
+        "losses": 105,
+        "draws": 0
+      },
+      {
+        "wins": 142,
+        "losses": 114,
+        "draws": 0
+      }
+    ]
+  },
+  "movement_vs_target": {
+    "wins": 618,
+    "losses": 406,
+    "draws": 0,
+    "score": 0.603515625,
+    "score_interval": [
+      0.578125,
+      0.6298828125
+    ],
+    "matches_s": 3003.534799779759,
+    "seat": [
+      {
+        "wins": 402,
+        "losses": 110,
+        "draws": 0
+      },
+      {
+        "wins": 216,
+        "losses": 296,
+        "draws": 0
+      }
+    ],
+    "by_own_faction": [
+      {
+        "wins": 122,
+        "losses": 134,
+        "draws": 0
+      },
+      {
+        "wins": 167,
+        "losses": 89,
+        "draws": 0
+      },
+      {
+        "wins": 147,
+        "losses": 109,
+        "draws": 0
+      },
+      {
+        "wins": 182,
+        "losses": 74,
+        "draws": 0
+      }
+    ]
+  },
+  "movement_vs_full": {
+    "wins": 519,
+    "losses": 505,
+    "draws": 0,
+    "score": 0.5068359375,
+    "score_interval": [
+      0.494140625,
+      0.51953125
+    ],
+    "matches_s": 1932.7017764692812,
+    "seat": [
+      {
+        "wins": 415,
+        "losses": 97,
+        "draws": 0
+      },
+      {
+        "wins": 104,
+        "losses": 408,
+        "draws": 0
+      }
+    ],
+    "by_own_faction": [
+      {
+        "wins": 107,
+        "losses": 149,
+        "draws": 0
+      },
+      {
+        "wins": 140,
+        "losses": 116,
+        "draws": 0
+      },
+      {
+        "wins": 126,
+        "losses": 130,
+        "draws": 0
+      },
+      {
+        "wins": 146,
+        "losses": 110,
+        "draws": 0
+      }
+    ]
+  }
+}

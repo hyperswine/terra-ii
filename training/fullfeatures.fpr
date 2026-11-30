@@ -1,0 +1,35 @@
+Bd = use "board".
+Cd = use "cards".
+Ef = use "effects".
+Pr = use "prelude".
+Md = use "model".
+L = use "std/list".
+
+# Twenty slots in own forward/rear then opponent forward/rear order.
+unit u | not (Bd.alive u) = L.map (fn i -> 0) (L.range 1 17).
+unit u =
+  cd = Bd.uCard u;
+  [1,u.id + 1,u.hp,u.atk,u.vet,u.ready,u.mode,u.down,u.chg,u.age,Cd.cKind cd,
+   Cd.cSoft cd,Cd.cGen cd,Cd.cDrain cd,Pr.bi (Ef.hasAura u.id),
+   Pr.bi (Ef.hasAbil u.id),Bd.uMax u].
+hand p i =
+  id = L.getWithDefault (0 - 1) i p.hand;
+  if id < 0 then L.map (fn i -> 0) (L.range 1 8) else
+    cd = Cd.cardOf id;
+    [id + 1,Cd.cCost cd,Cd.cAtk cd,Cd.cDef cd,Cd.cKind cd,Cd.cGen cd,Cd.cDrain cd,Pr.bi (Ef.hasAbil id)].
+side m p = [p.hq,p.stock,Bd.rate m p,Bd.genRow p.rear,Bd.drainRow p.fwd + Bd.drainRow p.rear,
+            List.len p.deck,List.len p.hand].
+state m = L.concatMap unit (m.en.fwd + m.en.rear + m.me.fwd + m.me.rear)
+  + L.concatMap (hand m.en) (L.range 0 7)
+  + side m m.en + side m m.me + [m.enFac,m.myFac,m.env,m.tno].
+# Six additional integer fields for policy candidates. Value estimation sees state only.
+action (Md.AEnd _) = [0,0,0,0,0,0].
+action (Md.ACall _ i z c) = [1,i,0,0,z,c].
+action (Md.AAdvance _ c) = [2,0,2,c,1,c].
+action (Md.ARetreat _ c) = [3,0,1,c,2,c].
+action (Md.AAttack _ z c tz tc) = [4,0,z,c,tz,tc].
+action (Md.ACharge _ c) = [5,0,1,c,0,0].
+action (Md.AFire _ c tz tc) = [6,0,1,c,tz,tc].
+action (Md.AOver _ c) = [7,0,1,c,0,0].
+action (Md.AAbil _ z c tz tc) = [8,0,z,c,tz,tc].
+action other = error "unexpected policy action".

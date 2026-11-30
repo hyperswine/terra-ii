@@ -1,0 +1,21 @@
+unsafe program.
+F = use "fullactions".
+G = use "fullpolicy".
+X = use "fullfeatures".
+T = use "trainingmatch".
+S = use "std/string".
+L = use "std/list".
+integer x = case S.toInt x of Ok n -> n | Err e -> error "expected integer".
+play g seat state s =
+  m = F.observe state s;
+  _ = print "{s} {X.state m}";
+  if s == seat then G.play 2 g state s else G.play 0 G.initial state s.
+main = case Sys.args Unit of
+  seed :: count :: genome ->
+    g = L.map integer genome;
+    L.fold (fn acc j ->
+      seat = j % 2;
+      d = (j / 2) % 2;
+      outcome = Sys.arena (fn unused -> T.game (play g seat) (integer seed + j / 4) d);
+      print "end {j} {d} {outcome}") Unit (L.range 0 (4 * integer count - 1))
+  | other -> error "expected first seed, deal count, weights".

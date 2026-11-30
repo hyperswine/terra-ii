@@ -1,6 +1,7 @@
 """Stage the shipping rules for the Sol or native training entry and save its champion."""
 import argparse
 import ast
+import importlib
 import json
 import os
 from pathlib import Path
@@ -17,16 +18,17 @@ from run import adapt
 
 
 def main():
-    if sys.argv[1:2] == ["reinforce"]:
-        from neural.reinforce import main as reinforce_main
-        return reinforce_main(sys.argv[2:])
-    if sys.argv[1:2] == ["duel"]:
-        from neural.duel import main as duel_main
-        return duel_main(sys.argv[2:])
-    if sys.argv[1:2] == ["neural"]:
-        from neural.fit import main as neural_main
-        return neural_main(sys.argv[2:])
-    parser = argparse.ArgumentParser(description=__doc__, epilog="Additional commands: neural, duel, reinforce. Use COMMAND --help for options.")
+    commands = {
+        "neural": "neural.fit", "duel": "neural.duel", "reinforce": "neural.reinforce",
+        "full": "fulltrain", "value": "fullvalue", "search": "searchbench", "league": "fullleague",
+        "distill-search": "fullimitation", "replay": "fullreplay", "confirm": "fullconfirm",
+    }
+    if sys.argv[1:2] == ["play-full-model"]:
+        from fullimitation import evaluate
+        return evaluate(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] in commands:
+        return importlib.import_module(commands[sys.argv[1]]).main(sys.argv[2:])
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Additional commands: " + ", ".join([*commands, "play-full-model"]))
     parser.add_argument("--backend", choices=["sol", "native"], required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--pairs", type=int, default=16)
