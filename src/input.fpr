@@ -13,6 +13,7 @@ Bd = use "board".
 Md = use "model".
 Sv = use "save".
 Ef = use "effects".
+Ru = use "rules".
 Tm = use "terminal".
 Sfx = use "mods/sfx".
 
@@ -51,7 +52,13 @@ key m 1 | idleSel m = pauseGame m.
 key m k | m.turn != 0 = ({ m | msg = "enemy turn" }, Nil).
 key m 31 = ({ m | auto = 1 - m.auto, msg = "auto snapshots {1 - m.auto}" }, Nil).
 key m 57 = (Md.cue { m | queue = [Md.AEnd 0], sel = Md.SNone, msg = "end of turn" } Sfx.turnOver, Nil).
-key m 18 = case m.sel of Md.SUnit z c -> (unitKey m 18, Nil) | s -> key m 57.
+key m 18 = case m.sel of
+    Md.SUnit z c -> (unitAct m z c 18, Nil)
+  | Md.SAbil z c -> (m, Nil)
+  | Md.SNone -> if m.zone != 0 and Bd.occ m.me m.zone m.cur
+      then (unitAct m m.zone m.cur 18, Nil)
+      else (Md.oops m "choose a deployed unit to use its ability", Nil)
+  | s -> (Md.oops m "finish or cancel the current selection first", Nil).
 key m 1 = (Md.cue (cancel m) Sfx.cancel, Nil).
 key m 14 = key m 1.
 key m k | k >= 2 and k <= 6 = (Md.cue (moveCur m (k - 2)) Sfx.cursor, Nil).
@@ -188,7 +195,9 @@ confirm m = case m.sel of
   | Md.SPlace i z -> { m | queue = [Md.ACall 0 i z m.cur], sel = Md.SNone, zone = z }
   | Md.SUnit z c -> unitKey m 30
   | Md.STarget z c -> aim m z c
-  | Md.SAbil z c -> { m | queue = [Md.AAbil 0 z c m.zone m.cur], sel = Md.SNone, zone = z, cur = c }.
+  | Md.SAbil z c -> if Ru.abilTargetOk m 0 z c m.zone m.cur
+      then { m | queue = [Md.AAbil 0 z c m.zone m.cur], sel = Md.SNone, zone = z, cur = c }
+      else Md.oops m "choose a highlighted target, then press Enter".
 
 pick m | m.zone == 0 =
   k = L.getWithDefault (0 - 1) (Int.min m.cur (List.len m.me.hand - 1)) m.me.hand;

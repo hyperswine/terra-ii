@@ -266,7 +266,34 @@ playlist u =
     (quiet.soundtrack.deadline == on.soundtrack.deadline and quiet.soundtrack.volume == 225 and
      none == Nil and again.soundtrack.track == on.soundtrack.track and again.soundtrack.deadline == 201000 + duration).
 
+aimingSmite m = case m.sel of Md.SAbil 2 2 -> True | other -> False.
+
+smiteInput u =
+  (base, _) = go (started Unit) (enter :: ticks 120) Nil;
+  caster = { (Bd.mkU (Cd.cardOf 75) 0) | ready = 1 };
+  enemy = Bd.mkU (Cd.cardOf 4) 0;
+  me = Bd.setSlot { base.me | stock = 3 } 2 2 caster;
+  en = Bd.setSlot (Bd.setSlot base.en 2 2 enemy) 2 3 enemy;
+  m = { base | me = me, en = en, zone = 2, cur = 2 };
+  (aim, _) = go m [Game.Key 18, tick, Game.Key 18, tick, enter, tick] Nil;
+  _ = check "Smite: highlighted caster, repeat E and empty target keep aim and turn"
+    (aimingSmite aim and aim.turn == 0 and aim.queue == Nil and aim.me.stock == 3);
+  (selected, _) = go m [enter, tick, Game.Key 18, tick] Nil;
+  _ = check "Smite: explicitly selected caster also aims" (aimingSmite selected);
+  (hit, _) = go aim ([Game.Key 108, tick, enter] + ticks 60) Nil;
+  spent = Bd.slotOf hit.me 2 2;
+  target = Bd.slotOf hit.en 2 2;
+  neighbour = Bd.slotOf hit.en 2 3;
+  _ = check "Smite: one cast hits target and neighbour, spends caster and one supply"
+    (hit.turn == 0 and hit.tno == m.tno and hit.me.stock == 2 and spent.ready == 0 and
+     target.hp == enemy.hp - 2 and neighbour.hp == enemy.hp - 2);
+  (hand, _) = go { m | zone = 0 } [Game.Key 18, tick] Nil;
+  check "E on hand leaves turn intact; Space still queues end turn"
+    (hand.queue == Nil and (case go hand [Game.Key 57, tick] Nil of
+       (ended, _) -> case ended.queue of [Md.AEnd 0] -> True | other -> False)).
+
 main =
+  _ = smiteInput Unit;
   _ = playlist Unit;
   a = noDisk Unit;
   (b, heard) = withDisk Unit;

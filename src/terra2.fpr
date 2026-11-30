@@ -42,7 +42,7 @@
 #       enter: pick card / pick unit / confirm target      esc: cancel
 #       on a selected unit: A attack  O overwatch  R retreat  V advance
 #                           C charge (artillery)  F fire (artillery)
-#       1-5: jump to a column   space or E: end turn   P: screenshot  Q: quit
+#       1-5: jump to a column   E: unit ability   space: end turn   P: screenshot  Q: quit
 #
 #   sol project.sol run
 #   sol project.sol test   (Sol drives scripted input and frame captures)

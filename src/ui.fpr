@@ -471,7 +471,9 @@ panelFor m s z c u =
             lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             panelHint m s z c,
-            panelHelp m s z u]].
+            case m.sel of
+                Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
+              | other -> panelHelp m s z u]].
 panelHint m 0 z c | m.hint != "" =
   case m.sel of
       Md.SUnit sz sc -> if sz == z and sc == c then tE 11 Pl.yellow 226 m.hint else spacer 1
