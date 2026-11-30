@@ -1,0 +1,8 @@
+// rep_recon_kit -- Terra II unit model (CoScad)
+w1 = prism 8 20 16 |> roty 90 |> move -44 42 20
+w2 = prism 8 20 16 |> roty 90 |> move 44 42 20
+w3 = prism 8 20 16 |> roty 90 |> move -44 -42 20
+w4 = prism 8 20 16 |> roty 90 |> move 44 -42 20
+mast = prism 6 4 44 |> move 0 -24 72
+cam = box 24 14 14 |> move 0 -24 118
+main = w1 |> add w2 |> add w3 |> add w4 |> add mast |> add cam

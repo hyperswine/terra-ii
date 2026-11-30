@@ -1,0 +1,7 @@
+// emp_asltgun_gun -- Terra II unit model (CoScad)
+mantlet = box 44 26 28 |> move 0 54 68
+barrel = prism 8 9 124 |> rotx -90 |> move 0 62 68
+brake = box 24 24 24 |> move 0 184 68
+tl = box 22 184 30 |> move -56 0 15
+tr = box 22 184 30 |> move 56 0 15
+main = mantlet |> add barrel |> add brake |> add tl |> add tr

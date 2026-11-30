@@ -1,0 +1,7 @@
+// emp_asltgun_hull -- Terra II unit model (CoScad)
+hull = box 126 178 38 |> move 0 0 32
+case1 = box 106 112 36 |> move 0 -10 66
+glacis = box 106 46 28 |> rotx 32 |> move 0 60 58
+skirtL = box 12 170 30 |> move -68 0 24
+skirtR = box 12 170 30 |> move 68 0 24
+main = hull |> add case1 |> add glacis |> add skirtL |> add skirtR
