@@ -12,7 +12,7 @@ from experiment import GAME, build_native, catalogue, stage_sources, write_csv
 from opening import ledger, paired, run, usage
 from profiles import overlay
 
-# Stat deltas on the shipping catalogue. Common prices, tier budgets and decks are fixed.
+# Stat deltas on the original study control. Common prices, tier budgets and decks are fixed.
 PROFILES = {
     "current": {},
     "depot-tier3": {"21": {"supply": -1}},
@@ -29,6 +29,25 @@ PROFILES["combined-heavy"] = PROFILES["depot-industry"] | PROFILES["commander-he
 PROFILES["combined-tier4"] = PROFILES["depot-industry"] | PROFILES["commander-tier4"]
 
 
+# The shipping catalogue includes combined-modest. Express each old trial as
+# a delta from that catalogue so the control and combined trials stay replayable.
+def study_overlays():
+    adopted = PROFILES["combined-modest"]
+    overlays = {}
+    for name, edits in PROFILES.items():
+        cards = {}
+        for card, base in adopted.items():
+            target = edits.get(card, {})
+            delta = {
+                key: target.get(key, 0) - base.get(key, 0)
+                for key in base.keys() | target.keys()
+            }
+            if any(delta.values()):
+                cards[card] = delta
+        overlays[name] = cards
+    return overlays
+
+
 def study(out, seed, variants):
     out.mkdir(parents=True, exist_ok=True)
     results, cards, matchups = [], [], []
@@ -42,7 +61,7 @@ def study(out, seed, variants):
             )
         ]
         (work / "catalogueids.fpr").write_text(f"ids = {ids}.\n")
-        overlay(work, profiles=PROFILES)
+        overlay(work, profiles=study_overlays())
         build_native(work, "catalogue")
         build_native(work, "openingprobe")
         for name in dict.fromkeys(["current", *variants]):
@@ -125,7 +144,7 @@ def build_playtest(out, profile):
     shutil.copy(GAME / "qos.toml", out)
     shutil.copytree(GAME / "src", out / "src")
     shutil.copytree(GAME / "models", out / "models")
-    overlay(out / "src", profile, profiles=PROFILES)
+    overlay(out / "src", profile, profiles=study_overlays())
     subprocess.run(["qos", "build"], cwd=out, check=True)
 
 

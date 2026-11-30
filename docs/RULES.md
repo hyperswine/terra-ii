@@ -149,6 +149,8 @@ faction.
 | Automaton Network | 30 | 16 | 6 | 2 |
 | Human Continuity Project | 30 | 16 | 8 | 2 |
 
+Southern Empire’s War Industry Depot costs 4 supply and generates 2 per turn while face-up in the rear. Lt. Maximillan costs 5 supply and deploys with 4 ATK and 8 HP. His army-wide attack aura gives other allies +1 ATK. [Credit-curve results](2026-12-01-EMPIRE-CARD-CURVE.md)
+
 The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. All decks retain their sixteen distinct cards.
 
 The prototype pages use a different model: 48 cards split across four decks

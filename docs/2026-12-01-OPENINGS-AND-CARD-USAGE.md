@@ -47,6 +47,8 @@ The per-card CSV counts each stage at most once per card per owning-side game, r
 
 ## Reproduction
 
+Use revision `93f2b57` for the recorded results, which predate the adoption of the Empire card changes.
+
 Run from the Terra II root with the sibling FP-RISC checkout configured as for the existing design experiments. The Recon edit is applied inside a temporary build. The plot command requires Matplotlib.
 
 ```sh

@@ -29,7 +29,7 @@ cardOf 15 = Card 15 "Fuel Dump" 3 0 4 2 0 1 0.
 
 # Southern Empire
 cardOf 20 = Card 20 "Forward Depot" 2 0 3 1 0 1 0.
-cardOf 21 = Card 21 "War Industry Depot" 4 0 5 1 0 1 0.
+cardOf 21 = Card 21 "War Industry Depot" 4 0 5 2 0 1 0.
 cardOf 22 = Card 22 "Salvage Crew" 2 0 2 0 0 1 1.
 cardOf 23 = Card 23 "Exploitation Post" 3 0 2 2 0 1 0.
 cardOf 24 = Card 24 "Conscript Levy" 1 2 2 0 0 0 1.
@@ -42,7 +42,7 @@ cardOf 30 = Card 30 "Assault Gun" 3 4 3 0 1 0 0.
 cardOf 31 = Card 31 "Railgun Battery" 4 5 2 0 1 2 0.
 cardOf 32 = Card 32 "Iron Column" 4 4 6 0 1 0 0.
 cardOf 33 = Card 33 "Heavy Armour Division" 5 5 7 0 2 0 0.
-cardOf 34 = Card 34 "Lt. Maximillan" 5 3 4 0 0 0 1.
+cardOf 34 = Card 34 "Lt. Maximillan" 5 4 6 0 0 0 1.
 cardOf 35 = Card 35 "The Executors" 5 4 4 0 0 0 1.
 
 # Automaton Network (40-55, generated via TERRA-II-UNIT-GEN.html)

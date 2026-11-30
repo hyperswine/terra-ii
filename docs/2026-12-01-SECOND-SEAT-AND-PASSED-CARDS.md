@@ -34,6 +34,8 @@ The subsequent Empire playtest changes the Depotâ€™s generation and Maximillanâ€
 
 ## Reproduce
 
+Use revision `93f2b57` for the recorded results, which predate the adoption of the Empire card changes.
+
 From the Terra II root with the sibling FP-RISC and QOS repositories available:
 
 ```sh

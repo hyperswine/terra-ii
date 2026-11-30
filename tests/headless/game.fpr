@@ -407,6 +407,20 @@ balanceRules u =
   _ = check "delivery: alternating income in the rear, no face-down income"
     (List.map (fn a -> Bd.genRow [{convoy | age=a}]) [1,2,3,4] == [1,2,1,2] and
      Bd.genRow [{convoy | age=2,down=1}] == 0);
+  depot = Bd.mkU (Cd.cardOf 21) 0;
+  commander = Bd.mkU (Cd.cardOf 34) 0;
+  _ = check "Empire catalogue and deployed cards use the adopted generation, cost, attack and health"
+    (Cd.cCost (Bd.uCard depot) == 4 and Bd.genRow [depot] == 2 and
+     Cd.cCost (Bd.uCard commander) == 5 and commander.atk == 4 and commander.hp == 8);
+  oldEmpire = Bd.setSlot m.me 1 0 {commander | hp=3,atk=4,vet=1};
+  trialEmpire = Bd.setSlot m.en 2 0 {commander | hp=4,atk=5,vet=1};
+  snapshot = "terra2 3\ng 1 0 1 0 0 0 0 0 0 1\n" + Sv.sideRec oldEmpire + Sv.sideRec trialEmpire;
+  migrated = Sv.loadGame m snapshot;
+  resumed = Sv.loadGame m (Sv.gameRec migrated);
+  soldier = Bd.slotOf resumed.me 1 0;
+  trial = Bd.slotOf resumed.en 2 0;
+  _ = check "old wounded Maximillan gains the stat delta once and trial saves keep their stats"
+    (soldier.atk == 5 and soldier.hp == 5 and soldier.vet == 1 and trial.atk == 5 and trial.hp == 4);
   infantry = Bd.mkU (Cd.cardOf 7) 0;
   _ = check "combat HP and veteran maximum agree with the printed card"
     (infantry.hp == 4 and Bd.uMax {infantry | vet=1} == 5 and convoy.hp == 4);

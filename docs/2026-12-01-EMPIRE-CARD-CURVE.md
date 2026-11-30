@@ -1,6 +1,6 @@
 # Southern Empire credit-curve playtest
 
-The recommended trial spends five extra common design credits on each card. War Industry Depot keeps its four-supply cost and generates two supply per turn. Lt. Maximillan keeps his five-supply cost and army-wide attack aura, gaining one attack and two HP. His effective printed stats become 4 ATK and 8 HP. The trial has its own game build and save disk.
+The adopted design spends five extra common design credits on each card. War Industry Depot keeps its four-supply cost and generates two supply per turn. Lt. Maximillan keeps his five-supply cost and army-wide attack aura, gaining one attack and two HP. His effective printed stats become 4 ATK and 8 HP. These are the standard game stats. The original trial can also be reproduced on a separate disk.
 
 | Card | Common credits used / tier budget | Legal deployment opportunities, current → trial | Games deployed, current → trial | Games with an action, current → trial |
 |---|---|---:|---:|---:|
@@ -19,14 +19,14 @@ On independent confirmation deals the smaller pair won 923 of 1,536 matches agai
 
 ## Play and reproduce
 
-The trial output path must be new when building. From the Terra II root:
+Run `sol project.sol run` from the Terra II root to play the adopted cards. To rebuild the historical playtest separately, choose a new output directory:
 
 ```sh
 python3 -B design/empire_curve.py --playtest combined-modest --out build/empire-credit-playtest
 qos run build/empire-credit-playtest
 ```
 
-Choose Southern Empire on the faction screen. After a game, R swaps sides on the same deal. The shipping catalogue remains the control.
+Choose Southern Empire on the faction screen. After a game, R swaps sides on the same deal. The archived `current` profile reproduces the original control. The shipping catalogue uses `combined-modest`.
 
 Each sample uses 256 seeds, three Empire opponents, and both seats with the same shuffled decks. Both sides use the live generalist and the shipping second-seat opening grant. Each listed variant plays the identical schedule within its sample. Paired confidence intervals resample whole seeds. Ten profiles including the control were tested on the initial sample and five on the confirmation sample, for 23,040 simulated games in total.
 
