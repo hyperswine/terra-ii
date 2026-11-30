@@ -1,8 +1,9 @@
-// rep_recon_kit -- Terra II unit model (CoScad)
-w1 = prism 8 20 16 |> roty 90 |> move -44 42 20
-w2 = prism 8 20 16 |> roty 90 |> move 44 42 20
-w3 = prism 8 20 16 |> roty 90 |> move -44 -42 20
-w4 = prism 8 20 16 |> roty 90 |> move 44 -42 20
-mast = prism 6 4 44 |> move 0 -24 72
-cam = box 24 14 14 |> move 0 -24 118
-main = w1 |> add w2 |> add w3 |> add w4 |> add mast |> add cam
+// Broad field helmet, rolled pack, neckerchief, and paired binocular barrels.
+brim = prism 12 22 4 |> scale 1 1.12 1 |> move 0 3 112
+crown = ((prism 12 18 2 |> move 0 3 115) |> add (prism 10 11 2 |> move 0 2 126)) |> hull
+barrel = prism 10 7 22 |> rotx -90
+optics = (barrel |> move -9 18 104) |> add (barrel |> move 9 18 104) |> add (▣ 24 5 4 1 |> move 0 24 104)
+scarf = ▣ 32 27 8 3 |> move 0 1 94
+pack = ▣ 33 17 32 4 |> move 0 -18 72
+roll = prism 10 8 40 |> roty 90 |> move -20 -19 89
+main = brim |> add crown |> add optics |> add scarf |> add pack |> add roll

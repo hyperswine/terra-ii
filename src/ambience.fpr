@@ -5,7 +5,7 @@ Md = use "model".
 Game = use "std/game".
 T = use "ambienttones".
 
-truck id = id == 0 or id == 2 or id == 9 or id == 22 or id == 41.
+truck id = id == 0 or id == 2 or id == 22 or id == 41.
 tank id = id == 10 or id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71.
 # Give each army a separate moment in the 23-beat river loop.
 signature 3 = (0,T.repIdle).

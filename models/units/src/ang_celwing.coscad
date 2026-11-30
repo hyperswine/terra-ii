@@ -1,7 +1,10 @@
-// ang_celwing -- Celestial Interdiction Wing (Silver Angels)
-fuse = box 28 166 24 |> move 0 0 22
-nose = box 16 44 16 |> move 0 96 20
-wing1 = box 184 44 10 |> move 0 8 24
-wing2 = box 144 34 10 |> move 0 -32 30
-halo = box 44 10 44 |> rotz 45 |> move 0 -58 38
-main = fuse |> add nose |> add wing1 |> add wing2 |> add halo
+// A pearl crescent with forward-curving blade tips and twin aft nacelles.
+root = ▣ 36 63 12 5 |> move 12 0 21
+inner = ▣ 17 56 8 3 |> move 43 -15 22
+mid = ▣ 13 37 7 3 |> move 76 -9 25
+outer = ▣ 8 18 5 2 |> move 101 10 29
+tip = ▣ 2 3 3 0 |> move 119 45 38
+blade = ((root |> add inner) |> hull) |> add ((inner |> add mid) |> hull) |> add ((mid |> add outer) |> hull) |> add ((outer |> add tip) |> hull)
+prow = ((▣ 38 42 19 6 |> move 0 0 22) |> add (▣ 5 5 5 1 |> move 0 78 20)) |> hull
+engine = prism 10 10 78 |> rotx -90 |> move 18 -58 17
+main = blade |> add (blade |> mirror 1 0 0) |> add prow |> add engine |> add (engine |> mirror 1 0 0)

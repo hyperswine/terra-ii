@@ -512,7 +512,7 @@ unitEnts es m s z c u =
   # A damaged figure stoops. A fresh impact pushes it back before it settles.
   stance = if Bd.uSoft u == 1 then wear * 135 / 1000 else 0;
   t = Md.hitRecovery - u.flash + m.frameOffset;
-  foot = u.flash > 0 and ((Bd.uSoft u == 1 and Bd.uKind u == 0 and u.id != 9) or (u.id >= 46 and u.id <= 48));
+  foot = u.flash > 0 and ((Bd.uSoft u == 1 and Bd.uKind u == 0) or (u.id >= 46 and u.id <= 48));
   kick = if foot then recoilWave t 0 100 420 else 0;
   catchStep = if foot then recoilWave t 115 205 Md.hitRecovery else 0;
   lateral = (if (s + c) % 2 == 0 then 1 else 0 - 1) * (kick / 5 - catchStep / 8);
@@ -930,15 +930,8 @@ unitModel es m s z c 7 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
   infSway es (0, 1020, -67) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "rep_guard" "rep_guard_shield" col (matIvory col).
 unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 130 (ms + ph) + 1000) * 14 / 2000;
-  sc = k * 108 / 100;
-  top = y + bob + 765 * sc / 1000;
-  panels = Ent "pressed_shell" (x, y + bob + 325 * sc / 1000, z0 - d * 650 * sc / 1000) hy
-               (380 * sc / 1000, 76 * sc / 1000, 92 * sc / 1000) (matAmber col) ::
-           Ent "pressed_shell" (x, top, z0 - d * 120 * sc / 1000) hy (510 * sc / 1000, 65 * sc / 1000, 405 * sc / 1000) (matSlate col) ::
-           Ent "pressed_shell" (x, y + bob + 1170 * sc / 1000, z0 - d * 195 * sc / 1000) hy (158 * sc / 1000, 100 * sc / 1000, 135 * sc / 1000) (matCyan col) :: es;
-  dualMesh panels "rep_recon" "rep_recon_kit" x (y + bob) z0 hy hy (k * 108 / 100) col (matSteel col).
+  sc = k * 125 / 100;
+  dualMesh es "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (220,330,280) 530) (mixCol col (740,595,275) 750).
 unitModel es m s z c 10 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (320, 652, 600) "rep_mechinf_hull" "rep_mechinf_turret" x y z0 hy ty (hullPitch m s z c 10) (turretKick m s z c 10) (k * 102 / 100) col (matSlate col).
@@ -984,7 +977,7 @@ unitModel es m s z c 29 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 30 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 30;
-  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) col (matSteel col).
+  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) (mixCol col (760,245,120) 540) (matSteel col).
 unitModel es m s z c 31 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (260, 596, 500) "emp_railgun_base" "emp_railgun_turret" x y z0 hy ty 0 (turretKick m s z c 31) (k * 105 / 100) (matSteel col) (matAmber col).
@@ -1025,10 +1018,17 @@ unitModel es m s z c 43 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 44 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   hv = 180 + Mo.tri 1500 (ms + ph) * 90 / 1000;
-  es1 = Ent "sphere" (x, y + hv + 820, z0 + d * 380) 0 (140, 140, 140) (matAmber col) ::
-        Ent "sphere" (x - 460, y + hv + 660, z0 - d * 260) 0 (120, 120, 120) (matIvory col) ::
-        Ent "sphere" (x + 460, y + hv + 720, z0 - d * 260) 0 (120, 120, 120) (matIvory col) :: es;
-  Ent "net_drnfleet" (x, y + hv, z0) (hy + Mo.sweep 2600 (ms + ph) * 90 / 1000) (k * 108 / 100, k * 108 / 100, k * 108 / 100) col :: es1.
+  yaw = hy + Mo.sweep 2600 (ms + ph) * 90 / 1000;
+  sc = k * 108 / 100;
+  lights = List.fold (fn station acc ->
+    (lx,h,lz) = station;
+    cs = Mo.cosM yaw; sn = Mo.sinM yaw;
+    px = x + (lx * cs - lz * sn) * sc / 1000000;
+    pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
+    Ent "sphere" (px,y + hv + h * sc / 1000,pz) yaw (150*k/1000,152*k/1000,150*k/1000) (matAmber col) ::
+    Ent "pressed_shell" (px,y + hv + (h+205) * sc / 1000,pz + (0 - d) * 110 * k / 1000) yaw
+      (90*k/1000,200*k/1000,110*k/1000) (matCyan col) :: acc) es [(0,780,0 - 590),(0 - 520,590,145),(520,650,145)];
+  Ent "net_drnfleet" (x, y + hv, z0) yaw (sc, sc, sc) (mixCol col (105,130,145) 700) :: lights.
 unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
   hv = 200 + Mo.tri 1400 (ms + ph) * 100 / 1000;
   spin = (ms / 45 + ph) % 6284;
@@ -1152,13 +1152,19 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
       (fx, fz2) = Mo.facing yaw;
       es1 = Ent "sphere" (x - fx * 920 / 1000, y + 140, z0 - fz2 * 920 / 1000) 0 (250, 220, 250) (1500, 1180, 520, 820) ::
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
-      Ent mesh (x, y, z0) (pitch, yaw, roll) (sc, sc, sc) col :: es1
+      wingSkin es1 mesh x y z0 (pitch,yaw,roll) sc col
     else
       hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
       bankYaw = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
       bankRoll = Mo.tri 2200 (ms + ph) * 110 / 1000;
       es1 = Ent "sphere" (x, y + hover + 160, z0 + d * 260) 0 (190, 120, 240) (matAmber col) :: es;
-      Ent mesh (x, y + hover, z0) (0, bankYaw, bankRoll) (sc, sc, sc) col :: es1.
+      wingSkin es1 mesh x (y + hover) z0 (0,bankYaw,bankRoll) sc col.
+
+# The wing edge picks up a fine gold outline from above and on a bank.
+wingSkin es "ang_celwing" x y z rot sc col =
+  Ent "ang_celwing" (x,y,z) rot (sc,sc,sc) (matIvory col) ::
+  Ent "ang_celwing" (x,y - 32*sc/1000,z) rot (sc*104/100,sc*90/100,sc*104/100) (matBrass col) :: es.
+wingSkin es mesh x y z rot sc col = Ent mesh (x,y,z) rot (sc,sc,sc) col :: es.
 
 # AirWing: hovers smoothly at rest, dives/banks with afterburners on attack
 airWingModel es m s z c x y z0 d k col ms ph =

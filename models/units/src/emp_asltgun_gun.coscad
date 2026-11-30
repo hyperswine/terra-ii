@@ -1,7 +1,9 @@
-// emp_asltgun_gun -- Terra II unit model (CoScad)
-mantlet = box 44 26 28 |> move 0 54 68
-barrel = prism 8 9 124 |> rotx -90 |> move 0 62 68
-brake = box 24 24 24 |> move 0 184 68
-tl = box 22 184 30 |> move -56 0 15
-tr = box 22 184 30 |> move 56 0 15
-main = mantlet |> add barrel |> add brake |> add tl |> add tr
+// Low turret, stepped cannon and signal pennant from the Assault Gun plate.
+cupola = prism 12 23 10 |> scale 1 1.25 1 |> move 0 -10 93
+mantlet = ▣ 39 33 30 8 |> move 0 45 77
+sleeve = prism 10 13 49 |> rotx -90 |> move 0 48 79
+barrel = prism 10 8 75 |> rotx -90 |> move 0 90 79
+rim = prism 10 10 6 |> rotx -90 |> move 0 160 79
+mast = prism 6 2 41 |> move -14 -28 88
+flag = ((▣ 3 3 15 1 |> move -14 -28 120) |> add (▣ 2 2 3 0 |> move -23 -61 117)) |> hull
+main = cupola |> add mantlet |> add sleeve |> add barrel |> add rim |> add mast |> add flag

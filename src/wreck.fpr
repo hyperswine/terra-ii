@@ -4,7 +4,6 @@ Parts = Type (Payload spec | Aircraft id | Plain).
 # Hull, detachable payload, body scale, payload origin height and truck blast.
 parts 0  = Payload ("truck","truck_canvas",1000,0,True).
 parts 2  = Payload ("rep_eng","rep_eng_blade",1050,0,True).
-parts 9  = Payload ("rep_recon","pressed_shell",1080,720,True).
 parts 10 = Payload ("rep_mechinf_hull","rep_mechinf_turret",1020,0,False).
 parts 11 = Payload ("tank_hull","tank_turret",1150,862,False).
 parts 12 = Payload ("rep_coilgun_base","rep_coilgun_turret",1080,0,False).
