@@ -97,7 +97,7 @@ HQ targets take HP from the opposing HQ and use zero for unit-specific stats. Fa
 
 ## Train and evaluate with Core ML
 
-On macOS 15 or later with a Swift toolchain, the neural trainer uses Core ML tensors for both the forward pass and backpropagation. Select `coreml` for the CPU-and-GPU policy or `coreml-cpu` for CPU-only execution. The host applies Adam updates to the 545 parameters. Both backends read and write the same checkpoint format. The battle simulator and live game's targeting policy are independent of this training backend.
+On macOS 15 or later with a Swift toolchain, the neural trainer uses Core ML tensors for both the forward pass and backpropagation. Select `coreml` for the CPU-and-GPU policy or `coreml-cpu` for CPU-only execution. The Swift worker retains FP32 parameters and Adam state between updates. The default network has 545 parameters. Both backends read and write the same checkpoint format. The battle simulator and live game's targeting policy are independent of this training backend.
 
 ```sh
 python3 -B training/train.py neural --backend coreml --seed 240000 --pairs 256 --out build/coreml-fit
@@ -111,3 +111,27 @@ The M4 run used 22,416 candidate rows from 512 training games. It reached 100% v
 A Metal capture on the M4 recorded the Core ML backward pass, including Metal Performance Shaders matrix buffers and compute pipelines. The selected checkpoint's scores agreed with pure Sol to within 2.35e-7 on the held-out reference batch. All 545 gradients agreed with an independent scalar derivative to within 7.46e-8. To capture a gradient locally, set `MTL_CAPTURE_ENABLED=1` and `TERRA_GPU_CAPTURE` to a fresh absolute path ending in `.gputrace` when invoking the GPU backend. The native runtime chooses device placement within Apple's selected compute policy. [Apple compute-unit documentation](https://developer.apple.com/documentation/coreml/mlcomputeunits/cpuandgpu)
 
 At the training batch size of 512, median round-trip gradient latency was 0.65 ms with Core ML CPU-only and 1.52 ms with GPU enabled on this M4. This comparison alternated backends for 50 measured batches with identical rows and weights and includes host packing and readback. CPU-only is the faster choice for the current small network on this machine.
+
+### Larger networks on the M4
+
+Use `--hidden 512,512 --batch-size 16384` for the measured GPU training configuration. The model has 32 inputs, two 512-unit ReLU layers, one scalar output and **280,065 parameters**. It uses the same features, teacher, data splits and tie-aware validation as the 16-unit model. Both backends use FP32. Each epoch processes the final partial batch. The worker keeps model and optimizer state across batches and exports the selected weights. The CLI reads both the original JSON checkpoint and larger checkpoints with explicit layer widths, including gzip-compressed JSON.
+
+| Hidden units | Batch rows | CPU epoch | GPU-enabled epoch | Paired training speedup |
+| --- | ---: | ---: | ---: | ---: |
+| 16 | 512 | 44.7 ms | 84.8 ms | 0.52× |
+| 16 | 16,384 | 32.5 ms | 35.9 ms | 0.91× |
+| 256, 256 | 16,384 | 67.5 ms | 55.6 ms | 1.22× |
+| 512, 512 | 512 | 592.7 ms | 619.9 ms | 0.95× |
+| 512, 512 | 16,384 | 121.5 ms | 82.7 ms | **1.47×** |
+
+Each configuration ran one warm-up epoch and ten timed paired epochs. CPU-only and GPU-enabled Core ML received identical initial weights, labels and shuffled row orders, alternating which backend ran first. Epoch time includes shuffling, packing, IPC, forward/backward passes, Adam and validation across 22,416 training rows and the validation split. Compilation, corpus generation, checkpoint I/O and held-out games occur outside these timings. At 512,512 and batch 16,384, the slowest paired speedup was 1.43×. Median standalone gradient latency, including weight upload and gradient readback, was 77.5 ms on CPU and 48.6 ms on GPU. [All paired timings](neural/coreml-wide/m4-scaling.json)
+
+Training stopped after 83 epochs and selected epoch 81. The network agreed with the teacher on 8,052 of 8,088 held-out multiple-choice decisions (99.55%). It won 437 of 512 games against the greedy opponent. The small model won 436 on the same games and agreed with the teacher on all 8,088 decisions. The evidence favors the GPU for training this larger network. The 16-unit CPU model still uses less time per epoch and has comparable playing strength. [Wide checkpoint](neural/coreml-wide/champion.json.gz) · [Training and test report](neural/coreml-wide/evaluation.json)
+
+From the repository root:
+
+```sh
+python3 -B training/train.py neural --backend coreml --hidden 512,512 --batch-size 16384 --out build/wide-fit
+python3 -B training/train.py neural --backend coreml-cpu --evaluate training/neural/coreml-wide/champion.json.gz --batch-size 16384 --seed 256384 --pairs 256 --out build/wide-check
+(cd training && python3 -B -m neural.scale --out /tmp/terra-scaling.json)
+```

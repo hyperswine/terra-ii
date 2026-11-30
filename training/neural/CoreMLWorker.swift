@@ -31,32 +31,94 @@ func reply(_ tensor: MLTensor) async throws {
     try FileHandle.standardOutput.write(contentsOf: values.withUnsafeBytes { Data($0) })
 }
 
-// Bias-first row-major layout matches the Sol and Metal references.
-func evaluate(_ n: Int, gradient: Bool) async throws {
-    let w = try floats(545)
-    let hidden = MLTensor(shape: [16,32], scalars: (0..<528).filter { $0 % 33 != 0 }.map { w[$0] })
-    let bias = MLTensor(stride(from: 0, to: 528, by: 33).map { w[$0] })
-    let output = MLTensor(shape: [16,1], scalars: w[529...])
-    let x = MLTensor(shape: [n,32], scalars: try floats(n * 32))
-    let h = (x.matmul(hidden.transposed()) + bias).clamped(to: 0...)
-    let y = h.matmul(output) + MLTensor(w[528])
-    if !gradient { try await reply(y); return }
-    let target = MLTensor(shape: [n,1], scalars: try floats(n))
-    let dy = (y - target) * MLTensor(2.0 / Float(n))
-    let dh = dy.matmul(output.transposed()) * h.sign()
-    let db = dh.sum(alongAxes: 0).reshaped(to: [16,1])
-    let dw = dh.transposed().matmul(x)
-    let first = MLTensor(concatenating: [db,dw], alongAxis: 1).reshaped(to: [528])
-    let last = h.transposed().matmul(dy).reshaped(to: [16])
-    try await reply(MLTensor(concatenating: [first,dy.sum().reshaped(to: [1]),last]))
+// Each output neuron has one bias followed by its row of incoming weights.
+struct Layer {
+    let weights: MLTensor
+    let bias: MLTensor
+    let inputs: Int
+    let outputs: Int
+}
+
+struct Network {
+    let layers: [Layer]
+
+    init(_ raw: [Float], sizes: [Int]) {
+        var built: [Layer] = []
+        var offset = 0
+        for (inputs, outputs) in zip(sizes, sizes.dropFirst()) {
+            var w: [Float] = [], b: [Float] = []
+            w.reserveCapacity(inputs * outputs)
+            for _ in 0..<outputs {
+                b.append(raw[offset])
+                w.append(contentsOf: raw[(offset+1)..<(offset+1+inputs)])
+                offset += inputs + 1
+            }
+            built.append(Layer(weights: MLTensor(shape: [outputs, inputs], scalars: w),
+                               bias: MLTensor(b), inputs: inputs, outputs: outputs))
+        }
+        layers = built
+    }
+
+    func evaluate(_ n: Int, gradient: Bool) throws -> MLTensor {
+        var activation = MLTensor(shape: [n,32], scalars: try floats(n * 32))
+        var inputs: [MLTensor] = []
+        for (i, layer) in layers.enumerated() {
+            inputs.append(activation)
+            activation = activation.matmul(layer.weights.transposed()) + layer.bias
+            if i + 1 < layers.count { activation = activation.clamped(to: 0...) }
+        }
+        guard gradient else { return activation }
+        let target = MLTensor(shape: [n,1], scalars: try floats(n))
+        var delta = (activation - target) * MLTensor(2.0 / Float(n))
+        var gradients: [MLTensor] = []
+        for i in layers.indices.reversed() {
+            let layer = layers[i]
+            let db = delta.sum(alongAxes: 0).reshaped(to: [layer.outputs,1])
+            let dw = delta.transposed().matmul(inputs[i])
+            gradients.append(MLTensor(concatenating: [db,dw], alongAxis: 1).reshaped(to: [-1]))
+            if i > 0 { delta = delta.matmul(layer.weights) * inputs[i].sign() }
+        }
+        return MLTensor(concatenating: gradients.reversed())
+    }
+}
+
+// For larger models keep parameters and optimizer state in this process.
+struct Optimizer {
+    var weights: [Float], first: [Float], second: [Float]
+    var step = 0
+    init(_ initial: [Float]) {
+        weights = initial
+        first = Array(repeating: 0, count: initial.count)
+        second = first
+    }
+    mutating func update(_ gradient: [Float]) throws {
+        step += 1
+        let rate = Float(0.003 * sqrt(1 - pow(0.999, Double(step))) / (1 - pow(0.9, Double(step))))
+        for k in weights.indices {
+            let g = gradient[k]
+            guard g.isFinite else { throw WorkerError.invalidRequest }
+            first[k] = 0.9 * first[k] + 0.1 * g
+            second[k] = 0.999 * second[k] + 0.001 * g * g
+            weights[k] -= rate * first[k] / (sqrt(second[k]) + 1e-8)
+        }
+    }
 }
 
 @main struct Worker {
     static func main() async throws {
-        guard CommandLine.arguments.count == 2,
+        guard (2...3).contains(CommandLine.arguments.count),
               ["coreml", "coreml-cpu"].contains(CommandLine.arguments[1]) else {
             throw WorkerError.invalidRequest
         }
+        let shape = CommandLine.arguments.count == 3 ? CommandLine.arguments[2] : "16"
+        let parts = shape.split(separator: ",", omittingEmptySubsequences: false)
+        let widths = parts.compactMap { Int($0) }
+        guard (1...2).contains(widths.count), widths.count == parts.count,
+              widths.allSatisfy({ (1...2048).contains($0) }) else { throw WorkerError.invalidRequest }
+        let sizes = [32] + widths + [1]
+        let count = zip(sizes,sizes.dropFirst()).reduce(0) { $0 + ($1.0 + 1) * $1.1 }
+        var optimizer: Optimizer?
+        var resident: Network?
         let cpu = CommandLine.arguments[1] == "coreml-cpu"
         let device = cpu ? nil : MTLCreateSystemDefaultDevice()
         guard cpu || device != nil else { throw WorkerError.missingGPU }
@@ -69,8 +131,8 @@ func evaluate(_ n: Int, gradient: Bool) async throws {
                 let (op,n) = header.withUnsafeBytes {
                     ($0.loadUnaligned(as: UInt32.self), Int($0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)))
                 }
-                guard op <= 1, (1...65536).contains(n) else { throw WorkerError.invalidRequest }
-                let record = !cpu && op == 1 && capture != nil
+                guard op <= 5, (1...65536).contains(n) else { throw WorkerError.invalidRequest }
+                let record = !cpu && (op == 1 || op == 3) && capture != nil
                 if record {
                     let manager = MTLCaptureManager.shared()
                     guard manager.supportsDestination(.gpuTraceDocument) else { throw WorkerError.captureUnavailable }
@@ -81,7 +143,28 @@ func evaluate(_ n: Int, gradient: Bool) async throws {
                     try manager.startCapture(with: descriptor)
                 }
                 defer { if record { MTLCaptureManager.shared().stopCapture(); capture = nil } }
-                try await evaluate(n, gradient: op == 1)
+                switch op {
+                case 0,1:
+                    let model = Network(try floats(count), sizes: sizes)
+                    try await reply(model.evaluate(n, gradient: op == 1))
+                case 2:
+                    let initial = try floats(count)
+                    optimizer = Optimizer(initial)
+                    resident = Network(initial, sizes: sizes)
+                    try FileHandle.standardOutput.write(contentsOf: Data([82]))
+                case 3:
+                    guard let model = resident, optimizer != nil else { throw WorkerError.invalidRequest }
+                    let gradient = try model.evaluate(n, gradient: true)
+                    try await optimizer!.update(gradient.shapedArray(of: Float.self).scalars)
+                    resident = Network(optimizer!.weights, sizes: sizes)
+                    try FileHandle.standardOutput.write(contentsOf: Data([82]))
+                case 4:
+                    guard let opt = optimizer else { throw WorkerError.invalidRequest }
+                    try FileHandle.standardOutput.write(contentsOf: opt.weights.withUnsafeBytes { Data($0) })
+                default:
+                    guard let model = resident else { throw WorkerError.invalidRequest }
+                    try await reply(model.evaluate(n, gradient: false))
+                }
             }
         }
     }

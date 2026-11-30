@@ -124,10 +124,10 @@ def play(work, env, score, seed, pairs):
                                   dispatches=len(latency), median_dispatch_us=statistics.median(latency))
 
 
-def sol_scores(work, env, rows, repeats, inner=1):
+def sol_scores(work, env, rows, repeats, inner=1, first_width=16):
     (work/'rows').write_text('\n'.join(' '.join(map(str,row)) for row in rows))
     lines = subprocess.check_output([FPR/'fpr','sol', HERE/'reference.sol',work/'model',
-                    work/'rows',str(repeats),str(inner)], env=env, text=True).splitlines()
+                    work/'rows',str(repeats),str(inner),str(first_width)], env=env, text=True).splitlines()
     scores = list(map(float, json.loads(next(line for line in lines if line.startswith('[')))))
     times = [int(line[3:]) for line in lines if line.startswith('ms ')]
     if len(scores) != len(rows) or len(times) != repeats:
