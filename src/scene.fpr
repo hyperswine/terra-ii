@@ -522,8 +522,10 @@ unitEnts es m s z c u =
   es0 = if u.down == 1 or u.dead == 1
     then es
     else unitAmbience es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d col m.ms ph;
+  surface = if u.down == 0 and u.dead == 0 and u.born >= 340 and u.flash == 0
+    then factionSurface es0 u.id x y zz m.ms ph else es0;
   fittings = if u.down == 0 and u.dead == 0 and wear >= 500 and Bd.uSoft u == 0
-    then damagedVent es0 x (y + lift) zz d m.ms ph else es0;
+    then damagedVent surface x (y + lift) zz d m.ms ph else surface;
   es1 = if u.down == 1
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
@@ -536,6 +538,42 @@ unitEnts es m s z c u =
   if u.down == 1
     then es3
     else labelEnts es3 m s z c u sx sz hot.
+
+# Per-slot clock offsets keep nearby units from flashing together. The
+# short active windows add geometry only while the spark or glint is visible.
+factionSurface es id x y z ms ph | id >= 40 and id <= 55 =
+  period = 2450 + (id * 173 + ph) % 1700;
+  clock = ms + ph + id * 311;
+  age = clock % period;
+  if age >= 260 then es else
+    side = if (clock / period + ph) % 2 == 0 then 1 else 0 - 1;
+    py = y + surfaceHeight id;
+    px = x + side * 280;
+    arc = if age < 75 or (age >= 110 and age < 175) then
+      blue = (460,1150,1520,860);
+      Ent "cube" (px + side * 60,py + 58,z + 255) (0,0,side * 760) (196,44,55) blue ::
+      Ent "cube" (px + side * 165,py + 100,z + 255) (0,0,0 - side * 440) (122,42,50) blue ::
+      Ent "cube" (px + side * 255,py + 128,z + 255) (0,0,side * 810) (174,35,46) blue :: es else es;
+    Ent "sphere" (px + side * (210 + age),py + 160 + age - age * age / 180,z + 260 + age / 4)
+      0 (78,88,78) (950,1430,1580,900 - age * 3) :: arc.
+factionSurface es id x y z ms ph | id >= 60 and id <= 75 =
+  period = 3500 + (id * 127 + ph) % 1900;
+  age = (ms + ph + id * 281) % period;
+  if age >= 380 then es else
+    shine = recoilWave age 0 125 380;
+    px = x + 85 + age * 4 / 5;
+    pos = (px,y + surfaceHeight id + age / 7,z + 330);
+    silver = (1330,1430,1540,shine * 9 / 10);
+    Ent "sphere" pos (0,0,260) (130 + shine / 2,46,55) silver ::
+    Ent "sphere" pos (0,0,260) (45,85 + shine / 4,50) silver :: es.
+factionSurface es id x y z ms ph = es.
+
+# Anchor on the upper plating of a drone, wing, building or shoulder.
+surfaceHeight id | id == 44 or id == 45 = 670.
+surfaceHeight id | Cd.airWing id = 1050.
+surfaceHeight id | Cd.cKind (Cd.cardOf id) == 1 = 1220.
+surfaceHeight id | Cd.heavy id or Cd.artillery id = 910.
+surfaceHeight id = 1110.
 
 # A leaking vent trails two puffs from damaged machinery until it is repaired.
 damagedVent es x y z d ms ph =
