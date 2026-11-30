@@ -88,16 +88,26 @@ models = Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Ter
 # init, update and subs are game.fpr: pure functions over the model, playable
 # with no window (tests/game.fpr). Here: what a frame looks like, and the
 # runner (QOS mods/gamerun) with the window, the meshes, the sound and the disk.
-view m = Game.layers (Sn.scene m) (Ui.ui m).
+withLayout m previous =
+  (hud, faces) = Ui.layout m previous;
+  { game=m, hud=hud, faces=faces }.
+
+liveInit flags =
+  (m, cs) = Gm.init flags;
+  (withLayout m Ui.emptyFaces, cs).
+liveSubs w = Gm.subs w.game.
+view w = Game.layers (Sn.scene w.game) w.hud.
 
 # one cue is a riff of tones; the variation is the game's (the clock, per tone)
 cue riff variation = Sfx.playVar variation riff.
 
-liveUpdate msg m = Gm.updateAt (Sys.uptimeMs Unit) msg m.
+liveUpdate msg w =
+  (m, cs) = Gm.updateAt (Sys.uptimeMs Unit) msg w.game;
+  (withLayout m w.faces, cs).
 
 main = Run.run { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
                  flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }
-               (Game.app Gm.init liveUpdate Gm.subs view).
+               (Game.app liveInit liveUpdate liveSubs view).
 
 # ---- not in this cut --------------------------------------------------------------------------
 # Tactics cards, every card text (Rally, Last Stand, Breakthrough, Hammer

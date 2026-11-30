@@ -16,6 +16,8 @@ FS = use "std/fs".
 Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
+Ui = use "../../src/ui".
+S2 = use "mods/scene2d".
 Music = use "../../src/music".
 Md = use "../../src/model".
 Ru = use "../../src/rules".
@@ -292,7 +294,23 @@ smiteInput u =
     (hand.queue == Nil and (case go hand [Game.Key 57, tick] Nil of
        (ended, _) -> case ended.queue of [Md.AEnd 0] -> True | other -> False)).
 
+cardFaceCache u =
+  vp = (960, 600);
+  face = fn key x w -> S2.Sl key x 64 160 (900, 900, 900) w vp 0;
+  first = face 16 40 140;
+  second = face 22 212 140;
+  hand = Ui.refreshFaces [first, second] Ui.emptyFaces;
+  # Move a card into the preview, change affordability, and keep one old slot.
+  slots = [second, face 17 610 238];
+  changed = Ui.refreshFaces slots hand;
+  cold = Ui.refreshFaces slots Ui.emptyFaces;
+  hidden = Ui.refreshFaces Nil changed;
+  check "printed faces: warm layout matches cold layout after reorder, preview and cost change"
+    (changed.rendered == cold.rendered and changed.rendered != hand.rendered and
+     hidden.rendered == Nil and hidden.entries == Nil).
+
 main =
+  _ = cardFaceCache Unit;
   _ = smiteInput Unit;
   _ = playlist Unit;
   a = noDisk Unit;

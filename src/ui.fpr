@@ -51,18 +51,22 @@ keymap =
 # ---- the 2D UI: scene2d over the board -------------------------------------------------
 # The HUD uses a fixed 960 x 600 layout. It places the status bar and the
 # message at the top, a unit panel at the right, the banner in the middle,
-# the hand along the bottom as cards facing the viewer -- rebuilt from the
-# model every frame and drawn by the walker's second pass, in front of
-# everything, with the depth cleared.  Every box has a rectangle in this
+# the hand along the bottom as cards facing the viewer. Model updates refresh
+# the layout. The walker draws it over the board with the depth cleared.  Every box has a rectangle in this
 # space, which is what a mouse will hit-test against later: no raycasting.
 
 uiW = 960.
 uiH = 600.
-ui m =
+emptyFaces = { slots=Nil, entries=Nil, rendered=Nil }.
+
+# Layout is authoritative for both hand cards and the inspection panel.
+# Each slot includes the card/affordability key, position, extent and viewport.
+layout m previous =
   (ents, slots) = S2.buildW (uiW, uiH) (uiTree m);
-  printed = ents + printedFaces slots Nil;
+  faces = refreshFaces slots previous;
+  printed = ents + faces.rendered;
   all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
-  (all, S2.camAt uiH).
+  ((all, S2.camAt uiH), faces).
 
 grow = Box [Grow] Nil.
 spacer h = Box [H h, W 1] Nil.
@@ -386,8 +390,22 @@ titleGlint phase color vp x y w h i acc =
   next = if alpha == 0 then acc else S2.exent vp (x+start) y width h 33 (r,g,b,alpha) :: acc;
   titleGlint phase color vp x y w h (i+1) next.
 
-printedFaces Nil acc = acc.
-printedFaces (S2.Sl key x y h fg w vp fs :: slots) acc =
+refreshFaces slots previous | slots == previous.slots = previous.
+refreshFaces slots previous =
+  entries = L.map (fn slot -> (slot, cachedFace slot previous.entries)) slots;
+  # The original painter prepends each face, so later slots draw first.
+  rendered = flattenFaces entries Nil;
+  { slots=slots, entries=entries, rendered=rendered }.
+
+flattenFaces Nil acc = acc.
+flattenFaces ((slot, face) :: rest) acc = flattenFaces rest (L.append face acc).
+
+cachedFace slot Nil = drawFace slot.
+cachedFace slot ((key, face) :: rest) =
+  if key == slot then face else cachedFace slot rest.
+
+drawFace (S2.Sl key x y h fg w vp fs) | x >= uiW or x + w <= 0 = Nil.
+drawFace (S2.Sl key x y h fg w vp fs) =
   id = key / 2;
   large = w > cardW;
   cd = Cd.cardOf id;
@@ -403,10 +421,8 @@ printedFaces (S2.Sl key x y h fg w vp fs :: slots) acc =
   glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 0 Nil;
   hud = faceLabels cd large (key % 2 == 1) (w - 6) titleH artH;
   (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
-  next = if right <= left then acc else
-    S2.clipEnt vp left y (right-left) h :: (base + wash + glint + labels + (S2.clipOff :: acc));
-  printedFaces slots next.
-printedFaces (other :: slots) acc = printedFaces slots acc.
+  S2.clipEnt vp left y (right-left) h :: (base + wash + glint + labels + [S2.clipOff]).
+drawFace other = Nil.
 
 faceLabels cd large afford inside titleH artH =
   fac = Cd.cId cd / 20;
