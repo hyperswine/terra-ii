@@ -1,6 +1,11 @@
 // ang_acolytes -- Strike Acolytes (Silver Angels)
-ac1 = (▣ 30 24 44 6 |> move 0 0 22)
-  |> add (▣ 36 26 38 8 |> move 0 0 60)
+leg = ▣ 14 22 44 3
+trousers = (leg |> move -8 0 0) |> add (leg |> move 8 -2 0)
+hips = ▣ 25 21 6 2 |> move 0 0 -16
+ribs = ▣ 36 26 10 4 |> move 0 0 14
+ribcage = (hips |> add ribs) |> hull
+ac1 = (trousers |> move 0 0 22)
+  |> add (ribcage |> move 0 0 60)
   |> add (▣ 22 22 22 6 |> move 0 0 88)
   |> add (box 8 68 8 |> move 22 24 62)
 ac2 = ac1 |> move 38 -20 0

@@ -1,5 +1,6 @@
 Bal = use "balance".
 Tones = use "ambienttones".
+Voice = use "factionsound".
 # ---- the rules: validation, effects and the phases of a turn ----------------------------
 
 # Functions marked `unsafe` below queue a sound cue from mods/sfx, an unsafe
@@ -178,7 +179,7 @@ resolveAbility m s fz fc tz tc =
             m1 = Bd.setSide m s { p | stock = p.stock - co };
             m2 = spend m1 s fz fc;
             m3 = Md.note m2 "{Md.sideName s}: {Cd.cName (Bd.uCard u)} uses {nm}";
-            applyEffList m3 kd slots.
+            applyEffList (Md.cue m3 (Voice.ability u.id)) kd slots.
 slay : unsafe _ -> _ -> _ -> _ -> _ .
 slay m s z c =
   p = Bd.sideOf m s;
@@ -217,7 +218,7 @@ resolveAttack m s c tz tc =
   m2 = ambush m1 s c tz tc;
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
   if Bd.alive a
-    then landBlow (spend m2 s 1 c) s c tz tc (effAtk m2 s 1 c)
+    then landBlow (Md.cue (spend m2 s 1 c) (Voice.attack a.id)) s c tz tc (effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 landBlow m s c 3 tc dmg = damageHq m (1 - s) dmg.
@@ -239,7 +240,8 @@ intGo m s c tc k hi =
     else intGo m s c tc (k + 1) hi.
 interceptBy : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 interceptBy m s c k dmg =
-  m2 = damageUnit m s 1 c dmg;
+  guard = Bd.slotOf (Bd.sideOf m (1 - s)) 1 k;
+  m2 = damageUnit (Md.cue m (Voice.attack guard.id)) s 1 c dmg;
   Md.cue (Md.note { m2 | fx = sparks m2.fx (Bd.posOf s 1 c) 4 } "overwatch intercepts for {dmg}") Sfx.intercept.
 
 # ambush: attacking the forward unit in a column, or the face-down card
@@ -257,7 +259,7 @@ reveal : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
   m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | down = 0, born = 0 });
-  m3 = damageUnit m2 s 1 c u.atk;
+  m3 = damageUnit (Md.cue m2 (Voice.attack u.id)) s 1 c u.atk;
   Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} hits for {u.atk}") Sfx.ambush.
 
 # ---- rules: phases --------------------------------------------------------------------

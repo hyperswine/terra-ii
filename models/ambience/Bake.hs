@@ -12,7 +12,7 @@ import System.Exit (die)
 
 wave :: String -> Int
 wave name = maybe (error ("unsupported QOS oscillator: " ++ name)) id
-  (lookup name [("sine",0),("triangle",2),("noise",3),("saw",4)] :: Maybe Int)
+  (lookup name [("sine",0),("square",1),("triangle",2),("noise",3),("saw",4)] :: Maybe Int)
 
 bake :: FilePath -> String -> IO String
 bake root name = do
@@ -38,5 +38,7 @@ bake root name = do
 main :: IO ()
 main = do
   [root] <- getArgs
-  parts <- forM ["truck","tank","angels","river","ripples","reeds"] (bake root)
+  parts <- forM ["truck","tank","angels","river","ripples","reeds",
+                 "repAttack","repAbility","empAttack","empAbility",
+                 "netAttack","netAbility","angAttack","angAbility"] (bake root)
   writeFile (root </> "../../src/ambienttones.fpr") (unlines ("# Generated from models/ambience/*.neomusic by Bake.hs." : parts))

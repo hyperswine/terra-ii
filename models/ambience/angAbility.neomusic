@@ -1,0 +1,9 @@
+-- A slower bell bloom with a suspended high partial.
+tempo 120
+tuning 12 at C4
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.19
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.12
+sine: 2:5/4 & _:1/8 9:1
+triangle: _:1/8 21:2/3 _:1/8 28:1/2

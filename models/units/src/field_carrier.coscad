@@ -1,0 +1,10 @@
+// Standard fitted to a 34-wide chest. Positive Y faces the opposing line.
+waist = ▣ 30 23 5 2 |> move 0 0 42
+chest = ▣ 40 27 7 3 |> move 0 0 65
+carrier = (waist |> add chest) |> hull
+yoke = ▣ 12 27 8 3 |> move -11 0 70
+belt = ▣ 35 25 6 2 |> move 0 0 41
+toe = ▣ 14 23 9 3 |> move 0 4 5
+ankle = ▣ 12 14 14 3 |> move 0 -1 12
+boot = toe |> add ankle
+main = carrier |> add yoke |> add (yoke |> move 22 0 0) |> add belt |> add (boot |> move -9 0 0) |> add (boot |> move 9 -3 0)

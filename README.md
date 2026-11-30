@@ -28,6 +28,10 @@ Units track their targets, settle back into faction-specific idle poses, and sho
 
 Armoured vehicles have bevelled hulls, stepped hatches and dark gun collars. Infantry wear curved helmet rims, and the Recon Section has an open roll cage and amber rear marker. The comparison shows the original field above and the revised models below. [View the battlefield comparison](evidence/unit-detail-comparison.png).
 
+Nine infantry squads now wear fitted torso armour over tapered bodies, with raised harnesses, boots, pouches and linked ammunition. [Compare the original squads (top) with the updated field kit (bottom)](evidence/infantry-field-kit.png).
+
+Combat cues follow the acting unit across both armies. Listen for Republic radio chirps, the Empire’s falling brass rasp, the Network’s electronic pulses and the Human Continuity Project’s metallic fifth. In the sampler each faction attacks once, then uses an ability. [Play the four factions in order](evidence/faction-combat-audio.mp3).
+
 Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
 
 

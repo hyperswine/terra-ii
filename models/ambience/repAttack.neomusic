@@ -1,0 +1,9 @@
+-- Two clipped field-radio chirps over a dry report.
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.21
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.29
+noise: 0:1/12
+triangle: 7:1/8 _:1/12 12:1/6

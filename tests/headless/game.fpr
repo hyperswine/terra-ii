@@ -390,7 +390,27 @@ ambientLayers u =
   check "ambience: riverbank calls on an empty field, face-down units stay quiet"
     (case nature of [Game.Sound tones seed] -> tones == Tones.river + Tones.reeds | other -> False).
 
+factionActions u =
+  base = Md.initMatch 0 1 11 17;
+  cases = [(6,Tones.repAttack,Tones.repAbility),(27,Tones.empAttack,Tones.empAbility),
+           (51,Tones.netAttack,Tones.netAbility),(75,Tones.angAttack,Tones.angAbility)];
+  _ = List.map (fn sample ->
+    (id,attack,ability) = sample;
+    actor = { (Bd.mkU (Cd.cardOf id) 0) | ready=1,hp=1 };
+    side = Bd.setSlot {base.me | stock=4} 1 2 actor;
+    other = Bd.setSlot base.en 1 2 (Bd.mkU (Cd.cardOf 33) 0);
+    board = {base | me=side,en=other,sfx=Nil};
+    strike = Ac.advance (Ac.attack board 0 2 1 2) 10000;
+    cast = Ac.advance (Ac.castAbil board 0 1 2 1 2) 10000;
+    denied = Ac.castAbil {board | me=Bd.setSlot side 1 2 {actor | ready=0}} 0 1 2 1 2;
+    check "combat sound {id}: attack and ability use the actor's faction, refused cast stays distinct"
+      (has attack strike.sfx and has ability cast.sfx and not (has ability denied.sfx) and attack != ability)) cases;
+  gun = { (Bd.mkU (Cd.cardOf 31) 0) | ready=1,chg=1 };
+  fire = Ac.fire {base | en=Bd.setSlot base.en 1 0 gun,sfx=Nil} 1 0 3 0;
+  check "enemy artillery uses its own faction sound" (has Tones.empAttack fire.sfx).
+
 main =
+  _ = factionActions Unit;
   _ = ambientLayers Unit;
   _ = balanceRules Unit;
   _ = visualTiming Unit;

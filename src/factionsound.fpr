@@ -1,0 +1,10 @@
+# Use the acting card's faction even if a scenario mixes units from different decks.
+T = use "ambienttones".
+attack id | id < 20 = T.repAttack.
+attack id | id < 40 = T.empAttack.
+attack id | id < 60 = T.netAttack.
+attack id = T.angAttack.
+ability id | id < 20 = T.repAbility.
+ability id | id < 40 = T.empAbility.
+ability id | id < 60 = T.netAbility.
+ability id = T.angAbility.

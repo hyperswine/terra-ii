@@ -1,7 +1,10 @@
 // net_seqinf -- Primary Sequence Infantry (Automaton Network)
+hips = ▣ 27 19 6 2 |> move 0 0 -16
+ribs = ▣ 38 24 10 4 |> move 0 0 14
+ribcage = (hips |> add ribs) |> hull
 bot1 = (▣ 14 16 38 4 |> move -10 0 19)
   |> add (▣ 14 16 38 4 |> move 10 0 19)
-  |> add (▣ 38 24 38 8 |> move 0 0 56)
+  |> add (ribcage |> move 0 0 56)
   |> add (▣ 22 20 18 6 |> move 0 0 84)
   |> add (box 10 54 10 |> move 22 22 56)
 bot2 = bot1 |> move 36 -20 0

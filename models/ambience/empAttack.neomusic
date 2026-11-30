@@ -1,0 +1,12 @@
+-- A low mechanical hammer and a descending brass rasp.
+tempo 120
+tuning 12 at C4
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.27
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.22
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.23
+saw: pitch (2 -> -5) [-15:1/4]
+noise: _:1/8 0:1/8
+triangle: _:1/4 -24:1/4

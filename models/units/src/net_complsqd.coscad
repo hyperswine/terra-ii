@@ -1,7 +1,10 @@
 // net_complsqd -- Terminal Compliance Squad (Automaton Network)
+hips = ▣ 31 21 6 2 |> move 0 0 -18
+ribs = ▣ 44 26 10 4 |> move 0 0 16
+ribcage = (hips |> add ribs) |> hull
 bot1 = (box 16 18 40 |> move -12 0 20)
   |> add (box 16 18 40 |> move 12 0 20)
-  |> add (box 44 26 42 |> move 0 0 58)
+  |> add (ribcage |> move 0 0 58)
   |> add (box 58 22 18 |> move 0 0 74)
   |> add (box 24 22 20 |> move 0 0 88)
   |> add (box 10 62 12 |> move 28 24 58)

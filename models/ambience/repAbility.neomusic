@@ -1,0 +1,9 @@
+-- The same radio interval opens into a three-note confirmation.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.26
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.1
+triangle: 7:1/5 _:1/10 12:1/5 _:1/10 19:1/2
+sine: _:3/5 12:1/2

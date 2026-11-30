@@ -1,4 +1,9 @@
 // emp_levy -- Terra II unit model (CoScad)
-s1 = (box 26 20 36 |> move -30 8 18) |> add (box 32 22 36 |> move -30 8 52) |> add (prism 6 14 20 |> move -30 8 72)
-s2 = (box 26 20 36 |> move 30 -8 18) |> add (box 32 22 36 |> move 30 -8 52) |> add (prism 6 14 20 |> move 30 -8 72)
+leg = ▣ 12 18 36 3
+trousers = (leg |> move -7 0 0) |> add (leg |> move 7 -2 0)
+hips = ▣ 23 17 6 2 |> move 0 0 -15
+ribs = ▣ 32 22 10 4 |> move 0 0 13
+ribcage = (hips |> add ribs) |> hull
+s1 = (trousers |> move -30 8 18) |> add (ribcage |> move -30 8 52) |> add (prism 6 14 20 |> move -30 8 72)
+s2 = (trousers |> move 30 -8 18) |> add (ribcage |> move 30 -8 52) |> add (prism 6 14 20 |> move 30 -8 72)
 main = s1 |> add s2

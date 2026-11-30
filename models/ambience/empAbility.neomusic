@@ -1,0 +1,9 @@
+-- Two low presses followed by a longer falling horn.
+tempo 120
+tuning 12 at C4
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.23
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.17
+saw: -15:1/6 _:1/8 -15:1/6 _:1/8 pitch (1 -> -4) [-20:3/4]
+triangle: _:7/12 -27:3/4

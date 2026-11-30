@@ -1,0 +1,9 @@
+// Belt pouches with projecting flaps; back roll and diagonal ammunition links.
+pocket = ▣ 10 8 12 2
+flap = ▣ 12 9 4 1 |> move 0 0 4
+pouch = pocket |> add flap
+roll = prism 10 6 26 |> roty 90 |> move -13 -15 62
+strap = ▣ 8 3 30 1 |> roty 30 |> move 0 14 56
+link = prism 6 2.5 8 |> rotx 12
+chain = (link |> move -6 16 46) |> add (link |> move -2 17 52) |> add (link |> move 2 17 58) |> add (link |> move 6 17 64)
+main = strap |> add chain |> add roll |> add (pouch |> move -12 -13 46) |> add (pouch |> move 11 -13 46) |> add (pouch |> move 14 12 43)

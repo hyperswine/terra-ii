@@ -1,8 +1,10 @@
 # Battlefield ambience
 
-The six NeoMusic scores supply short phrases for the QOS synthesizer. The game mixes these voices alongside the selected music track. M toggles the soundtrack so you can hear the battlefield alone.
+Six ambient scores and eight combat scores supply short NeoMusic phrases for the QOS synthesizer. The game mixes these voices alongside the selected music track. M toggles the soundtrack so you can hear the battlefield alone.
 
 Truck idle has a 49 Hz engine note and a 98 Hz cab rattle. Tank idle has a 41 Hz fundamental with rougher upper harmonics. The Human Continuity Project (Silver Angels) uses an open fifth with two struck metal partials. The river combines overlapping noise washes, occasional pitched ripples and answering reed birds.
+
+Each faction has a short strike and a longer ability phrase. The sampler plays both in that order for the Republic, Empire, Network and Human Continuity Project. [Listen to the QOS synth recording](../../evidence/faction-combat-audio.mp3).
 
 The score instrument names select QOS oscillators. The bake reads pitch, linear glide endpoints, note lengths, gates, gains, velocities and offsets through NeoMusic. The QOS mixer supplies the live attack and release envelope. To regenerate the game data from the sibling NeoMusic checkout, run:
 

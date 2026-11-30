@@ -736,8 +736,32 @@ visor es x y z yaw sc (lx, ly, lz) glass paint =
   Ent "pressed_shell" (px + sn * sc * 46 / 1000000, py, pz - cs * sc * 46 / 1000000) yaw
       (224 * sc / 1000, 82 * sc / 1000, 88 * sc / 1000) glass :: es.
 
+# Local figure centres and fit ratios follow each squad's authored mesh.
+# Draw the carrier and webbing as two material groups on the body's yaw.
+uniform es body x y z yaw sc paint =
+  case body of
+      "rep_lightinf" -> uniformKit es x y z yaw sc paint [(-320,-180),(340,180)] 1000 1000 (matCopper paint)
+    | "rep_guard" -> uniformKit es x y z yaw sc paint [(0,100)] 1510 1170 (matCopper paint)
+    | "emp_levy" -> uniformKit es x y z yaw sc paint [(-300,-80),(300,80)] 950 955 (matBrass paint)
+    | "emp_ironclad" -> uniformKit es x y z yaw sc paint [(0,80)] 1690 1160 (matBrass paint)
+    | "emp_grenadr" -> uniformKit es x y z yaw sc paint [(0,60)] 1430 1160 (matBrass paint)
+    | "net_seqinf" -> uniformKit es x y z yaw sc paint [(-360,-180),(360,200)] 1080 1000 (matSlate paint)
+    | "net_complsqd" -> uniformKit es x y z yaw sc paint [(-360,-160),(400,180)] 1250 1050 (matSlate paint)
+    | "ang_acolytes" -> uniformKit es x y z yaw sc paint [(-360,-180),(380,200)] 1080 1080 (matIvory paint)
+    | "ang_wardens" -> uniformKit es x y z yaw sc paint [(-360,-180),(400,180)] 1170 1060 (matIvory paint)
+    | other -> es.
+
+uniformKit es x y z yaw sc paint stations width height trim =
+  sn = Mo.sinM yaw;
+  cs = Mo.cosM yaw;
+  size = (sc * width / 1000, sc * height / 1000, sc * width / 1000);
+  List.fold (fn station acc ->
+    (lx,lz) = station;
+    pos = (x + (lx * cs - lz * sn) * sc / 1000000, y, z + (lx * sn + lz * cs) * sc / 1000000);
+    Ent "field_carrier" pos yaw size (matSteel paint) :: Ent "field_webbing" pos yaw size trim :: acc) es stations.
+
 infSway es socket x y z k yaw alert m1 m2 c1 c2 =
-  fitted = visor es x y z yaw k socket (matAmber c1) c1;
+  fitted = visor (uniform es m1 x y z yaw k c1) x y z yaw k socket (matAmber c1) c1;
   Ent m1 (x, y, z) yaw (k, k, k) c1 ::
   Ent m2 (x, y + alert * 72 / 1000, z) yaw (k, k, k) c2 :: fitted.
 
@@ -997,7 +1021,7 @@ haloArcs es x y z yaw pitch radius light metal i =
   haloArcs (rim :: es) x y z yaw pitch radius light metal (i + 1).
 
 sentryModel es socket x y z yaw sc mesh col glass =
-  fitted = visor es x y z yaw sc socket glass col;
+  fitted = visor (uniform es mesh x y z yaw sc col) x y z yaw sc socket glass col;
   Ent "coin" (x, y + 72, z) 0 (980, 1000, 980) (tintDark col) ::
   Ent mesh (x, y, z) yaw (sc, sc, sc) col :: fitted.
 
