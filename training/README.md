@@ -32,3 +32,15 @@ Each generation compares the current parent and three seeded mutations on identi
 On the local Apple M4, 12 generations of 128 pairs trained on 12,288 games. On the 256 held-out games, the initial weights won 146 (57.0%) and the selected weights won 195 (76.2%). Neither evaluation had a truncation. This measures targeting against one fixed opponent. A full policy network, learned opponents and replay verification remain future milestones. [Champion checkpoint](pilot/champion.json) · [held-out counts](pilot/held-out.json).
 
 The pilot used Terra II rules from `c19ed17`, FP-RISC `8c972cfb` and QOS modules from `182aa4f`. The 12-generation native runs on one and four workers produced byte-identical checkpoints and held-out counts. A smaller three-generation run (16 pairs per generation) produced byte-identical files in pure Sol and native FP-RISC.
+
+### Watch three held-out matches
+
+These accelerated spectator recordings use the published champion checkpoint. The header identifies its side. The near side is labelled “you” in the game HUD.
+
+| Champion | Greedy opponent | Seed | Rounds | Full recording |
+| --- | --- | ---: | ---: | --- |
+| Human Continuity Project | Republic VI | 67075 | 11 | [Watch · 34 s](../evidence/trained-matches/01-continuity-republic.mp4) |
+| Automaton Network | Southern Empire | 67078 | 8 | [Watch · 26 s](../evidence/trained-matches/02-network-empire.mp4) |
+| Human Continuity Project | Southern Empire | 67079 | 5 | [Watch · 14 s](../evidence/trained-matches/03-continuity-empire.mp4) |
+
+The graphical matches and independent native runs agreed on every combat log entry (132, 98 and 45), round count, winner and final HQ health.
