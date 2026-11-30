@@ -592,7 +592,37 @@ movement u =
   check "moving twice still permits attack; only the owner's turn refreshes MP"
     (fired.en.hq < base.en.hq and before.mp == 0 and before.ready == 0 and after.mp == 2 and after.ready == 1).
 
+retreatShortcut u =
+  base = Md.initMatch 0 1 11 17;
+  mover = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0)) | ready=0,mode=1};
+  ally = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 12) 0)) | chg=1};
+  front = Bd.setSlot base.me 1 2 mover;
+  m = {base | title=0,screen=Md.scrPlay,me=front,zone=1,cur=2,sel=Md.SUnit 1 2};
+  (empty,_) = Inp.key m 19;
+  retreat state = case state.queue of
+    [a] -> Ac.advance (Ac.startAct {state | queue=Nil} a) 10000
+    | other -> state;
+  done = retreat empty;
+  rear = Bd.slotOf done.me 2 2;
+  _ = check "R retreats a spent attacker to the same column, follows it and costs one MP"
+    (empty.zone == 2 and empty.cur == 2 and empty.queue == [Md.ARetreat 0 2] and
+     rear.id == 33 and rear.mp == 1 and rear.ready == 0 and rear.mode == 0 and not (Bd.occ done.me 1 2));
+  (swap,_) = Inp.key {m | me=Bd.setSlot front 2 2 ally} 19;
+  swapped = retreat swap;
+  displaced = Bd.slotOf swapped.me 1 2;
+  _ = check "R swaps with mobile rear ally and clears its charge"
+    (displaced.id == 12 and displaced.mp == 0 and displaced.chg == 0 and Bd.occ swapped.me 2 2);
+  blocked = {m | me=Bd.setSlot front 2 2 {ally | mp=0}};
+  (refused,_) = Inp.key blocked 19;
+  support = Ru.rdyOne (Bd.mkU (Cd.cardOf 0) 0);
+  (occupied,_) = Inp.key {m | me=Bd.setSlot front 2 2 support} 19;
+  (exhausted,_) = Inp.key {m | me=Bd.setSlot front 1 2 {mover | mp=0}} 19;
+  check "blocked retreats retain selection and board and consume no MP"
+    (refused.me == blocked.me and refused.sel == m.sel and refused.queue == Nil and
+     refused.zone == 1 and occupied.queue == Nil and occupied.sel == m.sel and exhausted.queue == Nil).
+
 main =
+  _ = retreatShortcut Unit;
   _ = movement Unit;
   _ = rematchRecap Unit;
   _ = liveEnemy Unit;

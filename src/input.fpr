@@ -203,9 +203,7 @@ confirm m = case m.sel of
     Md.SNone -> Md.cue (pick m) Sfx.pick
   | Md.SCard i -> m
   | Md.SPlace i z -> { m | queue = [Md.ACall 0 i z m.cur], sel = Md.SNone, zone = z }
-  | Md.SMove z c -> if Ru.canMove m.me z c m.zone m.cur
-      then {m | queue=[Md.moveAction 0 z c m.zone m.cur],sel=Md.SNone}
-      else Md.oops m "choose an adjacent highlighted tile"
+  | Md.SMove z c -> moveOrder m z c m.zone m.cur
   | Md.SUnit z c -> unitKey m 30
   | Md.STarget z c -> aim m z c
   | Md.SAbil z c -> if Ru.abilTargetOk m 0 z c m.zone m.cur
@@ -231,6 +229,19 @@ unitHelp 2 u | Bd.uKind u == 1 = if Ef.hasAbil u.id then "rear support:{abilTag 
 unitHelp 2 u = "rear: V advance{abilTag u}".
 unitHelp z u | Bd.uKind u == 2 = "artillery: C charge, F fire, R retreat{abilTag u}".
 unitHelp z u = "A attack  O overwatch  R retreat{abilTag u}".
+
+moveOrder m z c tz tc =
+  if Ru.canMove m.me z c tz tc then
+    {m | queue=[Md.moveAction 0 z c tz tc],sel=Md.SNone,zone=tz,cur=tc}
+  else
+    u = Bd.slotOf m.me z c; ally = Bd.slotOf m.me tz tc;
+    why = if u.down == 1 then "face-down units cannot move"
+      else if u.mp == 0 then "no movement points remaining"
+      else if Bd.alive ally and ally.down == 1 then "cannot swap with a face-down ally"
+      else if Bd.alive ally and ally.mp == 0 then "ally has no movement points to swap"
+      else if Bd.alive ally and Bd.uKind ally == 1 and z == 1 then "rear support cannot swap into the front"
+      else "choose an adjacent highlighted tile";
+    Md.oops m why.
 
 # unit key handling: called when the player presses a key while a unit is selected
 unitKey m k = case m.sel of
@@ -265,9 +276,9 @@ unitAct m 1 c 33 =
     then Md.oops m "artillery must be ready and charged to fire"
     else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "aim: arrows, enter (rear units or the HQ)" }.
 unitAct m 1 c 24 = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
-unitAct m 1 c 19 = { m | queue = [Md.ARetreat 0 c], sel = Md.SNone }.
+unitAct m 1 c 19 = moveOrder m 1 c 2 c.
 unitAct m 1 c 46 = { m | queue = [Md.ACharge 0 c], sel = Md.SNone }.
-unitAct m 2 c 47 = { m | queue = [Md.AAdvance 0 c], sel = Md.SNone }.
+unitAct m 2 c 47 = moveOrder m 2 c 1 c.
 unitAct m z c k = Md.oops m "not that, here".
 
 # aiming at a target: called when the player selects a target for an attack or fire action
