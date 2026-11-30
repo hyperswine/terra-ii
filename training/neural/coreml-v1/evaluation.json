@@ -1,0 +1,460 @@
+{
+  "schema": "terra-neural-target-v1",
+  "backend": "coreml",
+  "seed": 240000,
+  "training_pairs": 256,
+  "training_rows": 22416,
+  "validation_seed": 248192,
+  "validation_pairs": 64,
+  "test_seed": 256384,
+  "test_pairs": 256,
+  "initial_validation": {
+    "correct": 483,
+    "decisions": 1943,
+    "agreement": 0.2485846628924344,
+    "mse": 0.46149038866183967
+  },
+  "initial_parity": {
+    "sol_score_error": 4.995845420685541e-08,
+    "scalar_gradient_error": 2.51918733096268e-08
+  },
+  "selected_parity": {
+    "sol_score_error": 2.3458893307071182e-07,
+    "scalar_gradient_error": 7.456352123930143e-08
+  },
+  "stop": "plateau",
+  "patience": 16,
+  "min_gain": 0.001,
+  "best_epoch": 58,
+  "rounds": [
+    {
+      "epoch": 1,
+      "correct": 1634,
+      "decisions": 1943,
+      "agreement": 0.8409675759135358,
+      "mse": 0.23582273741518733
+    },
+    {
+      "epoch": 2,
+      "correct": 1724,
+      "decisions": 1943,
+      "agreement": 0.8872876994338652,
+      "mse": 0.17861731554493995
+    },
+    {
+      "epoch": 3,
+      "correct": 1794,
+      "decisions": 1943,
+      "agreement": 0.9233144621718992,
+      "mse": 0.15037021887829838
+    },
+    {
+      "epoch": 4,
+      "correct": 1795,
+      "decisions": 1943,
+      "agreement": 0.9238291302110139,
+      "mse": 0.12394059017956631
+    },
+    {
+      "epoch": 5,
+      "correct": 1824,
+      "decisions": 1943,
+      "agreement": 0.9387545033453423,
+      "mse": 0.10071354981338088
+    },
+    {
+      "epoch": 6,
+      "correct": 1848,
+      "decisions": 1943,
+      "agreement": 0.9511065362840968,
+      "mse": 0.0805039449385031
+    },
+    {
+      "epoch": 7,
+      "correct": 1870,
+      "decisions": 1943,
+      "agreement": 0.9624292331446217,
+      "mse": 0.06435649439988415
+    },
+    {
+      "epoch": 8,
+      "correct": 1875,
+      "decisions": 1943,
+      "agreement": 0.9650025733401956,
+      "mse": 0.0505476092579415
+    },
+    {
+      "epoch": 9,
+      "correct": 1895,
+      "decisions": 1943,
+      "agreement": 0.975295934122491,
+      "mse": 0.040549459257464754
+    },
+    {
+      "epoch": 10,
+      "correct": 1903,
+      "decisions": 1943,
+      "agreement": 0.9794132784354092,
+      "mse": 0.033156297995018534
+    },
+    {
+      "epoch": 11,
+      "correct": 1914,
+      "decisions": 1943,
+      "agreement": 0.9850746268656716,
+      "mse": 0.027540003793675057
+    },
+    {
+      "epoch": 12,
+      "correct": 1912,
+      "decisions": 1943,
+      "agreement": 0.9840452907874421,
+      "mse": 0.023928087737565596
+    },
+    {
+      "epoch": 13,
+      "correct": 1910,
+      "decisions": 1943,
+      "agreement": 0.9830159547092125,
+      "mse": 0.019992870434275254
+    },
+    {
+      "epoch": 14,
+      "correct": 1910,
+      "decisions": 1943,
+      "agreement": 0.9830159547092125,
+      "mse": 0.016322767765291787
+    },
+    {
+      "epoch": 15,
+      "correct": 1910,
+      "decisions": 1943,
+      "agreement": 0.9830159547092125,
+      "mse": 0.01454851206585579
+    },
+    {
+      "epoch": 16,
+      "correct": 1909,
+      "decisions": 1943,
+      "agreement": 0.9825012866700978,
+      "mse": 0.012314902439372827
+    },
+    {
+      "epoch": 17,
+      "correct": 1910,
+      "decisions": 1943,
+      "agreement": 0.9830159547092125,
+      "mse": 0.011102595271570119
+    },
+    {
+      "epoch": 18,
+      "correct": 1916,
+      "decisions": 1943,
+      "agreement": 0.9861039629439012,
+      "mse": 0.009323263105995988
+    },
+    {
+      "epoch": 19,
+      "correct": 1914,
+      "decisions": 1943,
+      "agreement": 0.9850746268656716,
+      "mse": 0.008961979502307869
+    },
+    {
+      "epoch": 20,
+      "correct": 1923,
+      "decisions": 1943,
+      "agreement": 0.9897066392177046,
+      "mse": 0.007467302071961685
+    },
+    {
+      "epoch": 21,
+      "correct": 1924,
+      "decisions": 1943,
+      "agreement": 0.9902213072568193,
+      "mse": 0.006487012014385856
+    },
+    {
+      "epoch": 22,
+      "correct": 1922,
+      "decisions": 1943,
+      "agreement": 0.9891919711785898,
+      "mse": 0.005997250833697424
+    },
+    {
+      "epoch": 23,
+      "correct": 1923,
+      "decisions": 1943,
+      "agreement": 0.9897066392177046,
+      "mse": 0.005720977007354314
+    },
+    {
+      "epoch": 24,
+      "correct": 1925,
+      "decisions": 1943,
+      "agreement": 0.9907359752959342,
+      "mse": 0.004630859695352839
+    },
+    {
+      "epoch": 25,
+      "correct": 1921,
+      "decisions": 1943,
+      "agreement": 0.988677303139475,
+      "mse": 0.004459585661414164
+    },
+    {
+      "epoch": 26,
+      "correct": 1924,
+      "decisions": 1943,
+      "agreement": 0.9902213072568193,
+      "mse": 0.003779021452402428
+    },
+    {
+      "epoch": 27,
+      "correct": 1926,
+      "decisions": 1943,
+      "agreement": 0.9912506433350489,
+      "mse": 0.0036240476554793687
+    },
+    {
+      "epoch": 28,
+      "correct": 1933,
+      "decisions": 1943,
+      "agreement": 0.9948533196088523,
+      "mse": 0.002995553926272918
+    },
+    {
+      "epoch": 29,
+      "correct": 1933,
+      "decisions": 1943,
+      "agreement": 0.9948533196088523,
+      "mse": 0.00267821952896242
+    },
+    {
+      "epoch": 30,
+      "correct": 1935,
+      "decisions": 1943,
+      "agreement": 0.9958826556870818,
+      "mse": 0.002446796213687441
+    },
+    {
+      "epoch": 31,
+      "correct": 1938,
+      "decisions": 1943,
+      "agreement": 0.9974266598044261,
+      "mse": 0.002246131326044287
+    },
+    {
+      "epoch": 32,
+      "correct": 1939,
+      "decisions": 1943,
+      "agreement": 0.997941327843541,
+      "mse": 0.002284655596268065
+    },
+    {
+      "epoch": 33,
+      "correct": 1939,
+      "decisions": 1943,
+      "agreement": 0.997941327843541,
+      "mse": 0.001751400149359379
+    },
+    {
+      "epoch": 34,
+      "correct": 1939,
+      "decisions": 1943,
+      "agreement": 0.997941327843541,
+      "mse": 0.0015890403214021138
+    },
+    {
+      "epoch": 35,
+      "correct": 1941,
+      "decisions": 1943,
+      "agreement": 0.9989706639217705,
+      "mse": 0.0014609590448389192
+    },
+    {
+      "epoch": 36,
+      "correct": 1941,
+      "decisions": 1943,
+      "agreement": 0.9989706639217705,
+      "mse": 0.0013042544942003741
+    },
+    {
+      "epoch": 37,
+      "correct": 1941,
+      "decisions": 1943,
+      "agreement": 0.9989706639217705,
+      "mse": 0.001211559063959972
+    },
+    {
+      "epoch": 38,
+      "correct": 1941,
+      "decisions": 1943,
+      "agreement": 0.9989706639217705,
+      "mse": 0.0011199119633169927
+    },
+    {
+      "epoch": 39,
+      "correct": 1942,
+      "decisions": 1943,
+      "agreement": 0.9994853319608852,
+      "mse": 0.0011440805803154847
+    },
+    {
+      "epoch": 40,
+      "correct": 1942,
+      "decisions": 1943,
+      "agreement": 0.9994853319608852,
+      "mse": 0.0009250746964324572
+    },
+    {
+      "epoch": 41,
+      "correct": 1942,
+      "decisions": 1943,
+      "agreement": 0.9994853319608852,
+      "mse": 0.0008758138820743832
+    },
+    {
+      "epoch": 42,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0008006306723628918
+    },
+    {
+      "epoch": 43,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0007898708829967963
+    },
+    {
+      "epoch": 44,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0006778485888682555
+    },
+    {
+      "epoch": 45,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0007230465699917558
+    },
+    {
+      "epoch": 46,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0005830101874923867
+    },
+    {
+      "epoch": 47,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0005814677942232544
+    },
+    {
+      "epoch": 48,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0004964637996288626
+    },
+    {
+      "epoch": 49,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0004912553917099396
+    },
+    {
+      "epoch": 50,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0004622526309067074
+    },
+    {
+      "epoch": 51,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.00045586342508580475
+    },
+    {
+      "epoch": 52,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.00038100629881409107
+    },
+    {
+      "epoch": 53,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.00039699313314889225
+    },
+    {
+      "epoch": 54,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0003426968331512023
+    },
+    {
+      "epoch": 55,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.00032564692359400826
+    },
+    {
+      "epoch": 56,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.00028446621656881137
+    },
+    {
+      "epoch": 57,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0002618798268767234
+    },
+    {
+      "epoch": 58,
+      "correct": 1943,
+      "decisions": 1943,
+      "agreement": 1.0,
+      "mse": 0.0002545826214175551
+    }
+  ],
+  "held_out": {
+    "correct": 8088,
+    "decisions": 8088,
+    "agreement": 1.0,
+    "mse": 0.0002463591713879746
+  },
+  "games_vs_greedy": {
+    "initial": {
+      "wins": 266,
+      "losses": 246,
+      "draws": 0
+    },
+    "selected": {
+      "wins": 436,
+      "losses": 76,
+      "draws": 0
+    },
+    "teacher": {
+      "wins": 431,
+      "losses": 81,
+      "draws": 0
+    }
+  }
+}

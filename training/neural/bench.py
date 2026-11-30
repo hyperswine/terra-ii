@@ -22,16 +22,20 @@ BATCHES = (1, 16, 128, 1024)
 CHAMPION = json.loads((HERE.parent / 'target-v1/champion.json').read_text())['weights']
 
 
-def build(work, env):
+def build_simulator(work, env, programs):
     shutil.copytree(GAME / 'src', work, dirs_exist_ok=True)
     shutil.copytree(GAME.parent / 'qos/programs/mods', work / 'mods')
     with (work / 'mods/sfx.fpr').open('a') as f:
         f.write('\nsndPlay tone = error "unexpected hosted playback".\n')
     for path in [*HERE.parent.glob('*.fpr'), HERE / 'probe.fpr']:
         shutil.copy(path, work)
-    for name in ('probe', 'trainer'):
+    for name in programs:
         subprocess.run([FPR / 'fpr', 'build', work / (name+'.fpr'), '--harts', '4',
                         '-o', work / name], env=env, check=True)
+
+
+def build(work, env):
+    build_simulator(work, env, ('probe', 'trainer'))
     subprocess.run(['clang', '-O2', '-fobjc-arc', '-framework', 'Foundation',
                     '-framework', 'Metal', HERE / 'metal.m', '-o', work / 'score'], check=True)
 

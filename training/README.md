@@ -94,3 +94,20 @@ The feature schema `terra-target-features-v1` uses the acting seat’s masked bo
 | 25–32 | Target veterancy, face-down flag, mode, charge, generator output, estimated HP removed, estimated lethal hit, estimated lethal HQ hit |
 
 HQ targets take HP from the opposing HQ and use zero for unit-specific stats. Face-down units use the shared public placeholder. The first highest-scoring target wins ties in the existing HQ, forward, rear enumeration order. The rule engine resolves the chosen attack, including reactions. Parameters are 16 bias-first hidden rows followed by one bias-first output row. The transport uses little-endian F32 on arm64 macOS. The experiment requires neither a QOS SDK change nor a GPU to play Terra II.
+
+## Train and evaluate with Core ML
+
+On macOS 15 or later with a Swift toolchain, the neural trainer uses Core ML tensors for both the forward pass and backpropagation. Select `coreml` for the CPU-and-GPU policy or `coreml-cpu` for CPU-only execution. The host applies Adam updates to the 545 parameters. Both backends read and write the same checkpoint format. The battle simulator and live game's targeting policy are independent of this training backend.
+
+```sh
+python3 -B training/train.py neural --backend coreml --seed 240000 --pairs 256 --out build/coreml-fit
+python3 -B training/train.py neural --backend coreml-cpu --evaluate training/neural/coreml-v1/champion.json --seed 256384 --pairs 256 --out build/coreml-check
+```
+
+Training distills the five-weight champion. The teacher plays both seats against the greedy opponent and labels every legal attack target with its score under the shipping policy. The learner minimizes mean squared error on those scores, capped at 512 for lethal HQ attacks and divided by 128. Training shuffles candidate rows each epoch and updates on batches of 512. Validation counts multiple-choice attacks where the network selects any highest-scoring teacher target. Equal teacher scores can yield different subsequent games. The trainer keeps the checkpoint with the best agreement and breaks ties by validation loss. It stops after 16 epochs without a cumulative gain of 0.1 percentage point, or at the epoch limit. The run report identifies which condition fired. Training, validation and test use disjoint deals. The final test includes live games from each seat.
+
+The M4 run used 22,416 candidate rows from 512 training games. It reached 100% validation agreement at epoch 42 and stopped at epoch 58. On unseen deals the checkpoint chose a top-scoring teacher target in 8,088 of 8,088 multiple-choice decisions. Against the greedy AI on 512 held-out games, the initial network won 266, the selected network won 436, and the teacher won 431. This measures transfer of the teacher's policy. The five-win difference is too small to establish superiority. [Selected checkpoint](neural/coreml-v1/champion.json) · [Epoch history and test results](neural/coreml-v1/evaluation.json)
+
+A Metal capture on the M4 recorded the Core ML backward pass, including Metal Performance Shaders matrix buffers and compute pipelines. The selected checkpoint's scores agreed with pure Sol to within 2.35e-7 on the held-out reference batch. All 545 gradients agreed with an independent scalar derivative to within 7.46e-8. To capture a gradient locally, set `MTL_CAPTURE_ENABLED=1` and `TERRA_GPU_CAPTURE` to a fresh absolute path ending in `.gputrace` when invoking the GPU backend. The native runtime chooses device placement within Apple's selected compute policy. [Apple compute-unit documentation](https://developer.apple.com/documentation/coreml/mlcomputeunits/cpuandgpu)
+
+At the training batch size of 512, median round-trip gradient latency was 0.65 ms with Core ML CPU-only and 1.52 ms with GPU enabled on this M4. This comparison alternated backends for 50 measured batches with identical rows and weights and includes host packing and readback. CPU-only is the faster choice for the current small network on this machine.

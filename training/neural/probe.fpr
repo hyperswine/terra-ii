@@ -24,22 +24,34 @@ features m c (z,k) =
    u.mode,u.chg,(if z == 3 then 0 else Cd.cGen (Bd.uCard u)),
    Int.min hit hp,Pr.bi (hit >= hp),Pr.bi (z == 3 and hit >= hp)].
 
-choose state seat (Md.AAttack s az c tz tc) =
+choose teacher teacherWeights state seat (Md.AAttack s az c tz tc) =
   m = P.view state seat;
   legal = L.filter (fn pos -> (z,k) = pos; k >= 0 and k < 5 and Ru.targetOk m 1 c z k)
     [(3,c),(1,c - 1),(1,c),(1,c + 1),(2,c - 1),(2,c),(2,c + 1)];
   if List.len legal == 0 then Md.AAttack s az c tz tc else
     rows = L.map (features m c) legal;
-    _ = print "{rows}";
-    i = case Sys.readLine Unit of Ok line -> number line | Err e -> error "missing score reply";
+    i = if teacher then
+      atk = Ru.effAtk m 1 1 c;
+      labels = L.map (fn pos -> (z,k) = pos; P.score teacherWeights m atk z k) legal;
+      _ = print "{(rows,labels)}";
+      (_,best,_) = L.fold (fn acc v -> (high,idx,n) = acc;
+        if v > high then (v,n,n + 1) else (high,idx,n + 1)) (0 - 100000000,0,0) labels;
+      best
+    else
+      _ = print "{rows}";
+      case Sys.readLine Unit of Ok line -> number line | Err e -> error "missing score reply";
     if i < 0 or i >= List.len legal then error "invalid candidate index" else
       (z,k) = L.getWithDefault (tz,tc) i legal;
       Md.AAttack s az c z k.
-choose state seat a = a.
+choose teacher teacherWeights state seat a = a.
+
+run teacher weights first count = L.fold (fn acc i ->
+  j = number first + i;
+  result = Sys.arena (fn unused -> T.match (choose teacher weights) (j / 2) (j % 2));
+  print "end {j} {result}") Unit (Vec.toList (Vec.iota (number count))).
 
 main = case Sys.args Unit of
-  [first,count] -> L.fold (fn acc i ->
-    j = number first + i;
-    result = Sys.arena (fn unused -> T.match choose (j / 2) (j % 2));
-    print "end {j} {result}") Unit (Vec.toList (Vec.iota (number count)))
-  | other -> error "expected first job and count".
+  [first,count] -> run False (0,0,0,0,0) first count
+  | ["teacher",first,count,h,d,k,t,g] ->
+      run True (number h,number d,number k,number t,number g) first count
+  | other -> error "expected first job and count, or teacher, jobs and five weights".
