@@ -4,43 +4,14 @@ P = use "policy".
 Md = use "model".
 Bd = use "board".
 Cd = use "cards".
-Ru = use "rules".
-AI = use "ai".
-Ac = use "actions".
+T = use "trainingmatch".
 Pr = use "prelude".
 L = use "std/list".
 V = use "std/vector".
 String = use "std/string".
 
 integer s = case String.toInt s of Ok n -> n | Err e -> error "expected integer".
-play w trained s m Nil = m.
-play w trained s m (a :: rest) =
-  if m.over != 0 then m else
-    selected = if trained then P.choose w m s a else a;
-    next = Ac.advance (Ac.startAct m (Md.actionForSide s selected)) 10000;
-    play w trained s next rest.
-
-turn w seat state =
-  (s,m) = state;
-  start = Ru.startTurn m s;
-  # Preserve the original greedy opponent, including its original observation.
-  baseline = if s == 1 then start else
-    {start | me=start.en,en=start.me,myFac=start.enFac,enFac=start.myFac,turn=1};
-  played = if start.over != 0 then start else
-    plan = if seat == s then AI.aiPlan (P.view start s) else AI.aiPlan baseline;
-    play w (seat == s) s start plan;
-  ended = if played.over != 0 then played else Ru.endTurn played s;
-  clean = {ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
-  (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean)).
-
-match w seed seat =
-  a = seed % 4;
-  b = (seed / 4) % 4;
-  deckA = 8675309 + seed * 1973;
-  deckB = 4242 + seed * 997;
-  start = if seat == 0 then Md.initMatch a b deckA deckB else Md.initMatch b a deckB deckA;
-  (_,end) = Sys.loop (0,start) (turn w seat);
-  if end.over == 0 then 0 else if end.over == seat + 1 then 1 else 0 - 1.
+match w seed seat = T.match (P.choose w) seed seat.
 
 # Parent plus three independently seeded mutants. Preserve parent on a tie.
 mutate s v = Int.min 128 (Int.max (0 - 128) (v + Pr.rnd s % 25 - 12)).

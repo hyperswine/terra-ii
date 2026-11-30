@@ -1,0 +1,82 @@
+{
+  "schema": "terra-target-features-v1",
+  "model_seed": 545,
+  "seed": 72000,
+  "pairs": 16,
+  "batches": {
+    "1": {
+      "sol_median_ms": 0.234375,
+      "metal_roundtrip_us": 185.08350000000002,
+      "max_error": 1.7976302627009666e-08
+    },
+    "16": {
+      "sol_median_ms": 3.75,
+      "metal_roundtrip_us": 205.6255,
+      "max_error": 1.8478118951614775e-08
+    },
+    "128": {
+      "sol_median_ms": 30.5,
+      "metal_roundtrip_us": 394.14599999999996,
+      "max_error": 3.840357212792078e-08
+    },
+    "1024": {
+      "sol_median_ms": 235.5,
+      "metal_roundtrip_us": 632.208,
+      "max_error": 5.2650391768604976e-08
+    }
+  },
+  "cpu_trace": {
+    "matches_s": 434.3660481656239,
+    "seconds": 0.07367058299132623,
+    "dispatches": 355,
+    "median_dispatch_us": 9.417
+  },
+  "metal_trace": {
+    "matches_s": 414.2300983426274,
+    "seconds": 0.07725175000086892,
+    "dispatches": 316,
+    "median_dispatch_us": 187.33350000000002
+  },
+  "identical_trajectories": true,
+  "champion_outcomes": "(209, 47, 0)",
+  "throughput_matches_per_run": 256,
+  "matches_s_runs": {
+    "champion": [
+      7281.147756578349,
+      7187.578964825223,
+      7162.074644629162,
+      7157.260530453485,
+      7413.019939173579,
+      6419.0766927124905
+    ],
+    "cpu": [
+      3029.7127961921033,
+      3104.3818193234642,
+      3167.023369169153,
+      3182.103967020443,
+      3206.3392134147,
+      3530.3892739868083
+    ],
+    "metal": [
+      536.3317159146005,
+      528.7857756665479,
+      541.3873636661992,
+      516.7533995592058,
+      519.3516827532516,
+      592.9947858207433
+    ]
+  },
+  "matches_s_median": {
+    "champion": 7174.826804727192,
+    "cpu": 3174.5636680947982,
+    "metal": 532.5587457905742
+  },
+  "cpu_decision_us": 5.541,
+  "metal_decision_us": 131.208,
+  "decisions": 572,
+  "candidates": 1238,
+  "trace_sha256": "cd366a71912c3d1bf29e0c9bbaf154b1146b3a6402af45c814314c5d351439e2",
+  "multichoice": 433,
+  "move_disagreements": 0,
+  "max_error": 5.2650391768604976e-08
+}

@@ -1,0 +1,45 @@
+unsafe program.
+T = use "trainingmatch".
+P = use "policy".
+Md = use "model".
+Bd = use "board".
+Ru = use "rules".
+Cd = use "cards".
+Pr = use "prelude".
+L = use "std/list".
+S = use "std/string".
+
+number s = case S.toInt s of Ok n -> n | Err e -> error "expected integer".
+# terra-target-features-v1. Raw integers in wire order, divided by 16 at inference.
+features m c (z,k) =
+  a = Bd.slotOf m.en 1 c;
+  u = if z == 3 then Bd.noU else Bd.slotOf m.me z k;
+  hp = if z == 3 then m.me.hq else u.hp;
+  atk = Ru.effAtk m 1 1 c;
+  armor = if z == 3 or u.down == 1 then 0 else Ru.effArmor m 0 z k;
+  hit = Int.max 1 (atk - armor);
+  [m.en.hq,m.me.hq,m.en.stock,m.me.stock,Bd.rate m m.en,Bd.rate m m.me,
+   List.len m.en.hand,m.tno,m.env,m.enFac,m.myFac,c,a.hp,atk,a.vet,a.age,
+   z,k,k - c,Pr.bi (z == 3),Pr.bi (z == 2),hp,u.atk,armor,u.vet,u.down,
+   u.mode,u.chg,(if z == 3 then 0 else Cd.cGen (Bd.uCard u)),
+   Int.min hit hp,Pr.bi (hit >= hp),Pr.bi (z == 3 and hit >= hp)].
+
+choose state seat (Md.AAttack s az c tz tc) =
+  m = P.view state seat;
+  legal = L.filter (fn pos -> (z,k) = pos; k >= 0 and k < 5 and Ru.targetOk m 1 c z k)
+    [(3,c),(1,c - 1),(1,c),(1,c + 1),(2,c - 1),(2,c),(2,c + 1)];
+  if List.len legal == 0 then Md.AAttack s az c tz tc else
+    rows = L.map (features m c) legal;
+    _ = print "{rows}";
+    i = case Sys.readLine Unit of Ok line -> number line | Err e -> error "missing score reply";
+    if i < 0 or i >= List.len legal then error "invalid candidate index" else
+      (z,k) = L.getWithDefault (tz,tc) i legal;
+      Md.AAttack s az c z k.
+choose state seat a = a.
+
+main = case Sys.args Unit of
+  [first,count] -> L.fold (fn acc i ->
+    j = number first + i;
+    result = Sys.arena (fn unused -> T.match choose (j / 2) (j % 2));
+    print "end {j} {result}") Unit (Vec.toList (Vec.iota (number count)))
+  | other -> error "expected first job and count".

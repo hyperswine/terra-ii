@@ -56,3 +56,41 @@ These accelerated spectator recordings use the generation-12 pilot checkpoint. T
 | Human Continuity Project | Southern Empire | 67079 | 5 | [Watch · 14 s](../evidence/trained-matches/03-continuity-empire.mp4) |
 
 The graphical matches and independent native runs agreed on every combat log entry (132, 98 and 45), round count, winner and final HQ health.
+
+## Neural evaluator and Metal benchmark
+
+The first accelerator experiment scores legal attack targets with a 32-input, 16-hidden-unit ReLU network and a scalar output. Its 545 weights and biases use deterministic random initialization (seed 545). This fixture measures backend agreement and speed. The five-weight champion remains the trained policy.
+
+On an Apple M4, the pure Sol F64 reference and Metal F32 scorer chose the same target on all 572 decisions from 32 matches, including 433 decisions with multiple legal targets. The maximum absolute difference across 1,238 candidate scores was 5.27e-8. CPU F32 and Metal F32 also reproduced the same sequence of candidate groups and final outcomes in live matches. The parity thresholds are zero move disagreements and absolute error at most 1e-5.
+
+| Candidates per batch | Pure Sol F64 | Metal F32 |
+| ---: | ---: | ---: |
+| 1 | 0.234 ms | 0.185 ms |
+| 16 | 3.75 ms | 0.206 ms |
+| 128 | 30.5 ms | 0.394 ms |
+| 1,024 | 235.5 ms | 0.632 ms |
+
+Sol timings cover the forward pass in the bytecode VM. Metal timings include Python packing, local pipe transfer, GPU submission, synchronization and score readback. Both use resident weights and exclude model loading. The Metal process compiles one fused scoring kernel and reuses three shared buffers. All four batch sizes use recorded candidates in stable order.
+
+With four simulators playing live games, the native CPU neural scorer sustained 3,175 matches/s and Metal sustained 533 matches/s. The existing four-worker FP-RISC champion ran 7,175 matches/s. These are medians of six rotating-order runs of 256 matches on the same seeds. The two neural backends use identical weights, inputs, simulator code and process boundaries. The champion has a different policy, may play different-length games, and scores in-process. A single targeting decision, including the scoring round trip and first-best selection on already normalized inputs, took a median of 5.54 µs on native CPU and 131 µs on Metal. Four simultaneous games supply too few candidate rows to amortize GPU submission in this implementation. [Raw timings and trace digest](neural/m4-results.json)
+
+### Reproduce on macOS
+
+With the sibling checkouts described above and a Metal-capable Mac, run from the repository root:
+
+```sh
+python3 -B training/neural/bench.py --out /tmp/terra-neural.json --trace /tmp/terra-decisions.json
+```
+
+The benchmark builds the native simulator and Objective-C worker with the local FP-RISC compiler and macOS SDK. Pure Sol runs with the JIT, GPU and table optimizations disabled. The default trace covers both seats of seeds 72000–72015. Throughput runs extend that range through seed 72127. The recorded run used macOS 27.2.1 arm64, FP-RISC revision `2c639714` and QOS revision `182aa4ff`.
+
+The feature schema `terra-target-features-v1` uses the acting seat’s masked board. Each legal target yields one row. The wire representation contains raw integers, and inference divides every value by 16. Feature order is defined below and implemented in [probe.fpr](neural/probe.fpr).
+
+| Columns (1-based) | Values in order |
+| --- | --- |
+| 1–11 | Own and opposing HQ HP, own and opposing stock, own and opposing net income, own hand count, turn number, ENV, own faction, opposing faction |
+| 12–16 | Attacker column, HP, effective ATK, veterancy, age |
+| 17–24 | Target zone, column, signed column offset, HQ flag, rear flag, HP, ATK, effective armor |
+| 25–32 | Target veterancy, face-down flag, mode, charge, generator output, estimated HP removed, estimated lethal hit, estimated lethal HQ hit |
+
+HQ targets take HP from the opposing HQ and use zero for unit-specific stats. Face-down units use the shared public placeholder. The first highest-scoring target wins ties in the existing HQ, forward, rear enumeration order. The rule engine resolves the chosen attack, including reactions. Parameters are 16 bias-first hidden rows followed by one bias-first output row. The transport uses little-endian F32 on arm64 macOS. The experiment requires neither a QOS SDK change nor a GPU to play Terra II.
