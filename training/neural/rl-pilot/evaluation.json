@@ -1,0 +1,241 @@
+{
+  "seed": 400000,
+  "rounds": 12,
+  "deals_per_round": 12,
+  "parents": [
+    "725156d7199b3458890c72ec4227e7a8740da5348de75fc55b734254b7154420",
+    "fce91bc07c12d040d8b8936299035d485612d60e8c83f6ddba5dbaf8e70424de"
+  ],
+  "hidden": [
+    528,
+    528
+  ],
+  "parameters": 297265,
+  "temperature": 0.2,
+  "learning_rate": 0.0001,
+  "validation_seed": 410000,
+  "validation_deals": 16,
+  "test_seed": 420000,
+  "test_deals": 128,
+  "backend": "coreml",
+  "history": [
+    {
+      "round": 1,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1470,
+      "reward": 0.0
+    },
+    {
+      "round": 2,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1326,
+      "reward": -0.20833333333333334
+    },
+    {
+      "round": 3,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1627,
+      "reward": -0.16666666666666666
+    },
+    {
+      "round": 4,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1253,
+      "reward": -0.041666666666666664,
+      "validation": [
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1321,
+      "reward": 0.0
+    },
+    {
+      "round": 6,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1188,
+      "reward": -0.125
+    },
+    {
+      "round": 7,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1370,
+      "reward": -0.125
+    },
+    {
+      "round": 8,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1213,
+      "reward": -0.08333333333333333,
+      "validation": [
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1413,
+      "reward": -0.041666666666666664
+    },
+    {
+      "round": 10,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1392,
+      "reward": -0.08333333333333333
+    },
+    {
+      "round": 11,
+      "opponent": 0,
+      "games": 48,
+      "candidates": 1721,
+      "reward": -0.20833333333333334
+    },
+    {
+      "round": 12,
+      "opponent": 1,
+      "games": 48,
+      "candidates": 1331,
+      "reward": 0.0,
+      "validation": [
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "wins": 32,
+          "losses": 32,
+          "draws": 0,
+          "score": 0.5,
+          "interval": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    }
+  ],
+  "initial_score_error": 2.86102294921875e-06,
+  "initial_validation": [
+    {
+      "wins": 32,
+      "losses": 32,
+      "draws": 0,
+      "score": 0.5,
+      "interval": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "wins": 32,
+      "losses": 32,
+      "draws": 0,
+      "score": 0.5,
+      "interval": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "selected_round": 4,
+  "initial_test": [
+    {
+      "wins": 258,
+      "losses": 254,
+      "draws": 0,
+      "score": 0.50390625,
+      "interval": [
+        0.4921875,
+        0.515625
+      ]
+    },
+    {
+      "wins": 256,
+      "losses": 256,
+      "draws": 0,
+      "score": 0.5,
+      "interval": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "selected_test": [
+    {
+      "wins": 259,
+      "losses": 253,
+      "draws": 0,
+      "score": 0.505859375,
+      "interval": [
+        0.494140625,
+        0.51953125
+      ]
+    },
+    {
+      "wins": 257,
+      "losses": 255,
+      "draws": 0,
+      "score": 0.501953125,
+      "interval": [
+        0.5,
+        0.505859375
+      ]
+    }
+  ]
+}

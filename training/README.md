@@ -147,3 +147,20 @@ python3 -B training/train.py duel training/neural/coreml-wide/champion.json.gz t
 Each checkpoint selects ordinary attack targets from its own public board view. Both seats use the same planner for other decisions. Each seed produces four games so each model plays both seats with each faction and shuffled deck. The command runs a same-model mirror control and checks that reversing the checkpoint arguments on one deal reverses the results. Core ML CPU-only is the default for these small inference batches. Use `--backend coreml` for the GPU-enabled policy.
 
 On seeds 320000–320255, the 16-unit model won 525 games and the 512×512 model won 499, with zero draws. The small model scored 51.27% with an approximate 95% interval of 50.39–52.15%, resampling whole four-game deals together. This is a modest advantage in this targeting matchup. The report includes checkpoint hashes, per-seat totals and all four outcomes for each deal. [Head-to-head results](neural/duels/wide-vs-small-320000.json)
+
+### Reinforcement learning from match outcomes
+
+The `reinforce` command starts a new attack-targeting policy from the two saved champions. Its two 528-unit hidden layers contain both networks. An identity layer passes through the small network’s nonnegative ReLU activations, and the output averages the parents’ scores. Cross-connections start at zero and can learn during training. The original checkpoint files are read-only inputs. Their Git revision, paths and SHA-256 digests are pinned in the [foundation manifest](neural/rl-pilot/foundations.json).
+
+```sh
+python3 -B training/train.py reinforce --seed 400000 --out build/rl-first
+python3 -B training/train.py reinforce --start build/rl-first/candidate.json.gz --seed 500000 --out build/rl-next
+```
+
+The second command continues from the saved weights with a fresh optimizer and new deals. Use `--parents PATH_A PATH_B` to choose the two frozen opponents. Without `--start`, those checkpoints also initialize the learner.
+
+During rollout only the learner samples targets, using a softmax over legal moves at temperature 0.2. The opponent plays greedily according to its checkpoint. Each deal runs with both seat and deck assignments. The terminal reward is +1 for a win, −1 for a loss and 0 at the round limit. REINFORCE applies that result to the log probability of the learner’s sampled actions, with one Adam update per round at learning rate 0.0001. Inference during matches uses CPU-only Core ML. Batched updates use the GPU-enabled Core ML backend by default. Both sides use the shipping planner for all decisions other than ordinary attack targeting.
+
+Every fourth round and at the end, the trainer evaluates greedy play on fixed validation deals against both parents. It saves the highest-scoring trained checkpoint, retaining the earlier one on ties. Only after selection does it test that candidate and its initialization on separate deals. The saved candidate can be loaded by the existing `duel` command.
+
+The first pilot ran 12 updates from 576 games. Rounds 4, 8 and 12 tied on the validation pool, so round 4 was retained. On 512 fresh games per opponent it won 259 against the small parent and 257 against the wide parent. The initial ensemble won 258 and 256 on the same deals. In a separate direct matchup the RL candidate and its initialization split 256–256. This pilot verifies the training and checkpoint workflow. It provides no evidence for replacing either parent. A fresh CPU-only round also successfully loaded and updated the selected candidate. [Candidate](neural/rl-pilot/candidate.json.gz) · [Training and held-out results](neural/rl-pilot/evaluation.json) · [Direct duel](neural/rl-pilot/vs-initial.json)

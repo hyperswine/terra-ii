@@ -13,7 +13,7 @@ import tempfile
 from . import bench, fit
 
 
-def play(work, env, models, seed, deals):
+def play(work, env, models, seed, deals, sample=None):
     results = []
     decisions = [0, 0]
     # seat changes also within a match. Each request carries the acting seat.
@@ -27,6 +27,8 @@ def play(work, env, models, seed, deals):
                     _, completed, result = line.split()
                     if int(completed) != job or int(result) not in (-1,0,1):
                         raise ValueError('invalid match result')
+                    if sample is not None:
+                        sample.finish(int(result))
                     results.append(int(result))
                     job += 1
                     continue
@@ -36,7 +38,8 @@ def play(work, env, models, seed, deals):
                 policy = 0 if int(seat) == job % 2 else 1
                 rows = [[v/16 for v in row] for row in json.loads(data)]
                 scores = models[policy].predict(rows)
-                best = max(range(len(rows)), key=scores.__getitem__)
+                best = (sample.choose(rows,scores) if sample is not None and policy == 0
+                        else max(range(len(rows)), key=scores.__getitem__))
                 proc.stdin.write(f'{best}\n'.encode())
                 proc.stdin.flush()
                 decisions[policy] += 1

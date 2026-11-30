@@ -94,14 +94,14 @@ class Client:
             raise ValueError('invalid model')
         self.exchange(2,1,array('f',weights))
 
-    def step(self, rows, targets):
+    def step(self, rows, targets, *, policy_derivative=False):
         payload = array('f')
         for row in rows:
             payload.extend(row)
         payload.extend(targets)
         if len(payload) != 33*len(rows) or len(targets) != len(rows):
             raise ValueError('invalid training batch')
-        self.exchange(3,len(rows),payload)
+        self.exchange(6 if policy_derivative else 3,len(rows),payload)
 
     def snapshot(self):
         return self.exchange(4,1,b'',self.count)

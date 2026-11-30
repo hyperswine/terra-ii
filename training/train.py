@@ -17,13 +17,16 @@ from run import adapt
 
 
 def main():
+    if sys.argv[1:2] == ["reinforce"]:
+        from neural.reinforce import main as reinforce_main
+        return reinforce_main(sys.argv[2:])
     if sys.argv[1:2] == ["duel"]:
         from neural.duel import main as duel_main
         return duel_main(sys.argv[2:])
     if sys.argv[1:2] == ["neural"]:
         from neural.fit import main as neural_main
         return neural_main(sys.argv[2:])
-    parser = argparse.ArgumentParser(description=__doc__, epilog="For Core ML neural training use: train.py neural --help")
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Additional commands: neural, duel, reinforce. Use COMMAND --help for options.")
     parser.add_argument("--backend", choices=["sol", "native"], required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--pairs", type=int, default=16)

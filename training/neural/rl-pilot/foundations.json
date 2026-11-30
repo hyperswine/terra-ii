@@ -1,0 +1,13 @@
+{
+  "revision": "45a03f7bb97fa26f9d391ae099467d1a48f09ba0",
+  "models": [
+    {
+      "path": "training/neural/coreml-v1/champion.json",
+      "sha256": "725156d7199b3458890c72ec4227e7a8740da5348de75fc55b734254b7154420"
+    },
+    {
+      "path": "training/neural/coreml-wide/champion.json.gz",
+      "sha256": "fce91bc07c12d040d8b8936299035d485612d60e8c83f6ddba5dbaf8e70424de"
+    }
+  ]
+}

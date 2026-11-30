@@ -59,7 +59,7 @@ struct Network {
         layers = built
     }
 
-    func evaluate(_ n: Int, gradient: Bool) throws -> MLTensor {
+    func evaluate(_ n: Int, gradient: Bool, policyDerivative: Bool = false) throws -> MLTensor {
         var activation = MLTensor(shape: [n,32], scalars: try floats(n * 32))
         var inputs: [MLTensor] = []
         for (i, layer) in layers.enumerated() {
@@ -68,8 +68,10 @@ struct Network {
             if i + 1 < layers.count { activation = activation.clamped(to: 0...) }
         }
         guard gradient else { return activation }
-        let target = MLTensor(shape: [n,1], scalars: try floats(n))
-        var delta = (activation - target) * MLTensor(2.0 / Float(n))
+        // RL supplies d(loss)/d(score) from each complete legal-action group.
+        // Supervised training supplies a target and uses the mean squared error.
+        let signal = MLTensor(shape: [n,1], scalars: try floats(n))
+        var delta = policyDerivative ? signal : (activation - signal) * MLTensor(2.0 / Float(n))
         var gradients: [MLTensor] = []
         for i in layers.indices.reversed() {
             let layer = layers[i]
@@ -91,9 +93,9 @@ struct Optimizer {
         first = Array(repeating: 0, count: initial.count)
         second = first
     }
-    mutating func update(_ gradient: [Float]) throws {
+    mutating func update(_ gradient: [Float], learningRate: Double = 0.003) throws {
         step += 1
-        let rate = Float(0.003 * sqrt(1 - pow(0.999, Double(step))) / (1 - pow(0.9, Double(step))))
+        let rate = Float(learningRate * sqrt(1 - pow(0.999, Double(step))) / (1 - pow(0.9, Double(step))))
         for k in weights.indices {
             let g = gradient[k]
             guard g.isFinite else { throw WorkerError.invalidRequest }
@@ -131,8 +133,8 @@ struct Optimizer {
                 let (op,n) = header.withUnsafeBytes {
                     ($0.loadUnaligned(as: UInt32.self), Int($0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)))
                 }
-                guard op <= 5, (1...65536).contains(n) else { throw WorkerError.invalidRequest }
-                let record = !cpu && (op == 1 || op == 3) && capture != nil
+                guard op <= 6, (1...65536).contains(n) else { throw WorkerError.invalidRequest }
+                let record = !cpu && (op == 1 || op == 3 || op == 6) && capture != nil
                 if record {
                     let manager = MTLCaptureManager.shared()
                     guard manager.supportsDestination(.gpuTraceDocument) else { throw WorkerError.captureUnavailable }
@@ -152,10 +154,10 @@ struct Optimizer {
                     optimizer = Optimizer(initial)
                     resident = Network(initial, sizes: sizes)
                     try FileHandle.standardOutput.write(contentsOf: Data([82]))
-                case 3:
+                case 3,6:
                     guard let model = resident, optimizer != nil else { throw WorkerError.invalidRequest }
-                    let gradient = try model.evaluate(n, gradient: true)
-                    try await optimizer!.update(gradient.shapedArray(of: Float.self).scalars)
+                    let gradient = try model.evaluate(n, gradient: true, policyDerivative: op == 6)
+                    try await optimizer!.update(gradient.shapedArray(of: Float.self).scalars, learningRate: op == 6 ? 0.0001 : 0.003)
                     resident = Network(optimizer!.weights, sizes: sizes)
                     try FileHandle.standardOutput.write(contentsOf: Data([82]))
                 case 4:
