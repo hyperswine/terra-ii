@@ -1,0 +1,178 @@
+{
+  "training_start_seeds": [
+    16000,
+    32000,
+    48000
+  ],
+  "generations": 48,
+  "training_games": 147456,
+  "validation_first_seed": 400000,
+  "validation_pairs": 1024,
+  "validation": [
+    {
+      "generation": 12,
+      "training_start": 0,
+      "weights": [
+        3,
+        -5,
+        8,
+        10,
+        -7
+      ],
+      "wins": 1682,
+      "losses": 366,
+      "truncations": 0
+    },
+    {
+      "generation": 12,
+      "training_start": 16000,
+      "weights": [
+        -11,
+        4,
+        12,
+        0,
+        -10
+      ],
+      "wins": 1712,
+      "losses": 336,
+      "truncations": 0
+    },
+    {
+      "generation": 24,
+      "training_start": 16000,
+      "weights": [
+        -27,
+        15,
+        42,
+        4,
+        -9
+      ],
+      "wins": 1738,
+      "losses": 310,
+      "truncations": 0
+    },
+    {
+      "generation": 48,
+      "training_start": 16000,
+      "weights": [
+        -23,
+        5,
+        42,
+        7,
+        -24
+      ],
+      "wins": 1729,
+      "losses": 319,
+      "truncations": 0
+    },
+    {
+      "generation": 12,
+      "training_start": 32000,
+      "weights": [
+        -3,
+        1,
+        26,
+        9,
+        -4
+      ],
+      "wins": 1731,
+      "losses": 317,
+      "truncations": 0
+    },
+    {
+      "generation": 24,
+      "training_start": 32000,
+      "weights": [
+        -18,
+        8,
+        27,
+        5,
+        -9
+      ],
+      "wins": 1740,
+      "losses": 308,
+      "truncations": 0
+    },
+    {
+      "generation": 48,
+      "training_start": 32000,
+      "weights": [
+        -56,
+        8,
+        34,
+        7,
+        -18
+      ],
+      "wins": 1739,
+      "losses": 309,
+      "truncations": 0
+    },
+    {
+      "generation": 12,
+      "training_start": 48000,
+      "weights": [
+        -18,
+        5,
+        35,
+        9,
+        -15
+      ],
+      "wins": 1745,
+      "losses": 303,
+      "truncations": 0
+    },
+    {
+      "generation": 24,
+      "training_start": 48000,
+      "weights": [
+        -35,
+        12,
+        44,
+        16,
+        -4
+      ],
+      "wins": 1750,
+      "losses": 298,
+      "truncations": 0
+    },
+    {
+      "generation": 48,
+      "training_start": 48000,
+      "weights": [
+        -25,
+        10,
+        44,
+        18,
+        0
+      ],
+      "wins": 1744,
+      "losses": 304,
+      "truncations": 0
+    }
+  ],
+  "selected_index": 8,
+  "test_first_seed": 500000,
+  "test_pairs": 2048,
+  "pilot": {
+    "wins": 3277,
+    "losses": 819,
+    "truncations": 0
+  },
+  "selected": {
+    "wins": 3414,
+    "losses": 682,
+    "truncations": 0
+  },
+  "paired_delta_pp": 3.34,
+  "paired_ci95_pp": [
+    2.65,
+    4.04
+  ],
+  "duel_first_seed": 600000,
+  "duel_pairs": 2048,
+  "selected_against_pilot": {
+    "wins": 2298,
+    "losses": 1798,
+    "truncations": 0
+  }
+}
