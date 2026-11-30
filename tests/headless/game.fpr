@@ -16,6 +16,7 @@ FS = use "std/fs".
 Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
+Ac = use "../../src/actions".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
 Music = use "../../src/music".
@@ -305,11 +306,34 @@ cardFaceCache u =
   changed = Ui.refreshFaces slots hand;
   cold = Ui.refreshFaces slots Ui.emptyFaces;
   hidden = Ui.refreshFaces Nil changed;
+  cd = Cd.cardOf 8;
+  small = Ui.faceHeight Nil cd False True 140 33 64;
+  large = Ui.faceHeight Nil cd True True 238 42 86;
+  measured = [S2.Sl 17 3 4 small (900,900,900) 140 vp 0];
+  _ = check "face measurements: retain across affordability and position, remeasure preview width"
+    (Ui.faceHeight measured cd False False 140 33 64 == small and
+     Ui.faceHeight measured cd True False 238 42 86 == large and small != large);
   check "printed faces: warm layout matches cold layout after reorder, preview and cost change"
     (changed.rendered == cold.rendered and changed.rendered != hand.rendered and
      hidden.rendered == Nil and hidden.entries == Nil).
 
+visualTiming u =
+  base = { (started Unit) | title=0, screen=Md.scrPlay, zone=1, cur=3, sel=Md.STarget 1 1 };
+  a = Ac.visualAt base 10 Gm.tickMs;
+  b = Ac.visualAt base 30 Gm.tickMs;
+  _ = check "visual clock: two frames within a tick have distinct aim poses"
+    (a.aimPose != b.aimPose and a.ms == base.ms + 10 and b.ms == base.ms + 30);
+  casting = { base | anim=Md.An 6 0 1 1 1 2 200 0 };
+  pending = Ac.visualAt casting 40 Gm.tickMs;
+  landed = { casting | anim=Md.An 6 0 1 1 1 2 240 1 };
+  recovery = Ac.visualAt landed 20 Gm.tickMs;
+  paused = { casting | screen=Md.scrPause };
+  check "visual clock: hold before Smite impact, interpolate recovery, respect pause"
+    (pending.anim == Md.An 6 0 1 1 1 2 229 0 and pending.en == casting.en and
+     recovery.anim == Md.An 6 0 1 1 1 2 260 1 and Ac.visualAt paused 20 Gm.tickMs == paused).
+
 main =
+  _ = visualTiming Unit;
   _ = cardFaceCache Unit;
   _ = smiteInput Unit;
   _ = playlist Unit;

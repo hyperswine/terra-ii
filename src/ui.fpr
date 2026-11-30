@@ -61,8 +61,8 @@ emptyFaces = { slots=Nil, entries=Nil, rendered=Nil }.
 
 # Layout is authoritative for both hand cards and the inspection panel.
 # Each slot includes the card/affordability key, position, extent and viewport.
-layout m previous =
-  (ents, slots) = S2.buildW (uiW, uiH) (uiTree m);
+layout tree m previous =
+  (ents, slots) = S2.buildW (uiW, uiH) tree;
   faces = refreshFaces slots previous;
   printed = ents + faces.rendered;
   all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
@@ -107,14 +107,14 @@ keyLineW w k what =
       (Box [Row, W w, Pad 3, Round 5, Bg Pl.chip, Center, Mid] [lbl 11 Pl.ink k] ::
        [lbl 12 Pl.inkDim what]).
 
-uiTree m | m.screen == Md.scrTerm = termTree m.
-uiTree m | m.screen == Md.scrCards = cardsTree m.
-uiTree m | m.screen == Md.scrKeys = keysTree m.
-uiTree m | m.screen == Md.scrStats = statsTree m.
-uiTree m | m.title == 1 = titleTree m.
-uiTree m =
+uiTree slots m | m.screen == Md.scrTerm = termTree m.
+uiTree slots m | m.screen == Md.scrCards = cardsTree m.
+uiTree slots m | m.screen == Md.scrKeys = keysTree m.
+uiTree slots m | m.screen == Md.scrStats = statsTree m.
+uiTree slots m | m.title == 1 = titleTree m.
+uiTree slots m =
   Box [Col, W uiW, H uiH]
-      [topBar m, msgLine m, middle m, handBar m].
+      [topBar m, msgLine m, middle slots m, handBar slots m].
 # the title: a glass card over the drifting board, with fixed-width faction matchup picker
 facPill f =
   Box [Row, W 216, Pad 5, Round 9, Bg (Pl.facDark f), Center, Mid] [lbl 12 (Pl.facLight f) (Cd.facShort f)].
@@ -301,9 +301,9 @@ supplyCol m =
 msgLine m =
   Box [Row, H 30, Pad 4, Center, Mid] [tE 14 (960, 930, 720) 760 m.msg].
 
-middle m =
+middle slots m =
   Box [Row, H (uiH - 46 - 30 - handBarH), Pad 10]
-      [Box [Col, Grow] [grow, bannerBox m, grow], panel m].
+      [Box [Col, Grow] [grow, bannerBox m, grow], panel slots m].
 bannerBox m | m.bt > 0 =
   age = if m.title == 1 then 1000 else Mo.clampK ((900 - m.bt) * 1000 / 260);
   em = if m.title == 1 then 44 else 16 + Mo.backOut age * 28 / 1000;
@@ -312,22 +312,22 @@ bannerBox m = spacer 1.
 
 # the unit panel: whatever the cursor or the selection is on. A card in the
 # hand (under the cursor, or picked up and being placed) gets the card panel.
-panel m = case handCard m of
-    i -> (if i >= 0 then cardPanelOf m i else panelOf m (panelUnit m)).
+panel slots m = case handCard m of
+    i -> (if i >= 0 then cardPanelOf slots m i else panelOf m (panelUnit m)).
 handCard m = case m.sel of
     Md.SPlace i z -> i
   | Md.SNone -> (if m.zone == 0 and m.cur < List.len m.me.hand then m.cur else 0 - 1)
   | s -> 0 - 1.
-cardPanelOf m i = case L.getWithDefault (0 - 1) i m.me.hand of
-    k -> (if k < 0 then spacer 1 else Box [Col] [cardPanel m (Cd.cardOf k), grow]).
-cardPanel m cd =
+cardPanelOf slots m i = case L.getWithDefault (0 - 1) i m.me.hand of
+    k -> (if k < 0 then spacer 1 else Box [Col] [cardPanel slots m (Cd.cardOf k), grow]).
+cardPanel slots m cd =
   afford = m.me.stock >= Cd.cCost cd;
   placing = case m.sel of Md.SPlace i z -> True | s -> False;
   supply = if afford then "{m.me.stock} supply" else "{m.me.stock}/{Cd.cCost cd} supply";
   controls = Box [Row, Pad 4, Gap 6, Round 4, Bg Pl.paper, Mid]
     [keyLineW 32 "enter" (if placing then "call" else "pick up"), keyLineW 23 "esc" "back",
      grow, lbl 10 (if afford then Pl.inkDim else Pl.danger) supply];
-  Box [Col, W 246, Gap 2] [printedCard cd True afford False, controls].
+  Box [Col, W 246, Gap 2] [printedCard slots cd True afford False, controls].
 
 # One printed face at two sizes. The inspection copy adds rules under the art.
 ruleLines cd =
@@ -437,14 +437,24 @@ faceLabels cd large afford inside titleH artH =
        (if large then 12 else 10) (980,930,825)];
   Box [Col,W inside,Gap 2] ([header, spacer artH, signature] + rules + [inscription]).
 
-printedCard cd large afford selected =
+# Measured height depends on card and width. Affordability changes ink only.
+faceHeight (S2.Sl key x y h fg w vp fs :: rest) cd large afford inside titleH artH =
+  if key / 2 == Cd.cId cd and w == inside then h
+  else faceHeight rest cd large afford inside titleH artH.
+faceHeight (other :: rest) cd large afford inside titleH artH =
+  faceHeight rest cd large afford inside titleH artH.
+faceHeight Nil cd large afford inside titleH artH =
+  (w, h) = S2.measure (faceLabels cd large afford (inside - 6) titleH artH);
+  h.
+
+printedCard slots cd large afford selected =
   id = Cd.cId cd;
   fac = id / 20;
   w = if large then 246 else cardW;
   inside = w - 8;
   titleH = if large then 42 else 33;
   artH = if large then 86 else 64;
-  (faceW,faceH) = S2.measure (faceLabels cd large afford (inside - 6) titleH artH);
+  faceH = faceHeight slots cd large afford inside titleH artH;
   face = S2.Slot [W inside,H faceH,S2.Sc faceH] (id * 2 + (if afford then 1 else 0)) inside;
   edge = if selected then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.facLight fac;
   (metal, corner) = frameFinish fac;
@@ -521,14 +531,14 @@ panelHelp m s z u = spacer 1.
 cardW = 148.
 cardH = 181.
 handBarH = 215.
-handBar m =
-  Box [Row, H handBarH, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards m m.me.hand 0).
+handBar slots m =
+  Box [Row, H handBarH, Pad 10, Gap 10, Center, Clip, Scroll m.hs 0] (cards slots m m.me.hand 0).
 # the departing card's ghost shrinks in place over 200 ms so the hand
 # closes the gap; the last card, just dealt, grows in over 200 ms
-cards : _ -> (l : List _ | measure l) -> Int -> _ .
-cards m l i = case l of
+cards : _ -> _ -> (l : List _ | measure l) -> Int -> _ .
+cards slots m l i = case l of
     Nil -> ghost m i Nil
-  | k :: r -> ghost m i (card m (Cd.cardOf k) i (dealtW m i) :: cards m r (i + 1)).
+  | k :: r -> ghost m i (card slots m (Cd.cardOf k) i (dealtW m i) :: cards slots m r (i + 1)).
 ghost m i rest =
   (gi, gt) = m.gone;
   if gi == i and gt < 200
@@ -539,12 +549,12 @@ dealtW m i = cardW.
 stub w =
   Box [Col, W w, H (cardH + 14)]
       [spacer 14, Box [Col, Grow, Round 11, Bg Pl.cardBezel, Bord Pl.cardRimDim] Nil].
-card m cd i w | w < cardW = stub w.
-card m cd i w =
+card slots m cd i w | w < cardW = stub w.
+card slots m cd i w =
   sel = case m.sel of Md.SNone -> m.zone == 0 and m.cur == i | Md.SPlace j z -> j == i | s -> False;
   afford = m.me.stock >= Cd.cCost cd;
   k = if sel then Mo.easeOut (Mo.clampK (m.hovT * 1000 / 140)) else 0;
-  body = printedCard cd False afford sel;
+  body = printedCard slots cd False afford sel;
   lift = 14 - k * 14 / 1000;
   Box [Col, W cardW, H (cardH + 14)] [spacer lift, body].
 costBadge afford cost =

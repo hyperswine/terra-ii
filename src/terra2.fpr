@@ -78,32 +78,47 @@ Md = use "model".
 Ac = use "actions".
 Sn = use "scene".
 Ui = use "ui".
+Art = use "cardart".
 Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + Net.meshes + Ang.meshes.
+models = Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + Net.meshes + Ang.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable
 # with no window (tests/game.fpr). Here: what a frame looks like, and the
 # runner (QOS mods/gamerun) with the window, the meshes, the sound and the disk.
-withLayout m previous =
-  (hud, faces) = Ui.layout m previous;
-  { game=m, hud=hud, faces=faces }.
-
 liveInit flags =
   (m, cs) = Gm.init flags;
-  (withLayout m Ui.emptyFaces, cs).
-liveSubs w = Gm.subs w.game.
-view w = Game.layers (Sn.scene w.game) w.hud.
+  tree = Ui.uiTree Nil m;
+  (hud, faces) = Ui.layout tree m Ui.emptyFaces;
+  ({ game=m, tree=tree, hud=hud, faces=faces, tickAt=Sys.uptimeMs Unit, phase=0 }, cs).
+# The desktop loop samples time once per presented frame. A due simulation
+# tick still advances exactly 40 ms, as in the headless game.
+liveSubs w = [Game.tick 1 Gm.Tick, Game.keys Gm.keyMsg, Game.wheel Gm.wheelMsg].
+view w =
+  pose = Ac.visualAt w.game w.phase Gm.tickMs;
+  Game.layers (Sn.scene pose) w.hud.
 
 # one cue is a riff of tones; the variation is the game's (the clock, per tone)
 cue riff variation = Sfx.playVar variation riff.
 
 liveUpdate msg w =
-  (m, cs) = Gm.updateAt (Sys.uptimeMs Unit) msg w.game;
-  (withLayout m w.faces, cs).
+  now = Sys.uptimeMs Unit;
+  case msg of
+      Gm.Tick -> if now - w.tickAt < Gm.tickMs then ({ w | phase=Int.max 0 (now - w.tickAt) }, Game.none)
+                 else transition now now msg w
+    | other -> transition now w.tickAt msg w.
+transition now stamp msg w =
+  (m, cs) = Gm.updateAt now msg w.game;
+  phase = Int.min Gm.tickMs (Int.max 0 (now - stamp));
+  tree = Ui.uiTree w.faces.slots m;
+  # The pause menu adds a separate overlay after the main layout.
+  if tree == w.tree and m.screen != Md.scrPause and w.game.screen != Md.scrPause
+    then ({ w | game=m, phase=phase, tickAt=stamp }, cs)
+    else (hud, faces) = Ui.layout tree m w.faces;
+         ({ game=m, tree=tree, hud=hud, faces=faces, phase=phase, tickAt=stamp }, cs).
 
 main = Run.run { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
                  flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }

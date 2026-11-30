@@ -61,9 +61,16 @@ plateInk id i = ink (id / 20) i.
 
 # A compact run stores (x, y, width-1, height-1, ink and high bits).
 # Span endpoints use the same rounding so adjoining inks leave no cracks.
+# Neighbouring hand positions use separate GL instance buffers. Keep each
+# card in one buffer so its spans retain their original paint order.
+quad = "-500 -500 0 500 -500 0 500 500 0 -500 -500 0 500 500 0 -500 500 0".
+meshes = [("ink_even", quad), ("ink_odd", quad)].
+inkSpan mesh vp x y w h color =
+  S2.Ent base pos yaw scale ink = S2.exent vp x y w h 31 color;
+  S2.Ent mesh pos yaw scale ink.
 spans data i end g acc | i >= end = acc.
 spans data i end g acc =
-  (vp, x, y, w, h, crop, id) = g;
+  (vp, x, y, w, h, crop, id, mesh) = g;
   flags = charAt data (i+4) - 48;
   sx = charAt data i - 48 + 64 * ((flags / 16) % 2);
   sy = charAt data (i+1) - 48;
@@ -74,8 +81,9 @@ spans data i end g acc =
   right = x + Int.min inside (sx+sw-crop) * w / inside;
   top = y + sy * h / 56;
   bottom = y + (sy+sh) * h / 56;
-  rest = if right > left and bottom > top
-    then S2.exent vp left top (right-left) (bottom-top) 31 (S2.opaque (plateInk id (flags % 16))) :: acc
+  (vw, vh) = vp;
+  rest = if right > left and bottom > top and right > 0 and left < vw
+    then inkSpan mesh vp left top (right-left) (bottom-top) (S2.opaque (plateInk id (flags % 16))) :: acc
     else acc;
   spans data (i+5) end g rest.
 
@@ -101,7 +109,9 @@ portrait id vp x y w h titleH artH =
   ground = S2.exent vp x groundY w (y+h-groundY) 30 (S2.opaque (ink fac 3));
   (r,g,b) = ink fac 1;
   grid = surveyGrid vp x groundY w (y+h-groundY) (r,g,b,340);
-  spans data 0 (strlen data) (vp,x,artY,w,windowH,crop,id) ([sky,paper,ground] + grid).
+  (vw, vh) = vp;
+  mesh = if ((vw + x) / w) % 2 == 0 then "ink_even" else "ink_odd";
+  spans data 0 (strlen data) (vp,x,artY,w,windowH,crop,id,mesh) ([sky,paper,ground] + grid).
 
 # ---- sculpted stat medallions ---------------------------------------------------------
 statBadges cd | Cd.cKind cd == 1 =
