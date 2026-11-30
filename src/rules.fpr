@@ -212,15 +212,18 @@ sparks fx pos n =
   (x, y, z) = pos;
   sparks ((x + (n * 337) % 900 - 450, 900 + (n * 191) % 500, z + (n * 271) % 700 - 350, 0) :: fx) pos (n - 1).
 
-# the attack itself: overwatch intercept (once per enemy turn) and ambush
-# reveal happen BEFORE the blow lands; a dead attacker lands nothing.
+# Overwatch fires on the shooter's lane before impact. Ordinary attacks
+# also wake a ready ambush if the attacker survived reaction fire.
 resolveAttack : unsafe _ -> _ -> _ -> _ -> _ -> _ .
-resolveAttack m s c tz tc =
-  m1 = intercept m s c tc;
-  m2 = ambush m1 s c tz tc;
+resolveAttack m s c tz tc = resolveShot m s c tz tc True.
+resolveShot : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
+resolveShot m s c tz tc ordinary =
+  watched = watchFront m s c (if tz == 1 then tc else 0 - 1);
+  m2 = if ordinary and Bd.occ (Bd.sideOf watched s) 1 c then ambush watched s c tz tc else watched;
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
   if Bd.alive a
-    then landBlow (Md.cue (spend m2 s 1 c) (Voice.attack a.id)) s c tz tc (effAtk m2 s 1 c)
+    then shot = spend m2 s 1 c;
+      landBlow (if ordinary then Md.cue shot (Voice.attack a.id) else shot) s c tz tc (effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 landBlow m s c 3 tc dmg = damageHq m (1 - s) dmg.
@@ -230,21 +233,26 @@ spend m s z c =
   u = Bd.slotOf p z c;
   Bd.setSide m s (Bd.setSlot p z c { u | ready = 0, chg = 0 }).
 
-intercept : unsafe _ -> _ -> _ -> _ -> _ .
-intercept m s c tc = intGo m s c tc (Int.max 0 (tc - 1)) (Int.min 4 (tc + 1)).
-intGo : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
-intGo m s c tc k hi | k > hi = m.
-intGo m s c tc k hi =
-  o = Bd.sideOf m (1 - s);
-  u = Bd.slotOf o 1 k;
-  if Bd.alive u and u.mode == 1 and u.ow == 0
-    then interceptBy (Bd.setSide m (1 - s) (Bd.setSlot o 1 k { u | ow = 1 })) s c k (effAtk m (1 - s) 1 k / 2)
-    else intGo m s c tc (k + 1) hi.
-interceptBy : unsafe _ -> _ -> _ -> _ -> _ -> _ .
-interceptBy m s c k dmg =
+# Each face-up watcher in reach reacts once to this event. Incoming fire
+# aimed at that watcher is exempt. Stop as soon as the intruder is destroyed.
+watchFront : unsafe _ -> _ -> _ -> _ -> _ .
+watchFront m s c exempt = watchSlots m s c exempt (Int.max 0 (c - 1)) (Int.min 4 (c + 1)).
+watchSlots : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
+watchSlots m s c exempt k hi | k > hi = m.
+watchSlots m s c exempt k hi =
+  intruder = Bd.slotOf (Bd.sideOf m s) 1 c;
   guard = Bd.slotOf (Bd.sideOf m (1 - s)) 1 k;
-  m2 = damageUnit (Md.cue m (Voice.attack guard.id)) s 1 c dmg;
-  Md.cue (Md.note { m2 | fx = sparks m2.fx (Bd.posOf s 1 c) 4 } "overwatch intercepts for {dmg}") Sfx.intercept.
+  if not (Bd.alive intruder) then m else
+    next = if k != exempt and Bd.alive guard and guard.down == 0 and guard.mode == 1
+      then
+        atk = effAtk m (1 - s) 1 k;
+        if atk <= 0 then m else
+          hit = damageUnit (Md.cue m (Voice.attack guard.id)) s 1 c (Int.max 1 (atk / 2));
+          after = Bd.slotOf (Bd.sideOf hit s) 1 c;
+          Md.cue (Md.note {hit | fx=sparks hit.fx (Bd.posOf s 1 c) 4}
+            "{Cd.cName (Bd.uCard guard)} overwatch hits {Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
+      else m;
+    watchSlots next s c exempt (k + 1) hi.
 
 # ambush: attacking the forward unit in a column, or the face-down card
 # itself, wakes a READY face-down rear card: full ATK to the attacker, then
@@ -359,4 +367,5 @@ called m s p i z c cd u cost =
   p2 = Bd.setSlot { p | stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | born = 0 - 380 };
   m2 = if s == 0 then Bd.setSide { m | gone = (i, 0), called = m.called + 1 } s p2 else Bd.setSide m s p2;
   heard = if u.id >= 60 and u.id <= 75 and u.down == 0 then Md.cue m2 Tones.angels else m2;
-  Md.cue (Md.note heard "{Md.sideName s}: {Cd.cName cd} called to {Md.zoneName z} {c + 1}") Sfx.call.
+  deployed = Md.cue (Md.note heard "{Md.sideName s}: {Cd.cName cd} called to {Md.zoneName z} {c + 1}") Sfx.call;
+  if z == 1 then watchFront deployed s c (0 - 1) else deployed.

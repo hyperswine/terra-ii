@@ -116,9 +116,7 @@ advance m dt =
     else m1.
 midpoint : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .
 midpoint m 1 s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
-midpoint m 2 s fz fc tz tc =
-  m2 = Ru.spend m s 1 fc;
-  Ru.landBlow m2 s fc tz tc (Ru.effAtk m s 1 fc).
+midpoint m 2 s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
 midpoint m 6 s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.
 midpoint m k s fz fc tz tc = m.
 finishAn m 3 s fz fc tz tc =

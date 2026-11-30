@@ -66,7 +66,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 
 ### 2.3 A turn
 
-1. **Ready.** Every unit becomes able to act; overwatch intercepts reset. Each
+1. **Ready.** Every unit becomes able to act. Each
    unit's age goes up by 1; every 3rd turn a non-support unit gains a
    veterancy token (+1 ATK, +1 current and maximum health). A face-down card
    placed earlier becomes able to ambush.
@@ -104,9 +104,7 @@ Only a face-up unit that is ready can act.
     count, depending on which column the input passes.
 
   Before the blow lands:
-  1. **Overwatch:** the first enemy forward unit in overwatch within ±1 of the
-     target column that hasn't intercepted this turn deals ATK/2 (rounded
-     down) to the attacker.
+  1. **Overwatch:** each opposing watcher within one column of the **attacker** fires at it, except the watcher being targeted directly. Resolve from column 1 to 5 until the attacker falls.
   2. **Ambush:** if the target isn't the HQ and the enemy rear slot in the
      target column holds a face-down card that is ready, it flips face-up
      automatically and deals its full ATK to the attacker.
@@ -114,13 +112,13 @@ Only a face-up unit that is ready can act.
   If the attacker survives both, it deals its ATK. The defender never strikes
   back otherwise.
 - **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
-  overwatch cannot attack.
+  overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
 - **Retreat / advance** (combat or artillery): move to the empty slot in the
   same column, in the other row. The unit returns to attack mode and loses
   any charge.
 - **Charge, then fire** (forward artillery): charge on one turn; on a later
   turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
-  Firing triggers neither overwatch nor ambush. Damage doesn't remove the
+  Firing can trigger overwatch from watchers covering the gun’s column. Artillery bypasses ambush. Damage doesn't remove the
   charge. Artillery cannot enter overwatch.
 
 ### 2.6 ENV track
@@ -149,9 +147,9 @@ faction.
 | Republic VI | 30 | 16 | 6 | 2 |
 | Southern Empire | 30 | 16 | 6 | 2 |
 | Automaton Network | 30 | 16 | 6 | 2 |
-| Human Continuity Project | 30 | 16 | 6 | 2 |
+| Human Continuity Project | 30 | 16 | 8 | 2 |
 
-Each deck has three copies of its 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. All decks retain their sixteen distinct cards.
+The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. All decks retain their sixteen distinct cards.
 
 The prototype pages use a different model: 48 cards split across four decks
 (Infantry/Light, Heavy/Specialist, Support/Rear, Effects/Tactics); Forward/Mid
@@ -170,8 +168,7 @@ aggregation's §16 lists it as settled):
 - **The rear is protected geometrically:** cover by the forward unit in the
   same column; lanes to reach the HQ; artillery as the expensive exception.
 - **Hidden information is face-down ambush cards.** Trap cards are cut.
-- **Overwatch:** a mode that gives up attacking to intercept for 50% ATK, once
-  per enemy turn.
+- **Overwatch:** a mode that gives up normal attacks to cover nearby enemy front-row calls and attacks at half ATK.
 - **Universal veterancy:** +1/+1 every 3 turns survived.
 - **The ENV track** as a shared clock that punishes attrition, with tier 1
   effects only.

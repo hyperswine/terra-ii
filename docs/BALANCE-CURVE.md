@@ -51,3 +51,7 @@ python3 -B tests/balance/curve.py build/balance-curves.csv --seeds 36
 ```
 
 Seed index i uses shuffle seeds 8675309 + 1973i and 4242 + 997i for the two seats. Zero in a milestone column means the player never reached it. Winner 1 is the first seat and winner 2 the second. The harness records a truncated game as winner 0. It uses the same empty-deck damage fix in every pass.
+
+### Human Continuity Project supply revision
+
+With the revised Overwatch rules held fixed, the AI played both versions of the 30-card deck on the same 36 seeds against each of the other three factions, from both seats. Adding one The Anointing and one The Sustaining in place of one Strike Acolytes and one Sword Wardens raised heavy deployments by the end of the sixth owner turn from 75/216 (34.7%) to 96/216 (44.4%). This comparison measures the deck change separately from the Overwatch change.

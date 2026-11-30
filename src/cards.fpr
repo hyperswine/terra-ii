@@ -116,8 +116,8 @@ deckNet = reps 40 3 + reps 41 2 + reps 42 2 + reps 43 (Bal.copies 2 1) + reps 44
         + reps 50 2 + reps 51 2 + reps 52 2 + reps 53 1 + reps 54 1 + reps 55 1.
 
 # the Silver Angels deck
-deckAng = reps 60 3 + reps 61 2 + reps 62 2 + reps 63 (Bal.copies 2 1) + reps 64 (Bal.copies 3 2)
-        + reps 65 2 + reps 66 3 + reps 67 (Bal.copies 3 2) + reps 68 (Bal.copies 3 2) + reps 69 2
+deckAng = reps 60 (Bal.copies 3 4) + reps 61 2 + reps 62 2 + reps 63 2 + reps 64 (Bal.copies 3 1)
+        + reps 65 (Bal.copies 2 1) + reps 66 3 + reps 67 (Bal.copies 3 2) + reps 68 (Bal.copies 3 2) + reps 69 2
         + reps 70 2 + reps 71 2 + reps 72 2 + reps 73 1 + reps 74 1 + reps 75 1.
 
 # Draw a card at random from the cards left and deal it onto the pile, until

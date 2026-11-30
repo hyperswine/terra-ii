@@ -361,14 +361,46 @@ visualTiming u =
     (pending.anim == Md.An 6 0 1 1 1 2 229 0 and pending.en == casting.en and
      recovery.anim == Md.An 6 0 1 1 1 2 260 1 and Ac.visualAt paused 20 Gm.tickMs == paused).
 
+watchRules u =
+  m = Md.initMatch 0 1 101 202;
+  guard = { (Bd.mkU (Cd.cardOf 7) 0) | mode=1,ready=0,atk=5 };
+  attacker = { (Bd.mkU (Cd.cardOf 25) 0) | hp=12,ready=1 };
+  hp = fn p z c -> unit = Bd.slotOf p z c; unit.hp;
+  _ = List.map (fn k ->
+    me = Bd.setSlot m.me 1 k guard;
+    enemy = {m.en | hand=[25],stock=8};
+    hits = List.map (fn c ->
+      result = Ru.callCard {m | me=me,en=enemy} 1 0 1 c;
+      hp result.en 1 c == Bd.uMax attacker - 2) [0,1,2,3,4];
+    check "overwatch: deployment arcs at column {k + 1}"
+      (hits == List.map (fn c -> Int.abs (c - k) <= 1) [0,1,2,3,4])) [0,1,2,3,4];
+  me = Bd.setSlot (Bd.setSlot m.me 1 0 guard) 1 2 guard;
+  en = Bd.setSlot {m.en | hand=[25,25],stock=10} 1 1 attacker;
+  board = {m | me=me,en=en};
+  fired = Ru.resolveAttack board 1 1 1 2;
+  again = Ru.callCard fired 1 0 1 0;
+  hidden = Ru.callCard board 1 0 2 1;
+  _ = check "overwatch: direct target stays silent, other watcher reacts again on a call"
+    (hp fired.en 1 1 == 10 and hp again.en 1 0 == Bd.uMax attacker - 2 and hp hidden.en 2 1 == Bd.uMax attacker);
+  stacked = Ru.callCard {board | en=Bd.setSlot en 1 1 Bd.noU} 1 0 1 1;
+  distant = Ru.resolveAttack {board | en=Bd.setSlot en 1 4 attacker} 1 4 3 3;
+  _ = check "overwatch: overlapping watchers stack, attacks from outside the arc pass"
+    (hp stacked.en 1 1 == Bd.uMax attacker - 4 and hp distant.en 1 4 == 12);
+  gun = { (Bd.mkU (Cd.cardOf 31) 0) | ready=1,chg=1,hp=1 };
+  battery = {board | en=Bd.setSlot en 1 1 gun};
+  shot = Ac.advance (Ac.fire battery 1 1 3 0) 10000;
+  check "overwatch: lethal reaction cancels artillery before HQ impact"
+    (not (Bd.occ shot.en 1 1) and shot.me.hq == m.me.hq).
+
 balanceRules u =
   m = Md.initMatch 0 1 101 202;
   _ = List.map (fn f ->
     deck = Cd.facDeck f;
     gens = List.filter (fn id -> Cd.cGen (Cd.cardOf id) > 0) deck;
     cheap = List.filter (fn id -> Cd.cCost (Cd.cardOf id) <= 2) gens;
-    check "faction {f}: 30 cards, six generators, three affordable on turn one"
-      (List.length deck == 30 and List.length gens == 6 and List.length cheap >= 3)) [0,1,2,3];
+    expected = if f == 3 then 8 else 6;
+    check "faction {f}: 30 cards, {expected} generators and affordable opening supply"
+      (List.length deck == 30 and List.length gens == expected and List.length cheap >= (if f == 3 then 6 else 3))) [0,1,2,3];
   convoy = Bd.mkU (Cd.cardOf 0) 0;
   _ = check "delivery: alternating income in the rear, no face-down income"
     (List.map (fn a -> Bd.genRow [{convoy | age=a}]) [1,2,3,4] == [1,2,1,2] and
@@ -446,6 +478,7 @@ factionActions u =
 main =
   _ = factionActions Unit;
   _ = ambientLayers Unit;
+  _ = watchRules Unit;
   _ = balanceRules Unit;
   _ = wreckTiming Unit;
   _ = visualTiming Unit;

@@ -10,7 +10,7 @@ Mo = use "motion".
 # A slot holds a unit record; id < 0 is empty.  mode 0 attack / 1 overwatch,
 # ready = may act this turn, down = face-down ambush (rdy = became ready),
 # chg = artillery charged, vet = veterancy tokens, age = turns on board,
-# ow = intercepted already this enemy turn.  flash/born/dead/dt are purely
+# ow is reserved for compatibility with earlier saves.  flash/born/dead/dt are purely
 # visual (ms). Positive flash marks damage, negative marks healing.
 
 noU = { id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,

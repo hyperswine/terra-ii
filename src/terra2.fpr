@@ -5,8 +5,8 @@
 # two zones x five slots a side, supply earned from rear units and drained
 # by heavies, CALL / RETREAT / ADVANCE, attack within +-1 column, cover
 # (a rear unit behind a friendly forward unit cannot be hit), lanes (both
-# slots of a column empty expose the HQ), Overwatch (50% intercept, once
-# per enemy turn), face-down ambush in the rear (full ATK to the first
+# slots of a column empty expose the HQ), Overwatch (half ATK against front-row calls and shots
+# at other targets in watched lanes), face-down ambush in the rear (full ATK to the first
 # attacker in its column), artillery (charge, then fire past cover), the
 # ENV track, veterancy, HQ at 0 = the game.  Tactics cards, card texts and
 # the Unsupplied rule are out (noted at the bottom).

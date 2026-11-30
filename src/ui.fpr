@@ -513,6 +513,7 @@ panelFor m s z c u =
             lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             if z == 2 and Bal.delivery u.id then lbl 11 Pl.yellow "Next delivery in {2 - u.age % 2} turn(s)" else spacer 1,
+            if z == 1 and u.mode == 1 then tE 11 Pl.yellow 226 "Watches enemy front {Int.max 1 c}-{Int.min 5 (c + 2)}: calls and attacks on others, half ATK." else spacer 1,
             panelHint m s z c,
             case m.sel of
                 Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
