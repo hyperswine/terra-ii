@@ -1,0 +1,353 @@
+split,profile,faction,opponent,seat,games,score,median_rounds
+selection,baseline,Republic VI,Republic VI,0,16,0.75,11.0
+selection,baseline,Republic VI,Republic VI,1,16,0.25,11.0
+selection,baseline,Republic VI,Southern Empire,0,16,0.8125,10.0
+selection,baseline,Republic VI,Southern Empire,1,16,0.125,7.5
+selection,baseline,Republic VI,Automaton Network,0,16,0.6875,10.5
+selection,baseline,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,baseline,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,baseline,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,baseline,Southern Empire,Republic VI,0,16,0.875,7.5
+selection,baseline,Southern Empire,Republic VI,1,16,0.1875,10.0
+selection,baseline,Southern Empire,Southern Empire,0,16,0.875,9.0
+selection,baseline,Southern Empire,Southern Empire,1,16,0.125,9.0
+selection,baseline,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,baseline,Southern Empire,Automaton Network,1,16,0.25,9.0
+selection,baseline,Southern Empire,Human Continuity Project,0,16,0.6875,8.5
+selection,baseline,Southern Empire,Human Continuity Project,1,16,0.0,9.0
+selection,baseline,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,baseline,Automaton Network,Republic VI,1,16,0.3125,10.5
+selection,baseline,Automaton Network,Southern Empire,0,16,0.75,9.0
+selection,baseline,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,baseline,Automaton Network,Automaton Network,0,16,0.6875,10.5
+selection,baseline,Automaton Network,Automaton Network,1,16,0.3125,10.5
+selection,baseline,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,baseline,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,baseline,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,baseline,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,baseline,Human Continuity Project,Southern Empire,0,16,1.0,9.0
+selection,baseline,Human Continuity Project,Southern Empire,1,16,0.3125,8.5
+selection,baseline,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,baseline,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,baseline,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,baseline,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,convoy-generation,Republic VI,Republic VI,0,16,0.75,11.0
+selection,convoy-generation,Republic VI,Republic VI,1,16,0.25,11.0
+selection,convoy-generation,Republic VI,Southern Empire,0,16,0.8125,10.0
+selection,convoy-generation,Republic VI,Southern Empire,1,16,0.1875,7.5
+selection,convoy-generation,Republic VI,Automaton Network,0,16,0.8125,10.5
+selection,convoy-generation,Republic VI,Automaton Network,1,16,0.125,10.5
+selection,convoy-generation,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,convoy-generation,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,convoy-generation,Southern Empire,Republic VI,0,16,0.8125,7.5
+selection,convoy-generation,Southern Empire,Republic VI,1,16,0.1875,10.0
+selection,convoy-generation,Southern Empire,Southern Empire,0,16,0.875,9.0
+selection,convoy-generation,Southern Empire,Southern Empire,1,16,0.125,9.0
+selection,convoy-generation,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,convoy-generation,Southern Empire,Automaton Network,1,16,0.25,9.0
+selection,convoy-generation,Southern Empire,Human Continuity Project,0,16,0.6875,8.5
+selection,convoy-generation,Southern Empire,Human Continuity Project,1,16,0.0,9.0
+selection,convoy-generation,Automaton Network,Republic VI,0,16,0.875,10.5
+selection,convoy-generation,Automaton Network,Republic VI,1,16,0.1875,10.5
+selection,convoy-generation,Automaton Network,Southern Empire,0,16,0.75,9.0
+selection,convoy-generation,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,convoy-generation,Automaton Network,Automaton Network,0,16,0.6875,10.5
+selection,convoy-generation,Automaton Network,Automaton Network,1,16,0.3125,10.5
+selection,convoy-generation,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,convoy-generation,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,convoy-generation,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,convoy-generation,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,convoy-generation,Human Continuity Project,Southern Empire,0,16,1.0,9.0
+selection,convoy-generation,Human Continuity Project,Southern Empire,1,16,0.3125,8.5
+selection,convoy-generation,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,convoy-generation,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,convoy-generation,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,convoy-generation,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,levy-attack,Republic VI,Republic VI,0,16,0.75,11.0
+selection,levy-attack,Republic VI,Republic VI,1,16,0.25,11.0
+selection,levy-attack,Republic VI,Southern Empire,0,16,0.5625,9.0
+selection,levy-attack,Republic VI,Southern Empire,1,16,0.0,7.0
+selection,levy-attack,Republic VI,Automaton Network,0,16,0.6875,10.5
+selection,levy-attack,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,levy-attack,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,levy-attack,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,levy-attack,Southern Empire,Republic VI,0,16,1.0,7.0
+selection,levy-attack,Southern Empire,Republic VI,1,16,0.4375,9.0
+selection,levy-attack,Southern Empire,Southern Empire,0,16,0.8125,9.5
+selection,levy-attack,Southern Empire,Southern Empire,1,16,0.1875,9.5
+selection,levy-attack,Southern Empire,Automaton Network,0,16,1.0,10.0
+selection,levy-attack,Southern Empire,Automaton Network,1,16,0.25,9.5
+selection,levy-attack,Southern Empire,Human Continuity Project,0,16,0.75,8.0
+selection,levy-attack,Southern Empire,Human Continuity Project,1,16,0.0625,9.0
+selection,levy-attack,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,levy-attack,Automaton Network,Republic VI,1,16,0.3125,10.5
+selection,levy-attack,Automaton Network,Southern Empire,0,16,0.75,9.5
+selection,levy-attack,Automaton Network,Southern Empire,1,16,0.0,10.0
+selection,levy-attack,Automaton Network,Automaton Network,0,16,0.6875,10.5
+selection,levy-attack,Automaton Network,Automaton Network,1,16,0.3125,10.5
+selection,levy-attack,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,levy-attack,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,levy-attack,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,levy-attack,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,levy-attack,Human Continuity Project,Southern Empire,0,16,0.9375,9.0
+selection,levy-attack,Human Continuity Project,Southern Empire,1,16,0.25,8.0
+selection,levy-attack,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,levy-attack,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,levy-attack,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,levy-attack,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,levy-health,Republic VI,Republic VI,0,16,0.75,11.0
+selection,levy-health,Republic VI,Republic VI,1,16,0.25,11.0
+selection,levy-health,Republic VI,Southern Empire,0,16,0.75,10.5
+selection,levy-health,Republic VI,Southern Empire,1,16,0.125,7.5
+selection,levy-health,Republic VI,Automaton Network,0,16,0.6875,10.5
+selection,levy-health,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,levy-health,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,levy-health,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,levy-health,Southern Empire,Republic VI,0,16,0.875,7.5
+selection,levy-health,Southern Empire,Republic VI,1,16,0.25,10.5
+selection,levy-health,Southern Empire,Southern Empire,0,16,0.875,9.5
+selection,levy-health,Southern Empire,Southern Empire,1,16,0.125,9.5
+selection,levy-health,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,levy-health,Southern Empire,Automaton Network,1,16,0.25,9.5
+selection,levy-health,Southern Empire,Human Continuity Project,0,16,0.6875,9.0
+selection,levy-health,Southern Empire,Human Continuity Project,1,16,0.0625,9.0
+selection,levy-health,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,levy-health,Automaton Network,Republic VI,1,16,0.3125,10.5
+selection,levy-health,Automaton Network,Southern Empire,0,16,0.75,9.5
+selection,levy-health,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,levy-health,Automaton Network,Automaton Network,0,16,0.6875,10.5
+selection,levy-health,Automaton Network,Automaton Network,1,16,0.3125,10.5
+selection,levy-health,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,levy-health,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,levy-health,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,levy-health,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,levy-health,Human Continuity Project,Southern Empire,0,16,0.9375,9.0
+selection,levy-health,Human Continuity Project,Southern Empire,1,16,0.3125,9.0
+selection,levy-health,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,levy-health,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,levy-health,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,levy-health,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,drone-health,Republic VI,Republic VI,0,16,0.75,11.0
+selection,drone-health,Republic VI,Republic VI,1,16,0.25,11.0
+selection,drone-health,Republic VI,Southern Empire,0,16,0.8125,10.0
+selection,drone-health,Republic VI,Southern Empire,1,16,0.125,7.5
+selection,drone-health,Republic VI,Automaton Network,0,16,0.8125,10.5
+selection,drone-health,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,drone-health,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,drone-health,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,drone-health,Southern Empire,Republic VI,0,16,0.875,7.5
+selection,drone-health,Southern Empire,Republic VI,1,16,0.1875,10.0
+selection,drone-health,Southern Empire,Southern Empire,0,16,0.875,9.0
+selection,drone-health,Southern Empire,Southern Empire,1,16,0.125,9.0
+selection,drone-health,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,drone-health,Southern Empire,Automaton Network,1,16,0.25,9.0
+selection,drone-health,Southern Empire,Human Continuity Project,0,16,0.6875,8.5
+selection,drone-health,Southern Empire,Human Continuity Project,1,16,0.0,9.0
+selection,drone-health,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,drone-health,Automaton Network,Republic VI,1,16,0.1875,10.5
+selection,drone-health,Automaton Network,Southern Empire,0,16,0.75,9.0
+selection,drone-health,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,drone-health,Automaton Network,Automaton Network,0,16,0.6875,9.5
+selection,drone-health,Automaton Network,Automaton Network,1,16,0.3125,9.5
+selection,drone-health,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,drone-health,Automaton Network,Human Continuity Project,1,16,0.0,10.5
+selection,drone-health,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,drone-health,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,drone-health,Human Continuity Project,Southern Empire,0,16,1.0,9.0
+selection,drone-health,Human Continuity Project,Southern Empire,1,16,0.3125,8.5
+selection,drone-health,Human Continuity Project,Automaton Network,0,16,1.0,10.5
+selection,drone-health,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,drone-health,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,drone-health,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,remainder-attack,Republic VI,Republic VI,0,16,0.75,11.0
+selection,remainder-attack,Republic VI,Republic VI,1,16,0.25,11.0
+selection,remainder-attack,Republic VI,Southern Empire,0,16,0.8125,10.0
+selection,remainder-attack,Republic VI,Southern Empire,1,16,0.125,7.5
+selection,remainder-attack,Republic VI,Automaton Network,0,16,0.6875,10.5
+selection,remainder-attack,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,remainder-attack,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,remainder-attack,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,remainder-attack,Southern Empire,Republic VI,0,16,0.875,7.5
+selection,remainder-attack,Southern Empire,Republic VI,1,16,0.1875,10.0
+selection,remainder-attack,Southern Empire,Southern Empire,0,16,0.875,9.0
+selection,remainder-attack,Southern Empire,Southern Empire,1,16,0.125,9.0
+selection,remainder-attack,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,remainder-attack,Southern Empire,Automaton Network,1,16,0.25,9.0
+selection,remainder-attack,Southern Empire,Human Continuity Project,0,16,0.6875,8.5
+selection,remainder-attack,Southern Empire,Human Continuity Project,1,16,0.0,9.0
+selection,remainder-attack,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,remainder-attack,Automaton Network,Republic VI,1,16,0.3125,10.5
+selection,remainder-attack,Automaton Network,Southern Empire,0,16,0.75,9.0
+selection,remainder-attack,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,remainder-attack,Automaton Network,Automaton Network,0,16,0.6875,10.0
+selection,remainder-attack,Automaton Network,Automaton Network,1,16,0.3125,10.0
+selection,remainder-attack,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,remainder-attack,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,remainder-attack,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,remainder-attack,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,remainder-attack,Human Continuity Project,Southern Empire,0,16,1.0,9.0
+selection,remainder-attack,Human Continuity Project,Southern Empire,1,16,0.3125,8.5
+selection,remainder-attack,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,remainder-attack,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,remainder-attack,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,remainder-attack,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,guard-health,Republic VI,Republic VI,0,16,0.75,11.0
+selection,guard-health,Republic VI,Republic VI,1,16,0.25,11.0
+selection,guard-health,Republic VI,Southern Empire,0,16,0.8125,10.0
+selection,guard-health,Republic VI,Southern Empire,1,16,0.125,7.5
+selection,guard-health,Republic VI,Automaton Network,0,16,0.6875,10.5
+selection,guard-health,Republic VI,Automaton Network,1,16,0.0625,9.5
+selection,guard-health,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,guard-health,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,guard-health,Southern Empire,Republic VI,0,16,0.875,7.5
+selection,guard-health,Southern Empire,Republic VI,1,16,0.1875,10.0
+selection,guard-health,Southern Empire,Southern Empire,0,16,0.875,9.0
+selection,guard-health,Southern Empire,Southern Empire,1,16,0.125,9.0
+selection,guard-health,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,guard-health,Southern Empire,Automaton Network,1,16,0.25,9.0
+selection,guard-health,Southern Empire,Human Continuity Project,0,16,0.6875,8.5
+selection,guard-health,Southern Empire,Human Continuity Project,1,16,0.0,9.0
+selection,guard-health,Automaton Network,Republic VI,0,16,0.9375,9.5
+selection,guard-health,Automaton Network,Republic VI,1,16,0.3125,10.5
+selection,guard-health,Automaton Network,Southern Empire,0,16,0.75,9.0
+selection,guard-health,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,guard-health,Automaton Network,Automaton Network,0,16,0.6875,10.5
+selection,guard-health,Automaton Network,Automaton Network,1,16,0.3125,10.5
+selection,guard-health,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,guard-health,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,guard-health,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,guard-health,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,guard-health,Human Continuity Project,Southern Empire,0,16,1.0,9.0
+selection,guard-health,Human Continuity Project,Southern Empire,1,16,0.3125,8.5
+selection,guard-health,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,guard-health,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,guard-health,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,guard-health,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,specialised,Republic VI,Republic VI,0,16,0.75,11.0
+selection,specialised,Republic VI,Republic VI,1,16,0.25,11.0
+selection,specialised,Republic VI,Southern Empire,0,16,0.5625,9.0
+selection,specialised,Republic VI,Southern Empire,1,16,0.1875,7.5
+selection,specialised,Republic VI,Automaton Network,0,16,0.9375,11.0
+selection,specialised,Republic VI,Automaton Network,1,16,0.25,10.5
+selection,specialised,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,specialised,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,specialised,Southern Empire,Republic VI,0,16,0.8125,7.5
+selection,specialised,Southern Empire,Republic VI,1,16,0.4375,9.0
+selection,specialised,Southern Empire,Southern Empire,0,16,0.8125,9.5
+selection,specialised,Southern Empire,Southern Empire,1,16,0.1875,9.5
+selection,specialised,Southern Empire,Automaton Network,0,16,1.0,9.0
+selection,specialised,Southern Empire,Automaton Network,1,16,0.125,9.5
+selection,specialised,Southern Empire,Human Continuity Project,0,16,0.75,8.0
+selection,specialised,Southern Empire,Human Continuity Project,1,16,0.0625,9.0
+selection,specialised,Automaton Network,Republic VI,0,16,0.75,10.5
+selection,specialised,Automaton Network,Republic VI,1,16,0.0625,11.0
+selection,specialised,Automaton Network,Southern Empire,0,16,0.875,9.5
+selection,specialised,Automaton Network,Southern Empire,1,16,0.0,9.0
+selection,specialised,Automaton Network,Automaton Network,0,16,0.6875,9.5
+selection,specialised,Automaton Network,Automaton Network,1,16,0.3125,9.5
+selection,specialised,Automaton Network,Human Continuity Project,0,16,0.75,10.0
+selection,specialised,Automaton Network,Human Continuity Project,1,16,0.0,10.5
+selection,specialised,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,specialised,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,specialised,Human Continuity Project,Southern Empire,0,16,0.9375,9.0
+selection,specialised,Human Continuity Project,Southern Empire,1,16,0.25,8.0
+selection,specialised,Human Continuity Project,Automaton Network,0,16,1.0,10.5
+selection,specialised,Human Continuity Project,Automaton Network,1,16,0.25,10.0
+selection,specialised,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,specialised,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+selection,tempered,Republic VI,Republic VI,0,16,0.75,11.0
+selection,tempered,Republic VI,Republic VI,1,16,0.25,11.0
+selection,tempered,Republic VI,Southern Empire,0,16,0.75,10.0
+selection,tempered,Republic VI,Southern Empire,1,16,0.1875,7.5
+selection,tempered,Republic VI,Automaton Network,0,16,0.8125,10.5
+selection,tempered,Republic VI,Automaton Network,1,16,0.25,10.5
+selection,tempered,Republic VI,Human Continuity Project,0,16,0.375,9.0
+selection,tempered,Republic VI,Human Continuity Project,1,16,0.125,8.0
+selection,tempered,Southern Empire,Republic VI,0,16,0.8125,7.5
+selection,tempered,Southern Empire,Republic VI,1,16,0.25,10.0
+selection,tempered,Southern Empire,Southern Empire,0,16,0.875,9.5
+selection,tempered,Southern Empire,Southern Empire,1,16,0.125,9.5
+selection,tempered,Southern Empire,Automaton Network,0,16,0.9375,9.0
+selection,tempered,Southern Empire,Automaton Network,1,16,0.25,9.5
+selection,tempered,Southern Empire,Human Continuity Project,0,16,0.6875,9.0
+selection,tempered,Southern Empire,Human Continuity Project,1,16,0.0625,9.0
+selection,tempered,Automaton Network,Republic VI,0,16,0.75,10.5
+selection,tempered,Automaton Network,Republic VI,1,16,0.1875,10.5
+selection,tempered,Automaton Network,Southern Empire,0,16,0.75,9.5
+selection,tempered,Automaton Network,Southern Empire,1,16,0.0625,9.0
+selection,tempered,Automaton Network,Automaton Network,0,16,0.6875,10.0
+selection,tempered,Automaton Network,Automaton Network,1,16,0.3125,10.0
+selection,tempered,Automaton Network,Human Continuity Project,0,16,0.8125,10.0
+selection,tempered,Automaton Network,Human Continuity Project,1,16,0.125,10.5
+selection,tempered,Human Continuity Project,Republic VI,0,16,0.875,8.0
+selection,tempered,Human Continuity Project,Republic VI,1,16,0.625,9.0
+selection,tempered,Human Continuity Project,Southern Empire,0,16,0.9375,9.0
+selection,tempered,Human Continuity Project,Southern Empire,1,16,0.3125,9.0
+selection,tempered,Human Continuity Project,Automaton Network,0,16,0.875,10.5
+selection,tempered,Human Continuity Project,Automaton Network,1,16,0.1875,10.0
+selection,tempered,Human Continuity Project,Human Continuity Project,0,16,1.0,10.0
+selection,tempered,Human Continuity Project,Human Continuity Project,1,16,0.0,10.0
+confirmation,baseline,Republic VI,Republic VI,0,16,1.0,10.0
+confirmation,baseline,Republic VI,Republic VI,1,16,0.0,10.0
+confirmation,baseline,Republic VI,Southern Empire,0,16,0.8125,9.0
+confirmation,baseline,Republic VI,Southern Empire,1,16,0.25,8.5
+confirmation,baseline,Republic VI,Automaton Network,0,16,0.375,10.5
+confirmation,baseline,Republic VI,Automaton Network,1,16,0.0625,9.5
+confirmation,baseline,Republic VI,Human Continuity Project,0,16,0.3125,10.0
+confirmation,baseline,Republic VI,Human Continuity Project,1,16,0.0,8.5
+confirmation,baseline,Southern Empire,Republic VI,0,16,0.75,8.5
+confirmation,baseline,Southern Empire,Republic VI,1,16,0.1875,9.0
+confirmation,baseline,Southern Empire,Southern Empire,0,16,0.75,7.0
+confirmation,baseline,Southern Empire,Southern Empire,1,16,0.25,7.0
+confirmation,baseline,Southern Empire,Automaton Network,0,16,1.0,8.0
+confirmation,baseline,Southern Empire,Automaton Network,1,16,0.25,12.0
+confirmation,baseline,Southern Empire,Human Continuity Project,0,16,0.875,9.0
+confirmation,baseline,Southern Empire,Human Continuity Project,1,16,0.25,9.0
+confirmation,baseline,Automaton Network,Republic VI,0,16,0.9375,9.5
+confirmation,baseline,Automaton Network,Republic VI,1,16,0.625,10.5
+confirmation,baseline,Automaton Network,Southern Empire,0,16,0.75,12.0
+confirmation,baseline,Automaton Network,Southern Empire,1,16,0.0,8.0
+confirmation,baseline,Automaton Network,Automaton Network,0,16,0.875,11.0
+confirmation,baseline,Automaton Network,Automaton Network,1,16,0.125,11.0
+confirmation,baseline,Automaton Network,Human Continuity Project,0,16,0.6875,9.0
+confirmation,baseline,Automaton Network,Human Continuity Project,1,16,0.125,9.0
+confirmation,baseline,Human Continuity Project,Republic VI,0,16,1.0,8.5
+confirmation,baseline,Human Continuity Project,Republic VI,1,16,0.6875,10.0
+confirmation,baseline,Human Continuity Project,Southern Empire,0,16,0.75,9.0
+confirmation,baseline,Human Continuity Project,Southern Empire,1,16,0.125,9.0
+confirmation,baseline,Human Continuity Project,Automaton Network,0,16,0.875,9.0
+confirmation,baseline,Human Continuity Project,Automaton Network,1,16,0.3125,9.0
+confirmation,baseline,Human Continuity Project,Human Continuity Project,0,16,0.9375,10.0
+confirmation,baseline,Human Continuity Project,Human Continuity Project,1,16,0.0625,10.0
+confirmation,tempered,Republic VI,Republic VI,0,16,0.625,9.5
+confirmation,tempered,Republic VI,Republic VI,1,16,0.375,9.5
+confirmation,tempered,Republic VI,Southern Empire,0,16,0.75,9.0
+confirmation,tempered,Republic VI,Southern Empire,1,16,0.25,8.0
+confirmation,tempered,Republic VI,Automaton Network,0,16,0.5625,9.5
+confirmation,tempered,Republic VI,Automaton Network,1,16,0.3125,9.5
+confirmation,tempered,Republic VI,Human Continuity Project,0,16,0.375,10.0
+confirmation,tempered,Republic VI,Human Continuity Project,1,16,0.0,8.5
+confirmation,tempered,Southern Empire,Republic VI,0,16,0.75,8.0
+confirmation,tempered,Southern Empire,Republic VI,1,16,0.25,9.0
+confirmation,tempered,Southern Empire,Southern Empire,0,16,0.75,8.0
+confirmation,tempered,Southern Empire,Southern Empire,1,16,0.25,8.0
+confirmation,tempered,Southern Empire,Automaton Network,0,16,1.0,8.0
+confirmation,tempered,Southern Empire,Automaton Network,1,16,0.3125,11.0
+confirmation,tempered,Southern Empire,Human Continuity Project,0,16,0.875,9.0
+confirmation,tempered,Southern Empire,Human Continuity Project,1,16,0.25,9.0
+confirmation,tempered,Automaton Network,Republic VI,0,16,0.6875,9.5
+confirmation,tempered,Automaton Network,Republic VI,1,16,0.4375,9.5
+confirmation,tempered,Automaton Network,Southern Empire,0,16,0.6875,11.0
+confirmation,tempered,Automaton Network,Southern Empire,1,16,0.0,8.0
+confirmation,tempered,Automaton Network,Automaton Network,0,16,0.875,11.0
+confirmation,tempered,Automaton Network,Automaton Network,1,16,0.125,11.0
+confirmation,tempered,Automaton Network,Human Continuity Project,0,16,0.75,9.0
+confirmation,tempered,Automaton Network,Human Continuity Project,1,16,0.125,9.0
+confirmation,tempered,Human Continuity Project,Republic VI,0,16,1.0,8.5
+confirmation,tempered,Human Continuity Project,Republic VI,1,16,0.625,10.0
+confirmation,tempered,Human Continuity Project,Southern Empire,0,16,0.75,9.0
+confirmation,tempered,Human Continuity Project,Southern Empire,1,16,0.125,9.0
+confirmation,tempered,Human Continuity Project,Automaton Network,0,16,0.875,9.0
+confirmation,tempered,Human Continuity Project,Automaton Network,1,16,0.25,9.0
+confirmation,tempered,Human Continuity Project,Human Continuity Project,0,16,0.9375,9.5
+confirmation,tempered,Human Continuity Project,Human Continuity Project,1,16,0.0625,9.5

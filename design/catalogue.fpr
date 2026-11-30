@@ -1,0 +1,16 @@
+unsafe program.
+C = use "cards".
+Ids = use "catalogueids".
+D = use "curves".
+Cr = use "credits".
+L = use "std/list".
+row id =
+  cd = C.cardOf id;
+  if C.cName cd == "?" then Unit else
+    f = id / 20;
+    copies = L.count (fn k -> k == id) (C.facDeck f);
+    stats = [id,f,C.cCost cd,copies,D.budget f (C.cCost cd),C.cDef cd,C.cAtk cd,C.cGen cd,C.cDrain cd,C.cKind cd,C.cSoft cd];
+    print "{stats}~{Cr.parts False f cd}~{Cr.parts True f cd}~{C.cName cd}".
+main =
+  _ = L.fold (fn unused f -> print "deck {f} {List.len (C.facDeck f)}") Unit (L.range 0 (C.numFactions - 1));
+  L.fold (fn unused id -> row id) Unit Ids.ids.

@@ -57,3 +57,5 @@ Seed index i uses shuffle seeds 8675309 + 1973i and 4242 + 997i for the two seat
 With the revised Overwatch rules held fixed, the AI played both versions of the 30-card deck on the same 36 seeds against each of the other three factions, from both seats. Adding one The Anointing and one The Sustaining in place of one Strike Acolytes and one Sword Wardens raised heavy deployments by the end of the sixth owner turn from 75/216 (34.7%) to 96/216 (44.4%). This comparison measures the deck change separately from the Overwatch change.
 
 The [faction specialisation and card power curves proposal](2026-12-01-FACTION-SPECIALISATION-AND-CARD-POWER-CURVES.md) builds on these measurements and starts with a read-only audit of the current card catalogue.
+
+The [faction design experiment](FACTION-DESIGN.md) applies the proposed credit audit and tests experimental card changes with learned opponents.

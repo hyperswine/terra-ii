@@ -1,0 +1,31 @@
+P = use "parameters".
+C = use "cards".
+E = use "effects".
+B = use "balance".
+D = use "curves".
+scope E.ScSelf = 1.
+scope E.ScAdj = 1.
+scope E.ScRow = 2.
+scope E.ScAll = 3.
+aura p (E.AuraAtk s n) = p 0 (P.attackAura * scope s * n).
+aura p (E.AuraArmor s n) = p 2 (P.armourAura * scope s * n).
+aura p (E.AuraRepair n) = p 4 (P.repairAura * n).
+aura p E.NoAura = 0.
+ability p E.NoAbil = 0.
+ability p (E.Abil name shape kind cost desc) =
+  # One readiness use. Area effects have a two-target expectation.
+  targets = if E.isAoeShape shape then 2 else 1;
+  gross = case kind of E.EfHeal n -> p 4 (P.heal * n * targets) | E.EfDmg n -> 10 * P.damage * n * targets;
+  Int.max 0 (gross - 10 * P.activation * cost).
+parts adjusted faction cd =
+  p = D.price adjusted faction;
+  id = C.cId cd;
+  combat = p 1 (P.hp * C.cDef cd) + p 0 (P.attack * C.cAtk cd);
+  logistics = p 3 (P.generation * C.cGen cd) + (if B.delivery id then p 3 P.generation / 2 else 0);
+  traits = (if C.cSoft cd == 0 then p 5 P.hard else 0) + (if C.cKind cd == 2 then 10 * P.artillery else 0)
+    + aura p (E.auraOf id);
+  active = ability p (E.abilOf id);
+  drawback = 10 * P.drain * C.cDrain cd;
+  # Keep a one-credit floor; report only the applied discount.
+  discount = Int.min drawback (Int.max 0 (combat + logistics + traits + active - 10));
+  [combat,logistics,traits,active,0,discount].

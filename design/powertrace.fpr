@@ -1,0 +1,64 @@
+unsafe program.
+T = use "trainingmatch".
+G = use "fullpolicy".
+F = use "fullactions".
+X = use "fullfeatures".
+Ru = use "rules".
+Bd = use "board".
+C = use "cards".
+Cr = use "credits".
+Md = use "model".
+L = use "std/list".
+Q = use "targetprobe".
+units p = L.filter Bd.alive (p.fwd + p.rear).
+sum f xs = L.fold (fn total x -> total + f x) 0 xs.
+credit u =
+  parts = Cr.parts False (u.id / 20) (Bd.uCard u);
+  sum (fn x -> x) (L.take 5 parts) - L.getWithDefault 0 5 parts.
+power p = sum credit (units p).
+effective u = credit u * Int.min (Bd.uMax u) u.hp / Bd.uMax u * (if u.down == 1 then 7 else 10) / 10.
+health p = sum (fn u -> Int.max 0 u.hp) (units p) + Int.max 0 p.hq.
+empty = {calls=0,uses=0,damage=0,abilityHp=0,loss=0,dealtLoss=0,focusCalls=0}.
+act job g focus side m stats =
+  if m.over != 0 then (m,stats) else
+    a = G.choose g (F.observe m side);
+    _ = if job < 4 or job == 4 or job == 25 or job == 44 then print "pick {job} {m.tno} {side} {X.action a}" else Unit;
+    case a of Md.AEnd _ -> (m,stats) | other ->
+      n = F.resolve m side a;
+      p = Bd.sideOf m side; q = Bd.sideOf n side;
+      enemy = Bd.sideOf m (1 - side); later = Bd.sideOf n (1 - side);
+      delta = Int.max 0 (health enemy - health later);
+      call = case a of Md.ACall _ i z c -> 1 | x -> 0;
+      used = case a of Md.AAbil _ z c tz tc -> 1 | x -> 0;
+      recruited = case a of Md.ACall _ i z c -> L.getWithDefault (0 - 1) i p.hand | x -> 0 - 1;
+      # A called card can immediately die to overwatch. Include its entry value.
+      entry = if call == 0 then 0 else credit (Bd.mkU (C.cardOf recruited) 0);
+      st = {stats | calls=stats.calls + call,uses=stats.uses + used,damage=stats.damage + delta,
+        focusCalls=stats.focusCalls + (if call == 1 and recruited == focus then 1 else 0),
+        abilityHp=stats.abilityHp + used * (delta + Int.max 0 (health q - health p)),
+        loss=stats.loss + Int.max 0 (power p + entry - power q),
+        dealtLoss=stats.dealtLoss + Int.max 0 (power enemy - power later)};
+      act job g focus side n st.
+slotBonus played s p pos = (z,c) = pos; u = Bd.slotOf p z c;
+    if not (Bd.alive u) then 0 else Ru.auraAtkBonus played s z c + Ru.auraArmorBonus played s z c.
+play job g focus m s =
+  (played,st) = act job g focus s m empty;
+  p = Bd.sideOf played s;
+  after = if played.over != 0 then played else Ru.endTurn played s;
+  own = units p; original = Bd.sideOf m s;
+  vals = [m.tno,s,power p,sum effective own,p.stock,Bd.genRow original.rear,Bd.rate m (Bd.sideOf m s),
+    List.len own,sum (fn u -> u.vet) own,st.calls,st.uses,st.damage,st.abilityHp,st.loss,st.dealtLoss,
+    power p - power (Bd.sideOf after s),m.env,st.focusCalls,L.count (fn u -> u.id == focus) own,
+    sum (slotBonus played s p) F.slots,p.hq];
+  _ = print "row {job} {vals}";
+  played.
+main = case Sys.args Unit of
+  profile :: first :: count :: card :: weights ->
+    genes = L.map Q.number weights;
+    (g,h) = L.splitAt 8 genes;
+    L.fold (fn unused j ->
+      seat = j % 2; deck = (j / 2) % 2;
+      result = Sys.arena (fn u -> T.game (fn m s -> play j (if s == seat then g else h) (Q.number card) m s)
+        (Q.number first + j / 4) deck);
+      print "end {j} {if deck == 0 then result else 0 - result}") Unit (L.range 0 (4 * Q.number count - 1))
+  | other -> error "expected profile, seed, deals, focus card and full policy genomes".

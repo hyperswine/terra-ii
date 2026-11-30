@@ -1,0 +1,9 @@
+{
+  "attack_price": 4,
+  "raw_levy_attack_to_hp_ratio": 4.5,
+  "common_scale": 0.5126081290894976,
+  "leave_one_card_out_mae": [
+    14.1875,
+    3.984375
+  ]
+}

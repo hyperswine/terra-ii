@@ -1,0 +1,33 @@
+unsafe program.
+B = use "fullsearch".
+F = use "fullactions".
+X = use "fullfeatures".
+Q = use "targetprobe".
+C = use "cards".
+Md = use "model".
+Bd = use "board".
+T = use "trainingmatch".
+L = use "std/list".
+name p z c = C.cName (Bd.uCard (Bd.slotOf p z c)).
+target p 3 c = "HQ".
+target p z c = name p z c.
+describe m (Md.ACall _ i z c) = id = L.getWithDefault (0 - 1) i m.en.hand; "deploy {C.cName (C.cardOf id)} to {z}/{c}".
+describe m (Md.AAttack _ z c tz tc) = "{name m.en z c} attacks {target m.me tz tc}".
+describe m (Md.AFire _ c tz tc) = "{name m.en 1 c} fires at {target m.me tz tc}".
+describe m (Md.AAbil _ z c tz tc) = "{name m.en z c} uses ability at {tz}/{tc}".
+describe m (Md.AEnd _) = "end turn".
+describe m a = "action {X.action a}".
+select s m key =
+  legal = F.legalActions m;
+  _ = print "options {m.tno} {s} {L.map X.action legal}";
+  i = case Sys.readLine Unit of Ok line -> Q.number line | Err e -> error "missing replay input";
+  if i < 0 or i >= List.len legal then error "illegal replay" else
+    a = L.getWithDefault (Md.AEnd 1) i legal;
+    _ = print "event {describe m a}";
+    a.
+main = case Sys.args Unit of
+  profile :: deal :: deck :: Nil ->
+    side = Q.number deck;
+    result = T.game (fn state s -> B.play (select s) s state) (Q.number deal) side;
+    print "end {if side == 0 then result else 0 - result}"
+  | other -> error "expected profile, deal and deck seat".

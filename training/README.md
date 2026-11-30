@@ -184,3 +184,5 @@ python3 -B training/islands.py --policy "$policy" --out build/full-islands
 ```
 
 For two physical workers, add `--remote user@host` to the islands command. The remote worker needs Python 3, SSH access and a compatible simulator binary. Use `--remote-binary PATH` for a different target architecture. The coordinator checks candidate scores against its local simulator before admitting the worker.
+
+The [faction design study](../docs/FACTION-DESIGN.md) retrains the general policy, faction-specific scorers, state-value network and search student on an isolated experimental catalogue.

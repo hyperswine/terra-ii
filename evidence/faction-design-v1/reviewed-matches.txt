@@ -1,0 +1,392 @@
+baseline | deal 470001 | job 4
+Round 1 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 1 | Southern Empire | end turn
+Round 1 | Republic VI | deploy Light Infantry to 1/0
+Round 1 | Republic VI | end turn
+Round 2 | Southern Empire | Veteran Assault Squad attacks Light Infantry
+Round 2 | Southern Empire | deploy Forward Depot to 2/0
+Round 2 | Southern Empire | end turn
+Round 2 | Republic VI | Light Infantry attacks Veteran Assault Squad
+Round 2 | Republic VI | deploy Light Infantry to 1/4
+Round 2 | Republic VI | end turn
+Round 3 | Southern Empire | Veteran Assault Squad attacks Light Infantry
+Round 3 | Southern Empire | deploy Storm Battalion to 1/4
+Round 3 | Southern Empire | end turn
+Round 3 | Republic VI | Light Infantry attacks Storm Battalion
+Round 3 | Republic VI | deploy Civil Defence Corps to 1/0
+Round 3 | Republic VI | end turn
+Round 4 | Southern Empire | Veteran Assault Squad attacks Civil Defence Corps
+Round 4 | Southern Empire | Storm Battalion attacks Light Infantry
+Round 4 | Southern Empire | deploy Assault Gun to 1/1
+Round 4 | Southern Empire | end turn
+Round 4 | Republic VI | Light Infantry attacks Storm Battalion
+Round 4 | Republic VI | Civil Defence Corps attacks Veteran Assault Squad
+Round 4 | Republic VI | deploy Civil Registry to 2/0
+Round 4 | Republic VI | deploy Civil Registry to 2/4
+Round 4 | Republic VI | end turn
+Round 5 | Southern Empire | Veteran Assault Squad attacks Civil Defence Corps
+Round 5 | Southern Empire | Assault Gun attacks Civil Registry
+Round 5 | Southern Empire | deploy Exploitation Post to 2/1
+Round 5 | Southern Empire | end turn
+Round 5 | Republic VI | deploy Republic Conscript to 1/0
+Round 5 | Republic VI | deploy Recon Section to 1/1
+Round 5 | Republic VI | Light Infantry attacks HQ
+Round 5 | Republic VI | end turn
+Round 6 | Southern Empire | Veteran Assault Squad attacks Recon Section
+Round 6 | Southern Empire | deploy Heavy Armour Division to 1/4
+Round 6 | Southern Empire | Assault Gun attacks Republic Conscript
+Round 6 | Southern Empire | end turn
+Round 6 | Republic VI | Republic Conscript attacks Veteran Assault Squad
+Round 6 | Republic VI | Light Infantry attacks Heavy Armour Division
+Round 6 | Republic VI | deploy Field Medic to 1/1
+Round 6 | Republic VI | end turn
+Round 7 | Southern Empire | Heavy Armour Division attacks Light Infantry
+Round 7 | Southern Empire | Assault Gun attacks Field Medic
+Round 7 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 7 | Southern Empire | end turn
+Round 7 | Republic VI | Republic Conscript attacks Assault Gun
+Round 7 | Republic VI | end turn
+Round 8 | Southern Empire | Heavy Armour Division attacks Civil Registry
+Round 8 | Southern Empire | deploy Assault Gun to 1/3
+Round 8 | Southern Empire | Assault Gun attacks HQ
+Round 8 | Southern Empire | Veteran Assault Squad attacks HQ
+Round 8 | Southern Empire | end turn
+Round 8 | Republic VI | deploy Combined Arms Battalion to 1/0
+Round 8 | Republic VI | end turn
+Round 9 | Southern Empire | Assault Gun attacks Combined Arms Battalion
+Round 9 | Southern Empire | Veteran Assault Squad attacks Combined Arms Battalion
+Round 9 | Southern Empire | Heavy Armour Division attacks HQ
+Round 9 | Southern Empire | Assault Gun attacks HQ
+Round 9 | Southern Empire | end turn
+Round 9 | Republic VI | end turn
+Round 10 | Southern Empire | Veteran Assault Squad attacks HQ
+Winner | Southern Empire
+
+baseline | deal 470006 | job 25
+Round 1 | Automaton Network | deploy Terminal Compliance Squad to 1/0
+Round 1 | Automaton Network | end turn
+Round 1 | Southern Empire | deploy Forward Depot to 2/0
+Round 1 | Southern Empire | end turn
+Round 2 | Automaton Network | deploy Terminal Compliance Squad to 1/4
+Round 2 | Automaton Network | Terminal Compliance Squad attacks Forward Depot
+Round 2 | Automaton Network | end turn
+Round 2 | Southern Empire | deploy Grenadier Corps to 1/0
+Round 2 | Southern Empire | end turn
+Round 3 | Automaton Network | Terminal Compliance Squad attacks Grenadier Corps
+Round 3 | Automaton Network | deploy Persistent Drone Fleet to 1/1
+Round 3 | Automaton Network | deploy Cascading Probe Lattice to 1/3
+Round 3 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 3 | Automaton Network | end turn
+Round 3 | Southern Empire | Grenadier Corps attacks Terminal Compliance Squad
+Round 3 | Southern Empire | deploy Storm Battalion to 1/4
+Round 3 | Southern Empire | deploy Conscript Levy to 1/1
+Round 3 | Southern Empire | end turn
+Round 4 | Automaton Network | Terminal Compliance Squad attacks Grenadier Corps
+Round 4 | Automaton Network | Terminal Compliance Squad attacks Storm Battalion
+Round 4 | Automaton Network | Cascading Probe Lattice attacks Storm Battalion
+Round 4 | Automaton Network | Persistent Drone Fleet attacks Forward Depot
+Round 4 | Automaton Network | deploy Cascading Probe Lattice to 1/2
+Round 4 | Automaton Network | end turn
+Round 4 | Southern Empire | Conscript Levy attacks Terminal Compliance Squad
+Round 4 | Southern Empire | Storm Battalion attacks Cascading Probe Lattice
+Round 4 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 4 | Southern Empire | end turn
+Round 5 | Automaton Network | Terminal Compliance Squad attacks Storm Battalion
+Round 5 | Automaton Network | Persistent Drone Fleet attacks Veteran Assault Squad
+Round 5 | Automaton Network | Cascading Probe Lattice attacks Conscript Levy
+Round 5 | Automaton Network | deploy Terminal Supply Relay to 2/4
+Round 5 | Automaton Network | end turn
+Round 5 | Southern Empire | Veteran Assault Squad attacks Persistent Drone Fleet
+Round 5 | Southern Empire | Conscript Levy attacks Persistent Drone Fleet
+Round 5 | Southern Empire | deploy Forward Depot to 2/0
+Round 5 | Southern Empire | end turn
+Round 6 | Automaton Network | deploy Distributed Fire Platform to 1/0
+Round 6 | Automaton Network | Cascading Probe Lattice attacks Conscript Levy
+Round 6 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 6 | Automaton Network | end turn
+Round 6 | Southern Empire | Veteran Assault Squad attacks Distributed Fire Platform
+Round 6 | Southern Empire | Conscript Levy attacks Cascading Probe Lattice
+Round 6 | Southern Empire | deploy Assault Gun to 1/4
+Round 6 | Southern Empire | end turn
+Round 7 | Automaton Network | Terminal Compliance Squad attacks Assault Gun
+Round 7 | Automaton Network | deploy Primary Sequence Infantry to 1/0
+Round 7 | Automaton Network | end turn
+Round 7 | Southern Empire | Assault Gun attacks Terminal Compliance Squad
+Round 7 | Southern Empire | Veteran Assault Squad attacks Primary Sequence Infantry
+Round 7 | Southern Empire | Conscript Levy attacks Primary Sequence Infantry
+Round 7 | Southern Empire | deploy Salvage Crew to 2/4
+Round 7 | Southern Empire | end turn
+Round 8 | Automaton Network | Terminal Compliance Squad attacks Assault Gun
+Round 8 | Automaton Network | deploy Primary Sequence Infantry to 1/0
+Round 8 | Automaton Network | end turn
+Round 8 | Southern Empire | Veteran Assault Squad attacks Primary Sequence Infantry
+Round 8 | Southern Empire | deploy Forward Depot to 2/1
+Round 8 | Southern Empire | end turn
+Round 9 | Automaton Network | deploy Calibrated Response Automaton to 1/0
+Round 9 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 9 | Automaton Network | end turn
+Round 9 | Southern Empire | deploy Railgun Battery to 1/0
+Round 9 | Southern Empire | end turn
+Round 10 | Automaton Network | Calibrated Response Automaton attacks Railgun Battery
+Round 10 | Automaton Network | end turn
+Round 10 | Southern Empire | deploy Grenadier Corps to 1/0
+Round 10 | Southern Empire | end turn
+Round 11 | Automaton Network | Calibrated Response Automaton attacks Grenadier Corps
+Round 11 | Automaton Network | deploy Deterministic Advance Unit to 1/4
+Round 11 | Automaton Network | end turn
+Round 11 | Southern Empire | Grenadier Corps attacks Calibrated Response Automaton
+Round 11 | Southern Empire | end turn
+Round 12 | Automaton Network | Calibrated Response Automaton attacks HQ
+Round 12 | Automaton Network | Deterministic Advance Unit attacks HQ
+Round 12 | Automaton Network | end turn
+Round 12 | Southern Empire | end turn
+Round 13 | Automaton Network | Calibrated Response Automaton attacks HQ
+Round 13 | Automaton Network | Deterministic Advance Unit attacks HQ
+Winner | Automaton Network
+
+baseline | deal 470011 | job 44
+Round 1 | Human Continuity Project | deploy Sword Wardens to 1/0
+Round 1 | Human Continuity Project | deploy Strike Acolytes to 1/4
+Round 1 | Human Continuity Project | end turn
+Round 1 | Automaton Network | deploy Cascading Probe Lattice to 1/0
+Round 1 | Automaton Network | end turn
+Round 2 | Human Continuity Project | deploy The Anointing to 2/0
+Round 2 | Human Continuity Project | Sword Wardens attacks Cascading Probe Lattice
+Round 2 | Human Continuity Project | Strike Acolytes attacks HQ
+Round 2 | Human Continuity Project | end turn
+Round 2 | Automaton Network | deploy Deterministic Advance Unit to 1/4
+Round 2 | Automaton Network | Cascading Probe Lattice attacks Sword Wardens
+Round 2 | Automaton Network | end turn
+Round 3 | Human Continuity Project | Sword Wardens attacks Cascading Probe Lattice
+Round 3 | Human Continuity Project | Strike Acolytes attacks Deterministic Advance Unit
+Round 3 | Human Continuity Project | deploy Ministry of Sanctuary to 2/4
+Round 3 | Human Continuity Project | end turn
+Round 3 | Automaton Network | Deterministic Advance Unit attacks Strike Acolytes
+Round 3 | Automaton Network | end turn
+Round 4 | Human Continuity Project | Strike Acolytes attacks Deterministic Advance Unit
+Round 4 | Human Continuity Project | deploy Holy Reckoning to 1/1
+Round 4 | Human Continuity Project | Sword Wardens attacks HQ
+Round 4 | Human Continuity Project | end turn
+Round 4 | Automaton Network | Deterministic Advance Unit attacks Strike Acolytes
+Round 4 | Automaton Network | end turn
+Round 5 | Human Continuity Project | deploy Assault Dominion to 1/4
+Round 5 | Human Continuity Project | deploy The Anointing to 2/1
+Round 5 | Human Continuity Project | action [5, 0, 1, 1, 0, 0]
+Round 5 | Human Continuity Project | Sword Wardens attacks HQ
+Round 5 | Human Continuity Project | end turn
+Round 5 | Automaton Network | Deterministic Advance Unit attacks Assault Dominion
+Round 5 | Automaton Network | deploy Standing Allocation Corps to 2/4
+Round 5 | Automaton Network | end turn
+Round 6 | Human Continuity Project | Assault Dominion attacks Deterministic Advance Unit
+Round 6 | Human Continuity Project | Holy Reckoning fires at Standing Allocation Corps
+Round 6 | Human Continuity Project | deploy Assault Seraph to 1/3
+Round 6 | Human Continuity Project | Sword Wardens attacks HQ
+Round 6 | Human Continuity Project | end turn
+Round 6 | Automaton Network | deploy Deterministic Maintenance Relay to 2/0
+Round 6 | Automaton Network | end turn
+Round 7 | Human Continuity Project | Sword Wardens attacks Deterministic Maintenance Relay
+Round 7 | Human Continuity Project | deploy Assault Dominion to 1/2
+Round 7 | Human Continuity Project | action [5, 0, 1, 1, 0, 0]
+Round 7 | Human Continuity Project | Assault Seraph attacks HQ
+Round 7 | Human Continuity Project | Assault Dominion attacks HQ
+Round 7 | Human Continuity Project | end turn
+Round 7 | Automaton Network | end turn
+Round 8 | Human Continuity Project | Sword Wardens attacks HQ
+Winner | Human Continuity Project
+
+tempered | deal 470001 | job 4
+Round 1 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 1 | Southern Empire | end turn
+Round 1 | Republic VI | deploy Light Infantry to 1/0
+Round 1 | Republic VI | end turn
+Round 2 | Southern Empire | Veteran Assault Squad attacks Light Infantry
+Round 2 | Southern Empire | deploy Forward Depot to 2/0
+Round 2 | Southern Empire | end turn
+Round 2 | Republic VI | Light Infantry attacks Veteran Assault Squad
+Round 2 | Republic VI | deploy Light Infantry to 1/4
+Round 2 | Republic VI | end turn
+Round 3 | Southern Empire | Veteran Assault Squad attacks Light Infantry
+Round 3 | Southern Empire | deploy Storm Battalion to 1/4
+Round 3 | Southern Empire | end turn
+Round 3 | Republic VI | Light Infantry attacks Storm Battalion
+Round 3 | Republic VI | deploy Civil Defence Corps to 1/0
+Round 3 | Republic VI | end turn
+Round 4 | Southern Empire | Veteran Assault Squad attacks Civil Defence Corps
+Round 4 | Southern Empire | Storm Battalion attacks Light Infantry
+Round 4 | Southern Empire | deploy Assault Gun to 1/1
+Round 4 | Southern Empire | end turn
+Round 4 | Republic VI | Light Infantry attacks Storm Battalion
+Round 4 | Republic VI | Civil Defence Corps attacks Veteran Assault Squad
+Round 4 | Republic VI | deploy Civil Registry to 2/0
+Round 4 | Republic VI | deploy Civil Registry to 2/4
+Round 4 | Republic VI | end turn
+Round 5 | Southern Empire | Veteran Assault Squad attacks Civil Defence Corps
+Round 5 | Southern Empire | Assault Gun attacks Civil Registry
+Round 5 | Southern Empire | deploy Exploitation Post to 2/1
+Round 5 | Southern Empire | end turn
+Round 5 | Republic VI | deploy Republic Conscript to 1/0
+Round 5 | Republic VI | deploy Recon Section to 1/1
+Round 5 | Republic VI | Light Infantry attacks HQ
+Round 5 | Republic VI | end turn
+Round 6 | Southern Empire | Veteran Assault Squad attacks Recon Section
+Round 6 | Southern Empire | deploy Heavy Armour Division to 1/4
+Round 6 | Southern Empire | Assault Gun attacks Republic Conscript
+Round 6 | Southern Empire | end turn
+Round 6 | Republic VI | Republic Conscript attacks Veteran Assault Squad
+Round 6 | Republic VI | Light Infantry attacks Heavy Armour Division
+Round 6 | Republic VI | deploy Field Medic to 1/1
+Round 6 | Republic VI | end turn
+Round 7 | Southern Empire | Heavy Armour Division attacks Light Infantry
+Round 7 | Southern Empire | Assault Gun attacks Field Medic
+Round 7 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 7 | Southern Empire | end turn
+Round 7 | Republic VI | Republic Conscript attacks Assault Gun
+Round 7 | Republic VI | end turn
+Round 8 | Southern Empire | Heavy Armour Division attacks Civil Registry
+Round 8 | Southern Empire | deploy Assault Gun to 1/3
+Round 8 | Southern Empire | Assault Gun attacks HQ
+Round 8 | Southern Empire | Veteran Assault Squad attacks HQ
+Round 8 | Southern Empire | end turn
+Round 8 | Republic VI | deploy Combined Arms Battalion to 1/0
+Round 8 | Republic VI | end turn
+Round 9 | Southern Empire | Assault Gun attacks Combined Arms Battalion
+Round 9 | Southern Empire | Veteran Assault Squad attacks Combined Arms Battalion
+Round 9 | Southern Empire | Heavy Armour Division attacks HQ
+Round 9 | Southern Empire | Assault Gun attacks HQ
+Round 9 | Southern Empire | end turn
+Round 9 | Republic VI | end turn
+Round 10 | Southern Empire | Veteran Assault Squad attacks HQ
+Winner | Southern Empire
+
+tempered | deal 470006 | job 25
+Round 1 | Automaton Network | deploy Terminal Compliance Squad to 1/0
+Round 1 | Automaton Network | end turn
+Round 1 | Southern Empire | deploy Forward Depot to 2/0
+Round 1 | Southern Empire | end turn
+Round 2 | Automaton Network | deploy Terminal Compliance Squad to 1/4
+Round 2 | Automaton Network | Terminal Compliance Squad attacks Forward Depot
+Round 2 | Automaton Network | end turn
+Round 2 | Southern Empire | deploy Grenadier Corps to 1/0
+Round 2 | Southern Empire | end turn
+Round 3 | Automaton Network | Terminal Compliance Squad attacks Grenadier Corps
+Round 3 | Automaton Network | deploy Persistent Drone Fleet to 1/1
+Round 3 | Automaton Network | deploy Cascading Probe Lattice to 1/3
+Round 3 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 3 | Automaton Network | end turn
+Round 3 | Southern Empire | Grenadier Corps attacks Terminal Compliance Squad
+Round 3 | Southern Empire | deploy Storm Battalion to 1/4
+Round 3 | Southern Empire | deploy Conscript Levy to 1/1
+Round 3 | Southern Empire | end turn
+Round 4 | Automaton Network | Terminal Compliance Squad attacks Grenadier Corps
+Round 4 | Automaton Network | Terminal Compliance Squad attacks Storm Battalion
+Round 4 | Automaton Network | Cascading Probe Lattice attacks Storm Battalion
+Round 4 | Automaton Network | Persistent Drone Fleet attacks Forward Depot
+Round 4 | Automaton Network | deploy Cascading Probe Lattice to 1/2
+Round 4 | Automaton Network | end turn
+Round 4 | Southern Empire | Conscript Levy attacks Terminal Compliance Squad
+Round 4 | Southern Empire | Storm Battalion attacks Cascading Probe Lattice
+Round 4 | Southern Empire | deploy Veteran Assault Squad to 1/0
+Round 4 | Southern Empire | end turn
+Round 5 | Automaton Network | Terminal Compliance Squad attacks Storm Battalion
+Round 5 | Automaton Network | Persistent Drone Fleet attacks Veteran Assault Squad
+Round 5 | Automaton Network | Cascading Probe Lattice attacks Conscript Levy
+Round 5 | Automaton Network | deploy Terminal Supply Relay to 2/4
+Round 5 | Automaton Network | end turn
+Round 5 | Southern Empire | Veteran Assault Squad attacks Persistent Drone Fleet
+Round 5 | Southern Empire | Conscript Levy attacks Persistent Drone Fleet
+Round 5 | Southern Empire | deploy Forward Depot to 2/0
+Round 5 | Southern Empire | end turn
+Round 6 | Automaton Network | deploy Distributed Fire Platform to 1/0
+Round 6 | Automaton Network | Cascading Probe Lattice attacks Conscript Levy
+Round 6 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 6 | Automaton Network | end turn
+Round 6 | Southern Empire | Veteran Assault Squad attacks Distributed Fire Platform
+Round 6 | Southern Empire | Conscript Levy attacks Cascading Probe Lattice
+Round 6 | Southern Empire | deploy Assault Gun to 1/4
+Round 6 | Southern Empire | end turn
+Round 7 | Automaton Network | Terminal Compliance Squad attacks Assault Gun
+Round 7 | Automaton Network | deploy Primary Sequence Infantry to 1/0
+Round 7 | Automaton Network | end turn
+Round 7 | Southern Empire | Assault Gun attacks Terminal Compliance Squad
+Round 7 | Southern Empire | Veteran Assault Squad attacks Primary Sequence Infantry
+Round 7 | Southern Empire | Conscript Levy attacks Primary Sequence Infantry
+Round 7 | Southern Empire | deploy Salvage Crew to 2/4
+Round 7 | Southern Empire | end turn
+Round 8 | Automaton Network | Terminal Compliance Squad attacks Assault Gun
+Round 8 | Automaton Network | deploy Primary Sequence Infantry to 1/0
+Round 8 | Automaton Network | end turn
+Round 8 | Southern Empire | Veteran Assault Squad attacks Primary Sequence Infantry
+Round 8 | Southern Empire | deploy Forward Depot to 2/1
+Round 8 | Southern Empire | Conscript Levy attacks HQ
+Round 8 | Southern Empire | end turn
+Round 9 | Automaton Network | deploy Calibrated Response Automaton to 1/0
+Round 9 | Automaton Network | Terminal Compliance Squad attacks HQ
+Round 9 | Automaton Network | end turn
+Round 9 | Southern Empire | deploy Railgun Battery to 1/0
+Round 9 | Southern Empire | end turn
+Round 10 | Automaton Network | Calibrated Response Automaton attacks Railgun Battery
+Round 10 | Automaton Network | end turn
+Round 10 | Southern Empire | deploy Grenadier Corps to 1/0
+Round 10 | Southern Empire | end turn
+Round 11 | Automaton Network | Calibrated Response Automaton attacks Grenadier Corps
+Round 11 | Automaton Network | deploy Deterministic Advance Unit to 1/4
+Round 11 | Automaton Network | end turn
+Round 11 | Southern Empire | Grenadier Corps attacks Calibrated Response Automaton
+Round 11 | Southern Empire | end turn
+Round 12 | Automaton Network | Calibrated Response Automaton attacks HQ
+Round 12 | Automaton Network | Deterministic Advance Unit attacks HQ
+Round 12 | Automaton Network | end turn
+Round 12 | Southern Empire | end turn
+Round 13 | Automaton Network | Calibrated Response Automaton attacks HQ
+Round 13 | Automaton Network | Deterministic Advance Unit attacks HQ
+Winner | Automaton Network
+
+tempered | deal 470011 | job 44
+Round 1 | Human Continuity Project | deploy Sword Wardens to 1/0
+Round 1 | Human Continuity Project | deploy Strike Acolytes to 1/4
+Round 1 | Human Continuity Project | end turn
+Round 1 | Automaton Network | deploy Cascading Probe Lattice to 1/0
+Round 1 | Automaton Network | end turn
+Round 2 | Human Continuity Project | deploy The Anointing to 2/0
+Round 2 | Human Continuity Project | Sword Wardens attacks Cascading Probe Lattice
+Round 2 | Human Continuity Project | Strike Acolytes attacks HQ
+Round 2 | Human Continuity Project | end turn
+Round 2 | Automaton Network | deploy Deterministic Advance Unit to 1/4
+Round 2 | Automaton Network | Cascading Probe Lattice attacks Sword Wardens
+Round 2 | Automaton Network | end turn
+Round 3 | Human Continuity Project | Sword Wardens attacks Cascading Probe Lattice
+Round 3 | Human Continuity Project | Strike Acolytes attacks Deterministic Advance Unit
+Round 3 | Human Continuity Project | deploy Ministry of Sanctuary to 2/4
+Round 3 | Human Continuity Project | end turn
+Round 3 | Automaton Network | Deterministic Advance Unit attacks Strike Acolytes
+Round 3 | Automaton Network | end turn
+Round 4 | Human Continuity Project | Strike Acolytes attacks Deterministic Advance Unit
+Round 4 | Human Continuity Project | deploy Holy Reckoning to 1/1
+Round 4 | Human Continuity Project | Sword Wardens attacks HQ
+Round 4 | Human Continuity Project | end turn
+Round 4 | Automaton Network | Deterministic Advance Unit attacks Strike Acolytes
+Round 4 | Automaton Network | end turn
+Round 5 | Human Continuity Project | deploy Assault Dominion to 1/4
+Round 5 | Human Continuity Project | deploy The Anointing to 2/1
+Round 5 | Human Continuity Project | action [5, 0, 1, 1, 0, 0]
+Round 5 | Human Continuity Project | Sword Wardens attacks HQ
+Round 5 | Human Continuity Project | end turn
+Round 5 | Automaton Network | Deterministic Advance Unit attacks Assault Dominion
+Round 5 | Automaton Network | deploy Standing Allocation Corps to 2/4
+Round 5 | Automaton Network | end turn
+Round 6 | Human Continuity Project | Assault Dominion attacks Deterministic Advance Unit
+Round 6 | Human Continuity Project | Holy Reckoning fires at Standing Allocation Corps
+Round 6 | Human Continuity Project | deploy Assault Seraph to 1/3
+Round 6 | Human Continuity Project | Sword Wardens attacks HQ
+Round 6 | Human Continuity Project | end turn
+Round 6 | Automaton Network | deploy Deterministic Maintenance Relay to 2/0
+Round 6 | Automaton Network | end turn
+Round 7 | Human Continuity Project | Sword Wardens attacks Deterministic Maintenance Relay
+Round 7 | Human Continuity Project | deploy Assault Dominion to 1/2
+Round 7 | Human Continuity Project | action [5, 0, 1, 1, 0, 0]
+Round 7 | Human Continuity Project | Assault Seraph attacks HQ
+Round 7 | Human Continuity Project | Assault Dominion attacks HQ
+Round 7 | Human Continuity Project | end turn
+Round 7 | Automaton Network | end turn
+Round 8 | Human Continuity Project | Sword Wardens attacks HQ
+Winner | Human Continuity Project

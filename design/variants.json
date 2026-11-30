@@ -1,0 +1,15 @@
+{
+  "schema": "terra-faction-design-v1",
+  "probes": {
+    "convoy-generation": {"0": {"generation": 1}},
+    "levy-attack": {"24": {"attack": 1}},
+    "levy-health": {"24": {"hp": 1}},
+    "drone-health": {"44": {"hp": -1}},
+    "remainder-attack": {"55": {"attack": 1}},
+    "guard-health": {"69": {"hp": 1}}
+  },
+  "packages": {
+    "specialised": ["convoy-generation", "levy-attack", "drone-health", "remainder-attack", "guard-health"],
+    "tempered": ["convoy-generation", "levy-health", "remainder-attack", "guard-health"]
+  }
+}

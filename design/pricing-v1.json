@@ -1,0 +1,7 @@
+{
+  "schema": "terra-credit-prices/1",
+  "tiers": [[10,20,30,40,50],[14,25,33,39,46],[7,15,27,45,64],[8,19,34,44,49]],
+  "multipliers": [[10,10,10,8,10,10],[8,11,10,12,14,12],[10,8,8,10,10,7],[12,9,10,10,7,9]],
+  "hp": 1, "attack": 3, "generation": 5, "drain": 3, "hard": 2, "artillery": 5,
+  "attackAura": 4, "armourAura": 4, "repairAura": 4, "heal": 2, "damage": 3, "activation": 2
+}

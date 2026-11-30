@@ -1,0 +1,31 @@
+{
+  "train_decisions": 1830,
+  "valid_decisions": 855,
+  "epoch": 36,
+  "test": {
+    "correct": 960,
+    "decisions": 1589,
+    "prior_correct": 1417
+  },
+  "teacher_matches": {
+    "wins": 39,
+    "losses": 25,
+    "draws": 0
+  },
+  "student_matches": {
+    "wins": 24,
+    "losses": 40,
+    "draws": 0
+  },
+  "seeds": [
+    700000,
+    710000,
+    720000
+  ],
+  "value_one_step_matches": {
+    "wins": 2,
+    "losses": 62,
+    "draws": 0
+  },
+  "replay_decisions": 172
+}

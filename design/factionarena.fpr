@@ -1,0 +1,19 @@
+unsafe program.
+T = use "trainingmatch".
+G = use "fullpolicy".
+Q = use "targetprobe".
+L = use "std/list".
+V = use "std/vector".
+pick genes state s = f = if s == 0 then state.myFac else state.enFac;
+  L.take 12 (L.drop (12 * f) genes).
+match packs rivals seed job =
+  seat = job % 2; deck = (job / 2) % 2;
+  result = T.game (fn state s -> G.play 2 (pick (if s == seat then packs else rivals) state s) state s)
+    (seed + job / 4) deck;
+  if seat == deck then result else 0 - result.
+main = case Sys.args Unit of
+  first :: count :: genes ->
+    (own,other) = L.splitAt 48 (L.map Q.number genes);
+    if List.len own != 48 or List.len other != 48 then error "expected eight 12-weight policies" else
+      print "{Vec.toList (V.parMap (fn job -> Sys.arena (fn unused -> match own other (Q.number first) job)) (Vec.iota (4 * Q.number count)))}"
+  | other -> error "expected seed, deals and genomes".
