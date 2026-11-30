@@ -1,0 +1,15 @@
+{
+  "schema": "terra-target-v1",
+  "seed": 67072,
+  "pairs": 128,
+  "initial": [
+    146,
+    110,
+    0
+  ],
+  "champion": [
+    195,
+    61,
+    0
+  ]
+}

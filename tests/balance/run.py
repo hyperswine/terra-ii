@@ -42,7 +42,7 @@ DEFINITIONS = {
 }
 
 
-def adapt(work: Path):
+def adapt(work: Path, entry_name="matches"):
     # Native and Sol convenience structs differ in callback/argument order.
     pattern = re.compile(r"\b(" + "|".join(map(re.escape, OPERATIONS)) + r")\b")
     for path in work.rglob("*.fpr"):
@@ -51,8 +51,8 @@ def adapt(work: Path):
         if ops:
             source = pattern.sub(lambda m: OPERATIONS[m[0]], source)
             path.write_text(source + "\n" + "\n".join(DEFINITIONS[k] for k in sorted(ops) if k in DEFINITIONS) + "\n")
-    entry = work / "matches.fpr"
-    shutil.copy(entry, work / "matches.sol")
+    entry = work / (entry_name + ".fpr")
+    shutil.copy(entry, entry.with_suffix(".sol"))
 
 
 def build(work, fpr, probe):

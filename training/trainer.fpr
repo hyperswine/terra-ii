@@ -1,0 +1,99 @@
+# Shared training entry for Sol and the native FP-RISC CPU target.
+unsafe program.
+P = use "policy".
+Md = use "model".
+Bd = use "board".
+Cd = use "cards".
+Ru = use "rules".
+AI = use "ai".
+Ac = use "actions".
+Pr = use "prelude".
+L = use "std/list".
+V = use "std/vector".
+String = use "std/string".
+
+integer s = case String.toInt s of Ok n -> n | Err e -> error "expected integer".
+play w trained s m Nil = m.
+play w trained s m (a :: rest) =
+  if m.over != 0 then m else
+    selected = if trained then P.choose w m s a else a;
+    next = Ac.advance (Ac.startAct m (Md.actionForSide s selected)) 10000;
+    play w trained s next rest.
+
+turn w seat state =
+  (s,m) = state;
+  start = Ru.startTurn m s;
+  # Preserve the original greedy opponent, including its original observation.
+  baseline = if s == 1 then start else
+    {start | me=start.en,en=start.me,myFac=start.enFac,enFac=start.myFac,turn=1};
+  played = if start.over != 0 then start else
+    plan = if seat == s then AI.aiPlan (P.view start s) else AI.aiPlan baseline;
+    play w (seat == s) s start plan;
+  ended = if played.over != 0 then played else Ru.endTurn played s;
+  clean = {ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean)).
+
+match w seed seat =
+  a = seed % 4;
+  b = (seed / 4) % 4;
+  deckA = 8675309 + seed * 1973;
+  deckB = 4242 + seed * 997;
+  start = if seat == 0 then Md.initMatch a b deckA deckB else Md.initMatch b a deckB deckA;
+  (_,end) = Sys.loop (0,start) (turn w seat);
+  if end.over == 0 then 0 else if end.over == seat + 1 then 1 else 0 - 1.
+
+# Parent plus three independently seeded mutants. Preserve parent on a tie.
+mutate s v = Int.min 128 (Int.max (0 - 128) (v + Pr.rnd s % 25 - 12)).
+child parent seed i | i == 0 = parent.
+child (h,d,k,t,g) seed i =
+  s = Pr.rnd (seed + i * 1009);
+  (mutate s h,mutate (Pr.rnd s) d,mutate (Pr.rnd (s + 2)) k,
+   mutate (Pr.rnd (s + 3)) t,mutate (Pr.rnd (s + 4)) g).
+count outcomes start n = L.fold (fn acc x ->
+  (wins,losses,trunc) = acc;
+  if x == 1 then (wins + 1,losses,trunc) else if x < 0 then (wins,losses + 1,trunc)
+  else (wins,losses,trunc + 1)) (0,0,0) (List.take (List.drop outcomes start) n).
+batch mode weights seed pairs =
+  size = pairs * 2;
+  jobs = Vec.iota (size * List.len weights);
+  worker = fn i -> Sys.arena (fn u ->
+    match (L.getWithDefault (0,0,0,0,0) (i / size) weights) (seed + (i % size) / 2) (i % 2));
+  results = if mode == "serial" then Vec.map worker jobs else V.parMap worker jobs;
+  Vec.toList results.
+generation mode parent seed pairs =
+  weights = L.map (child parent seed) [0,1,2,3];
+  rows = batch mode weights seed pairs;
+  (best,w) = L.fold (fn previous i ->
+    (wins,losses,trunc) = count rows (i * pairs * 2) (pairs * 2);
+    _ = print "{(i,wins,losses,trunc)}";
+    (high,old) = previous;
+    if wins - losses > high then (wins - losses,L.getWithDefault parent i weights) else previous)
+    (0 - 1000000,parent) [0,1,2,3];
+  print "{w}".
+# Two indistinguishable enemy positions must yield identical public boards
+# and choices, including when the hidden card has a different combat role.
+checkView u =
+  m = Md.initMatch 0 3 15 19;
+  own = Bd.setSlot m.me 1 2 (Bd.mkU (Cd.cardOf 11) 0);
+  foe = Bd.setSlot m.en 2 2 (Bd.mkU (Cd.cardOf 64) 1);
+  one = {m | me=own,en=foe};
+  changed = Bd.setSlot {foe | hand=[75],deck=[74]} 2 2 (Bd.mkU (Cd.cardOf 72) 1);
+  two = {one | seed=927,me={own | deck=[8]},en=changed};
+  a = P.view one 0;
+  b = P.view two 0;
+  w = (8,1,4,1,2);
+  action = Md.AAttack 1 1 2 2 2;
+  if a.en == b.en and a.me == b.me and a.seed == b.seed and
+     P.choose w one 0 action == P.choose w two 0 action then print "public observation check passed"
+  else error "private information changed a decision".
+
+main = case Sys.args Unit of
+    ["check"] -> checkView Unit
+  | [op,mode,seed,n,h,d,k,t,g] ->
+      w = (integer h,integer d,integer k,integer t,integer g);
+      pairs = integer n;
+      if pairs < 1 or (mode != "serial" and mode != "parallel") then error "invalid batch"
+      else if op == "train" then generation mode w (integer seed) pairs
+      else if op == "eval" then print "{count (batch mode [w] (integer seed) pairs) 0 (pairs * 2)}"
+      else error "expected train or eval"
+  | other -> error "expected operation, mode, seed, pairs and five weights".

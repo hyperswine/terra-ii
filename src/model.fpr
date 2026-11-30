@@ -109,3 +109,16 @@ sideName 0 = "you".
 sideName s = "enemy".
 zoneName 1 = "forward".
 zoneName z = "rear".
+
+# Translate a planned action from the greedy AI seat to the acting side.
+actionForSide s a = case a of
+    ACall _ i z c -> ACall s i z c
+  | AAttack _ z c tz tc -> AAttack s z c tz tc
+  | AFire _ c tz tc -> AFire s c tz tc
+  | AAbil _ z c tz tc -> AAbil s z c tz tc
+  | AAdvance _ c -> AAdvance s c
+  | ARetreat _ c -> ARetreat s c
+  | AOver _ c -> AOver s c
+  | ACharge _ c -> ACharge s c
+  | ABeat -> ABeat
+  | other -> error "unexpected AI turn boundary".

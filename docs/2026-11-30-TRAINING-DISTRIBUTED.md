@@ -4,6 +4,8 @@
 **Status:** Draft for discussion; proposed APIs, not implemented contracts  
 **Scope:** Terra II learning, replay and capture; a reusable distributed computation bundle for FP-RISC/Sol.
 
+A first local attack-target trainer now runs in Sol bytecode and compiled multicore FP-RISC. [Run the pilot and inspect its held-out results](../training/README.md).
+
 ## 1. Intent
 
 Build a small autonomous system that plays Terra II against itself, discovers strategies through competition, retains interesting matches, and can use spare compute on heterogeneous LAN machines. The training algorithm should remain independent of machine placement. The distributed mechanism should be useful for other workloads (simulation, numerical sweeps, procedural generation) rather than being an ML-specific runtime.

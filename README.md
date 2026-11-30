@@ -4,6 +4,8 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 [Balance results and instructions for playing the same deal with both HP variants](docs/BALANCE-CURVE.md).
 
+[Train the attack-target model with Sol or native CPU workers](training/README.md).
+
 ## Install and run
 
 Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.

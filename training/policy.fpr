@@ -1,0 +1,42 @@
+# v1 integer linear action scorer. Ties follow HQ, forward left-to-right,
+# then rear left-to-right. A hidden card has occupancy but no private stats.
+Bd = use "board".
+Cd = use "cards".
+Ru = use "rules".
+Md = use "model".
+L = use "std/list".
+
+mask u | not (Bd.alive u) = Bd.noU.
+mask u | u.down == 1 = Bd.mkU (Cd.cardOf 4) 1.
+mask u = u.
+publicSide p = {p | hand=Nil,deck=Nil,fwd=L.map mask p.fwd,rear=L.map mask p.rear}.
+# Supply a fixed shell because the shared rules and planner accept the full
+# game record. Actual seeds, pending actions, animations and logs stay private.
+shell = Md.initMatch 0 1 0 0.
+view m s =
+  own = Bd.sideOf m s;
+  {shell | en={own | deck=Nil},me=publicSide (Bd.sideOf m (1 - s)),turn=1,
+    tno=m.tno,env=m.env,enFac=(if s == 1 then m.enFac else m.myFac),
+    myFac=(if s == 1 then m.myFac else m.enFac)}.
+
+score (hq,damage,kill,threat,supply) m atk 3 c =
+  if atk >= m.me.hq then 1000000 else hq + damage * Int.min atk m.me.hq.
+score (hq,damage,kill,threat,supply) m atk z c =
+  u = Bd.slotOf m.me z c;
+  if u.down == 1 then damage * Int.min 1 atk else
+    dealt = Int.max 1 (atk - Ru.effArmor m 0 z c);
+    damage * Int.min dealt u.hp + (if dealt >= u.hp then kill else 0) +
+      threat * u.atk + supply * Cd.cGen (Bd.uCard u).
+
+pick w m c z tc =
+  atk = Ru.effAtk m 1 1 c;
+  targets = [(3,c),(1,c - 1),(1,c),(1,c + 1),(2,c - 1),(2,c),(2,c + 1)];
+  (value,bz,bc) = L.fold (fn best pos ->
+    (tz,col) = pos;
+    (v,oldZ,oldC) = best;
+    if col < 0 or col > 4 or not (Ru.targetOk m 1 c tz col) then best else
+      next = score w m atk tz col;
+      if next > v then (next,tz,col) else best) (0 - 100000000,z,tc) targets;
+  Md.AAttack 1 1 c bz bc.
+choose w state seat (Md.AAttack s z c tz tc) = pick w (view state seat) c tz tc.
+choose w state seat action = action.
