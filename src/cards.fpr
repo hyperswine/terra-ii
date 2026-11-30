@@ -1,3 +1,4 @@
+Bal = use "balance".
 # ---- cards: the two factions and what a card is ----------------------------------------
 
 Pr = use "prelude".
@@ -86,36 +87,37 @@ cardOf k = Card k "?" 99 0 1 0 0 0 0.
 cName (Card i n co a d g dr k s) = n.
 cCost (Card i n co a d g dr k s) = co.
 cAtk (Card i n co a d g dr k s) = a.
-cDef (Card i n co a d g dr k s) = d.
+baseDef (Card i n co a d g dr k s) = d.
+cDef (Card i n co a d g dr k s) = Bal.health k d.
 cGen (Card i n co a d g dr k s) = g.
 cDrain (Card i n co a d g dr k s) = dr.
 cKind (Card i n co a d g dr k s) = k.
 cSoft (Card i n co a d g dr k s) = s.
 cId (Card i n co a d g dr k s) = i.
 
-# the decks (tactics cut: 34 cards each), as copies of ids
+# the decks (tactics cut: 30 cards each in the logistics pass), as copies of ids
 reps : Int -> (n : Int | measure n) -> List Int .
 reps k n | n <= 0 = Nil.
 reps k n = k :: reps k (n - 1).
 
 # the Republic VI deck: a list of card ids with repetitions according to the deck composition
-deckRep = reps 0 3 + reps 1 2 + reps 2 2 + reps 3 3 + reps 4 3
-        + reps 5 3 + reps 6 3 + reps 7 3 + reps 8 2 + reps 9 2
+deckRep = reps 0 3 + reps 1 2 + reps 2 2 + reps 3 (Bal.copies 3 2) + reps 4 (Bal.copies 3 2)
+        + reps 5 (Bal.copies 3 2) + reps 6 (Bal.copies 3 2) + reps 7 (Bal.copies 3 2) + reps 8 2 + reps 9 2
         + reps 10 2 + reps 11 2 + reps 12 2 + reps 13 1 + reps 14 1 + reps 15 1.
 
 # the Southern Empire deck: a list of card ids with repetitions according to the deck composition
-deckSou = reps 20 3 + reps 21 2 + reps 22 2 + reps 23 2 + reps 24 3
-        + reps 25 3 + reps 26 3 + reps 27 3 + reps 28 2 + reps 29 2
+deckSou = reps 20 3 + reps 21 2 + reps 22 2 + reps 23 (Bal.copies 2 1) + reps 24 (Bal.copies 3 2)
+        + reps 25 (Bal.copies 3 2) + reps 26 3 + reps 27 (Bal.copies 3 2) + reps 28 2 + reps 29 2
         + reps 30 2 + reps 31 2 + reps 32 2 + reps 33 1 + reps 34 1 + reps 35 1.
 
-# the Automaton Network deck (34 cards)
-deckNet = reps 40 3 + reps 41 2 + reps 42 2 + reps 43 2 + reps 44 3
-        + reps 45 2 + reps 46 3 + reps 47 3 + reps 48 3 + reps 49 2
+# the Automaton Network deck
+deckNet = reps 40 3 + reps 41 2 + reps 42 2 + reps 43 (Bal.copies 2 1) + reps 44 (Bal.copies 3 2)
+        + reps 45 2 + reps 46 3 + reps 47 (Bal.copies 3 2) + reps 48 (Bal.copies 3 2) + reps 49 2
         + reps 50 2 + reps 51 2 + reps 52 2 + reps 53 1 + reps 54 1 + reps 55 1.
 
-# the Silver Angels deck (34 cards)
-deckAng = reps 60 3 + reps 61 2 + reps 62 2 + reps 63 2 + reps 64 3
-        + reps 65 2 + reps 66 3 + reps 67 3 + reps 68 3 + reps 69 2
+# the Silver Angels deck
+deckAng = reps 60 3 + reps 61 2 + reps 62 2 + reps 63 (Bal.copies 2 1) + reps 64 (Bal.copies 3 2)
+        + reps 65 2 + reps 66 3 + reps 67 (Bal.copies 3 2) + reps 68 (Bal.copies 3 2) + reps 69 2
         + reps 70 2 + reps 71 2 + reps 72 2 + reps 73 1 + reps 74 1 + reps 75 1.
 
 # Draw a card at random from the cards left and deal it onto the pile, until

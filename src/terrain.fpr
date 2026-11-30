@@ -1,3 +1,4 @@
+Bal = use "balance".
 # ---- battlefield terrain: valley floor, river, bridges, trees, grass, ridges & clouds ---
 # Opaque scenery lives in `statics` (uploaded once to GPU VBOs via gfx.c's
 # static tier). Translucent water, animated river shimmer, drifting clouds
@@ -9,11 +10,11 @@ Pl = use "palette".
 Gfx = Type (Scene statics dynamics lights camera | Ent mesh pos yaw scale color).
 
 # ---- ENV-responsive lighting & sky -------------------------------------------------------
-lightsOf m | m.env >= 7 = [((2000, 11000, 8000), Pl.sunStorm), (Pl.skyStorm, Pl.ambientStorm)].
+lightsOf m | m.env >= Bal.incomeEnv = [((2000, 11000, 8000), Pl.sunStorm), (Pl.skyStorm, Pl.ambientStorm)].
 lightsOf m | m.env >= 4 = [((5500, 11500, 8500), Pl.sunHaze), (Pl.skyHaze, Pl.ambientHaze)].
 lightsOf m = [((4000, 14500, 9500), Pl.sun), (Pl.sky, Pl.ambient)].
 
-cloudColOf m | m.env >= 7 = Pl.cloudStorm.
+cloudColOf m | m.env >= Bal.incomeEnv = Pl.cloudStorm.
 cloudColOf m | m.env >= 4 = Pl.cloudDusk.
 cloudColOf m = Pl.cloud.
 
@@ -258,7 +259,7 @@ treeShadows l es = case l of
 
 # Subtle drifting cloud shadows gliding across the valley floor
 cloudShadows m es =
-  spd = if m.env >= 7 then 4 else 2;
+  spd = if m.env >= Bal.incomeEnv then 4 else 2;
   c1 = ((m.ms * spd / 5) % 44000) - 22000;
   c2 = ((m.ms * spd / 5 + 15000) % 44000) - 22000;
   c3 = ((m.ms * spd / 5 + 29000) % 44000) - 22000;
@@ -270,7 +271,7 @@ cloudShadows m es =
 # mountain ridge in gameplay, and higher ones visible on the title orbit)
 clouds m es =
   col = cloudColOf m;
-  spd = if m.env >= 7 then 5 else 2;
+  spd = if m.env >= Bal.incomeEnv then 5 else 2;
   t = m.ms * spd / 6;
   es1 = cloudPuff (wrapX (t + 0) 56000) 2700 (0 - 23000) 1100 col es;
   es2 = cloudPuff (wrapX (t + 14000) 56000) 3100 (0 - 25000) 1300 col es1;

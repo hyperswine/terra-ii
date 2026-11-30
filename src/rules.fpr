@@ -1,3 +1,4 @@
+Bal = use "balance".
 # ---- the rules: validation, effects and the phases of a turn ----------------------------
 
 # Functions marked `unsafe` below queue a sound cue from mods/sfx, an unsafe
@@ -183,7 +184,7 @@ slay m s z c =
   u = Bd.slotOf p z c;
   m2 = Bd.setSide m s (Bd.setSlot p z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
-  Md.cue (Md.note { m2 | env = Int.min 10 (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
+  Md.cue (Md.note { m2 | env = Int.min Bal.maxEnv (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
                    fx = sparks m2.fx (Bd.posOf s z c) 6, shake = 160, marks = (mx, mz, 0) :: m2.marks,
                    lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") Sfx.kill.
 damageHq : unsafe _ -> _ -> _ -> _ .
@@ -290,12 +291,11 @@ startTurn m s =
   m3.
 draw : unsafe _ -> _ -> _ -> _ .
 draw m s p = case p.deck of
-    Nil -> (p, damageHq { m | msg = "deck out: HQ takes 2" } s 2)
+    Nil -> hit = damageHq { m | msg = "deck out: HQ takes 2" } s 2;
+      (Bd.sideOf hit s, hit)
   | k :: r -> drawn (if s == 0 then { m | dealt = 0 } else m) s { p | deck = r, hand = p.hand + [k] }.
 drawn m s p = (p, Bd.setSide m s p).
 
-# NOTE (balance, 2026-11-17): ENV damage feels like it is scaling too fast right now
-# (every unit death adds +1/+2 ENV up to 10, and both sides tick ENV damage at endTurn).
 endTurn : unsafe _ -> _ -> _ .
 endTurn m s =
   p = Bd.sideOf m s;
@@ -306,8 +306,8 @@ endTurn m s =
   m2 = collect m1 s 1 0;
   m3 = collect m2 s 2 0;
   { m3 | queue = [Md.AStart (1 - s)], sel = Md.SNone }.
-envHits row env | env >= 10 = row |> List.fold (fn u n -> n + Pr.bi (Bd.alive u)) 0.
-envHits row env | env >= 4 = row |> List.fold (fn u n -> n + Pr.bi (Bd.alive u and Bd.uSoft u == 1)) 0.
+envHits row env | env >= Bal.maxEnv = row |> List.fold (fn u n -> n + Pr.bi (Bd.alive u)) 0.
+envHits row env | env >= Bal.softEnv = row |> List.fold (fn u n -> n + Pr.bi (Bd.alive u and Bd.uSoft u == 1)) 0.
 envHits row env = 0.
 envFlash : _ -> _ -> (n : Int | measure n) -> _ .
 envFlash fx seed n | n <= 0 = fx.
@@ -316,8 +316,8 @@ envFlash fx seed n =
   y = 400 + ((n * 997 + seed * 191) % 1200 + 1200) % 1200;
   z = ((n * 2713 + seed * 431) % 11000 + 11000) % 11000 - 5500;
   envFlash ((x, y, z, 0) :: fx) seed (n - 1).
-envRow row env | env >= 10 = envAll row.
-envRow row env | env >= 4 = envSoft row.
+envRow row env | env >= Bal.maxEnv = envAll row.
+envRow row env | env >= Bal.softEnv = envSoft row.
 envRow row env = row.
 envSoft row = row |> List.map (fn u -> if Bd.alive u and Bd.uSoft u == 1
     then { u | hp = u.hp - 1, flash = 250 }
@@ -331,7 +331,8 @@ collect m s z c | c > 4 = m.
 collect m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
   if Bd.alive u and u.hp <= 0
-    then collect (slay m s z c) s z (c + 1)
+    then fallen = slay m s z c;
+      collect (if Bal.pass >= 2 then { fallen | env=m.env } else fallen) s z (c + 1)
     else collect m s z (c + 1).
 # the first n (a longer hand loses its newest cards)
 trim l n = List.take l n.

@@ -1,0 +1,10 @@
+# The native balance suite builds a private copy for each cumulative pass.
+# 0: original; 1: logistics/decks; 2: HQ/ENV; 3: frontline +2; 4: all HP x2.
+pass = 3.
+hq = if pass >= 2 then 22 else 15.
+softEnv = if pass >= 2 then 8 else 4.
+incomeEnv = if pass >= 2 then 12 else 7.
+maxEnv = if pass >= 2 then 16 else 10.
+health kind hp = if pass == 4 then 2 * hp else if pass == 3 and kind == 0 then hp + 2 else hp.
+copies old new = if pass >= 1 then new else old.
+delivery id = pass >= 1 and (id == 0 or id == 20 or id == 40 or id == 60).

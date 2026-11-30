@@ -2,6 +2,8 @@
 
 The original Terra II positional card game in a resizable 1920×1080 QOS Portable 3D window, including its embedded unit meshes.
 
+[Balance results and instructions for playing the same deal with both HP variants](docs/BALANCE-CURVE.md).
+
 ## Install and run
 
 Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.

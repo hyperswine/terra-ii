@@ -1,0 +1,79 @@
+# Compare the shipped rules and AI. Turn numbers are owner turns (one per round).
+unsafe program.
+String = use "std/string".
+Bd = use "board".
+Cd = use "cards".
+Md = use "model".
+AI = use "ai".
+Ac = use "actions".
+Ru = use "rules".
+Match = use "matches".
+
+empty = {held=0, affordable=0, reserve=0, deployed=0, acted=0, envHit=0,
+         recruits=0, vets=0, abilities=0, suppliedHand=0, suppliedReserve=0}.
+first old now yes = if old == 0 and yes then now else old.
+# Five-supply combat cards, including commanders, are the common top-cost tier.
+heavy id = id >= 0 and Cd.cCost (Cd.cardOf id) == 5 and Cd.cKind (Cd.cardOf id) == 0.
+observe t p stat =
+  held = List.fold (fn id seen -> seen or heavy id) False p.hand;
+  slot = List.fold (fn u free -> free or not (Bd.alive u)) False p.fwd;
+  protected = List.fold (fn u yes -> yes or (Bd.alive u and u.down == 0 and u.age >= 2 and Cd.cGen (Bd.uCard u) > 0)) False p.rear;
+  eligible = t <= 6 and protected and held and slot;
+  vet = List.fold (fn u n -> n + (if Bd.alive u and Bd.uKind u == 0 and u.age == 3 then 1 else 0)) 0 p.fwd;
+  { stat | suppliedHand=first stat.suppliedHand t eligible,
+    suppliedReserve=first stat.suppliedReserve t (eligible and p.stock >= 6), held=first stat.held t held, affordable=first stat.affordable t (held and slot and p.stock >= 5),
+    reserve=first stat.reserve t (held and slot and p.stock >= 6), vets=stat.vets + vet }.
+actor a = case a of
+    Md.AAttack _ z c _ _ -> (z,c)
+  | Md.AAbil _ z c _ _ -> (z,c)
+  | Md.AOver _ c -> (1,c)
+  | other -> (0,0).
+after t a p q stat = case a of
+    Md.ACall _ _ z c ->
+      u = Bd.slotOf q z c;
+      called = List.len q.hand < List.len p.hand;
+      { stat | deployed=first stat.deployed t (called and heavy u.id),
+               recruits=stat.recruits + (if called and z == 1 and Bd.uKind u == 0 then 1 else 0) }
+  | other ->
+      (z,c) = actor a;
+      u = Bd.slotOf p z c;
+      v = Bd.slotOf q z c;
+      used = z > 0 and Ru.canAct u and Bd.alive v and v.ready == 0;
+      ability = case a of Md.AAbil _ _ _ _ _ -> used | x -> False;
+      { stat | acted=first stat.acted t (used and heavy u.id), abilities=stat.abilities + (if ability then 1 else 0) }.
+
+actions s m stat Nil = (m,stat).
+actions s m stat (a :: rest) = if m.over != 0 then (m,stat) else
+  next = Ac.advance (Ac.startAct m (Match.forSide s a)) 10000;
+  actions s next (after m.tno a (Bd.sideOf m s) (Bd.sideOf next s) stat) rest.
+turn state =
+  (s,m,own,opponent) = state;
+  started = Ru.startTurn m s;
+  p = Bd.sideOf started s;
+  view = if s == 1 then started else
+    { started | me=started.en,en=started.me,myFac=started.enFac,enFac=started.myFac,turn=1 };
+  (played,stat) = if started.over != 0 then (started,own) else
+    actions s started (observe started.tno p own) (AI.aiPlan view);
+  q = Bd.sideOf played s;
+  hit = played.over == 0 and Ru.envHits (q.fwd + q.rear) played.env > 0;
+  ended = if played.over != 0 then played else Ru.endTurn played s;
+  next = { ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil };
+  (next.over == 0 and (s == 0 or next.tno < 100),
+   (1-s,next,opponent,{stat | envHit=first stat.envHit played.tno hit})).
+values st = [st.held,st.affordable,st.reserve,st.deployed,st.acted,st.envHit,st.recruits,st.vets,st.abilities,st.suppliedHand,st.suppliedReserve].
+match i =
+  pair = i % 12;
+  f = pair % 4;
+  g = (f + 1 + pair / 4) % 4;
+  seed = i / 12;
+  init = Md.initMatch f g (8675309 + seed * 1973) (4242 + seed * 997);
+  (next,end,active,other) = Sys.loop (0,init,empty,empty) turn;
+  (a,b) = if next == 0 then (active,other) else (other,active);
+  _ = print "{(i,end.over,end.tno,values a,values b)}";
+  Unit.
+run i n = if i >= n then Unit else
+  _ = Sys.arena (fn u -> match i);
+  run (i+1) n.
+main = case Sys.args Unit of
+    count :: Nil -> (case String.toInt count of Ok n -> run 0 n | Err e -> error "invalid count")
+  | args -> error "expected number of matches".

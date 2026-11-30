@@ -1,3 +1,4 @@
+Bal = use "balance".
 # ---- the 2D layer: scene2d over the board ------------------------------------------------
 # A 960 x 600 virtual screen: status bar, unit panel, banner, hand, and the menu screens.
 
@@ -346,11 +347,12 @@ ruleLines cd =
           | Ef.ShAlly -> ["Restore {amt} HP to one ally."];
         [lbl 13 Pl.ink "{nm}  /  {cost} supply"] + L.map (fn line -> lbl 12 Pl.ink line) details + passive.
 
+printedRole cd | Bal.delivery (Cd.cId cd) = "Rear: +1 GEN, +1 every 2 turns.".
 printedRole cd | Cd.cKind cd == 1 and Cd.cGen cd > 0 = "In rear: generates {Cd.cGen cd} supply.".
 printedRole cd | Cd.cKind cd == 1 = "Support unit. Deploy in rear.".
 printedRole cd | Cd.cKind cd == 2 = "Charge, then fire past cover.".
-printedRole cd | Cd.cSoft cd == 1 = "Takes damage at ENV 4+.".
-printedRole cd = "Takes damage at ENV 10.".
+printedRole cd | Cd.cSoft cd == 1 = "Takes damage at ENV {Bal.softEnv}+.".
+printedRole cd = "Takes damage at ENV {Bal.maxEnv}.".
 
 # The stamped mark stays recognizable without the faction colour.
 factionStamp 0 = Box [Row, W 15, H 10, Gap 2, Mid]
@@ -510,6 +512,7 @@ panelFor m s z c u =
             Box [Row, Gap 8] (statChips m s z c cd u),
             lbl 11 Pl.inkDim "drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
+            if z == 2 and Bal.delivery u.id then lbl 11 Pl.yellow "Next delivery in {2 - u.age % 2} turn(s)" else spacer 1,
             panelHint m s z c,
             case m.sel of
                 Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]

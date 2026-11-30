@@ -1,3 +1,4 @@
+Bal = use "balance".
 # ---- units, sides and the board's geometry ---------------------------------------------
 
 Pr = use "prelude".
@@ -25,10 +26,10 @@ emptyRow = [noU, noU, noU, noU, noU].
 
 # side = { hq, stock, deck, hand, fwd, rear }
 # HQ damage remains visible after loading a match: only current HP matters.
-hqMax = 15.
+hqMax = Bal.hq.
 hqDamage hp | hp >= hqMax = 0.
-hqDamage hp | hp >= 11 = 1.
-hqDamage hp | hp >= 6 = 2.
+hqDamage hp | hp * 3 > hqMax * 2 = 1.
+hqDamage hp | hp * 3 > hqMax = 2.
 hqDamage hp = 3.
 
 mkSide deck hand = { hq = hqMax, stock = 0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
@@ -45,15 +46,15 @@ sideOf m s = m.en.
 setSide m 0 p = { m | me = p }.
 setSide m s p = { m | en = p }.
 
-# supply rate: HQ 2 (1 at ENV 7+) + GEN of face-up rear support - DRAIN of everything
+# supply rate: HQ income + GEN and scheduled deliveries from face-up rear support - DRAIN of everything
 genRow row = row |> List.fold (fn u total -> if alive u and u.down == 0 and uKind u == 1
-    then Cd.cGen (uCard u) + total
+    then Cd.cGen (uCard u) + total + Pr.bi (Bal.delivery u.id and u.age > 0 and u.age % 2 == 0)
     else total) 0.
 drainRow row = row |> List.fold (fn u total -> if alive u
     then Cd.cDrain (uCard u) + total
     else total) 0.
 rate m p = hqGen m + genRow p.rear - drainRow p.fwd - drainRow p.rear.
-hqGen m | m.env >= 7 = 1.
+hqGen m | m.env >= Bal.incomeEnv = 1.
 hqGen m = 2.
 
 # ---- geometry: the board in the walker's milli units ------------------------------

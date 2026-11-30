@@ -166,7 +166,7 @@ envFlashTest u =
   p1 = Bd.setSlot m0.me 1 2 uInf;
   mCalm = Ru.endTurn { m0 | me = p1, env = 0, fx = Nil } 0;
   _ = check "env: no particles when env < 4" (List.length mCalm.fx == 0);
-  mEnv = Ru.endTurn { m0 | me = p1, env = 10, fx = Nil } 0;
+  mEnv = Ru.endTurn { m0 | me = p1, env = 16, fx = Nil } 0;
   _ = check "env: flashes field particles on ENV damage" (List.length mEnv.fx == 28);
   (mAged, ea) = go mEnv (ticks 12) Nil;
   check "env: field particles clear after flash duration" (List.length mAged.fx == 0).
@@ -338,7 +338,40 @@ visualTiming u =
     (pending.anim == Md.An 6 0 1 1 1 2 229 0 and pending.en == casting.en and
      recovery.anim == Md.An 6 0 1 1 1 2 260 1 and Ac.visualAt paused 20 Gm.tickMs == paused).
 
+balanceRules u =
+  m = Md.initMatch 0 1 101 202;
+  _ = List.map (fn f ->
+    deck = Cd.facDeck f;
+    gens = List.filter (fn id -> Cd.cGen (Cd.cardOf id) > 0) deck;
+    cheap = List.filter (fn id -> Cd.cCost (Cd.cardOf id) <= 2) gens;
+    check "faction {f}: 30 cards, six generators, three affordable on turn one"
+      (List.length deck == 30 and List.length gens == 6 and List.length cheap >= 3)) [0,1,2,3];
+  convoy = Bd.mkU (Cd.cardOf 0) 0;
+  _ = check "delivery: alternating income in the rear, no face-down income"
+    (List.map (fn a -> Bd.genRow [{convoy | age=a}]) [1,2,3,4] == [1,2,1,2] and
+     Bd.genRow [{convoy | age=2,down=1}] == 0);
+  infantry = Bd.mkU (Cd.cardOf 7) 0;
+  _ = check "combat HP and veteran maximum agree with the printed card"
+    (infantry.hp == 4 and Bd.uMax {infantry | vet=1} == 5 and convoy.hp == 4);
+  troops = Bd.setSlot m.me 1 0 {infantry | hp=1};
+  warning = Ru.endTurn {m | me=troops,env=7} 0;
+  storm = Ru.endTurn {m | me=troops,env=8} 0;
+  _ = check "ENV warning, soft damage, no casualty feedback, later income penalty"
+    (Bd.alive (Bd.slotOf warning.me 1 0) and not (Bd.alive (Bd.slotOf storm.me 1 0)) and
+     storm.env == 8 and Bd.hqGen {m | env=11} == 2 and Bd.hqGen {m | env=12} == 1);
+  deckless = {m.me | deck=Nil};
+  tired = Ru.startTurn {m | me=deckless} 0;
+  _ = check "empty deck damage persists after the draw phase" (m.me.hq == 22 and tired.me.hq == 20);
+  oldSide = Bd.setSlot {m.me | hq=12} 1 0 {infantry | hp=1};
+  legacy = "terra2 1\ng 1 0 1 0 0 0 0 0 0 1\n" + Sv.sideRec oldSide + Sv.sideRec oldSide;
+  loaded = Sv.loadGame m legacy;
+  again = Sv.loadGame m (Sv.gameRec loaded);
+  loadedUnit = Bd.slotOf again.me 1 0;
+  check "old save retains damage and deck order, migration applies once"
+    (again.me.hq == 19 and loadedUnit.hp == 3 and again.me.deck == oldSide.deck).
+
 main =
+  _ = balanceRules Unit;
   _ = visualTiming Unit;
   _ = cardFaceCache Unit;
   _ = smiteInput Unit;

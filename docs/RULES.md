@@ -60,7 +60,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 ### 2.2 Board and setup
 
 - Each side has a **forward** row and a **rear** row of 5 columns, and an HQ
-  with **15** health.
+  with **22** health.
 - Each deck is shuffled from a seed. Each player draws **5**. Supply starts at 0.
 - The player (side 0) always goes first and may act on turn 1.
 
@@ -73,8 +73,8 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 2. **Repair.** Combat and artillery units in the rear recover 1 health, or 2
    if an Engineering Corps, Distributed Repair Convoy or Radiant Almoners is in
    the rear. Repair stops at maximum health.
-3. **Supply.** Rate = HQ (2, or 1 at ENV 7+) + GEN of face-up support units in
-   the rear − DRAIN of every unit on the board. New supply = max(0,
+3. **Supply.** Rate = HQ (2, or 1 at ENV 12+) + GEN of face-up support units in
+   the rear, plus one delivery every second owner turn from each face-up starter convoy/relay in the rear, minus DRAIN of every unit on the board. New supply = max(0,
    min(supply, 3) + rate): at most 3 carries over, and a negative rate eats
    into what carried over, never below 0.
 4. **Draw** one card. From an empty deck: the HQ takes 2 damage instead.
@@ -125,12 +125,9 @@ Only a face-up unit that is ready can act.
 
 ### 2.6 ENV track
 
-- Shared, 0–10, only rises: +1 when a Soft unit dies, +2 for any other unit.
-- At the end of each player's turn:
-  - **ENV 4–9:** every Soft unit that player controls takes 1 damage;
-  - **ENV 10:** every unit takes 1 damage (Soft units still take 1, not 2).
-- **ENV 7+:** each HQ generates 1 supply instead of 2.
-- A note in `src/rules.fpr` (2026-11-17) says ENV damage seems to scale too fast.
+- ENV rises from 0 to 16. Combat and ability kills add 1 for Soft units or 2 for other units. ENV casualties add zero.
+- At 4 the battlefield shows a warning. From 8 each Soft unit takes 1 damage when its owner ends their turn.
+- At 12 each HQ generates 1 supply. At 16 all units take 1 damage at their owner's turn end.
 
 ### 2.7 Winning
 
@@ -149,18 +146,12 @@ faction.
 
 | Deck | Cards | Distinct | GEN ≥ 1 | Artillery |
 | --- | --- | --- | --- | --- |
-| Republic VI | **35** (its comment says 34) | 16 | 6 | 2 |
-| Southern Empire | 34 | 16 | 7 | 2 |
-| Automaton Network | 34 | 16 | 7 | 2 |
-| Human Continuity Project | 34 | 16 | 7 | 2 |
+| Republic VI | 30 | 16 | 6 | 2 |
+| Southern Empire | 30 | 16 | 6 | 2 |
+| Automaton Network | 30 | 16 | 6 | 2 |
+| Human Continuity Project | 30 | 16 | 6 | 2 |
 
-All four use the same shape: 3 or 2 copies of cheap cards, 1 copy of the
-three top cards. "Tactics cut" explains 34 rather than V1's 40. Compared with
-V1's construction rules (§13 there):
-
-- three decks run 3 copies of a cost-3 card (Grenadr, RetenCrp, SerphCht)
-  where V1 allows 2;
-- every deck is below V1's logistics floor of 8 cards with GEN ≥ 1.
+Each deck has three copies of its 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. All decks retain their sixteen distinct cards.
 
 The prototype pages use a different model: 48 cards split across four decks
 (Infantry/Light, Heavy/Specialist, Support/Rear, Effects/Tactics); Forward/Mid
@@ -225,7 +216,7 @@ Each lists what the code does now, so the question is whether to keep it.
 
 ### Deck and draw
 
-1. **Deck size.** Code: 34 (35 for Republic VI). V1: 40. Prototypes: 48. Also
+1. **Deck size.** Code: 30. V1: 40. Prototypes: 48. Also
    whether every faction uses the same size.
 2. **One deck or four?** Code and V1: one. Aggregation and prototypes: four,
    with a free draw from one deck a turn and supply to draw more. V1 argues
@@ -265,8 +256,8 @@ Each lists what the code does now, so the question is whether to keep it.
 
 ### ENV and pacing
 
- 1. **ENV tuning.** The code note says it scales too fast. The levers are
-    thresholds (4/7/10), per-death increments (+1/+2) and HQ health (15).
+ 1. **ENV tuning.** The current playtest uses
+    thresholds (4/8/12/16), combat death increments (+1/+2) and HQ health (22).
     V1's target game length: 8–12 turns.
  2. **ENV tier 2 and the orbital phase:** in, out, or later?
 
@@ -287,7 +278,7 @@ Each lists what the code does now, so the question is whether to keep it.
     factions have 4X mechanics but no card-game version yet. The two in code
     (Automaton Network, Silver Angels) follow the same 16-card template as
     Republic VI with different stats; the clearest identity so far is that
-    Automaton infantry is Hard, so ENV 4+ doesn't hurt it.
+    Automaton infantry is Hard, so ENV first damages it at 16.
  2. **Cost curves per faction.** The aggregation wants different curves per
     faction and "legible imbalance". All four decks in code share one shape.
  3. **Matchup balance:** tracked per pair (28 pairs for 8 factions) or left
@@ -305,7 +296,6 @@ Each lists what the code does now, so the question is whether to keep it.
 
 ## 7. Inconsistencies found while writing this
 
-- The Republic VI deck has 35 cards; its comment says 34.
 - `README.md` and comments in `src/cards.fpr`, `src/ui.fpr` and
   `src/terra2.fpr` still say "the two factions"; the code defines four.
 - The prototype deck titles use names the rest of the documents don't.
