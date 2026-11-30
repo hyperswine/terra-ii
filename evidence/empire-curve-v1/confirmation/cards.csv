@@ -1,0 +1,11 @@
+variant,id,name,supply,hp,atk,gen,used,budget,deviation,eligible_games,drawn,legal,deployed,present,acted,calls
+current,21,War Industry Depot,4,5,0,1,12.0,39.0,-27.0,1536,1118,640,49,49,0,55
+current,34,Lt. Maximillan,5,6,3,0,27.0,46.0,-19.0,1536,725,399,20,20,15,20
+depot-generation,21,War Industry Depot,4,5,0,2,17.0,39.0,-22.0,1536,1118,640,104,104,0,122
+depot-generation,34,Lt. Maximillan,5,6,3,0,27.0,46.0,-19.0,1536,726,401,23,23,18,23
+commander-veteran,21,War Industry Depot,4,5,0,1,12.0,39.0,-27.0,1536,1118,643,45,45,0,50
+commander-veteran,34,Lt. Maximillan,5,8,4,0,32.0,46.0,-14.0,1536,725,399,60,60,51,60
+combined-modest,21,War Industry Depot,4,5,0,2,17.0,39.0,-22.0,1536,1118,643,100,100,0,119
+combined-modest,34,Lt. Maximillan,5,8,4,0,32.0,46.0,-14.0,1536,726,401,66,66,57,66
+combined-heavy,21,War Industry Depot,3,5,0,2,17.0,33.0,-16.0,1536,1116,973,594,594,0,697
+combined-heavy,34,Lt. Maximillan,5,10,5,0,37.0,46.0,-9.0,1536,738,456,207,207,181,207

@@ -1,0 +1,16 @@
+variant,opponent,games,empire_win
+current,0,512,0.69140625
+current,2,512,0.564453125
+current,3,512,0.548828125
+depot-generation,0,512,0.69140625
+depot-generation,2,512,0.5625
+depot-generation,3,512,0.544921875
+commander-veteran,0,512,0.69140625
+commander-veteran,2,512,0.56640625
+commander-veteran,3,512,0.546875
+combined-modest,0,512,0.69140625
+combined-modest,2,512,0.564453125
+combined-modest,3,512,0.546875
+combined-heavy,0,512,0.69140625
+combined-heavy,2,512,0.583984375
+combined-heavy,3,512,0.564453125

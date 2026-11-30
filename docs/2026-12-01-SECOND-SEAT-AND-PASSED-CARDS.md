@@ -30,6 +30,8 @@ A second experiment waited until the AI actually chose to end its turn while the
 
 The best next test is to value Maximillan’s aura by the number of face-up allies that can still attack and compare deploying him before those attacks with deploying him afterward. The first-skip test identifies him as genuinely overlooked, but gives no clear win-rate benefit to playing him unconditionally. For War Industry Depot, the equivalent targeted question is whether there are enough rounds left and enough future purchases to recover the four-supply investment. Only the second-seat opening rule was adopted in this study.
 
+The subsequent Empire playtest changes the Depot’s generation and Maximillan’s combat stats and measures their deployment on fresh deals. [Credit curve playtest and results](2026-12-01-EMPIRE-CARD-CURVE.md)
+
 ## Reproduce
 
 From the Terra II root with the sibling FP-RISC and QOS repositories available:

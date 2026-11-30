@@ -213,7 +213,7 @@ def run(binary, profile, seed, count, scope):
         text=True,
     ) as p:
         result = parse(p.stdout)
-        if p.wait() or len(result) != count * (12 if scope == "all" else 2):
+        if p.wait() or len(result) != count * {"all": 12, "empire": 6}.get(scope, 2):
             raise RuntimeError("incomplete tournament")
     return result
 

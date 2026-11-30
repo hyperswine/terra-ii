@@ -63,10 +63,10 @@ def build_native(work, program, parallel=False):
     )
 
 
-def catalogue(binary):
+def catalogue(binary, *args):
     rows = []
     deck_sizes = {}
-    for line in subprocess.check_output([binary], text=True).splitlines():
+    for line in subprocess.check_output([binary, *args], text=True).splitlines():
         if line.startswith("deck "):
             _, fid, size = line.split()
             deck_sizes[FACTIONS[int(fid)]] = int(size)

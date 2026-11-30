@@ -16,7 +16,7 @@ for name, probes in SPEC["packages"].items():
     PROFILES[name] = edits
 
 
-def overlay(directory, name=None):
+def overlay(directory, name=None, profiles=PROFILES):
     """A fixed profile for training, or an argv-selected profile for telemetry."""
     path = directory / "cards.fpr"
     source = path.read_text()
@@ -25,20 +25,20 @@ def overlay(directory, name=None):
     )
     ids = {int(id) for id in re.findall(r"^baseCard (\d+) =", source, flags=re.M)}
     if count != len(ids) + 1 or any(
-        int(card) not in ids for edits in PROFILES.values() for card in edits
+        int(card) not in ids for edits in profiles.values() for card in edits
     ):
         raise ValueError("overlay refers to an unknown card or an ambiguous catalogue")
     if name is None:
         select = 'case Sys.args Unit of tag :: rest -> tag | other -> "baseline"'
     else:
-        if name not in PROFILES:
+        if name not in profiles:
             raise ValueError(name)
         select = json.dumps(name)
     lines = ["", f"profile = {select}.", "cardOf id = change profile (baseCard id)."]
-    for profile, variants in PROFILES.items():
+    for profile, variants in profiles.items():
         for card, fields in variants.items():
-            hp, atk, gen = [
-                fields.get(key, 0) for key in ("hp", "attack", "generation")
+            cost, hp, atk, gen = [
+                fields.get(key, 0) for key in ("supply", "hp", "attack", "generation")
             ]
 
             def add(var, n):
@@ -46,6 +46,6 @@ def overlay(directory, name=None):
 
             lines.append(
                 f'change "{profile}" (Card {card} n c a h g d k s) = '
-                f"Card {card} n c {add('a', atk)} {add('h', hp)} {add('g', gen)} d k s."
+                f"Card {card} n {add('c', cost)} {add('a', atk)} {add('h', hp)} {add('g', gen)} d k s."
             )
     path.write_text(source + "\n".join(lines) + "\nchange profile card = card.\n")
