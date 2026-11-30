@@ -225,10 +225,10 @@ pick m =
 
 # unit help text: returns a string describing the available actions for a unit
 abilTag u = case Ef.abilOf u.id of Ef.NoAbil -> "" | Ef.Abil nm sh kd co d -> "  E {nm}".
-unitHelp 2 u | Bd.uKind u == 1 = if Ef.hasAbil u.id then "rear support:{abilTag u}" else "rear support".
-unitHelp 2 u = "rear: V advance{abilTag u}".
-unitHelp z u | Bd.uKind u == 2 = "artillery: C charge, F fire, R retreat{abilTag u}".
-unitHelp z u = "A attack  O overwatch  R retreat{abilTag u}".
+unitHelp 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag u}".
+unitHelp 2 u = "rear: R recall  V advance{abilTag u}".
+unitHelp z u | Bd.uKind u == 2 = "artillery: C charge, F fire{abilTag u}".
+unitHelp z u = "A attack  O overwatch{abilTag u}".
 
 moveOrder m z c tz tc =
   if Ru.canMove m.me z c tz tc then
@@ -276,7 +276,10 @@ unitAct m 1 c 33 =
     then Md.oops m "artillery must be ready and charged to fire"
     else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "aim: arrows, enter (rear units or the HQ)" }.
 unitAct m 1 c 24 = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
-unitAct m 1 c 19 = moveOrder m 1 c 2 c.
+unitAct m 1 c 19 = Md.oops m "move to the rear with G before recalling".
+unitAct m 2 c 19 =
+  if Ru.canRecall m.me c then {m | queue=[Md.ARecall 0 c],sel=Md.SNone}
+  else Md.oops m "recall requires a face-up rear unit with 1 MP".
 unitAct m 1 c 46 = { m | queue = [Md.ACharge 0 c], sel = Md.SNone }.
 unitAct m 2 c 47 = moveOrder m 2 c 1 c.
 unitAct m z c k = Md.oops m "not that, here".

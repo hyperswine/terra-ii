@@ -44,6 +44,7 @@ canAct u = Bd.alive u and u.ready == 1 and u.down == 0.
 canOver u = canAct u and Bd.uKind u != 2.
 canCharge u = canAct u and Bd.uKind u == 2.
 canEnter u z = Bd.alive u and u.down == 0 and u.mp > 0 and (z == 2 or Bd.uKind u != 1).
+canRecall p c = c >= 0 and c < 5 and canEnter (Bd.slotOf p 2 c) 2.
 boardTile z c = (z == 1 or z == 2) and c >= 0 and c < 5.
 canMove p z c tz tc =
   other = Bd.slotOf p tz tc;

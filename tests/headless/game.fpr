@@ -592,37 +592,44 @@ movement u =
   check "moving twice still permits attack; only the owner's turn refreshes MP"
     (fired.en.hq < base.en.hq and before.mp == 0 and before.ready == 0 and after.mp == 2 and after.ready == 1).
 
-retreatShortcut u =
+recallRules u =
   base = Md.initMatch 0 1 11 17;
-  mover = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0)) | ready=0,mode=1};
-  ally = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 12) 0)) | chg=1};
-  front = Bd.setSlot base.me 1 2 mover;
+  tank = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0)) | ready=0,hp=1,vet=2};
+  front = Bd.setSlot {base.me | hand=[7],stock=6} 1 2 tank;
   m = {base | title=0,screen=Md.scrPlay,me=front,zone=1,cur=2,sel=Md.SUnit 1 2};
-  (empty,_) = Inp.key m 19;
-  retreat state = case state.queue of
-    [a] -> Ac.advance (Ac.startAct {state | queue=Nil} a) 10000
-    | other -> state;
-  done = retreat empty;
-  rear = Bd.slotOf done.me 2 2;
-  _ = check "R retreats a spent attacker to the same column, follows it and costs one MP"
-    (empty.zone == 2 and empty.cur == 2 and empty.queue == [Md.ARetreat 0 2] and
-     rear.id == 33 and rear.mp == 1 and rear.ready == 0 and rear.mode == 0 and not (Bd.occ done.me 1 2));
-  (swap,_) = Inp.key {m | me=Bd.setSlot front 2 2 ally} 19;
-  swapped = retreat swap;
-  displaced = Bd.slotOf swapped.me 1 2;
-  _ = check "R swaps with mobile rear ally and clears its charge"
-    (displaced.id == 12 and displaced.mp == 0 and displaced.chg == 0 and Bd.occ swapped.me 2 2);
-  blocked = {m | me=Bd.setSlot front 2 2 {ally | mp=0}};
-  (refused,_) = Inp.key blocked 19;
-  support = Ru.rdyOne (Bd.mkU (Cd.cardOf 0) 0);
-  (occupied,_) = Inp.key {m | me=Bd.setSlot front 2 2 support} 19;
-  (exhausted,_) = Inp.key {m | me=Bd.setSlot front 1 2 {mover | mp=0}} 19;
-  check "blocked retreats retain selection and board and consume no MP"
-    (refused.me == blocked.me and refused.sel == m.sel and refused.queue == Nil and
-     refused.zone == 1 and occupied.queue == Nil and occupied.sel == m.sel and exhausted.queue == Nil).
+  (blocked,_) = Inp.key m 19;
+  _ = check "R at front preserves unit and selection until player moves rearward"
+    (blocked.queue == Nil and blocked.sel == m.sel and blocked.me == m.me);
+  execute state action = Ac.advance (Ac.startAct state action) 10000;
+  back = execute m (Md.moveAction 0 1 2 2 2);
+  rear = Bd.slotOf back.me 2 2;
+  (order,_) = Inp.key {back | zone=2,sel=Md.SUnit 2 2} 19;
+  done = execute {order | queue=Nil} (Md.ARecall 0 2);
+  _ = check "rear tank spends its remaining MP on recall after combat and movement"
+    (rear.mp == 1 and rear.ready == 0 and order.queue == [Md.ARecall 0 2] and
+     done.me.hand == [7,33] and not (Bd.occ done.me 2 2) and done.me.stock == 6 and done.cur == 1 and done.zone == 0);
+  again = Ac.recall done 0 2;
+  played = Ru.callCard done 0 1 1 2;
+  fresh = Bd.slotOf played.me 1 2;
+  _ = check "repeated recall cannot duplicate a card; redeployment costs supply and resets unit"
+    (again.me == done.me and fresh.id == 33 and fresh.hp == Bd.uMax fresh and fresh.vet == 0 and
+     fresh.mp == 0 and played.me.stock == 1);
+  foot = Ru.rdyOne (Bd.mkU (Cd.cardOf 7) 0);
+  step = execute {m | me=Bd.setSlot front 1 2 foot} (Md.ARetreat 0 2);
+  denied = Ac.recall step 0 2;
+  refreshed = Ru.startTurn step 0;
+  _ = check "one-MP infantry waits for its next refresh after moving back"
+    (denied.me == step.me and not (Ru.canRecall step.me 2) and Ru.canRecall refreshed.me 2);
+  enemy = {m | turn=1,en=Bd.setSlot base.en 2 3 tank};
+  act = Md.ARecall 1 3;
+  after = Public.step enemy 1 act;
+  hidden = {enemy | en=Bd.setSlot enemy.en 2 3 {tank | down=1}};
+  check "AI recall is actor-relative, requires face-up rear unit, preserves opponent hand"
+    (has act (Public.legalActions (Public.observe enemy 1)) and after.en.hand == enemy.en.hand + [33] and
+     after.me == enemy.me and not (Bd.occ after.en 2 3) and not (has act (Public.legalActions (Public.observe hidden 1)))).
 
 main =
-  _ = retreatShortcut Unit;
+  _ = recallRules Unit;
   _ = movement Unit;
   _ = rematchRecap Unit;
   _ = liveEnemy Unit;

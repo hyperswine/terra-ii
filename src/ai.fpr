@@ -174,7 +174,7 @@ hintCands m z c =
 hintArt m c u | u.chg == 0 = [(50, "charge artillery (C)")].
 hintArt m c u =
   hqScore = 40 + u.atk * 3 + (if m.en.hq <= u.atk then 500 else 0);
-  retreat = if Ru.canMove m.me 1 c 2 c then [(10, "retreat to rear (R)")] else Nil;
+  retreat = if Ru.canMove m.me 1 c 2 c then [(10, "move to rear (G)")] else Nil;
   hintFireCands m u 0 ((hqScore, "fire at enemy HQ (F)") :: retreat).
 
 hintFireCands : _ -> _ -> (tc : Int | measure (4 - tc)) -> _ -> _ .
@@ -190,7 +190,7 @@ hintFireCands m u tc acc =
 
 hintFwd m c u =
   base = (if u.mode == 0 then [(25, "overwatch (O)")] else Nil) +
-         (if Ru.canMove m.me 1 c 2 c then [(10, "retreat to rear (R)")] else Nil);
+         (if Ru.canMove m.me 1 c 2 c then [(10, "move to rear (G)")] else Nil);
   if u.mode == 0
     then hintAtkCands m c u (Int.max 0 (c - 1)) (Int.min 4 (c + 1)) base
     else base.

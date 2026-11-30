@@ -114,7 +114,8 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
 - **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
   overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
 - **Move or swap.** Select a friendly unit, press **G**, aim at a highlighted tile with the arrow keys, then press **Enter**. Each step goes one tile left, right, forward or back on your own side. An empty destination costs the mover 1 MP. An occupied destination swaps both friendly units and costs each 1 MP. Both must be eligible to enter their new tiles. Support units move along the rear row. Face-down ambushes stay in place until revealed.
-- Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** and **R** remain shortcuts for changing rows in the same column.
+- Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** advances a rear unit to the front in the same column.
+- **Recall (R).** A face-up rear unit with at least 1 MP can spend 1 MP to return its card to the end of its owner’s hand. From the front, use **G** to move back first. Moving back and recalling costs 2 MP total. Recall costs no supply. Calling the card again costs its normal deployment cost and starts a fresh unit with its printed stats and zero MP. The usual end-of-turn hand limit applies.
 - **Charge, then fire** (forward artillery): charge on one turn; on a later
   turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
   Firing can trigger overwatch from watchers covering the gun’s column. Artillery bypasses ambush. Damage doesn't remove the
@@ -186,7 +187,6 @@ same cut):
 
 - card texts and tactics cards (Rally, Last Stand, Breakthrough, Hammer Strike…);
 - the **Unsupplied** rule (a negative rate halves ATK on units you choose);
-- **RECALL** (a full-health rear unit returns to hand; veterancy lost);
 - **redraw** (1 supply), **requisition** (3 supply, once a game) and the
   **mulligan**;
 - turn 1's skipped action phase for the first player;

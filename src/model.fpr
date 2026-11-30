@@ -34,7 +34,7 @@ Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c |
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | AAttack s z c tz tc | AOver s c | ARetreat s c
-          | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat).
+          | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat).
 
 moveAction s z c tz tc =
   if tz == z then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
@@ -122,6 +122,7 @@ actionForSide s a = case a of
   | AAbil _ z c tz tc -> AAbil s z c tz tc
   | AMove _ z c tz tc -> AMove s z c tz tc
   | AAdvance _ c -> AAdvance s c
+  | ARecall _ c -> ARecall s c
   | ARetreat _ c -> ARetreat s c
   | AOver _ c -> AOver s c
   | ACharge _ c -> ACharge s c

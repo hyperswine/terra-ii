@@ -15,6 +15,7 @@ describe m (Md.ACall _ i z c) = id = L.getWithDefault (0 - 1) i m.en.hand; "depl
 describe m (Md.AAttack _ z c tz tc) = "{name m.en z c} attacks {target m.me tz tc}".
 describe m (Md.AFire _ c tz tc) = "{name m.en 1 c} fires at {target m.me tz tc}".
 describe m (Md.AAbil _ z c tz tc) = "{name m.en z c} uses ability at {tz}/{tc}".
+describe m (Md.ARecall _ c) = "recall {name m.en 2 c} to hand".
 describe m (Md.AEnd _) = "end turn".
 describe m a = "action {X.action a}".
 select s m key =

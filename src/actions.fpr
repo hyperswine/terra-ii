@@ -28,6 +28,7 @@ startAct m a = case a of
   | Md.AOver s c -> pause (overwatch m s c) 250
   | Md.ACharge s c -> pause (charge m s c) 250
   | Md.AMove s z c tz tc -> slide m s z c tz tc
+  | Md.ARecall s c -> recall m s c
   | Md.ARetreat s c -> slide m s 1 c 2 c
   | Md.AAdvance s c -> slide m s 2 c 1 c
   | Md.AAttack s z c tz tc -> attack m s c tz tc
@@ -40,6 +41,16 @@ pause m ms = { m | anim = Md.An 4 0 0 0 0 0 (0 - ms) 1 }.
 # call has left the model unchanged: no flight, a short beat.
 flyCard m2 m s i z c | m2.me.stock == m.me.stock and m2.en.stock == m.en.stock = pause m2 250.
 flyCard m2 m s i z c = { m2 | anim = Md.An 5 s i 0 z c 0 1 }.
+
+recall m s c =
+  p = Bd.sideOf m s;
+  u = Bd.slotOf p 2 c;
+  if not (Ru.canRecall p c) then Md.oops m "recall requires a face-up rear unit with 1 MP"
+  else
+    side = Bd.setSlot {p | hand=p.hand + [u.id]} 2 c Bd.noU;
+    next = Bd.setSide (Md.heavyUsed m s u) s side;
+    focused = if s == 0 then {next | zone=0,cur=List.len p.hand,sel=Md.SNone,dealt=0} else next;
+    pause (Md.cue (Md.note focused "{Md.sideName s}: {Cd.cName (Bd.uCard u)} recalled to hand") Sfx.move) 250.
 
 overwatch : unsafe _ -> _ -> _ -> _ .
 overwatch m s c =

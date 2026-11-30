@@ -25,6 +25,7 @@ ACTIONS = [
     "overwatch",
     "ability",
     "move",
+    "recall",
 ]
 
 

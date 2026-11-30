@@ -4,6 +4,7 @@ Md = use "model".
 Bd = use "board".
 Cd = use "cards".
 Ef = use "effects".
+Bal = use "balance".
 Ru = use "rules".
 Pr = use "prelude".
 L = use "std/list".
@@ -39,6 +40,10 @@ value g m (Md.AAdvance s c) =
   front = Bd.slotOf m.en 1 c; rear = Bd.slotOf m.en 2 c;
   if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
     then 0 else 30 + weight g 8.
+value g m (Md.ARecall s c) =
+  u = Bd.slotOf m.en 2 c;
+  if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv or (m.env >= Bal.softEnv and Bd.uSoft u == 1)) and List.len m.en.hand < 7
+    then 40 else 0.
 value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
 value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
 value g m (Md.AAbil s z c tz tc) =
