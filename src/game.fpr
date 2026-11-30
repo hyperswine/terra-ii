@@ -20,6 +20,7 @@ Music = use "music".
 Amb = use "ambience".
 Ac = use "actions".
 Ai = use "ai".
+Policy = use "actionpolicy".
 Bd = use "board".
 Ru = use "rules".
 Ui = use "ui".
@@ -103,7 +104,8 @@ tick m =
 idle : unsafe _ -> _ .
 idle m = case m.queue of
     a :: r -> (Ac.startAct { m | queue = r } a, Nil)
-  | Nil -> takeKey m.
+  | Nil -> if m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == Md.scrPlay
+      then (Ac.startAct m (Policy.enemyAction m), Nil) else takeKey m.
 takeKey : unsafe _ -> _ .
 takeKey m = case m.keys of
     Nil -> (m, Nil)

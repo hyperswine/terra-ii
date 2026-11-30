@@ -1,0 +1,56 @@
+F = use "fullactions".
+P = use "policy".
+Md = use "model".
+Bd = use "board".
+Cd = use "cards".
+Ef = use "effects".
+Ru = use "rules".
+Pr = use "prelude".
+L = use "std/list".
+
+# Genome controls deployment priority, attack power, income, cost/drain,
+# centrality, ambush deployment, HQ pressure and ability preference.
+initial = [16, 6, 10, 2, 2, 0 - 12, 24, 8].
+champion = (0 - 35,12,44,16,0 - 4).
+weight g i = L.getWithDefault 0 i g.
+value g m (Md.ACall s i z c) =
+  cd = Cd.cardOf (L.getWithDefault 0 i m.en.hand);
+  rate = Bd.rate m m.en;
+  weight g 0 + weight g 1 * Cd.cAtk cd + weight g 2 * Cd.cGen cd * (if rate < 3 then 2 else 1)
+  - weight g 3 * (Ru.callCost cd z + 2 * Cd.cDrain cd)
+  + weight g 4 * (2 - Int.abs (2 - c)) + weight g 5 * Ru.callDown cd z
+  + 3 * Pr.bi (Bd.occ m.en (3 - z) c).
+value g m (Md.AAttack s z c tz tc) =
+  atk = Ru.effAtk m 1 z c;
+  if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
+  else P.score champion m atk tz tc.
+value g m (Md.AFire s c tz tc) =
+  atk = Ru.effAtk m 1 1 c;
+  if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
+  else P.score champion m atk tz tc.
+value g m (Md.ACharge s c) = 20 + weight g 10.
+value g m (Md.AAdvance s c) = 30 + weight g 8.
+value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
+value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
+value g m (Md.AAbil s z c tz tc) =
+  u = Bd.slotOf m.en z c;
+  case Ef.abilOf u.id of
+    Ef.Abil name shape effect cost desc ->
+      targets = Ru.abilSlots m 1 tz tc shape;
+      benefit = L.fold (fn total pos -> (side,row,col) = pos; t = Bd.slotOf (Bd.sideOf m side) row col;
+        total + (case effect of
+          Ef.EfHeal amt -> 8 * Int.min amt (Bd.uMax t - t.hp)
+          | Ef.EfDmg amt -> 12 * Int.min amt t.hp + 44 * Pr.bi (amt >= t.hp))) 0 targets;
+      if benefit == 0 then 0 - 1 else benefit + weight g 7 - cost
+    | other -> 0 - 1.
+value g m other = 0.
+
+best g m actions =
+  (_,a) = L.fold (fn old action -> (high,prev) = old; v = value g m action;
+    if v > high then (v,action) else old) (0,Md.AEnd 1) actions;
+  a.
+choose g m = best g m (F.legalActions m).
+
+# Frozen generalist from the tempered catalogue study. Scoring uses the current rules.
+liveWeights = [23, 12, 9, 1, 0, 0 - 65, 7, 9, 3, 3, 0 - 4, 0 - 2].
+enemyAction state = choose liveWeights (F.observe state 1).

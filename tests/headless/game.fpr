@@ -475,7 +475,23 @@ factionActions u =
   fire = Ac.fire {base | en=Bd.setSlot base.en 1 0 gun,sfx=Nil} 1 0 3 0;
   check "enemy artillery uses its own faction sound" (has Tones.empAttack fire.sfx).
 
+liveEnemy u =
+  base = Md.initMatch 0 1 29 31;
+  enemy = Bd.setSlot {base.en | hand=[24],deck=[25]} 1 2 (Bd.mkU (Cd.cardOf 26) 0);
+  m = {base | title=0,screen=Md.scrPlay,me={base.me | hq=1},en=enemy,queue=[Md.AStart 1]};
+  (opening,_) = go m [tick] Nil;
+  _ = check "trained enemy starts its turn without preplanning a queue"
+    (opening.turn == 1 and opening.queue == Nil and opening.en.hand == [24,25]);
+  (won,_) = go opening (ticks 100) Nil;
+  _ = check "trained enemy chooses lethal before deploying an affordable card"
+    (won.over == 2 and won.en.hand == opening.en.hand);
+  quiet = {base | title=0,screen=Md.scrPlay,turn=1,en={base.en | stock=0,hand=Nil},queue=Nil};
+  (passed,_) = go quiet (ticks 90) Nil;
+  check "trained enemy ends its turn and returns control to the player"
+    (passed.over == 0 and passed.turn == 0 and passed.tno == quiet.tno + 1).
+
 main =
+  _ = liveEnemy Unit;
   _ = factionActions Unit;
   _ = ambientLayers Unit;
   _ = watchRules Unit;

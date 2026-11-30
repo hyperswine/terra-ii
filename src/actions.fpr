@@ -11,7 +11,6 @@ Md = use "model".
 Ru = use "rules".
 Ef = use "effects".
 Voice = use "factionsound".
-AI = use "ai".
 Ui = use "ui".
 Sfx = use "mods/sfx".
 
@@ -23,8 +22,7 @@ startAct m a = case a of
     Md.ABeat -> pause m 260
   | Md.AStart s ->
     m2 = Ru.startTurn m s;
-    m3 = if s == 1 then { m2 | queue = AI.aiPlan m2 + [Md.AEnd 1] } else m2;
-    pause { m3 | dirty = Pr.bi (s == 0) } 900
+    pause { m2 | dirty = Pr.bi (s == 0) } 900
   | Md.AEnd s -> pause (Ru.endTurn m s) 500
   | Md.ACall s i z c -> flyCard (Ru.callCard m s i z c) m s i z c
   | Md.AOver s c -> pause (overwatch m s c) 250

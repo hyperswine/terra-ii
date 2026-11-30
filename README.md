@@ -6,6 +6,9 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 [Train the attack-target model with Sol or native CPU workers](training/README.md) or [review the full-action policy, search and self-play results](docs/2026-12-01-FULL-POLICY-RESULTS.md).
 
+In single-player games the enemy uses the trained 12-weight full-action generalist. After each animation it observes the public board and chooses its next legal action, including ending its turn. Inference runs locally in FP-RISC with the normal game catalogue. [Checkpoint and evaluation](docs/FACTION-DESIGN.md#results-after-retraining)
+
+
 ## Install and run
 
 Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.
@@ -82,7 +85,8 @@ The SDK's `qos` command needs Python 3.11+, Clang and lld. macOS `sips` exports 
 | `src/model.fpr` | screens, selection, queued actions, the animation in flight |
 | `src/rules.fpr` | validation, effects, the phases of a turn |
 | `src/actions.fpr` | a queued action's animation, and the clock that plays it |
-| `src/ai.fpr` | the enemy side's plan |
+| `src/actionpolicy.fpr`, `src/fullactions.fpr`, `src/policy.fpr` | trained enemy policy, legal actions and public observations |
+| `src/ai.fpr` | tactical hints and the historical training opponent |
 | `src/save.fpr` | the profile and the live game on the disk |
 | `src/scene.fpr` | the 3D board the walker draws |
 | `src/ui.fpr` | the scene2d layer over it |
