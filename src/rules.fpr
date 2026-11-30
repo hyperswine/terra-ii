@@ -1,4 +1,5 @@
 Bal = use "balance".
+Tones = use "ambienttones".
 # ---- the rules: validation, effects and the phases of a turn ----------------------------
 
 # Functions marked `unsafe` below queue a sound cue from mods/sfx, an unsafe
@@ -353,4 +354,5 @@ called : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .
 called m s p i z c cd u cost =
   p2 = Bd.setSlot { p | stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | born = 0 - 380 };
   m2 = if s == 0 then Bd.setSide { m | gone = (i, 0), called = m.called + 1 } s p2 else Bd.setSide m s p2;
-  Md.cue (Md.note m2 "{Md.sideName s}: {Cd.cName cd} called to {Md.zoneName z} {c + 1}") Sfx.call.
+  heard = if u.id >= 60 and u.id <= 75 and u.down == 0 then Md.cue m2 Tones.angels else m2;
+  Md.cue (Md.note heard "{Md.sideName s}: {Cd.cName cd} called to {Md.zoneName z} {c + 1}") Sfx.call.

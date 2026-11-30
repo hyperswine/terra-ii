@@ -1,6 +1,6 @@
 // net_mechatrn_turret -- Secondary Sequence Mechatron turret
-tur = box 72 86 34 |> move 0 -6 66
-crest = box 44 54 16 |> move 0 -10 86
+tur = ▣ 72 86 34 11 |> move 0 -6 66
+crest = ▣ 44 54 16 5 |> move 0 -10 86
 gunL = box 12 114 14 |> move -18 68 68
 gunR = box 12 114 14 |> move 18 68 68
 main = tur |> add crest |> add gunL |> add gunR

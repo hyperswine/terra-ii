@@ -1,0 +1,9 @@
+-- The cab idles on a low G, with a lighter mechanical knock on the offbeat.
+tempo 150
+tuning 12 at C4
+sound motor = tone sine
+sound cab = tone triangle
+instrument sine = motor gain 0.12
+instrument triangle = cab gain 0.045
+sine: pitch (0 -> -0.4) [-29:2]
+triangle: -17:3/4 _:1/4 vel 0.65 [-17:1]

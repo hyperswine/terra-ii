@@ -703,8 +703,11 @@ turretUnit es mount m1 m2 x y z hy ty pitch tkick sc c1 c2 =
   tx = x - fx * tkick / 1000;
   tz = z - fz * tkick / 1000;
   deck = armorFittings es mount x y z hy sc c1;
+  crown = case m2 of
+    "emp_hvyarmor_turret" -> Ent "emp_hvyarmor_trim" (tx, y, tz) (pitch / 2, ty, 0) (sc, sc, sc) (matSteel c1) :: deck
+    | other -> deck;
   Ent m1 (x, y, z) (pitch, hy, 0) (sc, sc, sc) c1 ::
-  Ent m2 (tx, y, tz) (pitch / 2, ty, 0) (sc, sc, sc) c2 :: deck.
+  Ent m2 (tx, y, tz) (pitch / 2, ty, 0) (sc, sc, sc) c2 :: crown.
 
 # Raised inspection hatch, cooling slots and armoured lamp on the rear deck.
 armorFittings es (dx, dy, dz) x y z hy sc paint =
@@ -712,10 +715,10 @@ armorFittings es (dx, dy, dz) x y z hy sc paint =
   px = x + side * dx * sc / 1000;
   pz = z + side * dz * sc / 1000;
   py = y + dy * sc / 1000;
-  Ent "cube" (px, py, pz) hy (465 * sc / 1000, 145 * sc / 1000, 500 * sc / 1000) (matSteel paint) ::
-  Ent "cube" (px, py + 76 * sc / 1000, pz) hy (350 * sc / 1000, 52 * sc / 1000, 62 * sc / 1000) (matCopper paint) ::
-  Ent "cube" (px, py + 76 * sc / 1000, pz + side * 142 * sc / 1000) hy (350 * sc / 1000, 52 * sc / 1000, 62 * sc / 1000) (matCopper paint) ::
-  Ent "cube" (px, py + 75 * sc / 1000, pz - side * 165 * sc / 1000) hy (228 * sc / 1000, 82 * sc / 1000, 90 * sc / 1000) (matAmber paint) :: es.
+  Ent "pressed_shell" (px, py, pz) hy (580 * sc / 1000, 175 * sc / 1000, 610 * sc / 1000) (matSteel paint) ::
+  Ent "pressed_shell" (px, py + 68 * sc / 1000, pz) hy (448 * sc / 1000, 105 * sc / 1000, 468 * sc / 1000) (matCopper paint) ::
+  Ent "pressed_shell" (px, py + 122 * sc / 1000, pz) hy (275 * sc / 1000, 36 * sc / 1000, 295 * sc / 1000) (matSlate paint) ::
+  Ent "pressed_shell" (x - side * dx * sc / 1000, py, pz) hy (238 * sc / 1000, 104 * sc / 1000, 440 * sc / 1000) (matAmber paint) :: es.
 
 visor es x y z yaw sc (lx, ly, lz) glass paint =
   sn = Mo.sinM yaw;
@@ -723,9 +726,15 @@ visor es x y z yaw sc (lx, ly, lz) glass paint =
   px = x + (lx * cs - lz * sn) * sc / 1000000;
   py = y + ly * sc / 1000;
   pz = z + (lx * sn + lz * cs) * sc / 1000000;
-  Ent "cube" (px, py, pz) yaw (245 * sc / 1000, 115 * sc / 1000, 75 * sc / 1000) (matSteel paint) ::
-  Ent "cube" (px + sn * sc * 44 / 1000000, py, pz - cs * sc * 44 / 1000000) yaw
-      (173 * sc / 1000, 62 * sc / 1000, 26 * sc / 1000) glass :: es.
+  # A wraparound brow remains visible from the rear of the player's line.
+  hx = px - sn * sc * 92 / 1000000;
+  hz = pz + cs * sc * 92 / 1000000;
+  Ent "pressed_shell" (hx, py + 38 * sc / 1000, hz) yaw
+      (365 * sc / 1000, 150 * sc / 1000, 340 * sc / 1000) (matSlate paint) ::
+  Ent "pressed_shell" (hx, py + 102 * sc / 1000, hz) yaw
+      (275 * sc / 1000, 68 * sc / 1000, 245 * sc / 1000) (matIvory paint) ::
+  Ent "pressed_shell" (px + sn * sc * 46 / 1000000, py, pz - cs * sc * 46 / 1000000) yaw
+      (224 * sc / 1000, 82 * sc / 1000, 88 * sc / 1000) glass :: es.
 
 infSway es socket x y z k yaw alert m1 m2 c1 c2 =
   fitted = visor es x y z yaw k socket (matAmber c1) c1;
@@ -784,7 +793,13 @@ unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   bob = (Mo.tri 130 (ms + ph) + 1000) * 14 / 2000;
-  dualMesh es "rep_recon" "rep_recon_kit" x (y + bob) z0 hy hy (k * 108 / 100) col (matBrass col).
+  sc = k * 108 / 100;
+  top = y + bob + 765 * sc / 1000;
+  panels = Ent "pressed_shell" (x, y + bob + 325 * sc / 1000, z0 - d * 650 * sc / 1000) hy
+               (380 * sc / 1000, 76 * sc / 1000, 92 * sc / 1000) (matAmber col) ::
+           Ent "pressed_shell" (x, top, z0 - d * 120 * sc / 1000) hy (510 * sc / 1000, 65 * sc / 1000, 405 * sc / 1000) (matSlate col) ::
+           Ent "pressed_shell" (x, y + bob + 1170 * sc / 1000, z0 - d * 195 * sc / 1000) hy (158 * sc / 1000, 100 * sc / 1000, 135 * sc / 1000) (matCyan col) :: es;
+  dualMesh panels "rep_recon" "rep_recon_kit" x (y + bob) z0 hy hy (k * 108 / 100) col (matSteel col).
 unitModel es m s z c 10 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (320, 652, 600) "rep_mechinf_hull" "rep_mechinf_turret" x y z0 hy ty (hullPitch m s z c 10) (turretKick m s z c 10) (k * 102 / 100) col (matSlate col).
@@ -1027,9 +1042,11 @@ truckModel es x y z d k col ms ph =
   vibe = (Mo.tri 115 (ms + ph) + 1000) * 16 / 2000 + (Mo.tri 260 (ms + ph * 3) + 1000) * 10 / 2000;
   wiggle = Mo.tri 155 (ms + ph * 2) * 18 / 1000;
   es1 = exhaustPuffs es x y z d ms ph 0;
+  glass = Ent "pressed_shell" (x, y + vibe + 1030 * k / 1000, z + d * 820 * k / 1000)
+              (0, hy, wiggle) (810 * k / 1000, 128 * k / 1000, 450 * k / 1000) (matSlate col) :: es1;
   Ent "truck" (x, y + vibe, z) (0, hy, wiggle) (k, k, k) col ::
   Ent "truck_kit" (x, y, z) hy (k, k, k) (matSteel col) ::
-  Ent "truck_canvas" (x, y + vibe + (Mo.tri 240 (ms + ph) + 1000) * 8 / 2000, z) (0, hy, wiggle) (k, k, k) (matIvory col) :: es1.
+  Ent "truck_canvas" (x, y + vibe + (Mo.tri 240 (ms + ph) + 1000) * 8 / 2000, z) (0, hy, wiggle) (k, k, k) (matIvory col) :: glass.
 riflemanModel es x y z d k col ms ph by alert =
   sc = k * 13 / 10;
   sway = Mo.tri 3400 (ms + ph);

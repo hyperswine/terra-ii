@@ -26,6 +26,11 @@ The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel an
 
 Units track their targets, settle back into faction-specific idle poses, and show wear as they lose health. The Eternal Archangel tilts its halo as Smite charges. [Watch a tank aim and the Archangel cast Smite](evidence/battlefield-motion.gif).
 
+Armoured vehicles have bevelled hulls, stepped hatches and dark gun collars. Infantry wear curved helmet rims, and the Recon Section has an open roll cage and amber rear marker. The comparison shows the original field above and the revised models below. [View the battlefield comparison](evidence/unit-detail-comparison.png).
+
+Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
+
+
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, RECALL, requisition or a mulligan.
 
 ## Test

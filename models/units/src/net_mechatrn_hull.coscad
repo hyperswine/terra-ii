@@ -1,7 +1,7 @@
 // net_mechatrn_hull -- Secondary Sequence Mechatron hull
-hull = box 94 148 36 |> move 0 0 34
-trackL = box 28 158 30 |> move -54 0 18
-trackR = box 28 158 30 |> move 54 0 18
-prow = box 84 30 24 |> rotx -22 |> move 0 74 28
-rear = box 76 28 32 |> move 0 -64 46
+hull = ▣ 94 148 36 12 |> move 0 0 34
+trackL = ▣ 28 158 30 9 |> move -54 0 18
+trackR = ▣ 28 158 30 9 |> move 54 0 18
+prow = ▣ 84 30 24 8 |> rotx -22 |> move 0 74 28
+rear = ▣ 76 28 32 7 |> move 0 -64 46
 main = hull |> add trackL |> add trackR |> add prow |> add rear

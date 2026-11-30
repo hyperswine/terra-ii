@@ -1,5 +1,5 @@
 // emp_hvyarmor_turret -- Terra II unit model (CoScad)
-tur = box 102 108 44 |> move 0 -6 106
+tur = ▣ 102 108 44 14 |> move 0 -6 106
 bL = prism 8 10 138 |> rotx -90 |> move -20 46 108
 bR = prism 8 10 138 |> rotx -90 |> move 20 46 108
 cup = prism 8 22 18 |> move 0 -24 128

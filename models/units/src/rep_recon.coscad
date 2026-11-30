@@ -1,7 +1,8 @@
 // rep_recon -- Terra II unit model (CoScad)
-chassis = box 74 134 24 |> move 0 0 26
-hood = box 64 46 18 |> move 0 42 42
-cage1 = box 68 8 34 |> move 0 12 52
-cage2 = box 68 8 34 |> move 0 -36 52
-roof = box 68 56 8 |> move 0 -12 72
+chassis = ▣ 74 134 24 8 |> move 0 0 26
+hood = ▣ 64 46 18 7 |> move 0 42 42
+post = ▣ 8 10 36 2
+cage1 = (post |> move -28 12 52) |> add (post |> move 28 12 52)
+cage2 = cage1 |> move 0 -48 0
+roof = ▣ 68 56 8 3 |> move 0 -12 72
 main = chassis |> add hood |> add cage1 |> add cage2 |> add roof

@@ -20,6 +20,8 @@ Ac = use "../../src/actions".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
 Music = use "../../src/music".
+Amb = use "../../src/ambience".
+Tones = use "../../src/ambienttones".
 Md = use "../../src/model".
 Ru = use "../../src/rules".
 Sv = use "../../src/save".
@@ -34,7 +36,8 @@ check label ok = print (if ok then "ok  {label}" else "FAIL {label}").
 has s Nil = False.
 has s (x :: r) = x == s or has s r.
 sounds Nil = 0.
-sounds (Game.ESound n v :: r) = 1 + sounds r.
+sounds (Game.ESound riff v :: r) =
+  (if List.take (List.length Tones.river) riff == Tones.river then 0 else 1) + sounds r.
 sounds (e :: r) = sounds r.
 tasks Nil = Nil.
 tasks (Game.ETask t f :: r) = t :: tasks r.
@@ -370,7 +373,25 @@ balanceRules u =
   check "old save retains damage and deck order, migration applies once"
     (again.me.hq == 19 and loadedUnit.hp == 3 and again.me.deck == oldSide.deck).
 
+ambientLayers u =
+  m = { (Md.initMatch 0 1 17 3) | title=0,screen=Md.scrPlay,ambientBeat=5 };
+  vehicle = fn id -> Bd.mkU (Cd.cardOf id) 0;
+  p = Bd.setSlot (Bd.setSlot m.me 1 1 (vehicle 33)) 2 1 (vehicle 0);
+  enemy = Bd.setSlot m.en 1 1 (vehicle 75);
+  board = {m | me=p,en=enemy};
+  (next, cmd) = Amb.pulse 1000 board;
+  _ = check "ambience: audible fleet, river and angel chord share one pulse"
+    (case cmd of [Game.Sound tones seed] -> tones == Tones.river + Tones.truck + Tones.tank + Tones.angels | other -> False);
+  (same, quiet) = Amb.pulse 1799 next;
+  (paused, stop) = Amb.pulse 1800 {next | screen=Md.scrPause};
+  _ = check "ambience: no retrigger before deadline or while paused" (quiet == Nil and stop == Nil);
+  hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
+  (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
+  check "ambience: riverbank calls on an empty field, face-down units stay quiet"
+    (case nature of [Game.Sound tones seed] -> tones == Tones.river + Tones.reeds | other -> False).
+
 main =
+  _ = ambientLayers Unit;
   _ = balanceRules Unit;
   _ = visualTiming Unit;
   _ = cardFaceCache Unit;
@@ -379,7 +400,7 @@ main =
   a = noDisk Unit;
   (b, heard) = withDisk Unit;
   _ = check "the disk does not change the match" (a == b);
-  _ = check "cues are asked for once: idle ticks add none" (idleSounds Unit == heard);
+  _ = check "action cues are asked for once while ambient pulses continue" (idleSounds Unit == heard);
   _ = inFlight Unit;
   _ = unconfirmed Unit;
   _ = failed Unit;

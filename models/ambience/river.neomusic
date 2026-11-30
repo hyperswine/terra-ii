@@ -1,0 +1,6 @@
+-- Overlapping short washes keep the current running between engine pulses.
+tempo 150
+tuning 12 at C4
+sound rush = noise
+instrument noise = rush gain 0.022
+noise: 0:3

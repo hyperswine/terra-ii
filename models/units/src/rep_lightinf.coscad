@@ -1,4 +1,4 @@
 // rep_lightinf -- Terra II unit model (CoScad)
-s1 = (box 28 20 38 |> move -32 18 19) |> add (box 34 22 38 |> move -32 18 55) |> add (prism 8 13 18 |> move -32 18 76)
-s2 = (box 28 20 38 |> move 34 -18 19) |> add (box 34 22 38 |> move 34 -18 55) |> add (prism 8 13 18 |> move 34 -18 76)
+s1 = (▣ 28 20 38 4 |> move -32 18 19) |> add (▣ 34 22 38 6 |> move -32 18 55) |> add (prism 8 13 18 |> move -32 18 76)
+s2 = (▣ 28 20 38 4 |> move 34 -18 19) |> add (▣ 34 22 38 6 |> move 34 -18 55) |> add (prism 8 13 18 |> move 34 -18 76)
 main = s1 |> add s2

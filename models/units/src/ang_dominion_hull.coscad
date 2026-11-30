@@ -1,6 +1,6 @@
 // ang_dominion_hull -- Assault Dominion hover-tank hull
-hull = box 96 146 38 |> move 0 0 36
-wingL = box 32 126 22 |> move -58 -4 26
-wingR = box 32 126 22 |> move 58 -4 26
-prow = box 56 44 26 |> rotz 45 |> move 0 72 30
+hull = ▣ 96 146 38 14 |> move 0 0 36
+wingL = ▣ 32 126 22 8 |> move -58 -4 26
+wingR = ▣ 32 126 22 8 |> move 58 -4 26
+prow = ▣ 56 44 26 10 |> rotz 45 |> move 0 72 30
 main = hull |> add wingL |> add wingR |> add prow

@@ -62,6 +62,7 @@ unsafe program.
 Game = use "std/game".
 Run = use "mods/gamerun".
 Sfx = use "mods/sfx".
+Fittings = use "../models/units/fittings".
 Tank = use "../models/tank/tank".
 Inf = use "../models/infantry/infantry".
 Truck = use "../models/truck/truck".
@@ -83,7 +84,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + Net.meshes + Ang.meshes.
+models = Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + Net.meshes + Ang.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable

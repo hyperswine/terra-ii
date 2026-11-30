@@ -1,0 +1,9 @@
+-- A heavier crankshaft and two unequal track rattles.
+tempo 150
+tuning 12 at C4
+sound engine = tone triangle
+sound track = tone saw
+instrument triangle = engine gain 0.145
+instrument saw = track gain 0.034
+triangle: pitch (0 -> 0.5) [-32:2]
+saw: -20:1/2 _:1/4 vel 0.65 [-13:3/4]

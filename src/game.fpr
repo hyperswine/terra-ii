@@ -17,6 +17,7 @@ Pr = use "prelude".
 L = use "std/list".
 Md = use "model".
 Music = use "music".
+Amb = use "ambience".
 Ac = use "actions".
 Ai = use "ai".
 Bd = use "board".
@@ -45,7 +46,8 @@ updateAt now msg m =
   (m2, tunes) = tuned now { m1 | musicClock=now };
   (m3, saves) = Sv.flush Wrote Checked m2;
   (m4, hints) = syncHint m msg m3;
-  (m4, Game.batch (tunes + cs + captured m m4 + saves + hints)).
+  (m5, ambient) = case msg of Tick -> Amb.pulse now m4 | other -> (m4, Nil);
+  (m5, Game.batch (tunes + cs + captured m m5 + saves + hints + ambient)).
 
 step : unsafe _ -> _ -> _ .
 step Tick m = tick (Sv.rested m).

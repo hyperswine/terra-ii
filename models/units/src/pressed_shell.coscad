@@ -1,0 +1,5 @@
+// Rounded shoulder and tapered crown in a 100-unit envelope about the origin.
+rim = prism 12 50 16 |> move 0 0 -26
+foot = prism 12 41 4 |> move 0 0 -50
+crown = prism 12 33 4 |> move 0 0 46
+main = (foot |> add rim |> add crown) |> hull

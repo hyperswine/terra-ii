@@ -1,0 +1,6 @@
+-- A pair of eddies surfaces at irregular intervals in the river wash.
+tempo 150
+tuning 12 at C4
+sound ripple = tone sine
+instrument sine = ripple gain 0.032
+sine: _:1/2 pitch (4 -> -3) [5:1/4] _:1/2 vel 0.65 [pitch (2 -> -2) [9:1/3]]

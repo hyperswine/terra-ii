@@ -1,9 +1,9 @@
 // emp_hvyarmor_hull -- Terra II unit model (CoScad)
-t1 = box 32 96 44 |> move -72 56 22
-t2 = box 32 96 44 |> move -72 -56 22
-t3 = box 32 96 44 |> move 72 56 22
-t4 = box 32 96 44 |> move 72 -56 22
-hull = box 126 208 50 |> move 0 0 48
-plow = box 148 22 30 |> rotx -28 |> move 0 112 24
-deck = box 102 150 22 |> move 0 -10 78
+t1 = ▣ 32 96 44 8 |> move -72 56 22
+t2 = ▣ 32 96 44 8 |> move -72 -56 22
+t3 = ▣ 32 96 44 8 |> move 72 56 22
+t4 = ▣ 32 96 44 8 |> move 72 -56 22
+hull = ▣ 126 208 50 15 |> move 0 0 48
+plow = ▣ 148 22 30 7 |> rotx -28 |> move 0 112 24
+deck = ▣ 102 150 22 7 |> move 0 -10 78
 main = t1 |> add t2 |> add t3 |> add t4 |> add hull |> add plow |> add deck
