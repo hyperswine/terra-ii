@@ -749,6 +749,10 @@ uniform es body x y z yaw sc paint =
     | "net_complsqd" -> uniformKit es x y z yaw sc paint [(-360,-160),(400,180)] 1250 1050 (matSlate paint)
     | "ang_acolytes" -> uniformKit es x y z yaw sc paint [(-360,-180),(380,200)] 1080 1080 (matIvory paint)
     | "ang_wardens" -> uniformKit es x y z yaw sc paint [(-360,-180),(400,180)] 1170 1060 (matIvory paint)
+    | "emp_vetsquad" -> uniformKit es x y z yaw sc paint [(0,-300),(-420,220),(420,220)] 950 945 (matBrass paint)
+    | "emp_storm" -> uniformKit es x y z yaw sc paint [(-320,-200),(320,40)] 1000 1000 (matIvory paint)
+    | "emp_executrs" -> uniformKit es x y z yaw sc paint [(-360,-100),(360,100)] 1250 1100 (matCrimson paint)
+    | "ang_vanguard" -> uniformKit es x y z yaw sc paint [(-380,-180),(420,180)] 1220 1100 (matIvory paint)
     | other -> es.
 
 uniformKit es x y z yaw sc paint stations width height trim =

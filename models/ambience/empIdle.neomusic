@@ -1,0 +1,9 @@
+-- A slow bellows stroke with the low resonance of a motor housing.
+tempo 120
+tuning 12 at C4
+sound motor = tone triangle
+sound vent = noise
+instrument triangle = motor gain 0.061
+instrument noise = vent gain 0.024
+triangle: pitch (0 -> -2) [-18:5/4]
+noise: _:3/4 0:1/3

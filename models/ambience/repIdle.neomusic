@@ -1,0 +1,9 @@
+-- A quiet field receiver opening on a drifting carrier.
+tempo 120
+tuning 12 at C4
+sound carrier = tone sine
+sound squelch = noise
+instrument sine = carrier gain 0.047
+instrument noise = squelch gain 0.022
+noise: 0:1/10
+sine: _:1/10 pitch (-0.4 -> 0) [3:2/3]

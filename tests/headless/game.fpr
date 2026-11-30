@@ -385,6 +385,20 @@ ambientLayers u =
   (same, quiet) = Amb.pulse 1799 next;
   (paused, stop) = Amb.pulse 1800 {next | screen=Md.scrPause};
   _ = check "ambience: no retrigger before deadline or while paused" (quiet == Nil and stop == Nil);
+  _ = List.map (fn sample ->
+    (id,beat,phrase) = sample;
+    soldier = vehicle id;
+    row = Bd.setSlot m.en 2 1 soldier;
+    mixed = {m | ambientBeat=beat,en=row,me=Bd.setSlot m.me 1 2 soldier};
+    bed = fn state -> case Amb.pulse 1000 state of
+        (next,[Game.Sound tones seed]) -> tones
+      | other -> Nil;
+    concealed = {m | ambientBeat=beat,en=Bd.setSlot row 2 1 {soldier | down=1}};
+    check "idle {id}: once for both armies, silent when concealed or fighting"
+      (bed mixed == Tones.river + phrase and bed concealed == Tones.river
+       and bed {mixed | anim=Md.An 1 0 1 2 1 1 0 0} == Tones.river
+       and bed {mixed | sfx=[Tones.angAttack]} == Tones.river))
+    [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels)];
   hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
   (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
   check "ambience: riverbank calls on an empty field, face-down units stay quiet"

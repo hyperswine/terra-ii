@@ -1,0 +1,9 @@
+-- A pair of faint clock ticks answering on the same data line.
+tempo 120
+tuning 12 at C4
+sound clock = tone sine
+sound relay = tone square
+instrument sine = clock gain 0.043
+instrument square = relay gain 0.020
+sine: 11:1/8 _:1/2 11:1/8
+square: _:5/8 -1:1/8

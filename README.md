@@ -32,6 +32,10 @@ Nine infantry squads now wear fitted torso armour over tapered bodies, with rais
 
 Combat cues follow the acting unit across both armies. Listen for Republic radio chirps, the Empire’s falling brass rasp, the Network’s electronic pulses and the Human Continuity Project’s metallic fifth. In the sampler each faction attacks once, then uses an ability. [Play the four factions in order](evidence/faction-combat-audio.mp3).
 
+Thirteen infantry squads have bent arms and gloved hands in a two-handed ready pose. [Compare the battlefield models before and after](evidence/infantry-arms.png).
+
+Listen for a quiet radio check from Republic VI, a bellows and vent from Southern Empire, and paired relay ticks from Automaton Network. The sampler plays each idle, then its attack and ability at their in-game levels. [Listen to the faction idles](evidence/faction-idles.mp3).
+
 Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
 
 

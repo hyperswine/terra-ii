@@ -7,4 +7,14 @@ belt = ▣ 35 25 6 2 |> move 0 0 41
 toe = ▣ 14 23 9 3 |> move 0 4 5
 ankle = ▣ 12 14 14 3 |> move 0 -1 12
 boot = toe |> add ankle
-main = carrier |> add yoke |> add (yoke |> move 22 0 0) |> add belt |> add (boot |> move -9 0 0) |> add (boot |> move 9 -3 0)
+// Elbows sit clear of the ribs. The firing hand comes inward; the support arm reaches forward.
+shoulder = ▣ 14 15 13 4
+elbow = ▣ 10 11 10 3
+wrist = ▣ 9 10 8 2
+rightElbow = elbow |> move 26 1 49
+leftElbow = elbow |> move -26 3 49
+rightSleeve = (shoulder |> move 20 -1 65) |> hull rightElbow
+leftSleeve = (shoulder |> move -20 -1 65) |> hull leftElbow
+rightArm = rightSleeve |> add (rightElbow |> hull (wrist |> move 17 15 55))
+leftArm = leftSleeve |> add (leftElbow |> hull (wrist |> move -19 20 51))
+main = rightArm |> add leftArm |> add carrier |> add yoke |> add (yoke |> move 22 0 0) |> add belt |> add (boot |> move -9 0 0) |> add (boot |> move 9 -3 0)
