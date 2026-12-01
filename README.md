@@ -52,6 +52,15 @@ Trucks and tanks have distinct low idles. Human Continuity Project units ring wi
 
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, requisition or a mulligan.
 
+## Native build (no QOS)
+
+```sh
+sol project.sol build native   # build/terra2, a plain executable
+sol project.sol run native
+```
+
+The same sources build without QOS through the runner and host code vendored in [native/](native/README.md) (copies from the qos repository, refreshed with `sol project.sol sync-native QOS_CHECKOUT`; a proper package is the intention). Needs `fpr`, a C compiler and GLFW. Saves go to `data/terra2-native`. Tested on macOS ARM64.
+
 ## Test
 
 ![Game captured by the Sol test harness](evidence/game.png)

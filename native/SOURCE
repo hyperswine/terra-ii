@@ -1,0 +1,22 @@
+qos 41af5d4cf49c9ddb05a78622ac53f7350b2d9286
+native/hal/gfx.c <- hal/unix/gfx.c
+native/hal/gfx_gl.inc <- hal/unix/gfx_gl.inc
+native/hal/gfx_mesh.inc <- hal/unix/gfx_mesh.inc
+native/hal/gfx_scene.inc <- hal/unix/gfx_scene.inc
+native/hal/gfx_raw.h <- hal/unix/gfx_raw.h
+native/hal/font_sdf.h <- hal/unix/font_sdf.h
+native/hal/snd_raw.c <- hal/unix/snd_raw.c
+native/hal/snd_raw.h <- hal/unix/snd_raw.h
+native/hal/minimp3.h <- hal/unix/minimp3.h
+native/hal/hostlog.c <- hal/unix/hostlog.c
+native/hal/hostlog.h <- hal/unix/hostlog.h
+native/hal/evdev_raw.c <- hal/unix/evdev_raw.c
+native/hal/evdev_raw.h <- hal/unix/evdev_raw.h
+native/hal/mice_raw.c <- hal/unix/mice_raw.c
+native/gamehost.c <- native/gamehost.c
+native/gamehost.fpr <- native/gamehost.fpr
+native/mods/gamerun.fpr <- native/mods/gamerun.fpr
+native/mods/sfx.fpr <- native/mods/sfx.fpr
+native/mods/scene2d.fpr <- programs/mods/scene2d.fpr
+native/mods/fontm.fpr <- programs/mods/fontm.fpr
+native/mods/coreutil.fpr <- programs/mods/coreutil.fpr
