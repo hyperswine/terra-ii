@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="hiveGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c6f542"/>
+      <stop offset="55%" stop-color="#7ec41f"/>
+      <stop offset="100%" stop-color="#487d10"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer hexagonal bio-ring -->
+  <polygon points="128,46 196,86 196,170 128,210 60,170 60,86" fill="none" stroke="url(#hiveGreen)" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Organic spines and tendrils radiating from hexagon -->
+  <g fill="url(#hiveGreen)">
+    <polygon points="128,16 138,52 118,52"/>
+    <polygon points="128,240 138,204 118,204"/>
+    <polygon points="18,128 62,121 62,135"/>
+    <polygon points="238,128 194,121 194,135"/>
+    <polygon points="38,68 72,84 62,96"/>
+    <polygon points="218,68 184,84 194,96"/>
+    <polygon points="38,188 72,172 62,160"/>
+    <polygon points="218,188 184,172 194,160"/>
+    <polygon points="84,32 98,64 86,68"/>
+    <polygon points="172,32 158,64 170,68"/>
+    <polygon points="84,224 98,192 86,188"/>
+    <polygon points="172,224 158,192 170,188"/>
+  </g>
+  <!-- Inner cellular hive cluster / bio-skull -->
+  <g fill="url(#hiveGreen)">
+    <path d="M 128,74 C 148,74 162,92 162,114 C 162,132 156,144 146,154 L 146,170 C 146,182 138,190 128,190 C 118,190 110,182 110,170 L 110,154 C 100,144 94,132 94,114 C 94,92 108,74 128,74 Z"/>
+  </g>
+  <!-- Bio-cellular voids inside cluster -->
+  <g fill="#121e0a">
+    <circle cx="114" cy="118" r="11"/>
+    <circle cx="142" cy="118" r="11"/>
+    <ellipse cx="128" cy="154" rx="11" ry="15"/>
+    <circle cx="128" cy="92" r="8"/>
+  </g>
+</svg>

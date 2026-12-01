@@ -1,7 +1,11 @@
-// Gun collars, hatch lid and two rear grab irons share the turret's recoil pivot.
-band = prism 12 13 16 |> rotx -90
-collars = (band |> move -20 157 108) |> add (band |> move 20 157 108)
-lid = prism 12 17 4 |> move 0 -24 146
-iron = ▣ 10 40 6 2
-rails = (iron |> move -30 -12 128) |> add (iron |> move 30 -12 128)
-main = collars |> add lid |> add rails
+// Triple rear smokestacks and imperial banner standards for Heavy Armour Division.
+s1 = prism 8 8 44 |> move -20 -46 146
+s2 = prism 8 9 52 |> move 0 -46 150
+s3 = prism 8 8 44 |> move 20 -46 146
+stacks = s1 |> add s2 |> add s3
+pole = prism 6 3 58 |> move 0 20 156
+banner = ▣ 32 4 46 1 |> move 0 24 146
+sidePole = prism 6 2 44 |> move 42 4 132
+sideFlag = ▣ 18 3 30 1 |> move 42 8 128
+sideBanners = (sidePole |> add sideFlag) |> add ((sidePole |> add sideFlag) |> mirror 1 0 0)
+main = stacks |> add pole |> add banner |> add sideBanners

@@ -1,13 +1,16 @@
-// ang_archangl -- Eternal Archangel (Silver Angels Superunit)
-legL = box 28 34 62 |> move -24 0 31
-legR = box 28 34 62 |> move 24 0 31
-torso = box 74 48 64 |> move 0 0 90
-helm = box 30 30 28 |> move 0 0 134
-halo = box 66 10 66 |> rotz 45 |> move 0 -18 142
-wL1 = box 98 12 34 |> rotz -22 |> move -72 -22 118
-wR1 = box 98 12 34 |> rotz 22 |> move 72 -22 118
-wL2 = box 78 12 28 |> rotz -34 |> move -58 -24 88
-wR2 = box 78 12 28 |> rotz 34 |> move 58 -24 88
-sword = box 12 18 156 |> rotx 22 |> move 54 44 96
-shield = box 48 16 82 |> move -52 28 84
-main = legL |> add legR |> add torso |> add helm |> add halo |> add wL1 |> add wR1 |> add wL2 |> add wR2 |> add sword |> add shield
+// Eternal Archangel: towering winged ivory mech with pleated tassets, open arms, and 3-spire crown.
+robe = ((▣ 64 46 12 5 |> move 0 0 8) |> add (▣ 34 28 14 4 |> move 0 0 74)) |> hull
+tasset = ((▣ 16 20 12 3 |> move 28 4 68) |> add (▣ 22 24 10 3 |> move 42 8 10)) |> hull
+torso = ((▣ 34 26 14 4 |> move 0 0 78) |> add (▣ 58 38 22 6 |> move 0 2 114)) |> hull
+pauldron = ((▣ 26 30 20 5 |> move 36 0 122) |> add (▣ 16 20 14 4 |> move 50 -2 112)) |> hull
+arm = ((▣ 14 16 32 3 |> roty -32 |> move 48 6 100) |> add (▣ 14 16 34 3 |> roty -48 |> move 70 16 78)) |> hull
+helm = ((▣ 18 22 20 4 |> move 0 2 138) |> add (▣ 10 14 12 2 |> move 0 4 152)) |> hull
+crownC = prism 6 4 24 |> move 0 2 162
+crownS = prism 6 3 16 |> move 11 2 154
+crown = crownC |> add crownS |> add (crownS |> mirror 1 0 0)
+feath1 = ((▣ 26 10 12 2 |> move 32 -18 122) |> add (▣ 16 8 6 1 |> move 148 -26 144)) |> hull
+feath2 = ((▣ 24 10 10 2 |> move 30 -18 110) |> add (▣ 14 8 6 1 |> move 134 -24 114)) |> hull
+feath3 = ((▣ 22 10 10 2 |> move 28 -18 98) |> add (▣ 12 8 6 1 |> move 114 -22 86)) |> hull
+feath4 = ((▣ 18 10 10 2 |> move 26 -18 86) |> add (▣ 10 8 6 1 |> move 90 -20 62)) |> hull
+wings = feath1 |> add feath2 |> add feath3 |> add feath4
+main = robe |> add tasset |> add (tasset |> mirror 1 0 0) |> add torso |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add arm |> add (arm |> mirror 1 0 0) |> add helm |> add crown |> add wings |> add (wings |> mirror 1 0 0)

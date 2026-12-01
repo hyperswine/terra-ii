@@ -1,6 +1,12 @@
-// ang_dominion_hull -- Assault Dominion hover-tank hull
-hull = ▣ 96 146 38 14 |> move 0 0 36
-wingL = ▣ 32 126 22 8 |> move -58 -4 26
-wingR = ▣ 32 126 22 8 |> move 58 -4 26
-prow = ▣ 56 44 26 10 |> rotz 45 |> move 0 72 30
-main = hull |> add wingL |> add wingR |> add prow
+// Assault Dominion: walking gothic cathedral carried on four tall articulated mech legs.
+hip = ▣ 26 30 22 5 |> move 46 0 74
+knee = ▣ 24 28 22 5 |> move 66 10 48
+foot = ▣ 28 38 12 4 |> move 76 16 6
+leg = ((hip |> add knee) |> hull) |> add ((knee |> add foot) |> hull)
+pair = (leg |> move 0 44 0) |> add (leg |> move 0 -46 0)
+legs = pair |> add (pair |> mirror 1 0 0)
+nave = ▣ 82 146 56 6 |> move 0 -4 104
+gable = ((▣ 76 18 12 3 |> move 0 64 132) |> add (▣ 14 14 10 2 |> move 0 64 158)) |> hull
+buttress = ▣ 10 14 54 2 |> move 44 0 104
+ribs = (buttress |> move 0 42 0) |> add buttress |> add (buttress |> move 0 -42 0)
+main = legs |> add nave |> add gable |> add ribs |> add (ribs |> mirror 1 0 0)

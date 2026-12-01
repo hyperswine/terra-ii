@@ -939,7 +939,7 @@ unitModel es m s z c 11 kind soft x y z0 d k col acc ty ms ph =
   tankModel es x y z0 d k col (matIvory col) ty (hullPitch m s z c 11) (turretKick m s z c 11).
 unitModel es m s z c 12 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (255, 510, 440) "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c 12) (k * 108 / 100) (matSteel col) (matCyan col).
+  turretUnit es (255, 510, 440) "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c 12) (k * 104 / 100) (mixCol col (310,390,260) 480) (matCopper col).
 unitModel es m s z c 13 kind soft x y z0 d k col acc ty ms ph =
   airWingModel es m s z c x y z0 d k col ms ph.
 unitModel es m s z c 14 kind soft x y z0 d k col acc ty ms ph =
@@ -980,13 +980,16 @@ unitModel es m s z c 30 kind soft x y z0 d k col acc ty ms ph =
   dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) (mixCol col (760,245,120) 540) (matSteel col).
 unitModel es m s z c 31 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (260, 596, 500) "emp_railgun_base" "emp_railgun_turret" x y z0 hy ty 0 (turretKick m s z c 31) (k * 105 / 100) (matSteel col) (matAmber col).
+  sc = k * 102 / 100;
+  (fx, fz) = Mo.facing (0 - ty);
+  arc = Ent "cube" (x + fx * 640 / 1000, y + 1140 * sc / 1000, z0 + fz * 640 / 1000) (0 - 340, ty, 0) (90 * sc / 1000, 90 * sc / 1000, 1180 * sc / 1000) (withA (matCyan col) (520 + (Mo.tri 420 (ms + ph) + 1000) * 220 / 1000)) :: es;
+  turretUnit arc (260, 596, 500) "emp_railgun_base" "emp_railgun_turret" x y z0 hy ty 0 (turretKick m s z c 31) sc (mixCol col (720,235,165) 520) (matSteel col).
 unitModel es m s z c 32 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (300, 700, 650) "emp_ironcol_hull" "emp_ironcol_turret" x y z0 hy ty (hullPitch m s z c 32) (turretKick m s z c 32) (k * 100 / 100) col (matSlate col).
 unitModel es m s z c 33 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (295, 950, 600) "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z0 hy ty (hullPitch m s z c 33) (turretKick m s z c 33) (k * 96 / 100) col (matBrass col).
+  turretUnit es (295, 950, 600) "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z0 hy ty (hullPitch m s z c 33) (turretKick m s z c 33) (k * 92 / 100) (mixCol col (760,215,155) 540) (mixCol col (820,320,175) 500).
 unitModel es m s z c 34 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z0 hy hy (k * 112 / 100) col (matBrass col).
@@ -1053,15 +1056,16 @@ unitModel es m s z c 53 kind soft x y z0 d k col acc ty ms ph =
   soloAirModel es m s z c "net_survwing" x y z0 d k col ms ph.
 unitModel es m s z c 54 kind soft x y z0 d k col acc ty ms ph =
   spin = (ms / 70 + ph) % 6284;
-  es1 = Ent "sphere" (x, y + 1480, z0) 0 (230, 230, 230) (matAmber col) ::
-        Ent "coin" (x, y + 90, z0) 0 (1100, 1000, 1100) (matSteel col) :: es;
-  Ent "net_consnode" (x, y, z0) spin (k * 110 / 100, k * 110 / 100, k * 110 / 100) col :: es1.
+  sc = k * 104 / 100;
+  es1 = Ent "sphere" (x, y + 1120 * sc / 1000, z0) 0 (290 * sc / 1000, 290 * sc / 1000, 290 * sc / 1000) (matAmber col) ::
+        Ent "coin" (x, y + 80, z0) 0 (1260 * sc / 1000, 1000, 1260 * sc / 1000) (matCyan col) :: es;
+  Ent "net_consnode" (x, y, z0) spin (sc, sc, sc) (mixCol col (120,145,170) 680) :: es1.
 unitModel es m s z c 55 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  es1 = Ent "sphere" (x, y + 980, z0 + d * 420) 0 (240, 240, 240) (matCrimson col) ::
-        Ent "cube" (x, y + 1360, z0) hy (540, 160, 440) (matIvory col) ::
-        Ent "coin" (x, y + 85, z0) 0 (1380, 1000, 1380) (matSteel col) :: es;
-  Ent "net_remaindr" (x, y, z0) hy (k * 104 / 100, k * 104 / 100, k * 104 / 100) col :: es1.
+  sc = k * 102 / 100;
+  es1 = Ent "sphere" (x, y + 1320 * sc / 1000, z0 + d * 240 * sc / 1000) 0 (250 * sc / 1000, 250 * sc / 1000, 250 * sc / 1000) (matAmber col) ::
+        Ent "coin" (x, y + 85, z0) 0 (1320 * sc / 1000, 1000, 1320 * sc / 1000) (matSteel col) :: es;
+  Ent "net_remaindr" (x, y, z0) hy (sc, sc, sc) (mixCol col (245,305,315) 620) :: es1.
 # Silver Angels (60-75) -- base col + ivory, crimson, cyan & dark plinth accents
 unitModel es m s z c 60 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
@@ -1100,7 +1104,10 @@ unitModel es m s z c 70 kind soft x y z0 d k col acc ty ms ph =
   turretUnit es (215, 870, 95) "ang_asltsrph_hull" "ang_asltsrph_turret" x y z0 hy ty (hullPitch m s z c 70) (turretKick m s z c 70) (k * 104 / 100) (matSteel col) (matIvory col).
 unitModel es m s z c 71 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (290, 610, 490) "ang_dominion_hull" "ang_dominion_turret" x y z0 hy ty (hullPitch m s z c 71) (turretKick m s z c 71) (k * 102 / 100) col (matIvory col).
+  p = hullPitch m s z c 71;
+  sc = k * 96 / 100;
+  glow = Ent "cube" (x, y + 1060 * sc / 1000, z0 + d * 680 * sc / 1000) hy (420 * sc / 1000, 340 * sc / 1000, 60 * sc / 1000) (matAmber col) :: es;
+  dualMesh glow "ang_dominion_hull" "ang_dominion_turret" x y z0 (p, hy, 0) (p, hy, 0) sc (matIvory col) (matBrass col).
 unitModel es m s z c 72 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (185, 675, 218) "ang_reckonng_base" "ang_reckonng_turret" x y z0 hy ty 0 (turretKick m s z c 72) (k * 105 / 100) (matSlate col) (matCyan col).
@@ -1117,11 +1124,11 @@ unitModel es m s z c 75 kind soft x y z0 d k col acc ty ms ph =
   hv = 80 + Mo.sinM ((ms + ph) * 6283 / 3400) * 60 / 1000;
   pitch = 1030 - alert / 2 + (1000 - alert) * Mo.sinM ((ms + ph) * 6283 / 4900) / 9500;
   radius = (580 - charge / 4) * k / 1000;
-  light = if casting or u.ready == 1 then matCyan col else matSlate col;
-  crown = haloArcs es x (y + hv + (1810 + charge / 5) * k / 1000) z0 ty pitch radius light (matBrass col) 0;
-  es1 = Ent "sphere" (x, y + hv + 1480 * k / 1000, z0 - d * 120) 0 (240, 240, 240) light ::
+  light = if casting or u.ready == 1 then matAmber col else matSlate col;
+  crown = haloArcs es x (y + hv + (1680 + charge / 5) * k / 1000) z0 ty pitch radius light (matBrass col) 0;
+  es1 = Ent "sphere" (x, y + hv + 1140 * k / 1000, z0 + d * 170) 0 (180, 180, 180) light ::
         Ent "coin" (x, y + 85, z0) 0 (1380, 1000, 1380) (matIvory col) :: crown;
-  Ent "ang_archangl" (x, y + hv, z0) ty (k * 106 / 100, k * 106 / 100, k * 106 / 100) col :: es1.
+  Ent "ang_archangl" (x, y + hv, z0) ty (k * 102 / 100, k * 102 / 100, k * 102 / 100) (matIvory col) :: es1.
 # Fallback for any future card id
 unitModel es m s z c id 1 soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
 unitModel es m s z c id 2 soft x y z0 d k col acc ty ms ph =
@@ -1171,18 +1178,20 @@ airWingModel es m s z c x y z0 d k col ms ph =
   Md.An kind as fz fc tz tc t done = m.anim;
   hy = if d < 0 then 0 else 3142;
   sc = k * 102 / 100;
+  bodyCol = mixCol col (820,860,790) 640;
+  trimCol = matBrass col;
   if as == s and fz == z and fc == c and kind == 1
     then
       (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;
       (fx, fz2) = Mo.facing yaw;
       es1 = Ent "sphere" (x - fx * 920 / 1000, y + 140, z0 - fz2 * 920 / 1000) 0 (250, 220, 250) (1500, 1180, 520, 820) ::
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
-      dualMesh es1 "rep_airwing" "rep_airwing_trim" x y z0 (pitch, yaw, roll) (pitch, yaw, roll) sc col (matIvory col)
+      dualMesh es1 "rep_airwing" "rep_airwing_trim" x y z0 (pitch, yaw, roll) (pitch, yaw, roll) sc bodyCol trimCol
     else
       hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
       bankYaw = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
       bankRoll = Mo.tri 2200 (ms + ph) * 110 / 1000;
-      dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z0 (0, bankYaw, bankRoll) (0, bankYaw, bankRoll) sc col (matIvory col).
+      dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z0 (0, bankYaw, bankRoll) (0, bankYaw, bankRoll) sc bodyCol trimCol.
 
 truckModel es x y z d k col ms ph =
   hy = if d < 0 then 0 else 3142;

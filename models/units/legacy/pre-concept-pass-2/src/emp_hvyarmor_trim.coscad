@@ -1,0 +1,7 @@
+// Gun collars, hatch lid and two rear grab irons share the turret's recoil pivot.
+band = prism 12 13 16 |> rotx -90
+collars = (band |> move -20 157 108) |> add (band |> move 20 157 108)
+lid = prism 12 17 4 |> move 0 -24 146
+iron = ▣ 10 40 6 2
+rails = (iron |> move -30 -12 128) |> add (iron |> move 30 -12 128)
+main = collars |> add lid |> add rails

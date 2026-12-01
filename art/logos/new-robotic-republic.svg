@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="nrrCyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f6ff"/>
+      <stop offset="48%" stop-color="#69b8e8"/>
+      <stop offset="100%" stop-color="#2a6b9c"/>
+    </linearGradient>
+    <linearGradient id="nrrFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dff3ff"/>
+      <stop offset="60%" stop-color="#7ec0e8"/>
+      <stop offset="100%" stop-color="#3579ad"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer flanking circular arcs -->
+  <path d="M 52,72 A 96,96 0 0 0 52,184" fill="none" stroke="url(#nrrCyan)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 204,72 A 96,96 0 0 1 204,184" fill="none" stroke="url(#nrrCyan)" stroke-width="9" stroke-linecap="round"/>
+  <!-- Hexagonal shield frame -->
+  <polygon points="128,24 202,68 202,186 128,232 54,186 54,68" fill="none" stroke="url(#nrrCyan)" stroke-width="9" stroke-linejoin="miter"/>
+  <!-- Top consensus node dot -->
+  <circle cx="128" cy="48" r="8" fill="#e6f7ff"/>
+  <!-- Subtle circuit traces inside hexagon -->
+  <g stroke="#5aa8d9" stroke-width="3" fill="none" opacity="0.75">
+    <polyline points="68,116 80,128 80,164 96,180"/>
+    <polyline points="188,116 176,128 176,164 160,180"/>
+  </g>
+  <!-- Sleek angular automaton visor / face -->
+  <polygon points="84,88 118,74 118,214 106,204 106,154 84,138" fill="url(#nrrFace)"/>
+  <polygon points="172,88 138,74 138,214 150,204 150,154 172,138" fill="url(#nrrFace)"/>
+  <!-- Central vertical spine -->
+  <polygon points="123,74 133,74 133,218 128,226 123,218" fill="#d9f2ff"/>
+  <!-- Visor eye slits -->
+  <polygon points="94,116 112,126 112,136 94,128" fill="#0d2236"/>
+  <polygon points="162,116 144,126 144,136 162,128" fill="#0d2236"/>
+</svg>

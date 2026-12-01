@@ -1,9 +1,10 @@
-// rep_airwing -- Terra II unit model (CoScad)
-fuse = box 34 156 26 |> move 0 0 18
-nose = box 22 46 18 |> move 0 88 16
-wing = box 176 58 10 |> move 0 -10 18
-tipL = box 38 42 10 |> rotz 28 |> move -74 -24 18
-tipR = box 38 42 10 |> rotz -28 |> move 74 -24 18
-finL = box 8 36 32 |> move -24 -64 36
-finR = box 8 36 32 |> move 24 -64 36
-main = fuse |> add nose |> add wing |> add tipL |> add tipR |> add finL |> add finR
+// Strategic Air Wing: twin-tail crescent-wing interceptor with forward-swept sickle tips.
+fuse = ((▣ 28 96 20 6 |> move 0 -6 20) |> add (▣ 8 10 8 2 |> move 0 88 18)) |> hull
+tail = ((▣ 28 40 18 5 |> move 0 -48 20) |> add (▣ 20 14 14 4 |> move 0 -76 20)) |> hull
+root = ▣ 26 52 10 4 |> move 22 -8 19
+mid = ▣ 18 42 8 3 |> move 58 -16 20
+outer = ▣ 14 26 6 2 |> move 92 2 23
+tip = ▣ 3 6 4 1 |> move 108 38 28
+wing = ((root |> add mid) |> hull) |> add ((mid |> add outer) |> hull) |> add ((outer |> add tip) |> hull)
+fin = ((▣ 6 38 4 1 |> move 22 -46 28) |> add (▣ 3 16 4 1 |> move 28 -64 66)) |> hull
+main = fuse |> add tail |> add wing |> add (wing |> mirror 1 0 0) |> add fin |> add (fin |> mirror 1 0 0)

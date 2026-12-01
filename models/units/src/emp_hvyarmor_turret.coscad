@@ -1,6 +1,9 @@
-// emp_hvyarmor_turret -- Terra II unit model (CoScad)
-tur = ▣ 102 108 44 14 |> move 0 -6 106
-bL = prism 8 10 138 |> rotx -90 |> move -20 46 108
-bR = prism 8 10 138 |> rotx -90 |> move 20 46 108
-cup = prism 8 22 18 |> move 0 -24 128
-main = tur |> add bL |> add bR |> add cup
+// Heavy Armour Division stepped fortress superstructure, twin cannons, and rear boiler domes.
+tier1 = ▣ 94 128 34 8 |> move 0 -14 106
+tier2 = ▣ 70 86 28 6 |> move 0 -18 134
+bridge = ▣ 46 46 20 5 |> move 0 -14 156
+dome = ((prism 10 18 8 |> move 0 -64 118) |> add (prism 8 10 8 |> move 0 -64 132)) |> hull
+domes = (dome |> move -18 0 0) |> add (dome |> move 18 0 0)
+bL = prism 8 9 112 |> rotx -90 |> move -18 52 110
+bR = prism 8 9 112 |> rotx -90 |> move 18 52 110
+main = tier1 |> add tier2 |> add bridge |> add domes |> add bL |> add bR

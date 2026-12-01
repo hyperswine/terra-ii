@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="repSteel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f4ff"/>
+      <stop offset="45%" stop-color="#8ec5e6"/>
+      <stop offset="100%" stop-color="#3c7aa6"/>
+    </linearGradient>
+    <linearGradient id="repRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#cfeaff"/>
+      <stop offset="50%" stop-color="#6da9d1"/>
+      <stop offset="100%" stop-color="#326992"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer ring with bottom gap for central pillar -->
+  <path d="M 102 222 A 96 96 0 1 1 154 222" fill="none" stroke="url(#repRing)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 107 212 A 86 86 0 1 1 149 212" fill="none" stroke="#8ec5e6" stroke-width="2.5" opacity="0.65"/>
+  <!-- Five stars in an arc above the pillars -->
+  <circle cx="92" cy="70" r="3.4" fill="#d8f0ff"/>
+  <circle cx="109" cy="61" r="3.8" fill="#e6f6ff"/>
+  <circle cx="128" cy="57" r="4.2" fill="#ffffff"/>
+  <circle cx="147" cy="61" r="3.8" fill="#e6f6ff"/>
+  <circle cx="164" cy="70" r="3.4" fill="#d8f0ff"/>
+  <!-- Left wing feathers -->
+  <g fill="url(#repSteel)">
+    <polygon points="86,118 44,88 44,106 86,134"/>
+    <polygon points="86,142 48,116 50,132 86,156"/>
+    <polygon points="86,164 58,146 62,160 86,176"/>
+  </g>
+  <!-- Right wing feathers -->
+  <g fill="url(#repSteel)">
+    <polygon points="170,118 212,88 212,106 170,134"/>
+    <polygon points="170,142 208,116 206,132 170,156"/>
+    <polygon points="170,164 198,146 194,160 170,176"/>
+  </g>
+  <!-- Three vertical monument pillars -->
+  <polygon points="94,96 112,82 112,210 94,194" fill="url(#repSteel)"/>
+  <polygon points="162,96 144,82 144,210 162,194" fill="url(#repSteel)"/>
+  <polygon points="118,80 128,72 138,80 138,224 128,238 118,224" fill="url(#repSteel)"/>
+  <!-- Subtle highlight on center pillar -->
+  <polygon points="124,78 128,74 132,78 132,222 128,232 124,222" fill="#edf8ff" opacity="0.55"/>
+</svg>

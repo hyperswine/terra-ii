@@ -1,7 +1,10 @@
-// emp_railgun_base -- Terra II unit model (CoScad)
-tl = box 36 164 36 |> move -60 0 18
-tr = box 36 164 36 |> move 60 0 18
-deck = box 96 144 36 |> move 0 0 36
-spL = box 28 42 30 |> move -52 -88 15
-spR = box 28 42 30 |> move 52 -88 15
-main = tl |> add tr |> add deck |> add spL |> add spR
+// Railgun Battery carriage: heavy 8-wheeled armored chassis with rear imperial banner mast.
+hullLow = ▣ 96 164 26 6 |> move 0 -4 34
+hullTop = ▣ 78 134 24 6 |> move 0 -12 58
+body = (hullLow |> add hullTop) |> hull
+wheel = prism 10 22 14 |> roty 90
+wRow = (wheel |> move 52 54 22) |> add (wheel |> move 52 16 22) |> add (wheel |> move 52 -24 22) |> add (wheel |> move 52 -64 22)
+wheels = wRow |> add (wRow |> mirror 1 0 0)
+mast = prism 6 3 72 |> move -24 -76 66
+flag = ((▣ 4 4 30 1 |> move -24 -76 122) |> add (▣ 3 3 8 1 |> move -30 -116 112)) |> hull
+main = body |> add wheels |> add mast |> add flag

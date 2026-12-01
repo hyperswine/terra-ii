@@ -1,0 +1,11 @@
+// net_remaindr -- The Remainder (Automaton Network Superunit)
+baseL = box 36 146 32 |> move -54 0 18
+baseR = box 36 146 32 |> move 54 0 18
+pelvis = box 96 92 38 |> move 0 0 42
+torso = box 104 98 64 |> move 0 0 90
+crest = box 62 72 28 |> move 0 -6 132
+podL = box 34 56 44 |> move -64 -4 114
+podR = box 34 56 44 |> move 64 -4 114
+railL = box 18 136 22 |> move -36 74 96
+railR = box 18 136 22 |> move 36 74 96
+main = baseL |> add baseR |> add pelvis |> add torso |> add crest |> add podL |> add podR |> add railL |> add railR

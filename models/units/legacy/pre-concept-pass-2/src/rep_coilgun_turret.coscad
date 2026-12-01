@@ -1,0 +1,8 @@
+// rep_coilgun_turret -- Terra II unit model (CoScad)
+breech = box 64 68 38 |> move 0 -8 64
+railL = box 12 148 16 |> rotx 24 |> move -16 54 94
+railR = box 12 148 16 |> rotx 24 |> move 16 54 94
+fin1 = box 44 10 24 |> rotx 24 |> move 0 36 86
+fin2 = box 44 10 24 |> rotx 24 |> move 0 72 102
+fin3 = box 44 10 24 |> rotx 24 |> move 0 108 118
+main = breech |> add railL |> add railR |> add fin1 |> add fin2 |> add fin3

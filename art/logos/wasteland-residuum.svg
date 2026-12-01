@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="resSand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2d29b"/>
+      <stop offset="52%" stop-color="#bd9058"/>
+      <stop offset="100%" stop-color="#6e4d28"/>
+    </linearGradient>
+    <linearGradient id="resDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d9b179"/>
+      <stop offset="100%" stop-color="#7c572e"/>
+    </linearGradient>
+  </defs>
+  <!-- Central monolith spire & basin -->
+  <polygon points="128,22 146,56 140,104 156,128 140,156 128,166 116,156 100,128 116,104 110,56" fill="url(#resSand)"/>
+  <!-- Left fractured rocky plates -->
+  <g fill="url(#resDark)">
+    <polygon points="102,48 70,74 78,108 106,96"/>
+    <polygon points="62,84 42,114 48,148 74,134 72,108"/>
+    <polygon points="82,118 76,148 104,168 114,154 94,132"/>
+    <polygon points="50,158 66,192 98,196 92,172 70,152"/>
+    <polygon points="74,202 106,226 118,210 100,196"/>
+  </g>
+  <!-- Right fractured rocky plates -->
+  <g fill="url(#resDark)">
+    <polygon points="154,48 186,74 178,108 150,96"/>
+    <polygon points="194,84 214,114 208,148 182,134 184,108"/>
+    <polygon points="174,118 180,148 152,168 142,154 162,132"/>
+    <polygon points="206,158 190,192 158,196 164,172 186,152"/>
+    <polygon points="182,202 150,226 138,210 156,196"/>
+  </g>
+  <!-- Lower convergence keystone -->
+  <polygon points="128,176 146,196 128,236 110,196" fill="url(#resSand)"/>
+</svg>

@@ -1,8 +1,20 @@
-// rep_coilgun_turret -- Terra II unit model (CoScad)
-breech = box 64 68 38 |> move 0 -8 64
-railL = box 12 148 16 |> rotx 24 |> move -16 54 94
-railR = box 12 148 16 |> rotx 24 |> move 16 54 94
-fin1 = box 44 10 24 |> rotx 24 |> move 0 36 86
-fin2 = box 44 10 24 |> rotx 24 |> move 0 72 102
-fin3 = box 44 10 24 |> rotx 24 |> move 0 108 118
-main = breech |> add railL |> add railR |> add fin1 |> add fin2 |> add fin3
+// Coilgun Battery turret: stepped induction spire, floating copper rings, and long stepped barrel.
+breech = ▣ 46 58 34 8 |> move 0 -6 74
+spireBase = prism 8 24 22 |> move 0 -16 94
+spireMid = prism 8 16 24 |> move 0 -16 114
+spireTip = prism 6 7 24 |> move 0 -16 136
+ring1a = ▣ 96 8 7 2 |> move 0 28 118
+ring1b = ▣ 96 8 7 2 |> move 0 -60 118
+ring1c = ▣ 8 96 7 2 |> move -44 -16 118
+ring1d = ▣ 8 96 7 2 |> move 44 -16 118
+ring1 = ring1a |> add ring1b |> add ring1c |> add ring1d
+ring2a = ▣ 64 6 6 2 |> move 0 12 134
+ring2b = ▣ 64 6 6 2 |> move 0 -44 134
+ring2c = ▣ 6 64 6 2 |> move -29 -16 134
+ring2d = ▣ 6 64 6 2 |> move 29 -16 134
+ring2 = ring2a |> add ring2b |> add ring2c |> add ring2d
+sleeve = prism 10 16 56 |> rotx -82 |> move 0 24 80
+barrel = prism 10 11 96 |> rotx -82 |> move 0 72 88
+muzzle = prism 10 15 16 |> rotx -82 |> move 0 160 100
+collar = prism 10 18 10 |> rotx -82 |> move 0 98 92
+main = breech |> add spireBase |> add spireMid |> add spireTip |> add ring1 |> add ring2 |> add sleeve |> add barrel |> add muzzle |> add collar

@@ -1,0 +1,7 @@
+// ang_dominion_turret -- Assault Dominion turret
+tur = ▣ 68 78 38 12 |> move 0 -6 72
+spire = ▣ 24 44 24 7 |> move 0 -14 98
+cannon = box 20 128 22 |> move 0 70 76
+wingL = ▣ 10 56 26 4 |> move -40 -10 82
+wingR = ▣ 10 56 26 4 |> move 40 -10 82
+main = tur |> add spire |> add cannon |> add wingL |> add wingR

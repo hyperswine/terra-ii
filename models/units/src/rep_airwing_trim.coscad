@@ -1,7 +1,7 @@
-// rep_airwing_trim -- Terra II unit model (CoScad)
-canopy = box 22 48 18 |> move 0 34 34
-engL = prism 8 13 54 |> rotx -90 |> move -28 -36 16
-engR = prism 8 13 54 |> rotx -90 |> move 28 -36 16
-misL = prism 6 5 44 |> rotx -90 |> move -64 6 10
-misR = prism 6 5 44 |> rotx -90 |> move 64 6 10
-main = canopy |> add engL |> add engR |> add misL |> add misR
+// Bubble canopy and twin side-mounted turbine nacelles for Strategic Air Wing.
+canopy = ((▣ 18 40 10 4 |> move 0 28 31) |> add (▣ 12 24 8 3 |> move 0 24 41)) |> hull
+nacelle = prism 10 15 62 |> rotx -90 |> move 31 -22 20
+lip = prism 10 17 8 |> rotx -90 |> move 31 36 20
+nozzle = prism 10 11 10 |> rotx -90 |> move 31 -32 20
+pod = nacelle |> add lip |> add nozzle
+main = canopy |> add pod |> add (pod |> mirror 1 0 0)

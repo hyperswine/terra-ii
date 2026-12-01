@@ -1,0 +1,13 @@
+// ang_archangl -- Eternal Archangel (Silver Angels Superunit)
+legL = box 28 34 62 |> move -24 0 31
+legR = box 28 34 62 |> move 24 0 31
+torso = box 74 48 64 |> move 0 0 90
+helm = box 30 30 28 |> move 0 0 134
+halo = box 66 10 66 |> rotz 45 |> move 0 -18 142
+wL1 = box 98 12 34 |> rotz -22 |> move -72 -22 118
+wR1 = box 98 12 34 |> rotz 22 |> move 72 -22 118
+wL2 = box 78 12 28 |> rotz -34 |> move -58 -24 88
+wR2 = box 78 12 28 |> rotz 34 |> move 58 -24 88
+sword = box 12 18 156 |> rotx 22 |> move 54 44 96
+shield = box 48 16 82 |> move -52 28 84
+main = legL |> add legR |> add torso |> add helm |> add halo |> add wL1 |> add wR1 |> add wL2 |> add wR2 |> add sword |> add shield
