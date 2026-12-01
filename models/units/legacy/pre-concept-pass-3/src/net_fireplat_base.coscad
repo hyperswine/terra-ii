@@ -1,0 +1,6 @@
+// net_fireplat_base -- Distributed Fire Platform base
+hub = box 86 96 30 |> move 0 0 24
+arm1 = box 24 148 18 |> rotz 45 |> move 0 0 12
+arm2 = box 24 148 18 |> rotz -45 |> move 0 0 12
+ring = prism 8 44 16 |> move 0 0 44
+main = hub |> add arm1 |> add arm2 |> add ring

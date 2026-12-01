@@ -1,7 +1,10 @@
-// net_mechatrn_hull -- Secondary Sequence Mechatron hull
-hull = ▣ 94 148 36 12 |> move 0 0 34
-trackL = ▣ 28 158 30 9 |> move -54 0 18
-trackR = ▣ 28 158 30 9 |> move 54 0 18
-prow = ▣ 84 30 24 8 |> rotx -22 |> move 0 74 28
-rear = ▣ 76 28 32 7 |> move 0 -64 46
-main = hull |> add trackL |> add trackR |> add prow |> add rear
+// Secondary Sequence Mechatron lower frame: heavy bipedal legs, faceted torso, and broad shoulders.
+foot = ▣ 26 42 12 4 |> move 28 4 6
+leg = ((▣ 24 28 14 4 |> move 28 4 18) |> add (▣ 26 30 14 4 |> move 24 0 68)) |> hull
+legs = (foot |> add leg) |> add ((foot |> add leg) |> mirror 1 0 0)
+waist = ▣ 42 34 22 5 |> move 0 0 74
+chest = ((▣ 52 38 16 5 |> move 0 0 88) |> add (▣ 86 54 24 8 |> move 0 4 116)) |> hull
+pauldron = ((▣ 34 48 26 7 |> move 56 0 116) |> add (▣ 24 38 22 6 |> move 70 -4 96)) |> hull
+arm = ▣ 20 26 48 5 |> rotx 14 |> move 62 12 72
+arms = (pauldron |> add arm) |> add ((pauldron |> add arm) |> mirror 1 0 0)
+main = legs |> add waist |> add chest |> add arms

@@ -1,5 +1,6 @@
-// rep_mechinf_turret -- Terra II unit model (CoScad)
-tur = box 54 64 26 |> move 0 0 72
-gun = prism 6 6 92 |> rotx -90 |> move 0 32 74
-pod = box 16 26 18 |> move 32 -4 76
-main = tur |> add gun |> add pod
+// Mechanised Infantry roof cupola, autocannon mount, and comms aerial.
+cupola = ▣ 46 54 22 6 |> move 0 18 98
+hatch = prism 10 14 8 |> move 0 8 112
+barrel = prism 8 6 72 |> rotx -90 |> move 0 54 102
+mast = prism 6 2 46 |> move 18 -12 110
+main = cupola |> add hatch |> add barrel |> add mast

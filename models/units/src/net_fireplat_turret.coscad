@@ -1,6 +1,7 @@
-// net_fireplat_turret -- Distributed Fire Platform turret
-cradle = box 64 72 34 |> move 0 -8 66
-rack = box 78 96 42 |> rotx 32 |> move 0 16 96
-railL = box 12 126 14 |> rotx 32 |> move -28 38 110
-railR = box 12 126 14 |> rotx 32 |> move 28 38 110
-main = cradle |> add rack |> add railL |> add railR
+// Distributed Fire Platform domed saucer carapace, front emitter ring, and twin dorsal fins.
+belly = prism 12 46 14 |> move 0 0 82
+dome = ((prism 12 50 14 |> move 0 0 94) |> add (prism 12 34 12 |> move 0 0 110)) |> hull
+eyeRing = prism 12 20 14 |> rotx -90 |> move 0 46 96
+fin = ((▣ 8 26 8 2 |> move 16 -24 114) |> add (▣ 5 14 8 1 |> move 16 -38 158)) |> hull
+fins = fin |> add (fin |> mirror 1 0 0)
+main = belly |> add dome |> add eyeRing |> add fins

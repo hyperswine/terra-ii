@@ -1,0 +1,9 @@
+// Human Continuity Project faction emblem (winged spire and central halo eye, centered at origin).
+spireTop = ((▣ 12 8 36 1 |> move 0 0 18) |> add (▣ 3 8 8 1 |> move 0 0 46)) |> hull
+spireBot = ((▣ 10 8 36 1 |> move 0 0 -18) |> add (▣ 3 8 8 1 |> move 0 0 -46)) |> hull
+eye = prism 10 13 9 |> rotx 90 |> move 0 4 4
+w1 = ▣ 44 7 8 1 |> roty -46 |> move 26 0 10
+w2 = ▣ 36 7 7 1 |> roty -44 |> move 23 0 -6
+w3 = ▣ 26 7 6 1 |> roty -42 |> move 19 0 -20
+wings = w1 |> add w2 |> add w3
+main = spireTop |> add spireBot |> add eye |> add wings |> add (wings |> mirror 1 0 0)

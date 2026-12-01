@@ -1,9 +1,12 @@
-// ang_revelatr -- The Revelator (Silver Angels Commander)
-plinth = prism 8 48 16 |> move 0 0 8
-robe = box 46 38 66 |> move 0 0 48
-torso = box 54 32 42 |> move 0 0 92
-head = box 24 24 24 |> move 0 0 122
-halo = box 64 8 64 |> rotz 45 |> move 0 -16 126
-staff = box 10 10 144 |> move 36 16 80
-banner = box 42 8 36 |> move 54 16 130
-main = plinth |> add robe |> add torso |> add head |> add halo |> add staff |> add banner
+// The Revelator: tall draped faceless chrome angel with outstretched hand and broken-ring halo.
+robe = ((▣ 58 46 12 6 |> move 0 -2 6) |> add (▣ 34 28 16 5 |> move 0 0 88)) |> hull
+mantle = ((▣ 66 36 16 6 |> move 0 -10 112) |> add (▣ 86 24 12 5 |> move 0 -22 14)) |> hull
+pauldron = ((▣ 26 32 22 6 |> move 34 0 116) |> add (▣ 16 22 14 4 |> move 48 -4 104)) |> hull
+armR = ((▣ 14 16 28 4 |> rotx -28 |> move 38 14 96) |> add (▣ 14 28 12 3 |> move 32 36 86)) |> hull
+armL = ▣ 14 16 44 4 |> move -38 2 84
+hood = ((▣ 28 30 20 6 |> move 0 -2 132) |> add (▣ 20 24 16 5 |> move 0 -4 148)) |> hull
+mask = ((▣ 18 16 14 5 |> move 0 10 142) |> add (▣ 10 12 10 3 |> move 0 12 126)) |> hull
+haloT = ▣ 46 8 8 2 |> move 0 -14 176
+haloL = ▣ 8 8 36 2 |> roty -18 |> move -38 -14 150
+haloR = ▣ 8 8 36 2 |> roty 18 |> move 38 -14 150
+main = robe |> add mantle |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add armR |> add armL |> add hood |> add mask |> add haloT |> add haloL |> add haloR

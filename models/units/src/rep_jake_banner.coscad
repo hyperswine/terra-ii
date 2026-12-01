@@ -1,5 +1,8 @@
-// rep_jake_banner -- Terra II unit model (CoScad)
-pole = prism 6 4 148 |> move 36 -8 12
-flag = box 48 6 32 |> move 60 -8 138
-star = box 14 10 14 |> move 60 -8 138
-main = pole |> add flag |> add star
+// Commander Jake's gold shoulder epaulettes, field scarf, mess tin, and command pennant.
+epL = ▣ 18 14 6 2 |> move -24 2 102
+epR = ▣ 18 14 6 2 |> move 24 2 102
+scarf = ▣ 30 24 9 3 |> move 0 4 102
+bowl = prism 10 14 12 |> move 0 28 76
+pole = prism 6 3 136 |> move -38 -12 72
+flag = ((▣ 4 4 32 1 |> move -38 -12 134) |> add (▣ 3 3 12 1 |> move -38 -48 126)) |> hull
+main = epL |> add epR |> add scarf |> add bowl |> add pole |> add flag

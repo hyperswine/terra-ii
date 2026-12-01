@@ -62,10 +62,27 @@ emptyFaces = { slots=Nil, entries=Nil, rendered=Nil, art=Nil }.
 
 # Layout is authoritative for both hand cards and the inspection panel.
 # Each slot includes the card/affordability key, position, extent and viewport.
+logoMesh 0 = "logo_rep".
+logoMesh 1 = "logo_emp".
+logoMesh 2 = "logo_net".
+logoMesh f = "logo_ang".
+uiLogo fac px py sz z col =
+  S2.Ent (logoMesh fac) ((px - uiW / 2) * S2.pxm, (uiH / 2 - py) * S2.pxm, z) 0 (sz * S2.pxm, sz * S2.pxm, 1) col.
+screenLogos m | m.title == 1 and m.screen == 0 =
+  (r1,g1,b1) = Pl.facLight m.myFac;
+  (r2,g2,b2) = Pl.facLight m.enFac;
+  [uiLogo m.myFac 214 304 42 185 (r1,g1,b1,960),
+   uiLogo m.enFac 746 304 42 185 (r2,g2,b2,960)].
+screenLogos m | m.screen == Md.scrCards =
+  (fac, i) = m.ccur;
+  (r,g,b) = Pl.facLight fac;
+  [uiLogo fac 868 504 34 185 (r,g,b,920)].
+screenLogos m = Nil.
+
 layout tree m previous =
   (ents, slots) = S2.buildW (uiW, uiH) tree;
   faces = refreshFaces slots previous;
-  printed = ents + faces.rendered;
+  printed = ents + faces.rendered + screenLogos m;
   all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
   ((all, S2.camAt uiH), faces).
 
@@ -119,7 +136,7 @@ uiTree slots m =
       [topBar m, msgLine m, middle slots m, handBar slots m].
 # the title: a glass card over the drifting board, with fixed-width faction matchup picker
 facPill f =
-  Box [Row, W 216, Pad 5, Round 9, Bg (Pl.facDark f), Center, Mid] [lbl 12 (Pl.facLight f) (Cd.facShort f)].
+  Box [Row, W 216, Pad 5, Gap 7, Round 9, Bg (Pl.facDark f), Center, Mid] [factionStamp f, lbl 12 (Pl.facLight f) (Cd.facShort f)].
 titleTree m =
   blink = if Mo.tri 1200 m.ms > 0 then Pl.ink else Pl.inkDim;
   matchup = Box [Row, Gap 14, Center, Mid]
@@ -178,8 +195,8 @@ cardsTree m =
   Box [Col, W uiW, H uiH, Center, Mid] [card].
 facTab f cur =
   if f == cur
-    then Box [Row, Pad 6, Round 8, Bg (Pl.facDark f), Bord Pl.yellow, Mid] [lbl 11 (Pl.facLight f) (Cd.facShort f)]
-    else Box [Row, Pad 6, Round 8, Bg Pl.chip, Mid] [lbl 11 Pl.inkDim (Cd.facShort f)].
+    then Box [Row, Pad 6, Gap 6, Round 8, Bg (Pl.facDark f), Bord Pl.yellow, Mid] [factionStamp f, lbl 11 (Pl.facLight f) (Cd.facShort f)]
+    else Box [Row, Pad 6, Gap 6, Round 8, Bg Pl.chip, Mid] [factionStamp f, lbl 11 Pl.inkDim (Cd.facShort f)].
 gridOf allIds selected =
   offset = (selected / 16) * 16;
   ids = List.take (List.drop allIds offset) 16; seli = selected - offset;
@@ -282,10 +299,12 @@ hqStat hp = case Bd.hqDamage hp of
   | 2 -> stat "HQ" (1000, 620, 320) "{hp}  MODERATE"
   | n -> stat "HQ" Pl.danger "{hp}  HEAVY".
 
+facTag f text =
+  Box [Row, Pad 5, Gap 5, Round 9, Bg (Pl.facDark f), Mid] [factionStamp f, lbl 12 (Pl.facLight f) text].
 topBar m =
   Box [Row, H 46, Pad 8, Gap 14, Mid, Bga Pl.glass]
       (tag Pl.yellow Pl.paper "TURN {m.tno}" ::
-       tag (Pl.facDark m.myFac) (Pl.facLight m.myFac) "YOU" ::
+       facTag m.myFac "YOU" ::
        hqStat m.me.hq ::
        stat "SUPPLY" (supplyCol m) "{supplyShown m}" ::
        stat "DECK" Pl.ink "{List.len m.me.deck}" ::
@@ -293,7 +312,7 @@ topBar m =
        grow ::
        hqStat m.en.hq ::
        stat "SUPPLY" Pl.ink "{m.en.stock}" ::
-       tag (Pl.facDark m.enFac) (Pl.facLight m.enFac) "ENEMY" ::
+       facTag m.enFac "ENEMY" ::
        [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) "ENV {m.env}"]).
 
 # the supply figure: counts up or down one a tick, amber while it moves
@@ -441,7 +460,10 @@ drawFace (S2.Sl key x y h fg w vp fs) art =
   glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 0 Nil;
   hud = faceLabels cd large (key % 2 == 1) (w - 6) titleH artH;
   (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
-  S2.clipEnt vp left y (right-left) h :: (base + wash + glint + labels + [S2.clipOff]).
+  (lr,lg,lb) = Pl.facLight fac;
+  crest = uiLogo fac (x + 12) (y + titleH + artH + 11) (if large then 15 else 13) 180 (lr,lg,lb,960);
+  watermark = uiLogo fac (x + w - (if large then 26 else 18)) (y + h - (if large then 26 else 18)) (if large then 38 else 26) 168 (lr,lg,lb,220);
+  S2.clipEnt vp left y (right-left) h :: (base + wash + glint + [watermark, crest] + labels + [S2.clipOff]).
 drawFace other art = Nil.
 
 faceLabels cd large afford inside titleH artH =
@@ -449,7 +471,7 @@ faceLabels cd large afford inside titleH artH =
   header = Box [Row, W inside, H titleH, Pad 2, Gap 3, Mid]
     [fitTitle (Cd.cName cd) (inside - 34) (if large then 38 else 29) (if large then 17 else 13), grow, costBadge afford (Cd.cCost cd)];
   signature = Box [Row, H 14, Pad 1, Gap 4, Mid]
-    [factionStamp fac, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (Ca.kindTag cd), grow,
+    [Box [W 16, H 12] Nil, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (Ca.kindTag cd), grow,
      if Cd.cDrain cd > 0 then lbl 9 Pl.yellow "-{Cd.cDrain cd} SUP" else spacer 1];
   rules = if large then [Box [Col, Pad 5, Gap 1] (ruleLines cd)] else Nil;
   inscription = Box [Col, Pad 2]

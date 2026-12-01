@@ -1,0 +1,14 @@
+// Automaton Network / NRR faction emblem (hexagonal shield and angular visor, centered at origin).
+sL = ▣ 7 7 50 1 |> move -38 0 0
+sR = ▣ 7 7 50 1 |> move 38 0 0
+tL = ▣ 44 7 7 1 |> roty -30 |> move -20 0 34
+tR = ▣ 44 7 7 1 |> roty 30 |> move 20 0 34
+bL = ▣ 44 7 7 1 |> roty 30 |> move -20 0 -34
+bR = ▣ 44 7 7 1 |> roty -30 |> move 20 0 -34
+hex = sL |> add sR |> add tL |> add tR |> add bL |> add bR
+node = ▣ 10 8 10 2 |> move 0 0 28
+spine = ▣ 8 8 56 1 |> move 0 0 -4
+brow = ▣ 20 8 16 1 |> move 14 0 10
+cheek = ▣ 12 8 34 1 |> move 11 0 -12
+face = brow |> add cheek
+main = hex |> add node |> add spine |> add face |> add (face |> mirror 1 0 0)

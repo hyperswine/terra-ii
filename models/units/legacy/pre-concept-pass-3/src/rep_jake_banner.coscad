@@ -1,0 +1,5 @@
+// rep_jake_banner -- Terra II unit model (CoScad)
+pole = prism 6 4 148 |> move 36 -8 12
+flag = box 48 6 32 |> move 60 -8 138
+star = box 14 10 14 |> move 60 -8 138
+main = pole |> add flag |> add star

@@ -75,6 +75,7 @@ Gunship = use "../models/units/gunship".
 Emp = use "../models/units/empire".
 Net = use "../models/units/network".
 Ang = use "../models/units/angels".
+Logos = use "../models/units/logos".
 
 Pr = use "prelude".
 Md = use "model".
@@ -86,7 +87,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Ang.meshes.
+models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Ang.meshes + Logos.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable

@@ -1,6 +1,9 @@
-// net_fireplat_base -- Distributed Fire Platform base
-hub = box 86 96 30 |> move 0 0 24
-arm1 = box 24 148 18 |> rotz 45 |> move 0 0 12
-arm2 = box 24 148 18 |> rotz -45 |> move 0 0 12
-ring = prism 8 44 16 |> move 0 0 44
-main = hub |> add arm1 |> add arm2 |> add ring
+// Distributed Fire Platform base: four tall articulated spider legs under a central hip hub.
+hub = prism 10 34 24 |> move 0 0 66
+hip = ▣ 20 22 18 5 |> move 36 36 68
+knee = ▣ 18 20 18 5 |> move 62 62 56
+foot = ▣ 14 16 10 3 |> move 76 76 5
+leg = ((hip |> add knee) |> hull) |> add ((knee |> add foot) |> hull)
+legs = leg |> add (leg |> mirror 1 0 0)
+allLegs = legs |> add (legs |> mirror 0 1 0)
+main = hub |> add allLegs

@@ -1,0 +1,7 @@
+// emp_ironcol_hull -- Terra II unit model (CoScad)
+tl = box 36 196 42 |> move -62 0 21
+tr = box 36 196 42 |> move 62 0 21
+hull = box 96 184 44 |> move 0 0 42
+sponL = box 24 72 28 |> move -78 10 42
+sponR = box 24 72 28 |> move 78 10 42
+main = tl |> add tr |> add hull |> add sponL |> add sponR

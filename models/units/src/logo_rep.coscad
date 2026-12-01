@@ -1,0 +1,15 @@
+// Republic VI faction emblem (relief plaque centered at origin, facing +/-Y in CoScad -> +/-Z in QOS).
+barT = ▣ 54 6 6 1 |> move 0 0 42
+barB = ▣ 26 6 6 1 |> move -30 0 -38
+barB2 = ▣ 26 6 6 1 |> move 30 0 -38
+barL = ▣ 6 6 58 1 |> move -42 0 4
+barR = ▣ 6 6 58 1 |> move 42 0 4
+c1 = ▣ 22 6 6 1 |> roty 42 |> move -32 0 32
+c2 = ▣ 22 6 6 1 |> roty -42 |> move 32 0 32
+ring = barT |> add barB |> add barB2 |> add barL |> add barR |> add c1 |> add c2
+pMid = ((▣ 12 8 60 1 |> move 0 0 0) |> add (▣ 4 8 10 1 |> move 0 0 -42)) |> hull
+pSide = ▣ 10 8 44 1 |> move 15 0 -2
+w1 = ▣ 22 7 7 1 |> roty -32 |> move 28 0 10
+w2 = ▣ 18 7 6 1 |> roty -32 |> move 27 0 -4
+wings = w1 |> add w2 |> add (w1 |> mirror 1 0 0) |> add (w2 |> mirror 1 0 0)
+main = ring |> add pMid |> add pSide |> add (pSide |> mirror 1 0 0) |> add wings

@@ -1,0 +1,11 @@
+// Southern Empire faction emblem (winged imperial blade crest, centered at origin).
+blade = ((▣ 10 8 72 1 |> move 0 0 2) |> add (▣ 3 8 8 1 |> move 0 0 46)) |> hull
+tail = ((▣ 10 8 24 1 |> move 0 0 -26) |> add (▣ 3 8 6 1 |> move 0 0 -46)) |> hull
+diamond = ▣ 30 7 30 2 |> roty 45 |> move 0 0 -8
+crown = ▣ 6 7 24 1 |> move 10 0 22
+w1 = ▣ 44 7 8 1 |> roty -32 |> move 28 0 22
+w2 = ▣ 36 7 7 1 |> roty -30 |> move 25 0 8
+w3 = ▣ 28 7 7 1 |> roty -28 |> move 22 0 -5
+talon = ▣ 22 7 6 1 |> roty 48 |> move 18 0 -30
+wing = w1 |> add w2 |> add w3 |> add talon
+main = blade |> add tail |> add diamond |> add crown |> add (crown |> mirror 1 0 0) |> add wing |> add (wing |> mirror 1 0 0)
