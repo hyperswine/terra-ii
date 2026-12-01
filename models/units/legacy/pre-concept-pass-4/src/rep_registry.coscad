@@ -1,0 +1,5 @@
+// rep_registry -- Terra II unit model (CoScad)
+base = box 116 144 18 |> move 0 0 9
+body = box 102 128 56 |> move 0 0 46
+ped = prism 8 18 22 |> move 0 -10 74
+main = base |> add body |> add ped

@@ -1,5 +1,9 @@
-// rep_registry -- Terra II unit model (CoScad)
-base = box 116 144 18 |> move 0 0 9
-body = box 102 128 56 |> move 0 0 46
-ped = prism 8 18 22 |> move 0 -10 74
-main = base |> add body |> add ped
+// Civil Registry: field canvas pavilion over a wooden registration desk, open ledger, and archive crate.
+plinth = ▣ 136 112 10 3 |> move 0 0 5
+pole = prism 6 4 84
+poles = (pole |> move -54 40 48) |> add (pole |> move 54 40 48) |> add (pole |> move -54 -40 42) |> add (pole |> move 54 -40 42)
+awning = ▣ 134 108 10 3 |> rotx 8 |> move 0 0 92
+desk = ▣ 88 36 34 3 |> move 0 12 27
+ledger = (▣ 26 22 4 1 |> roty -10 |> move -14 14 46) |> add (▣ 26 22 4 1 |> roty 10 |> move 14 14 46)
+crate = ▣ 24 24 22 2 |> move -44 -20 21
+main = plinth |> add poles |> add awning |> add desk |> add ledger |> add crate

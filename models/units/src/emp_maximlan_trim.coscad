@@ -1,5 +1,8 @@
-// emp_maximlan_trim -- Terra II unit model (CoScad)
-pole = prism 6 4 156 |> move -38 -6 12
-wings = box 54 8 22 |> move -38 -6 158
-cape = box 54 10 74 |> rotx -12 |> move 0 -26 72
-main = pole |> add wings |> add cape
+// Lt. Maximillan's metallic shoulder pauldron, gold aiguillette, campaign lantern, and brass spyglass.
+pauldron = ▣ 24 28 14 5 |> move 8 0 104
+collar = ▣ 22 22 10 3 |> move -12 2 108
+inkwell = prism 8 6 10 |> move 18 28 72
+spyglass = prism 8 5 30 |> roty 90 |> move 22 16 71
+lPost = prism 6 2 52 |> move -38 24 90
+lantern = prism 8 9 18 |> move -38 24 114
+main = pauldron |> add collar |> add inkwell |> add spyglass |> add lPost |> add lantern

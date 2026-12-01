@@ -1,0 +1,7 @@
+// ang_reckonng_turret -- Holy Reckoning mortar turret
+breech = box 72 82 44 |> move 0 -12 72
+shield = box 96 14 66 |> move 0 28 84
+barrel = box 28 164 28 |> rotx 28 |> move 0 56 108
+wingL = box 12 44 58 |> move -46 18 92
+wingR = box 12 44 58 |> move 46 18 92
+main = breech |> add shield |> add barrel |> add wingL |> add wingR

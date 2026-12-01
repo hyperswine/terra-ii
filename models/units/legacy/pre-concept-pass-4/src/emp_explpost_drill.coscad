@@ -1,0 +1,7 @@
+// emp_explpost_drill -- Terra II unit model (CoScad)
+p1 = box 10 10 124 |> move -24 -28 70
+p2 = box 10 10 124 |> move 24 -28 70
+p3 = box 10 10 124 |> move 0 10 70
+top = box 56 48 14 |> move 0 -14 134
+bit = prism 6 12 110 |> move 0 -14 18
+main = p1 |> add p2 |> add p3 |> add top |> add bit

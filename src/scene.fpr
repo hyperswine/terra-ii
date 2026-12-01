@@ -951,11 +951,11 @@ unitModel es m s z c 2 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   bob = (Mo.tri 125 (ms + ph) + 1000) * 14 / 2000;
   es1 = exhaustPuffs es x y z0 d ms ph 2;
-  dualMesh es1 "rep_eng" "rep_eng_blade" x (y + bob) z0 hy hy (k * 105 / 100) col (matBrass col).
+  dualMesh es1 "rep_eng" "rep_eng_blade" x (y + bob) z0 hy hy (k * 104 / 100) (mixCol col (680,695,620) 560) (matAmber col).
 unitModel es m s z c 3 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   spin = (ms / 55 + ph) % 6284;
-  dualMesh es "rep_registry" "rep_registry_dish" x y z0 hy spin (k * 105 / 100) col (matIvory col).
+  dualMesh es "rep_registry" "rep_registry_dish" x y z0 hy spin (k * 104 / 100) (mixCol col (420,460,340) 520) (matIvory col).
 unitModel es m s z c 4 kind soft x y z0 d k col acc ty ms ph = riflemanModel es x y z0 d k col ms ph ty (poseWeight m s z c).
 unitModel es m s z c 5 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
@@ -1002,7 +1002,7 @@ unitModel es m s z c 22 kind soft x y z0 d k col acc ty ms ph =
   dualMesh es1 "emp_salvage" "emp_salvage_crane" x (y + bob) z0 hy hy (k * 105 / 100) col (matAmber col).
 unitModel es m s z c 23 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_explpost" "emp_explpost_drill" x y z0 hy hy (k * 105 / 100) col (matBrass col).
+  dualMesh es "emp_explpost" "emp_explpost_drill" x y z0 hy hy (k * 104 / 100) (mixCol col (780,190,150) 560) (matBrass col).
 unitModel es m s z c 24 kind soft x y z0 d k col acc ty ms ph =
   infSway es (-300, 843, -199) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "emp_levy" "emp_levy_gear" col (matSteel col).
 unitModel es m s z c 25 kind soft x y z0 d k col acc ty ms ph =
@@ -1034,7 +1034,7 @@ unitModel es m s z c 33 kind soft x y z0 d k col acc ty ms ph =
   turretUnit es (295, 950, 600) "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z0 hy ty (hullPitch m s z c 33) (turretKick m s z c 33) (k * 92 / 100) (mixCol col (760,215,155) 540) (mixCol col (820,320,175) 500).
 unitModel es m s z c 34 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z0 hy hy (k * 112 / 100) col (matBrass col).
+  dualMesh es "emp_maximlan" "emp_maximlan_trim" x y z0 hy hy (k * 110 / 100) (mixCol col (720,165,155) 560) (matBrass col).
 unitModel es m s z c 35 kind soft x y z0 d k col acc ty ms ph =
   infSway es (-360, 975, -248) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "emp_executrs" "emp_executrs_kit" col (matCrimson col).
 # Automaton Network (40-55) -- base col + dark steel, amber/cyan cores & ivory trim
@@ -1075,10 +1075,12 @@ unitModel es m s z c 44 kind soft x y z0 d k col acc ty ms ph =
       (90*k/1000,200*k/1000,110*k/1000) (matCyan col) :: acc) es [(0,780,0 - 590),(0 - 520,590,145),(520,650,145)];
   Ent "net_drnfleet" (x, y + hv, z0) yaw (sc, sc, sc) (mixCol col (105,130,145) 700) :: lights.
 unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
-  hv = 200 + Mo.tri 1400 (ms + ph) * 100 / 1000;
-  spin = (ms / 45 + ph) % 6284;
-  es1 = Ent "sphere" (x, y + hv + 760, z0) 0 (260, 260, 260) (matAmber col) :: es;
-  Ent "net_prblattc" (x, y + hv, z0) spin (k * 108 / 100, k * 108 / 100, k * 108 / 100) col :: es1.
+  hv = 160 + Mo.tri 1400 (ms + ph) * 90 / 1000;
+  spin = (ms / 50 + ph) % 6284;
+  sc = k * 104 / 100;
+  es1 = Ent "sphere" (x, y + hv + 620 * sc / 1000, z0) 0 (240 * sc / 1000, 240 * sc / 1000, 240 * sc / 1000) (matAmber col) ::
+        Ent "coin" (x, y + 76, z0) 0 (1240 * sc / 1000, 1000, 1240 * sc / 1000) (matCyan col) :: es;
+  Ent "net_prblattc" (x, y + hv, z0) spin (sc, sc, sc) (mixCol col (110,145,160) 700) :: es1.
 unitModel es m s z c 46 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 855, -280) x y z0 ty (k * 112 / 100) "net_seqinf" col (matAmber col).
 unitModel es m s z c 47 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 910, -270) x y z0 ty (k * 112 / 100) "net_complsqd" col (matIvory col).
 unitModel es m s z c 48 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 990, -20) x y z0 ty (k * 112 / 100) "net_retencrp" col (matAmber col).
@@ -1147,8 +1149,9 @@ unitModel es m s z c 68 kind soft x y z0 d k col acc ty ms ph =
   Ent "ang_serphcht" (x, y + hv, z0) (hy + Mo.tri 3200 (ms + ph) * 55 / 1000) (k * 112 / 100, k * 112 / 100, k * 112 / 100) col :: es1.
 unitModel es m s z c 69 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 1220, -98) x y z0 ty (k * 112 / 100) "ang_sanctgrd" col (matCrimson col).
 unitModel es m s z c 70 kind soft x y z0 d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  turretUnit es (215, 870, 95) "ang_asltsrph_hull" "ang_asltsrph_turret" x y z0 hy ty (hullPitch m s z c 70) (turretKick m s z c 70) (k * 104 / 100) (matSteel col) (matIvory col).
+  hv = 140 + Mo.tri 1500 (ms + ph) * 80 / 1000;
+  sc = k * 102 / 100;
+  dualMesh es "ang_asltsrph_hull" "ang_asltsrph_turret" x (y + hv) z0 ty ty sc (matIvory col) (matAmber col).
 unitModel es m s z c 71 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 71;
@@ -1157,7 +1160,9 @@ unitModel es m s z c 71 kind soft x y z0 d k col acc ty ms ph =
   dualMesh glow "ang_dominion_hull" "ang_dominion_turret" x y z0 (p, hy, 0) (p, hy, 0) sc (matIvory col) (matBrass col).
 unitModel es m s z c 72 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (185, 675, 218) "ang_reckonng_base" "ang_reckonng_turret" x y z0 hy ty 0 (turretKick m s z c 72) (k * 105 / 100) (matSlate col) (matCyan col).
+  spin = (ms / 60 + ph) % 6284;
+  sc = k * 100 / 100;
+  dualMesh es "ang_reckonng_base" "ang_reckonng_turret" x y z0 hy spin sc (matIvory col) (matAmber col).
 unitModel es m s z c 73 kind soft x y z0 d k col acc ty ms ph =
   soloAirModel es m s z c "ang_celwing" x y z0 d k col ms ph.
 unitModel es m s z c 74 kind soft x y z0 d k col acc ty ms ph =
@@ -1221,6 +1226,8 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
 wingSkin es "ang_celwing" x y z rot sc col =
   Ent "ang_celwing" (x,y,z) rot (sc,sc,sc) (matIvory col) ::
   Ent "ang_celwing" (x,y - 32*sc/1000,z) rot (sc*104/100,sc*90/100,sc*104/100) (matBrass col) :: es.
+wingSkin es "net_survwing" x y z rot sc col =
+  Ent "net_survwing" (x,y,z) rot (sc,sc,sc) (mixCol col (135,345,355) 620) :: es.
 wingSkin es mesh x y z rot sc col = Ent mesh (x,y,z) rot (sc,sc,sc) col :: es.
 
 # AirWing: hovers smoothly at rest, dives/banks with afterburners on attack

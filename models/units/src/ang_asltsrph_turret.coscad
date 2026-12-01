@@ -1,8 +1,12 @@
-// ang_asltsrph_turret -- Assault Seraph winged upper torso
-torso = box 66 54 52 |> move 0 0 100
-helm = box 28 28 24 |> move 0 4 134
-wingL = box 84 12 52 |> rotz -24 |> move -58 -24 114
-wingR = box 84 12 52 |> rotz 24 |> move 58 -24 114
-lanceL = box 14 106 16 |> move -42 46 96
-lanceR = box 14 106 16 |> move 42 46 96
-main = torso |> add helm |> add wingL |> add wingR |> add lanceL |> add lanceR
+// Assault Seraph huge swept-back feathered wings and spiked golden sunburst halo.
+w1 = ((▣ 24 22 10 2 |> move 22 -12 106) |> add (▣ 14 52 8 2 |> rotx 22 |> move 118 -72 156)) |> hull
+w2 = ((▣ 22 20 10 2 |> move 20 -16 98) |> add (▣ 12 44 8 2 |> rotx 16 |> move 104 -68 126)) |> hull
+w3 = ((▣ 18 18 10 2 |> move 18 -20 90) |> add (▣ 10 34 8 2 |> rotx 10 |> move 84 -60 102)) |> hull
+wings = w1 |> add w2 |> add w3
+hTop = ▣ 32 6 6 2 |> move 0 34 140
+hL = ▣ 6 6 28 2 |> move -18 34 126
+hR = ▣ 6 6 28 2 |> move 18 34 126
+rayC = prism 6 3 22 |> move 0 34 152
+rayS = prism 6 3 18 |> roty -42 |> move 20 34 144
+halo = hTop |> add hL |> add hR |> add rayC |> add rayS |> add (rayS |> mirror 1 0 0)
+main = wings |> add (wings |> mirror 1 0 0) |> add halo

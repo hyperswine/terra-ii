@@ -1,6 +1,10 @@
-// rep_eng -- Terra II unit model (CoScad)
-tl = box 28 138 30 |> move -46 0 15
-tr = box 28 138 30 |> move 46 0 15
-hull = box 76 122 34 |> move 0 -4 36
-cab = box 64 52 38 |> move 0 -20 70
-main = tl |> add tr |> add hull |> add cab
+// Engineering Corps: heavy crane crawler hoisting a curved concrete bridge arch segment.
+chassis = ▣ 102 146 28 6 |> move -10 -14 22
+track = ▣ 24 152 24 5 |> move 52 -14 14
+tracks = (track |> move -10 0 0) |> add (track |> mirror 1 0 0 |> move -10 0 0)
+cab = ▣ 56 64 40 6 |> move -24 -36 56
+archL = ▣ 28 32 18 3 |> roty -18 |> move -38 54 68
+archC = ▣ 44 32 18 3 |> move 0 54 78
+archR = ▣ 28 32 18 3 |> roty 18 |> move 38 54 68
+bridge = ((archL |> add archC) |> hull) |> add ((archC |> add archR) |> hull)
+main = chassis |> add tracks |> add cab |> add bridge

@@ -1,7 +1,8 @@
-// emp_explpost_drill -- Terra II unit model (CoScad)
-p1 = box 10 10 124 |> move -24 -28 70
-p2 = box 10 10 124 |> move 24 -28 70
-p3 = box 10 10 124 |> move 0 10 70
-top = box 56 48 14 |> move 0 -14 134
-bit = prism 6 12 110 |> move 0 -14 18
-main = p1 |> add p2 |> add p3 |> add top |> add bit
+// Exploitation Post tall 3-legged survey tripod topped with circular brass searchlight beacon.
+leg1 = ((▣ 12 12 10 2 |> move 0 -46 6) |> add (▣ 10 10 10 2 |> move 0 -10 92)) |> hull
+leg2 = ((▣ 12 12 10 2 |> move -40 24 6) |> add (▣ 10 10 10 2 |> move -10 8 92)) |> hull
+leg3 = ((▣ 12 12 10 2 |> move 40 24 6) |> add (▣ 10 10 10 2 |> move 10 8 92)) |> hull
+collar = prism 10 18 12 |> move 0 -6 94
+drum = prism 12 20 22 |> rotx -90 |> move 0 -6 118
+lens = prism 12 16 8 |> rotx -90 |> move 0 8 118
+main = leg1 |> add leg2 |> add leg3 |> add collar |> add drum |> add lens

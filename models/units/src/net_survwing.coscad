@@ -1,8 +1,8 @@
-// net_survwing -- Continuous Surveillance Wing (Automaton Network)
-fuse = box 38 148 24 |> move 0 0 22
-dome = prism 8 24 16 |> move 0 14 36
-wingL = box 88 46 10 |> rotz 28 |> move -58 14 22
-wingR = box 88 46 10 |> rotz -28 |> move 58 14 22
-tailL = box 10 38 28 |> rotz -12 |> move -32 -54 34
-tailR = box 10 38 28 |> rotz 12 |> move 32 -54 34
-main = fuse |> add dome |> add wingL |> add wingR |> add tailL |> add tailR
+// Continuous Surveillance Wing: ultra-wide razor-thin stealth flying wing with ventral optic pod.
+center = ((▣ 42 54 14 4 |> move 0 4 22) |> add (▣ 16 24 12 3 |> move 0 12 36)) |> hull
+nose = ((▣ 34 26 12 3 |> move 0 26 20) |> add (▣ 8 8 6 2 |> move 0 58 18)) |> hull
+wingIn = ((▣ 36 46 10 3 |> move 28 2 21) |> add (▣ 22 36 8 2 |> move 82 -14 21)) |> hull
+wingOut = ((▣ 22 36 8 2 |> move 82 -14 21) |> add (▣ 6 12 4 1 |> move 148 -36 22)) |> hull
+wing = wingIn |> add wingOut
+pod = prism 12 18 22 |> rotx -90 |> move 0 16 10
+main = center |> add nose |> add wing |> add (wing |> mirror 1 0 0) |> add pod

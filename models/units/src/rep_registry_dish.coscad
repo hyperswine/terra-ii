@@ -1,6 +1,5 @@
-// rep_registry_dish -- Terra II unit model (CoScad)
-mast = prism 6 6 48 |> move 0 0 92
-bar = box 68 8 8 |> move 0 0 132
-dishL = prism 8 20 8 |> rotx 70 |> move -32 6 136
-dishR = prism 8 16 8 |> rotx 70 |> move 32 6 134
-main = mast |> add bar |> add dishL |> add dishR
+// Civil Registry domed archive rotunda beacon and signal spire.
+dome = ((prism 12 30 12 |> move 0 -6 102) |> add (prism 10 18 12 |> move 0 -6 116)) |> hull
+spire = prism 6 3 44 |> move 0 -6 142
+dish = prism 10 16 6 |> rotx -52 |> move 0 10 144
+main = dome |> add spire |> add dish

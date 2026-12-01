@@ -1,6 +1,7 @@
-// ang_reckonng_base -- Holy Reckoning carriage base
-base = box 108 136 32 |> move 0 0 18
-butL = box 24 148 26 |> move -58 0 15
-butR = box 24 148 26 |> move 58 0 15
-ped = prism 8 44 20 |> move 0 0 42
-main = base |> add butL |> add butR |> add ped
+// Holy Reckoning base: stepped sanctuary plinth with robed choristers gazing skyward.
+step1 = prism 12 72 12 |> move 0 0 6
+step2 = prism 12 56 14 |> move 0 0 18
+altar = prism 12 24 22 |> move 0 0 34
+fig = ((▣ 18 18 10 3 |> move 0 46 28) |> add (▣ 12 12 10 3 |> move 0 46 62)) |> hull |> add (▣ 10 10 12 3 |> move 0 46 72)
+choir = fig |> add (fig |> rotz 60) |> add (fig |> rotz 120) |> add (fig |> rotz 180) |> add (fig |> rotz 240) |> add (fig |> rotz 300)
+main = step1 |> add step2 |> add altar |> add choir

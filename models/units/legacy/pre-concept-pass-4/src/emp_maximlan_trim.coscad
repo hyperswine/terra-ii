@@ -1,0 +1,5 @@
+// emp_maximlan_trim -- Terra II unit model (CoScad)
+pole = prism 6 4 156 |> move -38 -6 12
+wings = box 54 8 22 |> move -38 -6 158
+cape = box 54 10 74 |> rotx -12 |> move 0 -26 72
+main = pole |> add wings |> add cape
