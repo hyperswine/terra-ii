@@ -1,0 +1,10 @@
+// Recon Section: forward observer in a field coat, raising binoculars.
+boot = ▣ 20 32 15 4
+leg = ▣ 17 20 41 4 |> rotx 6
+stance = (boot |> move -12 6 8) |> add (boot |> move 14 -7 8) |> add (leg |> move -12 4 30) |> add (leg |> move 14 -7 30)
+hem = ▣ 44 32 10 4 |> move 0 -3 50
+chest = ▣ 43 28 12 5 |> move 0 2 85
+coat = (hem |> add chest) |> hull
+arm = (▣ 13 16 23 3 |> rotx -25 |> move 0 6 80) |> add (▣ 13 28 13 3 |> rotx 35 |> move 0 16 87)
+face = ▣ 23 23 23 5 |> move 0 4 104
+main = stance |> add coat |> add (arm |> move -24 0 0) |> add (arm |> move 24 0 0) |> add face

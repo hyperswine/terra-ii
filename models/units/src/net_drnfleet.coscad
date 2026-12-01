@@ -6,4 +6,9 @@ shoulder = ((mid |> add beak) |> add wingtip) |> hull
 blade = ((▣ 13 18 9 2 |> move 0 2 -5) |> add (▣ 3 4 3 0 |> move 0 -8 -35)) |> hull
 fin = ((▣ 6 18 5 1 |> move 11 -6 7) |> add (▣ 2 3 3 0 |> move 11 -19 29)) |> hull
 drone = shoulder |> add (shoulder |> mirror 1 0 0) |> add blade |> add fin |> add (fin |> mirror 1 0 0)
-main = (drone |> move 0 38 78) |> add (drone |> scale 0.72 0.72 0.72 |> move -52 -32 59) |> add (drone |> scale 0.72 0.72 0.72 |> move 52 -32 65)
+// An open channel between each swept outrigger and wing reads against the ground.
+rail = ((▣ 7 11 7 2 |> move 19 13 2) |> add (▣ 5 8 6 1 |> move 46 -3 3)) |> hull
+heel = ((▣ 5 8 6 1 |> move 46 -3 3) |> add (▣ 7 8 6 1 |> move 38 -16 3)) |> hull
+collar = prism 12 9 7 |> rotx -90 |> move 0 18 0
+finished = drone |> add rail |> add (rail |> mirror 1 0 0) |> add heel |> add (heel |> mirror 1 0 0) |> add collar
+main = (finished |> move 0 38 78) |> add (finished |> scale 0.72 0.72 0.72 |> move -52 -32 59) |> add (finished |> scale 0.72 0.72 0.72 |> move 52 -32 65)

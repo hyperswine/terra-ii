@@ -931,7 +931,7 @@ unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
   infSway es (0, 1020, -67) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "rep_guard" "rep_guard_shield" col (matIvory col).
 unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 125 / 100;
-  dualMesh es "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (220,330,280) 530) (mixCol col (740,595,275) 750).
+  dualMesh es "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (170,235,295) 760) (mixCol col (880,790,575) 830).
 unitModel es m s z c 10 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (320, 652, 600) "rep_mechinf_hull" "rep_mechinf_turret" x y z0 hy ty (hullPitch m s z c 10) (turretKick m s z c 10) (k * 102 / 100) col (matSlate col).
@@ -977,7 +977,7 @@ unitModel es m s z c 29 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 30 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 30;
-  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) (mixCol col (760,245,120) 540) (matSteel col).
+  dualMesh es "emp_asltgun_hull" "emp_asltgun_gun" x y z0 (p, hy, 0) (p, hy, 0) (k * 102 / 100) (mixCol col (185,185,205) 820) (mixCol col (735,120,96) 850).
 unitModel es m s z c 31 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   sc = k * 102 / 100;
@@ -1031,7 +1031,7 @@ unitModel es m s z c 44 kind soft x y z0 d k col acc ty ms ph =
     Ent "sphere" (px,y + hv + h * sc / 1000,pz) yaw (150*k/1000,152*k/1000,150*k/1000) (matAmber col) ::
     Ent "pressed_shell" (px,y + hv + (h+205) * sc / 1000,pz + (0 - d) * 110 * k / 1000) yaw
       (90*k/1000,200*k/1000,110*k/1000) (matCyan col) :: acc) es [(0,780,0 - 590),(0 - 520,590,145),(520,650,145)];
-  Ent "net_drnfleet" (x, y + hv, z0) yaw (sc, sc, sc) (mixCol col (105,130,145) 700) :: lights.
+  Ent "net_drnfleet" (x, y + hv, z0) yaw (sc, sc, sc) (mixCol col (425,535,575) 790) :: lights.
 unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
   hv = 200 + Mo.tri 1400 (ms + ph) * 100 / 1000;
   spin = (ms / 45 + ph) % 6284;
@@ -1167,10 +1167,10 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
       es1 = Ent "sphere" (x, y + hover + 160, z0 + d * 260) 0 (190, 120, 240) (matAmber col) :: es;
       wingSkin es1 mesh x (y + hover) z0 (0,bankYaw,bankRoll) sc col.
 
-# The wing edge picks up a fine gold outline from above and on a bank.
+# A recessed-looking violet mantle traces the dorsal vanes as the aircraft banks.
 wingSkin es "ang_celwing" x y z rot sc col =
   Ent "ang_celwing" (x,y,z) rot (sc,sc,sc) (matIvory col) ::
-  Ent "ang_celwing" (x,y - 32*sc/1000,z) rot (sc*104/100,sc*90/100,sc*104/100) (matBrass col) :: es.
+  Ent "ang_celwing" (x,y + 83*sc/1000,z) rot (sc*66/100,sc*88/100,sc*78/100) (mixCol col (510,395,535) 740) :: es.
 wingSkin es mesh x y z rot sc col = Ent mesh (x,y,z) rot (sc,sc,sc) col :: es.
 
 # AirWing: hovers smoothly at rest, dives/banks with afterburners on attack
