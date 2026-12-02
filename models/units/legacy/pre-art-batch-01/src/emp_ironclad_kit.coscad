@@ -1,0 +1,5 @@
+// emp_ironclad_kit -- Terra II unit model (CoScad)
+shield = box 64 16 92 |> rotz 12 |> move -20 30 48
+gun = box 14 68 16 |> move 30 26 64
+pack = box 44 22 40 |> move 0 -34 68
+main = shield |> add gun |> add pack

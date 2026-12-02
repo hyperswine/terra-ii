@@ -1,0 +1,5 @@
+// rep_guard_shield -- Terra II unit model (CoScad)
+shield = box 62 14 96 |> move -18 28 50
+visor = box 32 16 10 |> move 0 2 98
+carbine = box 10 62 12 |> move 28 24 62
+main = shield |> add visor |> add carbine

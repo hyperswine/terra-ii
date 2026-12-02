@@ -1,9 +1,12 @@
-// ang_sanctgrd -- Sanctuary Guard (Silver Angels)
-base = box 54 38 48 |> move 0 0 24
-torso = box 60 36 48 |> move 0 0 68
-mantle = box 78 32 20 |> move 0 0 88
-helm = box 26 26 26 |> move 0 0 108
-halo = box 52 8 52 |> rotz 45 |> move 0 -16 112
-halb = box 10 10 128 |> move 38 22 68
-blade = box 8 28 32 |> move 38 30 116
-main = base |> add torso |> add mantle |> add helm |> add halo |> add halb |> add blade
+// Faceted ivory vestments, pointed mitre, swept mantle and ceremonial staff.
+hem = prism 8 29 5 |> move 0 0 2
+waist = prism 8 16 8 |> move 0 0 53
+robe = (hem |> add waist) |> hull
+chest = ((▣ 31 23 9 3 |> move 0 0 57) |> add (▣ 51 31 15 5 |> move 0 0 83)) |> hull
+collar = ▣ 44 27 10 3 |> move 0 -4 91
+helm = ((▣ 25 22 14 4 |> move 0 0 104) |> add (▣ 9 15 4 2 |> move -4 -6 125)) |> hull
+sleeve = ((▣ 20 24 8 3 |> move 26 -2 84) |> add (▣ 15 20 8 3 |> move 34 9 56)) |> hull
+mantle = ((▣ 37 8 7 2 |> move 0 -14 90) |> add (▣ 53 10 7 2 |> move 0 -29 16)) |> hull
+pole = prism 8 3 126 |> move 36 14 2
+finial = ((prism 6 7 5 |> move 36 14 122) |> add (prism 6 1 2 |> move 36 14 140)) |> hull
+main = robe |> add chest |> add collar |> add helm |> add sleeve |> add (sleeve |> mirror 1 0 0) |> add mantle |> add pole |> add finial

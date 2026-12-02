@@ -1,12 +1,12 @@
-// emp_ironclad -- Terra II unit model (CoScad)
-leg = ▣ 23 30 44 3
-trousers = (leg |> move -13 0 0) |> add (leg |> move 13 -2 0)
-hips = ▣ 44 33 6 2 |> move 0 0 -21
-ribs = ▣ 62 38 10 4 |> move 0 0 19
-ribcage = (hips |> add ribs) |> hull
-legs = trousers |> move 0 -8 22
-torso = ribcage |> move 0 -8 66
-shL = ▣ 22 36 28 9 |> move -38 -8 78
-shR = ▣ 22 36 28 9 |> move 38 -8 78
-helm = ▣ 30 28 26 8 |> move 0 -8 100
-main = legs |> add torso |> add shL |> add shR |> add helm
+// Massed gunmetal plate, articulated sabatons and a recessed helmet.
+boot = ▣ 24 36 15 4 |> move 15 1 8
+greave = ▣ 22 26 29 5 |> move 15 -4 28
+knee = ▣ 20 12 14 4 |> move 15 10 39
+thigh = ▣ 23 29 23 5 |> move 14 -6 49
+core = ((▣ 40 31 8 3 |> move 0 -9 56) |> add (▣ 59 37 23 7 |> move 0 -9 80)) |> hull
+collar = ▣ 42 32 11 4 |> move 0 -10 92
+helmet = ▣ 31 29 23 6 |> move 0 -8 104
+arm = (▣ 18 23 32 5 |> move 34 -5 68) |> add (▣ 19 32 15 4 |> move 34 5 56)
+side = boot |> add greave |> add knee |> add thigh |> add arm
+rifle = (▣ 13 47 16 3 |> move 31 19 60) |> add (prism 8 5 28 |> rotx -90 |> move 31 39 60)
+main = core |> add collar |> add helmet |> add side |> add (side |> mirror 1 0 0) |> add rifle

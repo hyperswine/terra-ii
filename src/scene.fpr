@@ -928,7 +928,16 @@ unitModel es m s z c 6 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 7 kind soft x y z0 d k col acc ty ms ph =
   infSway es (-320, 868, -308) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "rep_lightinf" "rep_lightinf_gear" col (matSteel col).
 unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
-  infSway es (0, 1020, -67) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "rep_guard" "rep_guard_shield" col (matIvory col).
+  sc = k * 115 / 100;
+  alert = poseWeight m s z c;
+  sn = Mo.sinM ty;
+  cs = Mo.cosM ty;
+  # The energy field shares the perimeter mesh's centre, tilt and ready pose.
+  sx = x + (220 * sn - 280 * cs) * sc / 1000000;
+  sz = z0 - (280 * sn + 220 * cs) * sc / 1000000;
+  field = Ent "cube" (sx, y + 560 * sc / 1000 + alert * 72 / 1000, sz) (ty + 244)
+    (400 * sc / 1000, 695 * sc / 1000, 12 * sc / 1000) (290,905,1100,215 + Mo.tri 900 (ms + ph) * 65 / 1000) :: es;
+  infSway field (0, 1020, -67) x y z0 sc ty alert "rep_guard" "rep_guard_shield" (mixCol col (800,700,485) 730) (490,1030,1170,850).
 unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 125 / 100;
   dualMesh es "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (170,235,295) 760) (mixCol col (880,790,575) 830).
@@ -964,7 +973,7 @@ unitModel es m s z c 23 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 24 kind soft x y z0 d k col acc ty ms ph =
   infSway es (-300, 843, -199) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "emp_levy" "emp_levy_gear" col (matSteel col).
 unitModel es m s z c 25 kind soft x y z0 d k col acc ty ms ph =
-  infSway es (0, 1040, -58) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "emp_ironclad" "emp_ironclad_kit" col (matSlate col).
+  infSway es (0, 1040, -58) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "emp_ironclad" "emp_ironclad_kit" (mixCol col (275,270,295) 780) (mixCol col (720,115,135) 870).
 unitModel es m s z c 26 kind soft x y z0 d k col acc ty ms ph =
   infSway es (0, 824, -426) x y z0 (k * 110 / 100) ty (poseWeight m s z c) "emp_vetsquad" "emp_vetsquad_gear" col (matBrass col).
 unitModel es m s z c 27 kind soft x y z0 d k col acc ty ms ph =
@@ -1037,7 +1046,7 @@ unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
   spin = (ms / 45 + ph) % 6284;
   es1 = Ent "sphere" (x, y + hv + 760, z0) 0 (260, 260, 260) (matAmber col) :: es;
   Ent "net_prblattc" (x, y + hv, z0) spin (k * 108 / 100, k * 108 / 100, k * 108 / 100) col :: es1.
-unitModel es m s z c 46 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 855, -280) x y z0 ty (k * 112 / 100) "net_seqinf" col (matAmber col).
+unitModel es m s z c 46 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 855, -280) x y z0 ty (k * 112 / 100) "net_seqinf" (mixCol col (465,535,555) 740) (matAmber col).
 unitModel es m s z c 47 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 910, -270) x y z0 ty (k * 112 / 100) "net_complsqd" col (matIvory col).
 unitModel es m s z c 48 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 990, -20) x y z0 ty (k * 112 / 100) "net_retencrp" col (matAmber col).
 unitModel es m s z c 49 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 956, -400) x y z0 ty (k * 110 / 100) "net_advunit" col (matCrimson col).
@@ -1098,7 +1107,7 @@ unitModel es m s z c 68 kind soft x y z0 d k col acc ty ms ph =
   hv = 110 + Mo.tri 1600 (ms + ph) * 70 / 1000;
   es1 = Ent "sphere" (x, y + hv + 1040, z0) 0 (160, 160, 160) (matCyan col) :: es;
   Ent "ang_serphcht" (x, y + hv, z0) (hy + Mo.tri 3200 (ms + ph) * 55 / 1000) (k * 112 / 100, k * 112 / 100, k * 112 / 100) col :: es1.
-unitModel es m s z c 69 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 1220, -98) x y z0 ty (k * 112 / 100) "ang_sanctgrd" col (matCrimson col).
+unitModel es m s z c 69 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 1090, -105) x y z0 ty (k * 112 / 100) "ang_sanctgrd" (mixCol col (870,800,855) 780) (mixCol col (490,295,650) 850).
 unitModel es m s z c 70 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (215, 870, 95) "ang_asltsrph_hull" "ang_asltsrph_turret" x y z0 hy ty (hullPitch m s z c 70) (turretKick m s z c 70) (k * 104 / 100) (matSteel col) (matIvory col).
@@ -1178,8 +1187,8 @@ airWingModel es m s z c x y z0 d k col ms ph =
   Md.An kind as fz fc tz tc t done = m.anim;
   hy = if d < 0 then 0 else 3142;
   sc = k * 102 / 100;
-  bodyCol = mixCol col (820,860,790) 640;
-  trimCol = matBrass col;
+  bodyCol = mixCol col (930,845,665) 850;
+  trimCol = mixCol col (180,220,280) 810;
   if as == s and fz == z and fc == c and kind == 1
     then
       (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;

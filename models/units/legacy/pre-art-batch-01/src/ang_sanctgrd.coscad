@@ -1,0 +1,9 @@
+// ang_sanctgrd -- Sanctuary Guard (Silver Angels)
+base = box 54 38 48 |> move 0 0 24
+torso = box 60 36 48 |> move 0 0 68
+mantle = box 78 32 20 |> move 0 0 88
+helm = box 26 26 26 |> move 0 0 108
+halo = box 52 8 52 |> rotz 45 |> move 0 -16 112
+halb = box 10 10 128 |> move 38 22 68
+blade = box 8 28 32 |> move 38 30 116
+main = base |> add torso |> add mantle |> add helm |> add halo |> add halb |> add blade

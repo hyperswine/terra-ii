@@ -1,12 +1,15 @@
-// rep_guard -- Terra II unit model (CoScad)
-leg = ▣ 21 26 42 3
-trousers = (leg |> move -12 0 0) |> add (leg |> move 12 -2 0)
-hips = ▣ 38 29 6 2 |> move 0 0 -20
-ribs = ▣ 54 34 10 4 |> move 0 0 18
-ribcage = (hips |> add ribs) |> hull
-legs = trousers |> move 0 -10 21
-torso = ribcage |> move 0 -10 64
-pauldL = box 18 32 24 |> move -34 -10 74
-pauldR = box 18 32 24 |> move 34 -10 74
-helm = prism 8 17 24 |> move 0 -10 88
-main = legs |> add torso |> add pauldL |> add pauldR |> add helm
+// Republic plate harness, swept pauldrons, helmet lamp and compact service carbine.
+boot = ▣ 19 31 13 3 |> move 12 0 7
+shin = ▣ 16 20 24 3 |> move 12 -4 23
+thigh = ▣ 21 24 24 5 |> move 11 -6 42
+leg = boot |> add shin |> add thigh
+chest = ((▣ 34 25 8 3 |> move 0 -7 51) |> add (▣ 50 30 17 6 |> move 0 -7 77)) |> hull
+plate = ▣ 19 8 20 3 |> roty 12 |> move 12 10 74
+shoulder = ▣ 24 29 19 6 |> roty -16 |> move 29 -6 77
+arm = (▣ 13 17 27 4 |> move 31 -5 60) |> add (▣ 14 26 13 3 |> move 31 5 51)
+helm = ▣ 30 30 25 8 |> move 0 -6 97
+lamp = prism 8 4 10 |> rotx -90 |> move 0 9 105
+receiver = ▣ 10 34 10 2 |> move 31 19 54
+barrel = prism 6 3 22 |> rotx -90 |> move 31 34 55
+side = leg |> add plate |> add shoulder |> add arm
+main = chest |> add side |> add (side |> mirror 1 0 0) |> add helm |> add lamp |> add receiver |> add barrel

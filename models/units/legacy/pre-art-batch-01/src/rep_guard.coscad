@@ -1,0 +1,12 @@
+// rep_guard -- Terra II unit model (CoScad)
+leg = ▣ 21 26 42 3
+trousers = (leg |> move -12 0 0) |> add (leg |> move 12 -2 0)
+hips = ▣ 38 29 6 2 |> move 0 0 -20
+ribs = ▣ 54 34 10 4 |> move 0 0 18
+ribcage = (hips |> add ribs) |> hull
+legs = trousers |> move 0 -10 21
+torso = ribcage |> move 0 -10 64
+pauldL = box 18 32 24 |> move -34 -10 74
+pauldR = box 18 32 24 |> move 34 -10 74
+helm = prism 8 17 24 |> move 0 -10 88
+main = legs |> add torso |> add pauldL |> add pauldR |> add helm

@@ -1,5 +1,7 @@
-// rep_guard_shield -- Terra II unit model (CoScad)
-shield = box 62 14 96 |> move -18 28 50
-visor = box 32 16 10 |> move 0 2 98
-carbine = box 10 62 12 |> move 28 24 62
-main = shield |> add visor |> add carbine
+// Thin luminous riot-shield perimeter with clipped corners and visible open field.
+rail = ▣ 4 6 66 2 |> move 21 0 0
+cap = ▣ 31 6 4 1 |> move 0 0 38
+corner = ((▣ 4 6 4 1 |> move 21 0 33) |> add (▣ 4 6 4 1 |> move 15 0 38)) |> hull
+top = cap |> add corner |> add (corner |> mirror 1 0 0)
+field = rail |> add (rail |> mirror 1 0 0) |> add top |> add (top |> mirror 0 0 1)
+main = field |> rotz -14 |> move -28 22 56

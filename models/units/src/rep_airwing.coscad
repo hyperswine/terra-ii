@@ -1,10 +1,7 @@
-// Strategic Air Wing: twin-tail crescent-wing interceptor with forward-swept sickle tips.
-fuse = ((▣ 28 96 20 6 |> move 0 -6 20) |> add (▣ 8 10 8 2 |> move 0 88 18)) |> hull
-tail = ((▣ 28 40 18 5 |> move 0 -48 20) |> add (▣ 20 14 14 4 |> move 0 -76 20)) |> hull
-root = ▣ 26 52 10 4 |> move 22 -8 19
-mid = ▣ 18 42 8 3 |> move 58 -16 20
-outer = ▣ 14 26 6 2 |> move 92 2 23
-tip = ▣ 3 6 4 1 |> move 108 38 28
-wing = ((root |> add mid) |> hull) |> add ((mid |> add outer) |> hull) |> add ((outer |> add tip) |> hull)
-fin = ((▣ 6 38 4 1 |> move 22 -46 28) |> add (▣ 3 16 4 1 |> move 28 -64 66)) |> hull
-main = fuse |> add tail |> add wing |> add (wing |> mirror 1 0 0) |> add fin |> add (fin |> mirror 1 0 0)
+// Continuous swept wing. The narrow waist opens the chevron at the trailing edge.
+keel = ▣ 10 50 13 4 |> move 0 51 20
+shoulder = ▣ 9 42 9 3 |> move 24 20 19
+outer = ▣ 7 27 6 2 |> move 77 -26 18
+tip = ▣ 3 4 3 1 |> move 116 -62 21
+half = ((keel |> add shoulder) |> hull) |> add ((shoulder |> add outer) |> hull) |> add ((outer |> add tip) |> hull)
+main = half |> add (half |> mirror 1 0 0)
