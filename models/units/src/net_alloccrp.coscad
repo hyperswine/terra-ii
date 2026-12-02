@@ -1,9 +1,9 @@
-// net_alloccrp -- Standing Allocation Corps (Automaton Network)
-base = box 136 116 16 |> move 0 0 8
-bank1 = box 34 92 66 |> move -42 0 48
-bank2 = box 34 92 78 |> move 0 0 54
-bank3 = box 34 92 66 |> move 42 0 48
-bridge = box 118 28 16 |> move 0 0 84
-spireL = box 10 10 56 |> move -42 -26 104
-spireR = box 10 10 56 |> move 42 -26 104
-main = base |> add bank1 |> add bank2 |> add bank3 |> add bridge |> add spireL |> add spireR
+// Single logistics automaton lifting a parcel between two articulated grippers.
+feet = (▣ 18 30 9 2 |> move -17 4 5) |> add (▣ 18 30 9 2 |> move 19 -5 5)
+legs = ((((▣ 10 10 10 1 |> move 17 0 10) |> add (▣ 10 10 10 1 |> move 23 7 35)) |> hull) |> add (((▣ 10 10 10 1 |> move 23 7 35) |> add (▣ 10 10 10 1 |> move 13 0 59)) |> hull)) |> add ((((▣ 10 10 10 1 |> move 17 0 10) |> add (▣ 10 10 10 1 |> move 23 7 35)) |> hull) |> add (((▣ 10 10 10 1 |> move 23 7 35) |> add (▣ 10 10 10 1 |> move 13 0 59)) |> hull) |> mirror 1 0 0)
+body = (((▣ 22 18 7 2 |> move 0 0 60) |> add (▣ 44 30 13 4 |> move 0 -3 91)) |> hull)
+neck = (prism 12 6 12 |> move 0 -2 99)
+optic = (▣ 38 19 15 4 |> move 0 4 112)
+arms = ((((▣ 9 9 9 1 |> move 24 0 88) |> add (▣ 9 9 9 1 |> move 34 13 64)) |> hull) |> add (((▣ 9 9 9 1 |> move 34 13 64) |> add (▣ 9 9 9 1 |> move 19 32 69)) |> hull)) |> add ((((▣ 9 9 9 1 |> move 24 0 88) |> add (▣ 9 9 9 1 |> move 34 13 64)) |> hull) |> add (((▣ 9 9 9 1 |> move 34 13 64) |> add (▣ 9 9 9 1 |> move 19 32 69)) |> hull) |> mirror 1 0 0)
+parcel = (▣ 28 23 19 2 |> move 0 32 72)
+main = feet |> add legs |> add body |> add neck |> add optic |> add arms |> add parcel

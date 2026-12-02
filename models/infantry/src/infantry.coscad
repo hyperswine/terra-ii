@@ -1,0 +1,9 @@
+// Republic conscript in a padded field vest, with a low utility helmet.
+boots = (▣ 17 26 13 4 |> move -12 5 7) |> add (▣ 17 26 13 4 |> move 12 -5 7)
+leftleg = (((▣ 13 16 9 2 |> move -12 5 15) |> add (▣ 18 20 12 2 |> move -10 0 52)) |> hull)
+rightleg = (((▣ 13 16 9 2 |> move 12 -5 15) |> add (▣ 18 20 12 2 |> move 10 0 52)) |> hull)
+waist = (▣ 35 23 14 4 |> move 0 0 55)
+torso = (((▣ 31 20 7 2 |> move 0 0 62) |> add (▣ 42 27 12 5 |> move 0 -1 88)) |> hull)
+arms = ((((▣ 12 12 12 1 |> move 22 0 86) |> add (▣ 12 12 12 1 |> move 26 7 70)) |> hull) |> add (((▣ 12 12 12 1 |> move 26 7 70) |> add (▣ 12 12 12 1 |> move 15 20 75)) |> hull)) |> add ((((▣ 12 12 12 1 |> move 22 0 86) |> add (▣ 12 12 12 1 |> move 26 7 70)) |> hull) |> add (((▣ 12 12 12 1 |> move 26 7 70) |> add (▣ 12 12 12 1 |> move 15 20 75)) |> hull) |> mirror 1 0 0)
+head = (▣ 22 19 23 6 |> move 0 2 104)
+main = boots |> add leftleg |> add rightleg |> add waist |> add torso |> add arms |> add head

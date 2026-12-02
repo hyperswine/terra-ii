@@ -1,0 +1,8 @@
+// Layered cuirass, low helmet brim, compact pack and belt pockets.
+helm = ((sphere 16 |> scale 1 1 0.812) |> move 0 0 114)
+brim = (▣ 33 31 4 2 |> move 0 4 112)
+plates = ((((▣ 10 6 5 2 |> move -6 12 68) |> add (▣ 15 9 9 2 |> move -11 13 83)) |> hull)) |> add ((((▣ 10 6 5 2 |> move -6 12 68) |> add (▣ 15 9 9 2 |> move -11 13 83)) |> hull) |> mirror 1 0 0)
+pauldrons = ((▣ 17 20 11 4 |> move 22 0 89)) |> add ((▣ 17 20 11 4 |> move 22 0 89) |> mirror 1 0 0)
+pockets = (▣ 8 8 10 2 |> move -13 14 58) |> add (▣ 8 8 10 2 |> move -3 14 58) |> add (▣ 8 8 10 2 |> move 8 14 58)
+pack = (▣ 28 12 29 4 |> move 0 -16 75)
+main = helm |> add brim |> add plates |> add pauldrons |> add pockets |> add pack

@@ -1,5 +1,7 @@
-// rep_registry -- Terra II unit model (CoScad)
-base = box 116 144 18 |> move 0 0 9
-body = box 102 128 56 |> move 0 0 46
-ped = prism 8 18 22 |> move 0 -10 74
-main = base |> add body |> add ped
+// An open municipal registration tent with a public counter and ledger stands.
+floor = (▣ 146 113 8 2 |> move 0 0 4)
+counter = (▣ 107 22 36 3 |> move 0 33 24)
+standards = (prism 8 4 87 |> move -60 -43 8) |> add (prism 8 4 87 |> move -60 43 8) |> add (prism 8 4 87 |> move 60 -43 8) |> add (prism 8 4 87 |> move 60 43 8)
+ledgers = (▣ 20 18 4 1 |> rotx -15 |> move -31 31 46) |> add (▣ 20 18 4 1 |> rotx -15 |> move 0 31 46) |> add (▣ 20 18 4 1 |> rotx -15 |> move 31 31 46)
+shelves = (▣ 91 15 4 2 |> move 0 -34 25) |> add (▣ 91 15 4 2 |> move 0 -34 47)
+main = floor |> add counter |> add standards |> add ledgers |> add shelves

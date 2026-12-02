@@ -1,0 +1,8 @@
+// Republic combined-arms chassis with sloping glacis, track skirts and deck hatches.
+body = (((▣ 99 150 14 6 |> move 0 -1 23) |> add (▣ 114 119 12 5 |> move 0 -5 57)) |> hull)
+tracks = ((((▣ 24 151 12 4 |> move 52 0 12) |> add (▣ 34 147 12 5 |> move 52 0 39)) |> hull)) |> add ((((▣ 24 151 12 4 |> move 52 0 12) |> add (▣ 34 147 12 5 |> move 52 0 39)) |> hull) |> mirror 1 0 0)
+roadwheels = (((prism 16 14 5 |> roty 90) |> move 65 -54 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 -27 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 0 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 27 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 54 20)) |> add (((prism 16 14 5 |> roty 90) |> move 65 -54 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 -27 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 0 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 27 20) |> add ((prism 16 14 5 |> roty 90) |> move 65 54 20) |> mirror 1 0 0)
+skirts = ((▣ 7 26 17 3 |> rotx -12 |> move 69 -48 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 -16 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 16 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 48 40)) |> add ((▣ 7 26 17 3 |> rotx -12 |> move 69 -48 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 -16 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 16 40) |> add (▣ 7 26 17 3 |> rotx -12 |> move 69 48 40) |> mirror 1 0 0)
+hatch = (prism 10 16 4 |> move -24 -43 63)
+nose = (▣ 79 14 7 2 |> move 0 56 60)
+main = body |> add tracks |> add roadwheels |> add skirts |> add hatch |> add nose

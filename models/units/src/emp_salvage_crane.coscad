@@ -1,6 +1,7 @@
-// emp_salvage_crane -- Terra II unit model (CoScad)
-legL = box 12 16 84 |> rotx -28 |> move -28 -24 72
-legR = box 12 16 84 |> rotx -28 |> move 28 -24 72
-bar = box 72 16 14 |> move 0 -48 106
-hook = box 22 22 24 |> move 0 -48 76
-main = legL |> add legR |> add bar |> add hook
+// Articulated recovery jib carrying a suspended toothed turbine.
+jib = (((▣ 12 12 12 1 |> move 20 -22 64) |> add (▣ 12 12 12 1 |> move 28 -41 106)) |> hull) |> add (((▣ 12 12 12 1 |> move 28 -41 106) |> add (▣ 12 12 12 1 |> move 27 48 145)) |> hull)
+brace = (((▣ 6 6 6 1 |> move 22 -5 69) |> add (▣ 6 6 6 1 |> move 28 -36 107)) |> hull)
+line = (((▣ 3 3 3 1 |> move 27 48 145) |> add (▣ 3 3 3 1 |> move 27 48 106)) |> hull)
+rotor = (((prism 16 26 13) |> cut (prism 16 18 17 |> move 0 0 -2)) |> roty 90 |> move 21 48 82)
+teeth = (▣ 8 8 12 2 |> move 27 47 107) |> add (▣ 8 8 12 2 |> move 27 71 82) |> add (▣ 8 8 12 2 |> move 27 24 82) |> add (▣ 8 8 12 2 |> move 27 48 58)
+main = jib |> add brace |> add line |> add rotor |> add teeth

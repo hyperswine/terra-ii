@@ -1,0 +1,8 @@
+// Imperial armored broadside gunship with an armored bridge, swept pods and ventral guns.
+keel = (((▣ 39 150 13 4 |> move 0 -5 0) |> add (▣ 64 151 18 6 |> move 0 4 18)) |> hull)
+prow = (((▣ 62 26 19 5 |> move 0 62 18) |> add (▣ 23 14 10 3 |> move 0 112 11)) |> hull)
+deck = (((▣ 52 75 9 2 |> move 0 -2 31) |> add (▣ 30 45 8 2 |> move 0 -11 45)) |> hull)
+fins = ((((▣ 23 52 11 2 |> move 25 -34 11) |> add (▣ 17 63 10 2 |> move 55 -57 18)) |> hull)) |> add ((((▣ 23 52 11 2 |> move 25 -34 11) |> add (▣ 17 63 10 2 |> move 55 -57 18)) |> hull) |> mirror 1 0 0)
+drive = ((prism 10 12 63 |> rotx -90 |> move 48 -97 12)) |> add ((prism 10 12 63 |> rotx -90 |> move 48 -97 12) |> mirror 1 0 0)
+guns = ((prism 8 5 48 |> rotx -90 |> move 24 46 -4)) |> add ((prism 8 5 48 |> rotx -90 |> move 24 46 -4) |> mirror 1 0 0)
+main = keel |> add prow |> add deck |> add fins |> add drive |> add guns

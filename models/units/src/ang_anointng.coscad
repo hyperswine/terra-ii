@@ -1,9 +1,9 @@
-// ang_anointng -- The Anointing (Silver Angels)
-dais = box 126 112 16 |> move 0 0 8
-step = box 96 86 14 |> move 0 0 22
-pilL = box 18 18 82 |> move -36 0 66
-pilR = box 18 18 82 |> move 36 0 66
-arch = box 92 22 18 |> move 0 0 112
-spire = box 24 24 34 |> rotz 45 |> move 0 0 132
-altar = box 42 36 32 |> move 0 0 44
-main = dais |> add step |> add pilL |> add pilR |> add arch |> add spire |> add altar
+// An officiant beneath a suspended pouring vessel and a high ceremonial arch.
+plinth = (prism 12 50 6 |> move 0 0 0)
+robe = (((prism 12 21 5 |> move 0 5 7) |> add (prism 12 11 9 |> move 0 5 58)) |> hull)
+mantle = (((▣ 20 16 7 2 |> move 0 5 63) |> add (▣ 33 23 10 4 |> move 0 3 82)) |> hull)
+helm = ((sphere 14 |> scale 1 1 1.286) |> move 0 4 99)
+sleeve = (((▣ 9 9 9 1 |> move 15 5 79) |> add (▣ 9 9 9 1 |> move 20 19 65)) |> hull) |> add (((▣ 9 9 9 1 |> move 20 19 65) |> add (▣ 9 9 9 1 |> move 5 27 73)) |> hull)
+crook = (((▣ 7 7 7 1 |> move -35 -12 8) |> add (▣ 7 7 7 1 |> move -35 -12 133)) |> hull) |> add (((▣ 7 7 7 1 |> move -35 -12 133) |> add (▣ 7 7 7 1 |> move 4 -12 133)) |> hull)
+vessel = ((sphere 10 |> scale 1 1 1.100) |> move 4 -12 120)
+main = plinth |> add robe |> add mantle |> add helm |> add sleeve |> add crook |> add vessel

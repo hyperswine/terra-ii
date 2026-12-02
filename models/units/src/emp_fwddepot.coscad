@@ -1,7 +1,6 @@
-// emp_fwddepot -- Terra II unit model (CoScad)
-base = box 148 122 14 |> move 0 0 7
-bunker = box 124 94 52 |> move 0 0 40
-cap = box 104 76 18 |> move 0 0 74
-buttL = box 22 80 42 |> move -68 0 28
-buttR = box 22 80 42 |> move 68 0 28
-main = base |> add bunker |> add cap |> add buttL |> add buttR
+// Redoubt with tapered buttresses, recessed gate and a command terrace.
+walls = ((((▣ 144 115 10 2 |> move 0 0 8) |> add (▣ 107 93 10 2 |> move 0 -4 74)) |> hull) |> cut (▣ 45 52 39 2 |> move 0 51 22))
+sidepiers = ((▣ 18 34 48 4 |> roty 12 |> move 65 -34 29) |> add (▣ 18 34 48 4 |> roty 12 |> move 65 33 29)) |> add ((▣ 18 34 48 4 |> roty 12 |> move 65 -34 29) |> add (▣ 18 34 48 4 |> roty 12 |> move 65 33 29) |> mirror 1 0 0)
+platform = (▣ 102 74 8 4 |> move 0 -8 81)
+tower = (▣ 56 42 20 4 |> move 0 -20 95)
+main = walls |> add sidepiers |> add platform |> add tower

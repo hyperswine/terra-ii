@@ -1,0 +1,7 @@
+// emp_fwddepot -- Terra II unit model (CoScad)
+base = box 148 122 14 |> move 0 0 7
+bunker = box 124 94 52 |> move 0 0 40
+cap = box 104 76 18 |> move 0 0 74
+buttL = box 22 80 42 |> move -68 0 28
+buttR = box 22 80 42 |> move 68 0 28
+main = base |> add bunker |> add cap |> add buttL |> add buttR

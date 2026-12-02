@@ -1,0 +1,7 @@
+// Six road wheels, paired lamps, vertical grille slats and a cab visor.
+tires = (((prism 16 22 13 |> roty 90) |> move 44 -64 23) |> add ((prism 16 22 13 |> roty 90) |> move 44 -16 23) |> add ((prism 16 22 13 |> roty 90) |> move 44 62 23)) |> add (((prism 16 22 13 |> roty 90) |> move 44 -64 23) |> add ((prism 16 22 13 |> roty 90) |> move 44 -16 23) |> add ((prism 16 22 13 |> roty 90) |> move 44 62 23) |> mirror 1 0 0)
+grille = (▣ 3 4 19 1 |> move -22 102 48) |> add (▣ 3 4 19 1 |> move -15 102 48) |> add (▣ 3 4 19 1 |> move -8 102 48) |> add (▣ 3 4 19 1 |> move -1 102 48) |> add (▣ 3 4 19 1 |> move 6 102 48) |> add (▣ 3 4 19 1 |> move 13 102 48) |> add (▣ 3 4 19 1 |> move 20 102 48)
+lamps = ((prism 10 6 6 |> rotx -90 |> move 37 96 53)) |> add ((prism 10 6 6 |> rotx -90 |> move 37 96 53) |> mirror 1 0 0)
+visor = (▣ 87 48 5 2 |> move 0 37 83)
+bumper = (▣ 108 8 8 2 |> move 0 98 32)
+main = tires |> add grille |> add lamps |> add visor |> add bumper

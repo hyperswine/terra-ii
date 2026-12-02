@@ -1,0 +1,8 @@
+// Low angular ivory turret, a long coil jacket and a raised sight.
+shell = (((▣ 92 83 11 5 |> move 0 0 0) |> add (▣ 65 67 9 4 |> move 0 -7 24)) |> hull)
+gun = (prism 10 7 90 |> rotx -90 |> move 0 30 12)
+sleeve = (prism 10 11 42 |> rotx -90 |> move 0 30 12)
+ribs = (prism 10 9 4 |> rotx -90 |> move 0 78 12) |> add (prism 10 9 4 |> rotx -90 |> move 0 88 12) |> add (prism 10 9 4 |> rotx -90 |> move 0 98 12) |> add (prism 10 9 4 |> rotx -90 |> move 0 110 12)
+sight = (▣ 15 22 11 2 |> move -22 0 33)
+cupola = (prism 12 15 7 |> move 14 -16 30)
+main = shell |> add gun |> add sleeve |> add ribs |> add sight |> add cupola

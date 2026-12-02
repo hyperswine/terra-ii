@@ -1,7 +1,6 @@
-// emp_explpost_drill -- Terra II unit model (CoScad)
-p1 = box 10 10 124 |> move -24 -28 70
-p2 = box 10 10 124 |> move 24 -28 70
-p3 = box 10 10 124 |> move 0 10 70
-top = box 56 48 14 |> move 0 -14 134
-bit = prism 6 12 110 |> move 0 -14 18
-main = p1 |> add p2 |> add p3 |> add top |> add bit
+// Field survey mast and a broad forked red campaign banner.
+pole = (prism 8 3 124 |> move -35 18 9)
+banner = (((▣ 4 5 34 2 |> move -34 17 110) |> add (▣ 4 8 18 2 |> move -24 -42 106)) |> hull)
+tail = (((▣ 4 7 14 2 |> move -24 -40 112) |> add (▣ 2 4 5 1 |> move -20 -61 119)) |> hull)
+picket = (▣ 9 11 60 2 |> move 31 22 38)
+main = pole |> add banner |> add tail |> add picket

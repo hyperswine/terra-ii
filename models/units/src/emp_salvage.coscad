@@ -1,6 +1,7 @@
-// emp_salvage -- Terra II unit model (CoScad)
-tl = box 32 152 32 |> move -50 0 16
-tr = box 32 152 32 |> move 50 0 16
-bed = box 84 142 24 |> move 0 0 32
-cab = box 78 44 44 |> move 0 46 64
-main = tl |> add tr |> add bed |> add cab
+// Armored salvage crawler and its rotating crane pedestal.
+tracks = ((▣ 28 147 28 6 |> move 53 0 17)) |> add ((▣ 28 147 28 6 |> move 53 0 17) |> mirror 1 0 0)
+rollers = (((prism 16 12 5 |> roty 90) |> move 65 -51 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 -17 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 17 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 51 16)) |> add (((prism 16 12 5 |> roty 90) |> move 65 -51 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 -17 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 17 16) |> add ((prism 16 12 5 |> roty 90) |> move 65 51 16) |> mirror 1 0 0)
+deck = (▣ 101 138 17 5 |> move 0 0 36)
+cab = (((▣ 48 48 10 2 |> move -25 36 47) |> add (▣ 35 38 7 2 |> move -26 31 80)) |> hull)
+pivot = (prism 12 25 17 |> move 20 -21 45)
+main = tracks |> add rollers |> add deck |> add cab |> add pivot

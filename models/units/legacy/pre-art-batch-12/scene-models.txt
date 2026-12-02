@@ -1,0 +1,23 @@
+unitModel es m s z c 20 kind soft x y z0 d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh (depotWindows es 404 x y z0 d (k * 105 / 100) col) "emp_fwddepot" "emp_fwddepot_trim" x y z0 hy hy (k * 105 / 100) col (matSteel col).
+
+unitModel es m s z c 22 kind soft x y z0 d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  bob = (Mo.tri 125 (ms + ph) + 1000) * 14 / 2000;
+  es1 = exhaustPuffs es x y z0 d ms ph 2;
+  dualMesh es1 "emp_salvage" "emp_salvage_crane" x (y + bob) z0 hy hy (k * 105 / 100) col (matAmber col).
+
+unitModel es m s z c 23 kind soft x y z0 d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  dualMesh es "emp_explpost" "emp_explpost_drill" x y z0 hy hy (k * 105 / 100) col (matBrass col).
+
+unitModel es m s z c 36 kind soft x y z0 d k col acc ty ms ph =
+  soloAirModel es m s z c "emp_gunship" x y z0 d k col ms ph.
+
+unitModel es m s z c 41 kind soft x y z0 d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  bob = (Mo.tri 130 (ms + ph) + 1000) * 14 / 2000;
+  es1 = Ent "cube" (x, y + 640 + bob, z0 - d * 260) hy (540, 200, 380) (matIvory col) ::
+        Ent "sphere" (x, y + 860 + bob, z0 + d * 360) 0 (150, 150, 150) (matAmber col) :: es;
+  Ent "net_repconvy" (x, y + bob, z0) hy (k * 105 / 100, k * 105 / 100, k * 105 / 100) col :: es1.

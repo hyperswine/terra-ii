@@ -1,0 +1,5 @@
+// Canvas bows pull a long tent roof over the supply bed.
+tent = (((▣ 98 107 19 4 |> move 0 -38 64) |> add (▣ 74 109 8 4 |> move 0 -38 86)) |> hull)
+bows = (▣ 77 4 6 2 |> move 0 -85 89) |> add (▣ 77 4 6 2 |> move 0 -62 89) |> add (▣ 77 4 6 2 |> move 0 -38 89) |> add (▣ 77 4 6 2 |> move 0 -14 89) |> add (▣ 77 4 6 2 |> move 0 9 89)
+seams = ((▣ 4 5 22 1 |> move 48 -85 65) |> add (▣ 4 5 22 1 |> move 48 -62 65) |> add (▣ 4 5 22 1 |> move 48 -38 65) |> add (▣ 4 5 22 1 |> move 48 -14 65) |> add (▣ 4 5 22 1 |> move 48 9 65)) |> add ((▣ 4 5 22 1 |> move 48 -85 65) |> add (▣ 4 5 22 1 |> move 48 -62 65) |> add (▣ 4 5 22 1 |> move 48 -38 65) |> add (▣ 4 5 22 1 |> move 48 -14 65) |> add (▣ 4 5 22 1 |> move 48 9 65) |> mirror 1 0 0)
+main = tent |> add bows |> add seams

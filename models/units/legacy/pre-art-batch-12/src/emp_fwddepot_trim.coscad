@@ -1,0 +1,6 @@
+// emp_fwddepot_trim -- Terra II unit model (CoScad)
+door = box 46 12 42 |> move 0 46 28
+ventL = box 20 20 18 |> move -30 -10 88
+ventR = box 20 20 18 |> move 30 -10 88
+rack = box 54 18 22 |> move 0 -54 22
+main = door |> add ventL |> add ventR |> add rack

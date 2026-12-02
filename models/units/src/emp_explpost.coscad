@@ -1,5 +1,6 @@
-// emp_explpost -- Terra II unit model (CoScad)
-plat = box 140 132 16 |> move 0 0 8
-hop = box 64 56 44 |> move -32 14 38
-tank = prism 8 24 52 |> move 36 16 16
-main = plat |> add hop |> add tank
+// Survey emplacement with a trench kiosk, marker stakes and supply bins.
+base = (▣ 132 117 7 2 |> move 0 0 4)
+hut = (((▣ 56 56 10 2 |> move -25 -19 14) |> add (▣ 45 41 10 2 |> move -25 -24 63)) |> hull)
+stakes = (▣ 7 9 33 2 |> move -51 47 22) |> add (▣ 7 9 33 2 |> move 0 47 22) |> add (▣ 7 9 33 2 |> move 52 47 22)
+crates = (▣ 27 24 22 2 |> move 37 -33 19) |> add (▣ 27 24 22 2 |> move 36 -6 19)
+main = base |> add hut |> add stakes |> add crates

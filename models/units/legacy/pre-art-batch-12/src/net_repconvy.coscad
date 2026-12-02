@@ -1,0 +1,10 @@
+// net_repconvy -- Distributed Repair Convoy (Automaton Network)
+hull = box 86 138 34 |> move 0 0 32
+trackL = box 22 146 24 |> move -46 0 14
+trackR = box 22 146 24 |> move 46 0 14
+cab = box 64 46 34 |> move 0 34 62
+rack = box 68 58 26 |> move 0 -30 58
+armL = box 12 46 12 |> rotx 35 |> move -36 -8 82
+armR = box 12 46 12 |> rotx 35 |> move 36 -8 82
+dish = prism 8 20 8 |> rotx 45 |> move 0 42 86
+main = hull |> add trackL |> add trackR |> add cab |> add rack |> add armL |> add armR |> add dish

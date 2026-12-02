@@ -1,10 +1,9 @@
-// net_maintrly -- Deterministic Maintenance Relay (Automaton Network)
-foot1 = box 26 74 16 |> move 0 28 8
-foot2 = box 26 74 16 |> rotz 120 |> move -24 -14 8
-foot3 = box 26 74 16 |> rotz -120 |> move 24 -14 8
-hub = prism 8 30 34 |> move 0 0 28
-mast = box 22 22 96 |> move 0 0 84
-finL = box 44 10 46 |> rotz 20 |> move -32 0 104
-finR = box 44 10 46 |> rotz -20 |> move 32 0 104
-top = box 36 36 16 |> move 0 0 136
-main = foot1 |> add foot2 |> add foot3 |> add hub |> add mast |> add finL |> add finR |> add top
+// Suspended maintenance rotor with a segmented central spine and three service arms.
+foot = (prism 8 39 10 |> move 0 0 0)
+tower = (▣ 29 27 78 4 |> move 0 0 51)
+hub = (prism 12 23 15 |> move 0 0 86)
+rim = (((prism 20 46 7) |> cut (prism 20 39 11 |> move 0 0 -2)) |> move 0 0 128)
+struts = ((((▣ 4 4 4 1 |> move 0 0 87) |> add (▣ 4 4 4 1 |> move 0 0 127)) |> hull) |> move -12 0 0) |> add ((((▣ 4 4 4 1 |> move 0 0 87) |> add (▣ 4 4 4 1 |> move 0 0 127)) |> hull) |> move 12 0 0)
+arms = ((((▣ 8 8 8 1 |> move 18 0 72) |> add (▣ 8 8 8 1 |> move 49 8 59)) |> hull) |> add (((▣ 8 8 8 1 |> move 49 8 59) |> add (▣ 8 8 8 1 |> move 63 22 16)) |> hull)) |> add ((((▣ 8 8 8 1 |> move 18 0 72) |> add (▣ 8 8 8 1 |> move 49 8 59)) |> hull) |> add (((▣ 8 8 8 1 |> move 49 8 59) |> add (▣ 8 8 8 1 |> move 63 22 16)) |> hull) |> mirror 1 0 0)
+forearm = (((▣ 8 8 8 1 |> move 0 13 75) |> add (▣ 8 8 8 1 |> move 0 48 57)) |> hull) |> add (((▣ 8 8 8 1 |> move 0 48 57) |> add (▣ 8 8 8 1 |> move 0 61 15)) |> hull)
+main = foot |> add tower |> add hub |> add rim |> add struts |> add arms |> add forearm

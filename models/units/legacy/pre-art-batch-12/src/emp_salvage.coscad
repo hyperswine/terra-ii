@@ -1,0 +1,6 @@
+// emp_salvage -- Terra II unit model (CoScad)
+tl = box 32 152 32 |> move -50 0 16
+tr = box 32 152 32 |> move 50 0 16
+bed = box 84 142 24 |> move 0 0 32
+cab = box 78 44 44 |> move 0 46 64
+main = tl |> add tr |> add bed |> add cab

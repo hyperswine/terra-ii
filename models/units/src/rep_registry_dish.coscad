@@ -1,6 +1,6 @@
-// rep_registry_dish -- Terra II unit model (CoScad)
-mast = prism 6 6 48 |> move 0 0 92
-bar = box 68 8 8 |> move 0 0 132
-dishL = prism 8 20 8 |> rotx 70 |> move -32 6 136
-dishR = prism 8 16 8 |> rotx 70 |> move 32 6 134
-main = mast |> add bar |> add dishL |> add dishR
+// A vaulted canvas awning with projecting eaves and a suspended lamp.
+awning = (((▣ 147 111 5 2 |> move 0 0 91) |> add (▣ 36 101 5 2 |> move 0 0 116)) |> hull)
+eave = ((▣ 7 119 7 2 |> move 70 0 89)) |> add ((▣ 7 119 7 2 |> move 70 0 89) |> mirror 1 0 0)
+chain = (prism 6 2 20 |> move 0 0 82)
+lamp = ((sphere 10 |> scale 1 1 0.700) |> move 0 0 80)
+main = awning |> add eave |> add chain |> add lamp

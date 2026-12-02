@@ -1,0 +1,10 @@
+// net_maintrly -- Deterministic Maintenance Relay (Automaton Network)
+foot1 = box 26 74 16 |> move 0 28 8
+foot2 = box 26 74 16 |> rotz 120 |> move -24 -14 8
+foot3 = box 26 74 16 |> rotz -120 |> move 24 -14 8
+hub = prism 8 30 34 |> move 0 0 28
+mast = box 22 22 96 |> move 0 0 84
+finL = box 44 10 46 |> rotz 20 |> move -32 0 104
+finR = box 44 10 46 |> rotz -20 |> move 32 0 104
+top = box 36 36 16 |> move 0 0 136
+main = foot1 |> add foot2 |> add foot3 |> add hub |> add mast |> add finL |> add finR |> add top
