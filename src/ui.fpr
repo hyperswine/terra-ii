@@ -43,7 +43,7 @@ Ellip = S2.Ellip.
 keymap =
   [(1, "arrows", "move the cursor"), (1, "1-5", "jump to a column"),
    (1, "enter", "pick / confirm"), (1, "esc", "cancel, or pause"),
-   (2, "A", "attack"), (2, "E", "unit ability"), (2, "O", "overwatch"), (2, "R", "recall from rear"),
+   (2, "A", "attack"), (2, "E", "unit ability"), (2, "O", "overwatch"), (2, "B", "flip rear combat unit"), (2, "R", "recall from rear"),
    (2, "G", "move / swap"), (2, "V", "advance"), (2, "C", "charge (artillery)"), (2, "F", "fire (artillery)"),
    (3, "space", "end the turn"), (3, "M", "music on / off"), (3, "K", "keys"),
    (3, "S", "stats"), (3, "C", "cards"), (3, "T", "terminal"),
@@ -572,7 +572,8 @@ abilKey u = case Ef.abilOf u.id of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [
 panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire"] + abilKey u + [keyLine "G" "move / swap"]).
 panelHelp m 0 1 u = helpLines ([keyLine "A" "attack"] + abilKey u + [keyLine "O" "overwatch", keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey u + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
-panelHelp m 0 2 u = helpLines ([keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
+panelHelp m 0 2 u | u.down == 1 = helpLines [keyLine "B" "reveal when ready"].
+panelHelp m 0 2 u = helpLines ([keyLine "B" "set face down",keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
 panelHelp m s z u = spacer 1.
 
 # the hand: stylized double-rimmed cards with geometric art & sculpted stat badges

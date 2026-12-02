@@ -28,6 +28,7 @@ startAct m a = case a of
   | Md.AOver s c -> pause (overwatch m s c) 250
   | Md.ACharge s c -> pause (charge m s c) 250
   | Md.AMove s z c tz tc -> slide m s z c tz tc
+  | Md.AFlip s c -> flipRear m s c
   | Md.ARecall s c -> recall m s c
   | Md.ARetreat s c -> slide m s 1 c 2 c
   | Md.AAdvance s c -> slide m s 2 c 1 c
@@ -41,6 +42,16 @@ pause m ms = { m | anim = Md.An 4 0 0 0 0 0 (0 - ms) 1 }.
 # call has left the model unchanged: no flight, a short beat.
 flyCard m2 m s i z c | m2.me.stock == m.me.stock and m2.en.stock == m.en.stock = pause m2 250.
 flyCard m2 m s i z c = { m2 | anim = Md.An 5 s i 0 z c 0 1 }.
+
+flipRear m s c =
+  p = Bd.sideOf m s;
+  if not (Ru.canFlip p 2 c) then Md.oops m "flip requires a ready non-support unit in the rear"
+  else
+    u = Bd.slotOf p 2 c;
+    flipped = {u | down=1 - u.down,ready=0,rdy=0,mode=0,chg=0};
+    next = Bd.setSide m s (Bd.setSlot p 2 c flipped);
+    message = if flipped.down == 1 then "sets a unit face down" else "reveals {Cd.cName (Bd.uCard u)}";
+    pause (Md.cue (Md.note next "{Md.sideName s} {message} in rear {c + 1}") Sfx.toggle) 250.
 
 recall m s c =
   p = Bd.sideOf m s;

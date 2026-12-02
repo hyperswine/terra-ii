@@ -27,6 +27,7 @@ action (Md.AEnd _) = [0,0,0,0,0,0].
 action (Md.ACall _ i z c) = [1,i,0,0,z,c].
 action (Md.AMove _ z c tz tc) = [9,0,z,c,tz,tc].
 action (Md.AAdvance _ c) = [2,0,2,c,1,c].
+action (Md.AFlip _ c) = [11,0,2,c,2,c].
 action (Md.ARecall _ c) = [10,0,2,c,0,0].
 action (Md.ARetreat _ c) = [3,0,1,c,2,c].
 action (Md.AAttack _ z c tz tc) = [4,0,z,c,tz,tc].

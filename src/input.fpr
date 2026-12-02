@@ -68,6 +68,7 @@ key m 106 = (Md.cue (moveCur m (m.cur + 1)) Sfx.cursor, Nil).
 key m 103 = (Md.cue (moveZone m 1) Sfx.cursor, Nil).
 key m 108 = (Md.cue (moveZone m (0 - 1)) Sfx.cursor, Nil).
 key m 28 = (confirm m, Nil).
+key m 48 = (unitKey m 48, Nil).
 key m 34 = (unitKey m 34, Nil).
 key m 30 = (unitKey m 30, Nil).
 key m 24 = (unitKey m 24, Nil).
@@ -220,13 +221,14 @@ pick m | m.zone == 0 =
 pick m =
   u = Bd.slotOf m.me m.zone m.cur;
   if Bd.alive u
-    then { m | sel = Md.SUnit m.zone m.cur, msg = "G move / swap   " + unitHelp m.zone u }
+    then { m | sel = Md.SUnit m.zone m.cur, msg = (if u.down == 1 then "" else "G move / swap   ") + unitHelp m.zone u }
     else Md.oops m "empty slot".
 
 # unit help text: returns a string describing the available actions for a unit
 abilTag u = case Ef.abilOf u.id of Ef.NoAbil -> "" | Ef.Abil nm sh kd co d -> "  E {nm}".
 unitHelp 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag u}".
-unitHelp 2 u = "rear: R recall  V advance{abilTag u}".
+unitHelp 2 u | u.down == 1 = "B reveal when ready".
+unitHelp 2 u = "rear: B conceal  R recall  V advance{abilTag u}".
 unitHelp z u | Bd.uKind u == 2 = "artillery: C charge, F fire{abilTag u}".
 unitHelp z u = "A attack  O overwatch{abilTag u}".
 
@@ -249,6 +251,9 @@ unitKey m k = case m.sel of
   | s -> Md.oops m "select one of your units first".
 
 # unit action handling: called when a specific unit is selected and a key is pressed
+unitAct m z c 48 =
+  if Ru.canFlip m.me z c then {m | queue=[Md.AFlip 0 c],sel=Md.SNone}
+  else Md.oops m "flip requires a ready non-support unit in the rear".
 unitAct m z c 34 =
   if L.any (fn pos -> (tz,tc) = pos; Ru.canMove m.me z c tz tc) (Ru.neighbours z c)
     then {m | sel=Md.SMove z c,zone=z,cur=c,msg="Move or swap: arrows, then Enter"}

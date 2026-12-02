@@ -40,6 +40,11 @@ value g m (Md.AAdvance s c) =
   front = Bd.slotOf m.en 1 c; rear = Bd.slotOf m.en 2 c;
   if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
     then 0 else 30 + weight g 8.
+value g m (Md.AFlip s c) =
+  u = Bd.slotOf m.en 2 c;
+  covered = Bd.occ m.en 1 c;
+  if u.down == 1 and (not covered or Ef.hasAura u.id) then 12
+  else if u.down == 0 and covered and not (Ef.hasAura u.id or Ef.hasAbil u.id) then 5 else 0.
 value g m (Md.ARecall s c) =
   u = Bd.slotOf m.en 2 c;
   if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv or (m.env >= Bal.softEnv and Bd.uSoft u == 1)) and List.len m.en.hand < 7

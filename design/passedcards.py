@@ -26,6 +26,7 @@ ACTIONS = [
     "ability",
     "move",
     "recall",
+    "flip",
 ]
 
 

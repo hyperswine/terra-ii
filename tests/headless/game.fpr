@@ -612,6 +612,36 @@ movement u =
   check "moving twice still permits attack; only the owner's turn refreshes MP"
     (fired.en.hq < base.en.hq and before.mp == 0 and before.ready == 0 and after.mp == 2 and after.ready == 1).
 
+flipRules unused =
+  base = Md.initMatch 0 1 11 17;
+  unit = Ru.rdyOne (Bd.mkU (Cd.cardOf 12) 1);
+  attacker = Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0);
+  rear = Bd.setSlot base.me 2 2 unit;
+  m = {base | title=0,screen=Md.scrPlay,turn=0,sel=Md.SUnit 2 2,zone=2,cur=2,me=rear,en=Bd.setSlot base.en 1 2 attacker};
+  (order,_) = Inp.key m 48;
+  revealed = Public.step m 0 (Md.AFlip 1 2);
+  up = Bd.slotOf revealed.me 2 2;
+  _ = check "B reveals rear artillery, spends readiness, keeps MP and supply"
+    (order.queue == [Md.AFlip 0 2] and up.down == 0 and up.ready == 0 and up.mp == unit.mp and revealed.me.stock == m.me.stock
+     and not (Ru.canFlip revealed.me 2 2) and Ru.canMove revealed.me 2 2 1 2);
+  fresh = Ru.startTurn revealed 0;
+  hidden = Public.step fresh 0 (Md.AFlip 1 2);
+  down = Bd.slotOf hidden.me 2 2;
+  early = Ru.ambush hidden 1 2 2 2;
+  armed = Ru.startTurn hidden 0;
+  fired = Ru.ambush armed 1 2 2 2;
+  ambusher = Bd.slotOf fired.me 2 2;
+  _ = check "concealing arms on the next owner turn and the ambush reveals once"
+    (down.down == 1 and down.ready == 0 and down.rdy == 0 and early.en == hidden.en and ambusher.down == 0 and fired.en != armed.en);
+  other = {m | turn=1,en=Bd.setSlot m.en 2 2 unit};
+  enemyFlip = Public.step other 1 (Md.AFlip 1 2);
+  enemyUnit = Bd.slotOf enemyFlip.en 2 2;
+  support = Ru.rdyOne (Bd.mkU (Cd.cardOf 0) 0);
+  check "either seat can flip; support, front, empty and newly deployed units cannot"
+    (enemyUnit.down == 0 and enemyFlip.me == m.me and not (Ru.canFlip (Bd.setSlot rear 2 2 support) 2 2)
+     and not (Ru.canFlip (Bd.setSlot rear 1 2 unit) 1 2) and not (Ru.canFlip rear 2 0)
+     and not (Ru.canFlip (Bd.setSlot rear 2 2 (Bd.mkU (Cd.cardOf 12) 1)) 2 2)).
+
 recallRules u =
   base = Md.initMatch 0 1 11 17;
   tank = {(Ru.rdyOne (Bd.mkU (Cd.cardOf 33) 0)) | ready=0,hp=1,vet=2};
@@ -707,6 +737,7 @@ armourMatchups unused =
 main =
   _ = armourMatchups Unit;
   _ = airAndArtillery Unit;
+  _ = flipRules Unit;
   _ = recallRules Unit;
   _ = movement Unit;
   _ = rematchRecap Unit;

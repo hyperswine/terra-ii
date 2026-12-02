@@ -41,7 +41,8 @@ unitActions m (z,c) =
     else [Md.moveAction 1 z c tz tc])
     (Ru.neighbours z c);
   mobility = if z == 2 and Ru.canRecall m.en c then moves + [Md.ARecall 1 c] else moves;
-  if not (Ru.canAct u) then mobility else
+  options = if Ru.canFlip m.en z c then mobility + [Md.AFlip 1 c] else mobility;
+  if not (Ru.canAct u) then options else
     front = if z != 1 then Nil else
       if Ru.canCharge u then
         [Md.ACharge 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AFire 1 c tz tc)
@@ -49,7 +50,7 @@ unitActions m (z,c) =
             ([(3,c)] + slots))
       else [Md.AOver 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
         (L.filter (fn pos -> (tz,tc) = pos; Ru.canAttack m 1 c u tz tc) ([(3,c)] + slots));
-    mobility + front + abilities m u z c.
+    options + front + abilities m u z c.
 
 legalActions m = if m.over != 0 or m.turn != 1 then Nil else
   [Md.AEnd 1] + L.concatMap (placements m) (L.indexed m.en.hand) + L.concatMap (unitActions m) slots.

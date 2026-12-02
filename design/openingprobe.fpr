@@ -17,6 +17,7 @@ actor p a = case a of
   | Md.AAbil _ z c _ _ -> slotId p z c
   | Md.AMove _ z c _ _ -> slotId p z c
   | Md.AAdvance _ c -> slotId p 2 c
+  | Md.AFlip _ c -> slotId p 2 c
   | Md.ARecall _ c -> slotId p 2 c
   | Md.ARetreat _ c -> slotId p 1 c
   | Md.AEnd _ -> 0 - 1
