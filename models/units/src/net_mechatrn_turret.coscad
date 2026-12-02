@@ -1,6 +1,9 @@
-// net_mechatrn_turret -- Secondary Sequence Mechatron turret
-tur = ▣ 72 86 34 11 |> move 0 -6 66
-crest = ▣ 44 54 16 5 |> move 0 -10 86
-gunL = box 12 114 14 |> move -18 68 68
-gunR = box 12 114 14 |> move 18 68 68
-main = tur |> add crest |> add gunL |> add gunR
+// Separable upper chassis, trapezoid breastplate, sensor snout and heavy hands.
+chest = ((▣ 41 25 7 2 |> move 0 0 88) |> add (▣ 62 35 19 6 |> move 0 0 108)) |> hull
+head = ▣ 27 34 18 5 |> move 0 0 129
+jaw = ▣ 18 25 9 3 |> move 0 9 121
+joint = prism 10 12 14 |> roty 90 |> move 26 0 107
+upper = ▣ 13 17 21 4 |> move 39 0 94
+hand = ▣ 18 23 18 4 |> move 42 5 79
+arm = joint |> add upper |> add hand
+main = chest |> add head |> add jaw |> add arm |> add (arm |> mirror 1 0 0)

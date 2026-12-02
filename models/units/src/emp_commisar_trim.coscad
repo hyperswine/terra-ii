@@ -1,5 +1,6 @@
-// emp_commisar_trim -- Terra II unit model (CoScad)
-pole = prism 6 4 142 |> move 30 4 12
-emblem = box 36 8 28 |> move 30 4 148
-pistol = box 8 34 10 |> move -24 22 78
-main = pole |> add emblem |> add pistol
+// Crimson officer cape and diagonal sash from the parade illustration.
+cape = ((▣ 42 6 7 2 |> move -2 -11 80) |> add (▣ 51 7 6 2 |> rotz -17 |> move -9 -28 23)) |> hull
+sash = ▣ 7 5 35 2 |> roty -32 |> move 0 13 67
+pauldron = ▣ 19 24 12 4 |> move -23 -1 77
+band = prism 12 16 3 |> move 0 1 102
+main = cape |> add sash |> add pauldron |> add band

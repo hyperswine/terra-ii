@@ -925,7 +925,7 @@ unitModel es m s z c 6 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   dualMesh es "rep_medic" "rep_medic_cross" x y z0 hy hy (k * 105 / 100) (mixCol col (880,775,570) 800) (mixCol col (220,280,275) 820).
 unitModel es m s z c 7 kind soft x y z0 d k col acc ty ms ph =
-  infSway es (-320, 868, -308) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "rep_lightinf" "rep_lightinf_gear" col (matSteel col).
+  infSway es (-320, 868, -308) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "rep_lightinf" "rep_lightinf_gear" (mixCol col (850,770,580) 790) (mixCol col (210,330,345) 790).
 unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 115 / 100;
   alert = poseWeight m s z c;
@@ -947,7 +947,7 @@ unitModel es m s z c 11 kind soft x y z0 d k col acc ty ms ph =
   tankModel es x y z0 d k col (matIvory col) ty (hullPitch m s z c 11) (turretKick m s z c 11).
 unitModel es m s z c 12 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (255, 510, 440) "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c 12) (k * 104 / 100) (mixCol col (310,390,260) 480) (matCopper col).
+  turretUnit es (255, 510, 440) "rep_coilgun_base" "rep_coilgun_turret" x y z0 hy ty 0 (turretKick m s z c 12) (k * 104 / 100) (mixCol col (780,725,545) 780) (mixCol col (750,575,290) 790).
 unitModel es m s z c 13 kind soft x y z0 d k col acc ty ms ph =
   airWingModel es m s z c x y z0 d k col ms ph.
 unitModel es m s z c 14 kind soft x y z0 d k col acc ty ms ph =
@@ -977,14 +977,14 @@ unitModel es m s z c 24 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 25 kind soft x y z0 d k col acc ty ms ph =
   infSway es (0, 1040, -58) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "emp_ironclad" "emp_ironclad_kit" (mixCol col (275,270,295) 780) (mixCol col (720,115,135) 870).
 unitModel es m s z c 26 kind soft x y z0 d k col acc ty ms ph =
-  infSway es (0, 824, -426) x y z0 (k * 110 / 100) ty (poseWeight m s z c) "emp_vetsquad" "emp_vetsquad_gear" col (matBrass col).
+  infSway es (0, 785, -395) x y z0 (k * 110 / 100) ty (poseWeight m s z c) "emp_vetsquad" "emp_vetsquad_gear" (mixCol col (330,280,275) 740) (mixCol col (710,145,165) 830).
 unitModel es m s z c 27 kind soft x y z0 d k col acc ty ms ph =
   infSway es (0, 1000, -96) x y z0 (k * 115 / 100) ty (poseWeight m s z c) "emp_grenadr" "emp_grenadr_kit" (mixCol col (285,245,255) 730) (mixCol col (740,135,150) 850).
 unitModel es m s z c 28 kind soft x y z0 d k col acc ty ms ph =
   infSway es (-320, 885, -397) x y z0 (k * 112 / 100) ty (poseWeight m s z c) "emp_storm" "emp_storm_gear" col (matIvory col).
 unitModel es m s z c 29 kind soft x y z0 d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  dualMesh es "emp_commisar" "emp_commisar_trim" x y z0 hy hy (k * 115 / 100) col (matBrass col).
+  sway = Mo.tri 2000 (ms + ph) * 20 / 1000;
+  dualMesh es "emp_commisar" "emp_commisar_trim" x y z0 (0,ty,0) (0,ty,sway) (k * 115 / 100) (mixCol col (275,265,300) 780) (mixCol col (735,125,160) 850).
 unitModel es m s z c 30 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 30;
@@ -997,7 +997,7 @@ unitModel es m s z c 31 kind soft x y z0 d k col acc ty ms ph =
   turretUnit arc (260, 596, 500) "emp_railgun_base" "emp_railgun_turret" x y z0 hy ty 0 (turretKick m s z c 31) sc (mixCol col (355,265,285) 780) (mixCol col (500,410,325) 720).
 unitModel es m s z c 32 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  turretUnit es (300, 700, 650) "emp_ironcol_hull" "emp_ironcol_turret" x y z0 hy ty (hullPitch m s z c 32) (turretKick m s z c 32) (k * 100 / 100) col (matSlate col).
+  turretUnit es (300, 700, 650) "emp_ironcol_hull" "emp_ironcol_turret" x y z0 hy ty (hullPitch m s z c 32) (turretKick m s z c 32) (k * 100 / 100) (mixCol col (325,305,310) 745) (mixCol col (520,415,305) 745).
 unitModel es m s z c 33 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (295, 950, 600) "emp_hvyarmor_hull" "emp_hvyarmor_turret" x y z0 hy ty (hullPitch m s z c 33) (turretKick m s z c 33) (k * 92 / 100) (mixCol col (760,215,155) 540) (mixCol col (820,320,175) 500).
@@ -1058,12 +1058,15 @@ unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
     Ent "sphere" (px, y + hv + ly * sc / 1000, pz) 0 (size,size,size) (1150,740,170) :: parts) es [(0,717,193,145),(-490,815,295,100),(470,445,-120,100)];
   Ent "net_prblattc" (x, y + hv, z0) spin (sc,sc,sc) (mixCol col (260,440,495) 780) :: eye.
 unitModel es m s z c 46 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 855, -280) x y z0 ty (k * 112 / 100) "net_seqinf" (mixCol col (465,535,555) 740) (matAmber col).
-unitModel es m s z c 47 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-360, 910, -270) x y z0 ty (k * 112 / 100) "net_complsqd" col (matIvory col).
+unitModel es m s z c 47 kind soft x y z0 d k col acc ty ms ph =
+  sentryModel es (-360, 901, -270) x y z0 ty (k * 112 / 100) "net_complsqd" (mixCol col (415,570,590) 770) (matAmber col).
 unitModel es m s z c 48 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 990, -20) x y z0 ty (k * 112 / 100) "net_retencrp" col (matAmber col).
 unitModel es m s z c 49 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 956, -400) x y z0 ty (k * 110 / 100) "net_advunit" col (matCrimson col).
 unitModel es m s z c 50 kind soft x y z0 d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  turretUnit es (210, 683, 600) "net_mechatrn_hull" "net_mechatrn_turret" x y z0 hy ty (hullPitch m s z c 50) (turretKick m s z c 50) (k * 102 / 100) col (matIvory col).
+  sc = k * 102 / 100;
+  dip = Mo.tri 1800 (ms + ph) * 18 / 1000 - turretKick m s z c 50 / 8;
+  Ent "net_mechatrn_turret" (x,y + dip,z0) ty (sc,sc,sc) (mixCol col (545,650,650) 800) ::
+  Ent "net_mechatrn_hull" (x,y,z0) ty (sc,sc,sc) (mixCol col (320,425,435) 780) :: es.
 unitModel es m s z c 51 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (310, 655, 425) "net_calauto_hull" "net_calauto_turret" x y z0 hy ty (hullPitch m s z c 51) (turretKick m s z c 51) (k * 102 / 100) (matSteel col) (matAmber col).
@@ -1120,7 +1123,10 @@ unitModel es m s z c 65 kind soft x y z0 d k col acc ty ms ph =
     pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
     Ent "cube" (px,y + 435 * sc / 1000,pz) (185,ty,0) (80 * sc / 1000,555 * sc / 1000,58 * sc / 1000) (mixCol col (540,335,645) 860) :: parts) es [(-300,62),(300,342)];
   Ent "ang_wardens" (x,y,z0) ty (sc,sc,sc) (mixCol col (850,770,900) 810) :: trim.
-unitModel es m s z c 66 kind soft x y z0 d k col acc ty ms ph = sentryModel es (-380, 955, -300) x y z0 ty (k * 112 / 100) "ang_vanguard" col (matCrimson col).
+unitModel es m s z c 66 kind soft x y z0 d k col acc ty ms ph =
+  sc = k * 112 / 100;
+  roll = Mo.tri 1950 (ms + ph) * 16 / 1000;
+  Ent "ang_vanguard" (x,y,z0) (0,ty,roll) (sc,sc,sc) (mixCol col (780,630,860) 760) :: es.
 unitModel es m s z c 67 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 1010, 10) x y z0 ty (k * 112 / 100) "ang_presordr" col (matCyan col).
 unitModel es m s z c 68 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
@@ -1129,8 +1135,11 @@ unitModel es m s z c 68 kind soft x y z0 d k col acc ty ms ph =
   Ent "ang_serphcht" (x, y + hv, z0) (hy + Mo.tri 3200 (ms + ph) * 55 / 1000) (k * 112 / 100, k * 112 / 100, k * 112 / 100) col :: es1.
 unitModel es m s z c 69 kind soft x y z0 d k col acc ty ms ph = sentryModel es (0, 1090, -105) x y z0 ty (k * 112 / 100) "ang_sanctgrd" (mixCol col (870,800,855) 780) (mixCol col (490,295,650) 850).
 unitModel es m s z c 70 kind soft x y z0 d k col acc ty ms ph =
-  hy = if d < 0 then 0 else 3142;
-  turretUnit es (215, 870, 95) "ang_asltsrph_hull" "ang_asltsrph_turret" x y z0 hy ty (hullPitch m s z c 70) (turretKick m s z c 70) (k * 104 / 100) (matSteel col) (matIvory col).
+  sc = k * 104 / 100;
+  lift = 155 + Mo.tri 1450 (ms + ph) * 68 / 1000;
+  bank = Mo.tri 2000 (ms + ph) * 47 / 1000;
+  pitch = hullPitch m s z c 70;
+  dualMesh es "ang_asltsrph_hull" "ang_asltsrph_turret" x (y + lift) z0 (pitch,ty,bank) (pitch,ty,bank) sc (matIvory col) (mixCol col (745,575,850) 800).
 unitModel es m s z c 71 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 71;
@@ -1200,6 +1209,9 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
 wingSkin es "ang_celwing" x y z rot sc col =
   Ent "ang_celwing" (x,y,z) rot (sc,sc,sc) (matIvory col) ::
   Ent "ang_celwing" (x,y + 83*sc/1000,z) rot (sc*66/100,sc*88/100,sc*78/100) (mixCol col (510,395,535) 740) :: es.
+wingSkin es "net_survwing" x y z rot sc col =
+  Ent "sphere" (x,y + 186 * sc / 1000,z) rot (280 * sc / 1000,195 * sc / 1000,610 * sc / 1000) (1120,670,145) ::
+  Ent "net_survwing" (x,y,z) rot (sc,sc,sc) (mixCol col (250,410,470) 755) :: es.
 wingSkin es mesh x y z rot sc col = Ent mesh (x,y,z) rot (sc,sc,sc) col :: es.
 
 # AirWing: hovers smoothly at rest, dives/banks with afterburners on attack

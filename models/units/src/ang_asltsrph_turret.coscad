@@ -1,8 +1,9 @@
-// ang_asltsrph_turret -- Assault Seraph winged upper torso
-torso = box 66 54 52 |> move 0 0 100
-helm = box 28 28 24 |> move 0 4 134
-wingL = box 84 12 52 |> rotz -24 |> move -58 -24 114
-wingR = box 84 12 52 |> rotz 24 |> move 58 -24 114
-lanceL = box 14 106 16 |> move -42 46 96
-lanceR = box 14 106 16 |> move 42 46 96
-main = torso |> add helm |> add wingL |> add wingR |> add lanceL |> add lanceR
+// Paired swept crystal vanes on the detachable wing harness.
+root = ▣ 15 13 7 2 |> move 18 3 77
+tip = ▣ 4 6 4 1 |> move 76 -13 109
+outer = ((▣ 12 17 8 3 |> move 36 -3 85) |> add tip) |> hull
+upper = ((root |> add (▣ 12 17 8 3 |> move 36 -3 85)) |> hull) |> add outer
+lower = ((▣ 11 14 6 2 |> move 18 -4 74) |> add (▣ 3 6 3 1 |> move 60 -39 79)) |> hull
+wing = upper |> add lower
+halo = ((prism 16 16 3) |> cut (prism 16 13 5 |> move 0 0 -1)) |> rotx 60 |> move 0 13 94
+main = wing |> add (wing |> mirror 1 0 0) |> add halo

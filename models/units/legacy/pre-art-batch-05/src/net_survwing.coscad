@@ -1,0 +1,8 @@
+// net_survwing -- Continuous Surveillance Wing (Automaton Network)
+fuse = box 38 148 24 |> move 0 0 22
+dome = prism 8 24 16 |> move 0 14 36
+wingL = box 88 46 10 |> rotz 28 |> move -58 14 22
+wingR = box 88 46 10 |> rotz -28 |> move 58 14 22
+tailL = box 10 38 28 |> rotz -12 |> move -32 -54 34
+tailR = box 10 38 28 |> rotz 12 |> move 32 -54 34
+main = fuse |> add dome |> add wingL |> add wingR |> add tailL |> add tailR

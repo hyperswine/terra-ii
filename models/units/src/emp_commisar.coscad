@@ -1,6 +1,8 @@
-// emp_commisar -- Terra II unit model (CoScad)
-coat = box 44 34 58 |> move 0 0 29
-torso = box 44 28 42 |> move 0 0 76
-head = prism 8 14 20 |> move 0 0 98
-cap = box 34 36 10 |> move 0 4 118
-main = coat |> add torso |> add head |> add cap
+// Long split officer coat, peaked cap and an extended command arm.
+boot = ▣ 16 24 28 3 |> move 11 0 15
+skirt = ((▣ 18 25 5 2 |> move 13 -2 24) |> add (▣ 15 19 7 2 |> move 9 0 53)) |> hull
+coat = ((▣ 30 21 8 3 |> move 0 0 49) |> add (▣ 46 27 12 4 |> move 0 0 76)) |> hull
+face = ▣ 22 20 20 5 |> move 0 2 94
+cap = (prism 12 17 8 |> move 0 1 102) |> add (▣ 28 16 4 1 |> move 0 13 102)
+glove = ((▣ 14 17 11 3 |> move 25 0 75) |> add (▣ 9 13 8 2 |> move 54 18 82)) |> hull
+main = boot |> add (boot |> mirror 1 0 0) |> add skirt |> add (skirt |> mirror 1 0 0) |> add coat |> add face |> add cap |> add glove |> add (▣ 13 17 28 4 |> move -23 -1 63)

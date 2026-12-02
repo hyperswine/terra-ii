@@ -1,0 +1,9 @@
+// Field Commissar: crimson-cloaked officer in peaked garrison cap with commanding raised arm.
+boots = (▣ 18 28 14 4 |> move -14 4 7) |> add (▣ 18 28 14 4 |> move 14 -4 7)
+coat = ((▣ 52 44 12 5 |> move 0 -2 18) |> add (▣ 42 32 14 5 |> move 0 0 92)) |> hull
+cloak = ((▣ 54 28 12 5 |> move 0 -14 96) |> add (▣ 68 20 10 4 |> move 0 -26 14)) |> hull
+armR = ((▣ 14 16 26 3 |> move 28 6 92) |> add (▣ 14 34 14 3 |> rotx 32 |> move 32 34 112)) |> hull
+armL = ▣ 14 16 42 3 |> move -28 0 74
+head = ▣ 22 22 24 6 |> move 0 2 114
+cap = (prism 10 18 12 |> move 0 0 130) |> add (▣ 26 18 5 2 |> move 0 14 124)
+main = boots |> add coat |> add cloak |> add armR |> add armL |> add head |> add cap

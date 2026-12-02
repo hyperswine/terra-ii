@@ -1,0 +1,7 @@
+// ang_asltsrph_hull -- Assault Seraph lower walker
+footL = box 34 62 18 |> move -34 6 9
+footR = box 34 62 18 |> move 34 6 9
+legL = box 24 30 52 |> move -32 0 40
+legR = box 24 30 52 |> move 32 0 40
+pelvis = box 82 54 26 |> move 0 0 68
+main = footL |> add footR |> add legL |> add legR |> add pelvis

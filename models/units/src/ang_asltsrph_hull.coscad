@@ -1,7 +1,9 @@
-// ang_asltsrph_hull -- Assault Seraph lower walker
-footL = box 34 62 18 |> move -34 6 9
-footR = box 34 62 18 |> move 34 6 9
-legL = box 24 30 52 |> move -32 0 40
-legR = box 24 30 52 |> move 32 0 40
-pelvis = box 82 54 26 |> move 0 0 68
-main = footL |> add footR |> add legL |> add legR |> add pelvis
+// Assault Seraph dives forward, legs trailing beneath layered silver armour.
+boot = ((▣ 10 15 8 3 |> move 12 -33 15) |> add (▣ 13 18 9 3 |> move 13 -16 33)) |> hull
+thigh = ((▣ 13 16 7 2 |> move 13 -16 35) |> add (▣ 17 18 11 4 |> move 10 2 53)) |> hull
+hips = ▣ 32 23 12 4 |> move 0 2 54
+chest = ((▣ 27 17 7 2 |> move 0 3 58) |> add (▣ 39 24 13 4 |> move 0 16 73)) |> hull
+head = ▣ 21 20 20 6 |> move 0 23 91
+reach = ((▣ 14 19 13 4 |> move 21 16 73) |> add (▣ 8 13 7 2 |> move 33 46 62)) |> hull
+leg = boot |> add thigh
+main = leg |> add (leg |> mirror 1 0 0) |> add hips |> add chest |> add head |> add reach |> add (reach |> mirror 1 0 0)

@@ -1,0 +1,7 @@
+// Field Commissar crisp white-gloved halt hand, gold epaulettes, belt buckle, and saber.
+glove = ▣ 14 22 22 3 |> rotx 18 |> move 34 54 126
+epL = ▣ 18 14 6 2 |> move -24 0 100
+epR = ▣ 18 14 6 2 |> move 24 0 100
+buckle = ▣ 16 8 14 2 |> move 0 18 66
+saber = prism 6 3 62 |> rotx -22 |> move -26 -8 44
+main = glove |> add epL |> add epR |> add buckle |> add saber

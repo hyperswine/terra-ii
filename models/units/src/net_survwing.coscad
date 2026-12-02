@@ -1,8 +1,10 @@
-// net_survwing -- Continuous Surveillance Wing (Automaton Network)
-fuse = box 38 148 24 |> move 0 0 22
-dome = prism 8 24 16 |> move 0 14 36
-wingL = box 88 46 10 |> rotz 28 |> move -58 14 22
-wingR = box 88 46 10 |> rotz -28 |> move 58 14 22
-tailL = box 10 38 28 |> rotz -12 |> move -32 -54 34
-tailR = box 10 38 28 |> rotz 12 |> move 32 -54 34
-main = fuse |> add dome |> add wingL |> add wingR |> add tailL |> add tailR
+// Low-observable flying sensor with a shallow diamond fuselage and tapered fins.
+waist = ▣ 34 58 10 4 |> move 0 1 21
+ridge = ▣ 12 33 8 3 |> move 0 0 31
+belly = ▣ 17 30 9 3 |> move 0 4 13
+core = ((waist |> add ridge) |> hull) |> add ((waist |> add belly) |> hull)
+inner = ▣ 16 44 8 3 |> move 17 0 21
+mid = ▣ 12 24 5 2 |> move 52 -9 23
+tip = ▣ 3 5 3 1 |> move 95 -28 28
+wing = ((inner |> add mid) |> hull) |> add ((mid |> add tip) |> hull)
+main = core |> add wing |> add (wing |> mirror 1 0 0)

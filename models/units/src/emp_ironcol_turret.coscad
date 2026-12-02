@@ -1,6 +1,8 @@
-// emp_ironcol_turret -- Terra II unit model (CoScad)
-tur = box 86 92 38 |> move 0 -4 82
-bL = prism 6 8 118 |> rotx -90 |> move -16 42 84
-bR = prism 6 8 118 |> rotx -90 |> move 16 42 84
-cup = prism 8 18 14 |> move -18 -20 100
-main = tur |> add bL |> add bR |> add cup
+// Angular single-gun turret and aft-facing Imperial pennant.
+turret = ((▣ 67 77 10 4 |> move 0 -13 70) |> add (▣ 53 53 18 5 |> move 0 -19 87)) |> hull
+barrel = prism 10 6 103 |> rotx -90 |> move 0 12 83
+sleeve = prism 8 10 31 |> rotx -90 |> move 0 14 83
+hatch = prism 10 13 5 |> move 13 -24 96
+mast = prism 6 2 41 |> move -23 -32 82
+flag = ((▣ 3 3 15 1 |> move -23 -32 113) |> add (▣ 3 4 8 1 |> move -28 -62 106)) |> hull
+main = turret |> add barrel |> add sleeve |> add hatch |> add mast |> add flag
