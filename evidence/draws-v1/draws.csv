@@ -1,0 +1,177 @@
+faction,metric,turn,cards_seen,copies,deck,deals,live,uniform
+Republic VI,Cheap attacker,0,5,8,30,20000,0.80115,0.8152077807250221
+Republic VI,Cheap attacker,1,6,8,30,20000,0.8651,0.874341290893015
+Republic VI,Cheap attacker,2,7,8,30,20000,0.90915,0.9162275272620101
+Republic VI,Cheap attacker,3,8,8,30,20000,0.94225,0.945365778649137
+Republic VI,Cheap attacker,4,9,8,30,20000,0.96105,0.965232768231269
+Republic VI,Cheap attacker,5,10,8,30,20000,0.97465,0.9784774279526903
+Republic VI,Cheap attacker,6,11,8,30,20000,0.9847,0.9870864567716142
+Republic VI,Cheap attacker,7,12,8,30,20000,0.99115,0.9925237381309345
+Republic VI,Cheap attacker,8,13,8,30,20000,0.99545,0.9958465211838525
+Republic VI,Cheap attacker,9,14,8,30,20000,0.99745,0.9978010994502748
+Republic VI,Cheap attacker,10,15,8,30,20000,0.9988,0.9989005497251374
+Republic VI,Supply generator,0,5,6,30,20000,0.7898,0.7017388741526673
+Republic VI,Supply generator,1,6,6,30,20000,0.82895,0.7733215443560271
+Republic VI,Supply generator,2,7,6,30,20000,0.8834,0.8299911582670203
+Republic VI,Supply generator,3,8,6,30,20000,0.90255,0.874341290893015
+Republic VI,Supply generator,4,9,6,30,20000,0.9356,0.9086118479221927
+Republic VI,Supply generator,5,10,6,30,20000,0.94995,0.934722748515852
+Republic VI,Supply generator,6,11,6,30,20000,0.96795,0.9543059239610964
+Republic VI,Supply generator,7,12,6,30,20000,0.9762,0.968735632183908
+Republic VI,Supply generator,8,13,6,30,20000,0.98535,0.9791570881226054
+Republic VI,Supply generator,9,14,6,30,20000,0.99015,0.9865134099616858
+Republic VI,Supply generator,10,15,6,30,20000,0.99485,0.9915708812260536
+Republic VI,Ground heavy,0,5,2,30,20000,0.2899,0.31034482758620685
+Republic VI,Ground heavy,1,6,2,30,20000,0.3453,0.3655172413793103
+Republic VI,Ground heavy,2,7,2,30,20000,0.39765,0.41839080459770117
+Republic VI,Ground heavy,3,8,2,30,20000,0.4575,0.46896551724137936
+Republic VI,Ground heavy,4,9,2,30,20000,0.5049,0.5172413793103448
+Republic VI,Ground heavy,5,10,2,30,20000,0.55375,0.5632183908045977
+Republic VI,Ground heavy,6,11,2,30,20000,0.59755,0.6068965517241379
+Republic VI,Ground heavy,7,12,2,30,20000,0.64545,0.6482758620689655
+Republic VI,Ground heavy,8,13,2,30,20000,0.6841,0.6873563218390805
+Republic VI,Ground heavy,9,14,2,30,20000,0.72365,0.7241379310344828
+Republic VI,Ground heavy,10,15,2,30,20000,0.756,0.7586206896551724
+Republic VI,Five-supply card,0,5,2,30,20000,0.30375,0.31034482758620685
+Republic VI,Five-supply card,1,6,2,30,20000,0.3612,0.3655172413793103
+Republic VI,Five-supply card,2,7,2,30,20000,0.4095,0.41839080459770117
+Republic VI,Five-supply card,3,8,2,30,20000,0.44345,0.46896551724137936
+Republic VI,Five-supply card,4,9,2,30,20000,0.488,0.5172413793103448
+Republic VI,Five-supply card,5,10,2,30,20000,0.53995,0.5632183908045977
+Republic VI,Five-supply card,6,11,2,30,20000,0.5828,0.6068965517241379
+Republic VI,Five-supply card,7,12,2,30,20000,0.6267,0.6482758620689655
+Republic VI,Five-supply card,8,13,2,30,20000,0.6619,0.6873563218390805
+Republic VI,Five-supply card,9,14,2,30,20000,0.70375,0.7241379310344828
+Republic VI,Five-supply card,10,15,2,30,20000,0.7368,0.7586206896551724
+Southern Empire,Cheap attacker,0,5,8,30,20000,0.8038,0.8152077807250221
+Southern Empire,Cheap attacker,1,6,8,30,20000,0.8674,0.874341290893015
+Southern Empire,Cheap attacker,2,7,8,30,20000,0.91185,0.9162275272620101
+Southern Empire,Cheap attacker,3,8,8,30,20000,0.9448,0.945365778649137
+Southern Empire,Cheap attacker,4,9,8,30,20000,0.9645,0.965232768231269
+Southern Empire,Cheap attacker,5,10,8,30,20000,0.97805,0.9784774279526903
+Southern Empire,Cheap attacker,6,11,8,30,20000,0.98665,0.9870864567716142
+Southern Empire,Cheap attacker,7,12,8,30,20000,0.99325,0.9925237381309345
+Southern Empire,Cheap attacker,8,13,8,30,20000,0.9963,0.9958465211838525
+Southern Empire,Cheap attacker,9,14,8,30,20000,0.99805,0.9978010994502748
+Southern Empire,Cheap attacker,10,15,8,30,20000,0.9988,0.9989005497251374
+Southern Empire,Supply generator,0,5,6,30,20000,0.72695,0.7017388741526673
+Southern Empire,Supply generator,1,6,6,30,20000,0.78675,0.7733215443560271
+Southern Empire,Supply generator,2,7,6,30,20000,0.8407,0.8299911582670203
+Southern Empire,Supply generator,3,8,6,30,20000,0.87805,0.874341290893015
+Southern Empire,Supply generator,4,9,6,30,20000,0.9106,0.9086118479221927
+Southern Empire,Supply generator,5,10,6,30,20000,0.9349,0.934722748515852
+Southern Empire,Supply generator,6,11,6,30,20000,0.95475,0.9543059239610964
+Southern Empire,Supply generator,7,12,6,30,20000,0.96985,0.968735632183908
+Southern Empire,Supply generator,8,13,6,30,20000,0.97875,0.9791570881226054
+Southern Empire,Supply generator,9,14,6,30,20000,0.98595,0.9865134099616858
+Southern Empire,Supply generator,10,15,6,30,20000,0.9908,0.9915708812260536
+Southern Empire,Ground heavy,0,5,5,30,20000,0.58825,0.6271735926908341
+Southern Empire,Ground heavy,1,6,5,30,20000,0.67125,0.7017388741526673
+Southern Empire,Ground heavy,2,7,5,30,20000,0.73615,0.7638766087041949
+Southern Empire,Ground heavy,3,8,5,30,20000,0.80265,0.8152077807250221
+Southern Empire,Ground heavy,4,9,5,30,20000,0.8449,0.8572060123784262
+Southern Empire,Ground heavy,5,10,5,30,20000,0.8807,0.8912045808597533
+Southern Empire,Ground heavy,6,11,5,30,20000,0.90675,0.918403435644815
+Southern Empire,Ground heavy,7,12,5,30,20000,0.93405,0.9398762157382847
+Southern Empire,Ground heavy,8,13,5,30,20000,0.95155,0.9565772669220945
+Southern Empire,Ground heavy,9,14,5,30,20000,0.9663,0.9693486590038314
+Southern Empire,Ground heavy,10,15,5,30,20000,0.97575,0.9789272030651341
+Southern Empire,Five-supply card,0,5,3,30,20000,0.41175,0.43349753694581283
+Southern Empire,Five-supply card,1,6,3,30,20000,0.4838,0.5014778325123153
+Southern Empire,Five-supply card,2,7,3,30,20000,0.53965,0.5637931034482759
+Southern Empire,Five-supply card,3,8,3,30,20000,0.5894,0.6206896551724138
+Southern Empire,Five-supply card,4,9,3,30,20000,0.6372,0.6724137931034483
+Southern Empire,Five-supply card,5,10,3,30,20000,0.6918,0.7192118226600985
+Southern Empire,Five-supply card,6,11,3,30,20000,0.7343,0.7613300492610837
+Southern Empire,Five-supply card,7,12,3,30,20000,0.77895,0.7990147783251231
+Southern Empire,Five-supply card,8,13,3,30,20000,0.80975,0.8325123152709359
+Southern Empire,Five-supply card,9,14,3,30,20000,0.8447,0.8620689655172413
+Southern Empire,Five-supply card,10,15,3,30,20000,0.87035,0.8879310344827587
+Automaton Network,Cheap attacker,0,5,9,30,20000,0.84725,0.8572060123784262
+Automaton Network,Cheap attacker,1,6,9,30,20000,0.90625,0.9086118479221927
+Automaton Network,Cheap attacker,2,7,9,30,20000,0.9405,0.9428824049513704
+Automaton Network,Cheap attacker,3,8,9,30,20000,0.96405,0.965232768231269
+Automaton Network,Cheap attacker,4,9,9,30,20000,0.9773,0.9794557266821134
+Automaton Network,Cheap attacker,5,10,9,30,20000,0.98745,0.988260415246922
+Automaton Network,Cheap attacker,6,11,9,30,20000,0.99215,0.9935432283858071
+Automaton Network,Cheap attacker,7,12,9,30,20000,0.99595,0.9966016991504247
+Automaton Network,Cheap attacker,8,13,9,30,20000,0.9978,0.9983008495752124
+Automaton Network,Cheap attacker,9,14,9,30,20000,0.99895,0.9992003998001
+Automaton Network,Cheap attacker,10,15,9,30,20000,0.9995,0.9996501749125437
+Automaton Network,Supply generator,0,5,6,30,20000,0.7264,0.7017388741526673
+Automaton Network,Supply generator,1,6,6,30,20000,0.791,0.7733215443560271
+Automaton Network,Supply generator,2,7,6,30,20000,0.84415,0.8299911582670203
+Automaton Network,Supply generator,3,8,6,30,20000,0.88205,0.874341290893015
+Automaton Network,Supply generator,4,9,6,30,20000,0.91585,0.9086118479221927
+Automaton Network,Supply generator,5,10,6,30,20000,0.93865,0.934722748515852
+Automaton Network,Supply generator,6,11,6,30,20000,0.9563,0.9543059239610964
+Automaton Network,Supply generator,7,12,6,30,20000,0.9702,0.968735632183908
+Automaton Network,Supply generator,8,13,6,30,20000,0.98125,0.9791570881226054
+Automaton Network,Supply generator,9,14,6,30,20000,0.98785,0.9865134099616858
+Automaton Network,Supply generator,10,15,6,30,20000,0.99265,0.9915708812260536
+Automaton Network,Ground heavy,0,5,5,30,20000,0.64845,0.6271735926908341
+Automaton Network,Ground heavy,1,6,5,30,20000,0.71955,0.7017388741526673
+Automaton Network,Ground heavy,2,7,5,30,20000,0.7852,0.7638766087041949
+Automaton Network,Ground heavy,3,8,5,30,20000,0.8287,0.8152077807250221
+Automaton Network,Ground heavy,4,9,5,30,20000,0.86935,0.8572060123784262
+Automaton Network,Ground heavy,5,10,5,30,20000,0.9,0.8912045808597533
+Automaton Network,Ground heavy,6,11,5,30,20000,0.92675,0.918403435644815
+Automaton Network,Ground heavy,7,12,5,30,20000,0.94595,0.9398762157382847
+Automaton Network,Ground heavy,8,13,5,30,20000,0.9619,0.9565772669220945
+Automaton Network,Ground heavy,9,14,5,30,20000,0.97325,0.9693486590038314
+Automaton Network,Ground heavy,10,15,5,30,20000,0.9823,0.9789272030651341
+Automaton Network,Five-supply card,0,5,2,30,20000,0.3844,0.31034482758620685
+Automaton Network,Five-supply card,1,6,2,30,20000,0.42755,0.3655172413793103
+Automaton Network,Five-supply card,2,7,2,30,20000,0.48655,0.41839080459770117
+Automaton Network,Five-supply card,3,8,2,30,20000,0.50955,0.46896551724137936
+Automaton Network,Five-supply card,4,9,2,30,20000,0.56005,0.5172413793103448
+Automaton Network,Five-supply card,5,10,2,30,20000,0.5998,0.5632183908045977
+Automaton Network,Five-supply card,6,11,2,30,20000,0.64455,0.6068965517241379
+Automaton Network,Five-supply card,7,12,2,30,20000,0.67385,0.6482758620689655
+Automaton Network,Five-supply card,8,13,2,30,20000,0.71415,0.6873563218390805
+Automaton Network,Five-supply card,9,14,2,30,20000,0.74765,0.7241379310344828
+Automaton Network,Five-supply card,10,15,2,30,20000,0.7823,0.7586206896551724
+Human Continuity Project,Cheap attacker,0,5,7,30,20000,0.7532,0.7638766087041949
+Human Continuity Project,Cheap attacker,1,6,7,30,20000,0.82635,0.8299911582670203
+Human Continuity Project,Cheap attacker,2,7,7,30,20000,0.8778,0.8795770704391395
+Human Continuity Project,Cheap attacker,3,8,7,30,20000,0.9137,0.9162275272620101
+Human Continuity Project,Cheap attacker,4,9,7,30,20000,0.94,0.9428824049513704
+Human Continuity Project,Cheap attacker,5,10,7,30,20000,0.9606,0.9619216033009137
+Human Continuity Project,Cheap attacker,6,11,7,30,20000,0.97445,0.9752490421455938
+Human Continuity Project,Cheap attacker,7,12,7,30,20000,0.9838,0.984367816091954
+Human Continuity Project,Cheap attacker,8,13,7,30,20000,0.9895,0.9904469987228608
+Human Continuity Project,Cheap attacker,9,14,7,30,20000,0.9943,0.9943805874840358
+Human Continuity Project,Cheap attacker,10,15,7,30,20000,0.99655,0.9968390804597701
+Human Continuity Project,Supply generator,0,5,8,30,20000,0.82065,0.8152077807250221
+Human Continuity Project,Supply generator,1,6,8,30,20000,0.8742,0.874341290893015
+Human Continuity Project,Supply generator,2,7,8,30,20000,0.91285,0.9162275272620101
+Human Continuity Project,Supply generator,3,8,8,30,20000,0.9445,0.945365778649137
+Human Continuity Project,Supply generator,4,9,8,30,20000,0.96335,0.965232768231269
+Human Continuity Project,Supply generator,5,10,8,30,20000,0.9769,0.9784774279526903
+Human Continuity Project,Supply generator,6,11,8,30,20000,0.9856,0.9870864567716142
+Human Continuity Project,Supply generator,7,12,8,30,20000,0.9926,0.9925237381309345
+Human Continuity Project,Supply generator,8,13,8,30,20000,0.9957,0.9958465211838525
+Human Continuity Project,Supply generator,9,14,8,30,20000,0.9974,0.9978010994502748
+Human Continuity Project,Supply generator,10,15,8,30,20000,0.99855,0.9989005497251374
+Human Continuity Project,Ground heavy,0,5,5,30,20000,0.64845,0.6271735926908341
+Human Continuity Project,Ground heavy,1,6,5,30,20000,0.71955,0.7017388741526673
+Human Continuity Project,Ground heavy,2,7,5,30,20000,0.7852,0.7638766087041949
+Human Continuity Project,Ground heavy,3,8,5,30,20000,0.8287,0.8152077807250221
+Human Continuity Project,Ground heavy,4,9,5,30,20000,0.86935,0.8572060123784262
+Human Continuity Project,Ground heavy,5,10,5,30,20000,0.9,0.8912045808597533
+Human Continuity Project,Ground heavy,6,11,5,30,20000,0.92675,0.918403435644815
+Human Continuity Project,Ground heavy,7,12,5,30,20000,0.94595,0.9398762157382847
+Human Continuity Project,Ground heavy,8,13,5,30,20000,0.9619,0.9565772669220945
+Human Continuity Project,Ground heavy,9,14,5,30,20000,0.97325,0.9693486590038314
+Human Continuity Project,Ground heavy,10,15,5,30,20000,0.9823,0.9789272030651341
+Human Continuity Project,Five-supply card,0,5,2,30,20000,0.3844,0.31034482758620685
+Human Continuity Project,Five-supply card,1,6,2,30,20000,0.42755,0.3655172413793103
+Human Continuity Project,Five-supply card,2,7,2,30,20000,0.48655,0.41839080459770117
+Human Continuity Project,Five-supply card,3,8,2,30,20000,0.50955,0.46896551724137936
+Human Continuity Project,Five-supply card,4,9,2,30,20000,0.56005,0.5172413793103448
+Human Continuity Project,Five-supply card,5,10,2,30,20000,0.5998,0.5632183908045977
+Human Continuity Project,Five-supply card,6,11,2,30,20000,0.64455,0.6068965517241379
+Human Continuity Project,Five-supply card,7,12,2,30,20000,0.67385,0.6482758620689655
+Human Continuity Project,Five-supply card,8,13,2,30,20000,0.71415,0.6873563218390805
+Human Continuity Project,Five-supply card,9,14,2,30,20000,0.74765,0.7241379310344828
+Human Continuity Project,Five-supply card,10,15,2,30,20000,0.7823,0.7586206896551724

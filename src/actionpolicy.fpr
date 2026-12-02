@@ -17,7 +17,8 @@ weight g i = L.getWithDefault 0 i g.
 value g m (Md.ACall s i z c) =
   cd = Cd.cardOf (L.getWithDefault 0 i m.en.hand);
   rate = Bd.rate m m.en;
-  weight g 0 + weight g 1 * Cd.cAtk cd + weight g 2 * Cd.cGen cd * (if rate < 3 then 2 else 1)
+  # Mobile Convoy MkII delivers one additional supply every second turn.
+  weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
   - weight g 3 * (Ru.callCost cd z + 2 * Cd.cDrain cd)
   + weight g 4 * (2 - Int.abs (2 - c)) + weight g 5 * Ru.callDown cd z
   + 3 * Pr.bi (Bd.occ m.en (3 - z) c).
@@ -73,4 +74,5 @@ choose g m = best g m (F.legalActions m).
 
 # Frozen generalist from the tempered catalogue study. Scoring uses the current rules.
 liveWeights = [23, 12, 9, 1, 0, 0 - 65, 7, 9, 3, 3, 0 - 4, 0 - 2].
-enemyAction state = choose liveWeights (F.observe state 1).
+Difficulty = use "difficulty".
+enemyAction state = choose (if state.difficulty == 2 then Difficulty.trainedWeights else liveWeights) (F.observe state 1).

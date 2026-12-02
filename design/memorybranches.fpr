@@ -1,0 +1,29 @@
+unsafe program.
+A = use "memorymatches".
+H = use "cardmemory".
+O = use "overrideprobe".
+Q = use "targetprobe".
+L = use "std/list".
+P = use "prelude".
+U = use "deckusage".
+
+# Both candidate moves see the same sampled world within each pair. Their
+# continuations use the same Level 2 policy, including the rest of this turn.
+pairOutcome v rival a b seed =
+  world=H.sample v rival seed;
+  [O.outcome world 1 a,O.outcome world 1 b].
+pick mode v rival k a b =
+  if a==b then a else
+    xs=O.features v a b;
+    _=print "pair {xs}";
+    case U.readInts Unit of
+      [useAlt,seed] ->
+        _=if mode==1 then
+          scores=L.map (fn i -> Sys.arena (fn _ -> pairOutcome v rival a b (P.rnd (seed+i*1987)))) (L.range 0 7);
+          print "labels {scores}"
+        else Unit;
+        if useAlt==1 then b else a
+      | bad -> error "expected choice and rollout seed".
+main = case Sys.args Unit of
+    [count,mode] -> L.fold (fn u i -> Sys.arena (fn _ -> A.oneWith (A.chooseWith (pick (Q.number mode))) i)) Unit (L.range 0 (Q.number count - 1))
+  | other -> error "expected match count and collection flag".

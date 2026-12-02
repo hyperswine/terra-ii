@@ -1,0 +1,97 @@
+unsafe program.
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+M = use "model".
+B = use "board".
+R = use "rules".
+C = use "cards".
+L = use "std/list".
+Pr = use "prelude".
+S = use "fullsearch".
+U = use "deckusage".
+Q = use "targetprobe".
+
+# Collapse equivalent placements for each card and row in the root shortlist.
+key v (M.ACall _ i z _) = (1,L.getWithDefault (0 - 1) i v.en.hand,z).
+key v (M.AAttack _ _ c z _) = (2,c,z).
+key v (M.AFire _ c z _) = (3,c,z).
+key v (M.AMove _ z c _ _) = (4,c,z).
+key v (M.AAbil _ z c _ _) = (5,c,z).
+key v (M.AAdvance _ c) = (6,c,0).
+key v (M.AEnd _) = (7,0,0).
+key v other = (8,0,0).
+short v ranked keys = case ranked of
+  Nil -> Nil
+  | (score,a) :: rest ->
+    k = key v a;
+    if List.len keys >= 5 then Nil else if L.member k keys then short v rest keys
+    else a :: short v rest (k :: keys).
+# Only identified casualties that were visible before the resolved action.
+losses before after = L.concatMap (fn pos -> (z,c)=pos;
+  u=B.slotOf before z c; n=B.slotOf after z c;
+  if B.alive u and u.down==0 and n.dead==1 and n.id==u.id then [u.id] else Nil) F.slots.
+bag fac gone = L.fold (fn deck id -> S.without id deck) (D.trainedDeck fac) gone.
+sample v mine enemy seed =
+  {v | en=S.sampleFrom (bag v.enFac mine) v.en True seed,
+       me=S.sampleFrom (bag v.myFac enemy) v.me False (Pr.rnd seed)}.
+advance m s a =
+  n = F.resolve m s a;
+  if S.ended a and n.over==0 then (R.startTurn n (1 - s),1 - s) else (n,s).
+roll m s remaining =
+  if remaining<=0 or m.over!=0 then S.utility m else
+    a = G.choose D.trainedWeights (F.observe m s);
+    (next,side)=advance m s a;
+    roll next side (remaining - 1).
+value m a depth = (next,s)=advance m 1 a; roll next s (depth - 1).
+choose v mine enemy mode seed =
+  legal=F.legalActions v;
+  greedy=G.best D.trainedWeights v legal;
+  if mode==0 or List.len legal<2 then (greedy,False,False) else
+    threat = v.me.hq<=8 or v.en.hq<=8 or L.any (fn u -> B.alive u and C.heavy u.id and u.down==0) (v.en.fwd+v.me.fwd);
+    if mode==4 and not (threat or S.ended greedy) then (greedy,False,False) else
+      world=sample v mine enemy seed;
+      scored=L.map (fn a -> (G.value D.trainedWeights v a,a)) legal;
+      roots=L.unique ([greedy] + short v (S.top (List.len legal) scored) Nil + [M.AEnd 1]);
+      depth=if mode==2 then 2 else 3;
+      (bestValue,best)=L.fold (fn acc a -> (prior,prev)=acc; x=value world a depth;
+        if x>prior then (x,a) else acc) (0 - 1000001,greedy) roots;
+      if mode<5 or best==greedy then (best,True,best!=greedy) else
+        # Require agreement on the terminal opportunity in a second sampled world.
+        second=sample v mine enemy (Pr.rnd (seed + 733));
+        confirmsWin=bestValue==100000 and value second best depth==100000;
+        avoidsLoss=mode==6 and bestValue>(0 - 100000) and value world greedy depth==(0 - 100000)
+          and value second greedy depth==(0 - 100000) and value second best depth>(0 - 100000);
+        if confirmsWin or avoidsLoss then (best,True,True) else (greedy,True,False).
+init mode = {mode=mode,dead=Nil,used=U.initial D.trainedWeights,times=Nil,searched=0,changed=0}.
+standardDecision m s v own opp = choose v own.dead opp.dead own.mode (419 + m.tno*7919 + List.len own.times*991 + s).
+playWith decide m s own opp =
+  before=Sys.timeUs Unit;
+  v=F.observe m s;
+  (a,look,changed)=Sys.arena (fn _ -> decide m s v own opp);
+  elapsed=Sys.timeUs Unit - before;
+  marked=U.trace v own.used a;
+  (end,used)=case a of M.AEnd _ -> (R.endTurn m s,{marked | fresh=L.take 7 marked.fresh})
+    | other -> (F.resolve m s a,marked);
+  next={own | used=used,dead=losses (B.sideOf m s) (B.sideOf end s) + own.dead,
+         times=elapsed :: own.times,searched=own.searched + Pr.bi look,changed=own.changed + Pr.bi changed};
+  rival={opp | dead=losses (B.sideOf m (1 - s)) (B.sideOf end (1 - s)) + opp.dead};
+  if List.len v.en.hand != List.len own.used.fresh then error "draw tracking drift"
+  else if S.ended a or end.over!=0 then (end,next,rival) else playWith decide end s next rival.
+turnWith decide (s,m,own,opp) =
+  p=B.sideOf m s; started=R.startTurn m s; u=own.used;
+  ready={own | used=if p.deck==Nil then u else {u | fresh=u.fresh+[True]}};
+  (end,x,y)=if started.over!=0 then (started,ready,opp) else playWith decide started s ready opp;
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (end.over==0 and (s==0 or end.tno<100),(1 - s,clean,y,x)).
+oneWith decide mode u =
+  fac=U.readInts Unit; a=L.getWithDefault 0 0 fac; b=L.getWithDefault 0 1 fac; seat=L.getWithDefault 0 2 fac;
+  near=U.readInts Unit; far=U.readInts Unit; base=M.initAtLevel 2 a b 0 0;
+  (next,end,x,y)=Sys.loop (0,{base | me=U.side near,en=U.side far},init (if seat==0 then mode else 0),init (if seat==1 then mode else 0)) (turnWith decide);
+  own=if next==seat then x else y; rival=if next==seat then y else x;
+  p=B.sideOf end seat; q=B.sideOf end (1 - seat);
+  print "{[end.over,end.tno,Pr.bi own.used.heavy,Pr.bi rival.used.heavy,List.len own.used.played,30 - List.len p.deck,List.len rival.used.played,30 - List.len q.deck,own.searched,own.changed]}~{own.times}~{rival.times}".
+one mode u = oneWith standardDecision mode u.
+main = case Sys.args Unit of
+  [n,k] -> L.fold (fn u i -> Sys.arena (one (Q.number k))) Unit (L.range 1 (Q.number n))
+  | x -> error "expected game count and depth mode".

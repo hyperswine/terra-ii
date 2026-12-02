@@ -1,0 +1,66 @@
+{
+  "train": {
+    "matches": 50000,
+    "positions": 1041019,
+    "known_concealed": 49052,
+    "seen_card_types": 990403
+  },
+  "validation": {
+    "matches": 1200,
+    "positions": 25176,
+    "known_concealed": 1186,
+    "seen_card_types": 23955
+  },
+  "test": {
+    "matches": 2400,
+    "positions": 50100,
+    "known_concealed": 2261,
+    "seen_card_types": 47669
+  },
+  "prediction": {
+    "all": {
+      "positions": 50100,
+      "memory_mse": 0.33528864659511615,
+      "control_mse": 0.33536150401403914
+    },
+    "known_concealed": {
+      "positions": 2261,
+      "memory_mse": 0.20925950418815673,
+      "control_mse": 0.21625404893068637
+    }
+  },
+  "league": {
+    "games": 768,
+    "memory_wins": 397,
+    "memory_draws": 0,
+    "control_wins": 395,
+    "control_draws": 0,
+    "memory_score": 0.5169270833333334,
+    "memory_interval": [
+      0.5052083333333333,
+      0.5299479166666666
+    ],
+    "difference": 0.0026041666666666665,
+    "difference_interval": [
+      -0.01171875,
+      0.016927083333333336
+    ]
+  },
+  "confirmation": {
+    "games": 3072,
+    "memory_wins": 1582,
+    "memory_draws": 0,
+    "control_wins": 1580,
+    "control_draws": 0,
+    "memory_score": 0.5149739583333334,
+    "memory_interval": [
+      0.5084635416666667,
+      0.5218098958333333
+    ],
+    "difference": 0.0006510416666666666,
+    "difference_interval": [
+      -0.007161458333333332,
+      0.008138020833333332
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# Does recurring delivery value improve Republic openings?
+
+Run `python design/delivery_test.py` with the same dependencies as the matched draw study. The experiment uses the Terra II rules at `1fcf4e4` and the deployed generalist weights. In a private copy of the scorer, Mobile Convoy MkII receives credit for half a point of recurring generation when choosing a deployment. This reflects a bonus of one supply every other turn while operational. The heuristic discounts neither early destruction nor the delay before the first delivery. With the deployed weights, this adds 9 deployment score points at income below 3 and 4 otherwise. Opponent policy and gameplay mechanics are identical across the pair.
+
+The schedule repeats the previous 512 deal blocks per setup, six faction pairings per deal and both seat orders. Each AI plays 6,144 games in each of three setups. Each setup contributes 3,072 matched Republic games. Before comparing policies, the script checks every original outcome and milestone against the previous study and checks every non-Republic control game under the new policy.
+
+In results.csv, seat 0 pools both seats. The metric heavy_acted means a ground heavy attacked or used an activated ability at least once. The denominators include games where a heavy never reached the board. Intervals are paired 95% bootstrap intervals resampling whole deal blocks. All estimates describe this generalist and seed set.

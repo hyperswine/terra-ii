@@ -1,0 +1,254 @@
+{
+  "schema": "terra-level2-override-v1",
+  "features": [
+    "base_action",
+    "alternative_action",
+    "base_zone",
+    "alternative_zone",
+    "base_call",
+    "alternative_call",
+    "base_priority",
+    "alternative_priority",
+    "round",
+    "own_hq",
+    "enemy_hq",
+    "stock",
+    "income",
+    "hand",
+    "own_front",
+    "enemy_front",
+    "faction",
+    "opponent"
+  ],
+  "score_scale": 1000,
+  "threshold": 0,
+  "tree": {
+    "feature": 3,
+    "cut": 3,
+    "equals": true,
+    "left": {
+      "feature": 15,
+      "cut": 1,
+      "equals": false,
+      "left": {
+        "feature": 14,
+        "cut": 2,
+        "equals": false,
+        "left": {
+          "feature": 0,
+          "cut": 2,
+          "equals": true,
+          "left": {
+            "feature": 13,
+            "cut": 6,
+            "equals": false,
+            "left": {
+              "n": 711,
+              "prediction": -37
+            },
+            "right": {
+              "n": 101,
+              "prediction": -78
+            }
+          },
+          "right": {
+            "n": 138,
+            "prediction": 17
+          }
+        },
+        "right": {
+          "feature": 17,
+          "cut": 1,
+          "equals": true,
+          "left": {
+            "feature": 11,
+            "cut": 0,
+            "equals": false,
+            "left": {
+              "n": 169,
+              "prediction": 19
+            },
+            "right": {
+              "n": 235,
+              "prediction": 0
+            }
+          },
+          "right": {
+            "feature": 16,
+            "cut": 0,
+            "equals": true,
+            "left": {
+              "n": 393,
+              "prediction": -30
+            },
+            "right": {
+              "n": 1916,
+              "prediction": -7
+            }
+          }
+        }
+      },
+      "right": {
+        "feature": 7,
+        "cut": 12,
+        "equals": false,
+        "left": {
+          "feature": 12,
+          "cut": 5,
+          "equals": false,
+          "left": {
+            "feature": 8,
+            "cut": 5,
+            "equals": false,
+            "left": {
+              "n": 1034,
+              "prediction": -61
+            },
+            "right": {
+              "n": 821,
+              "prediction": -28
+            }
+          },
+          "right": {
+            "feature": 6,
+            "cut": 76,
+            "equals": false,
+            "left": {
+              "n": 141,
+              "prediction": -6
+            },
+            "right": {
+              "n": 83,
+              "prediction": 41
+            }
+          }
+        },
+        "right": {
+          "feature": 9,
+          "cut": 18,
+          "equals": false,
+          "left": {
+            "n": 89,
+            "prediction": 16
+          },
+          "right": {
+            "feature": 14,
+            "cut": 3,
+            "equals": false,
+            "left": {
+              "n": 756,
+              "prediction": -122
+            },
+            "right": {
+              "n": 108,
+              "prediction": -14
+            }
+          }
+        }
+      }
+    },
+    "right": {
+      "feature": 3,
+      "cut": 0,
+      "equals": true,
+      "left": {
+        "feature": 16,
+        "cut": 1,
+        "equals": true,
+        "left": {
+          "feature": 14,
+          "cut": 1,
+          "equals": false,
+          "left": {
+            "feature": 11,
+            "cut": 0,
+            "equals": false,
+            "left": {
+              "n": 623,
+              "prediction": -20
+            },
+            "right": {
+              "n": 360,
+              "prediction": -75
+            }
+          },
+          "right": {
+            "feature": 12,
+            "cut": 3,
+            "equals": false,
+            "left": {
+              "n": 2823,
+              "prediction": -8
+            },
+            "right": {
+              "n": 403,
+              "prediction": -38
+            }
+          }
+        },
+        "right": {
+          "feature": 9,
+          "cut": 19,
+          "equals": false,
+          "left": {
+            "feature": 15,
+            "cut": 2,
+            "equals": false,
+            "left": {
+              "n": 504,
+              "prediction": 33
+            },
+            "right": {
+              "n": 549,
+              "prediction": 3
+            }
+          },
+          "right": {
+            "feature": 4,
+            "cut": 9,
+            "equals": true,
+            "left": {
+              "n": 87,
+              "prediction": 39
+            },
+            "right": {
+              "n": 13596,
+              "prediction": -5
+            }
+          }
+        }
+      },
+      "right": {
+        "feature": 5,
+        "cut": 55,
+        "equals": true,
+        "left": {
+          "n": 86,
+          "prediction": -79
+        },
+        "right": {
+          "feature": 5,
+          "cut": 75,
+          "equals": true,
+          "left": {
+            "n": 93,
+            "prediction": -68
+          },
+          "right": {
+            "feature": 5,
+            "cut": 51,
+            "equals": true,
+            "left": {
+              "n": 230,
+              "prediction": 52
+            },
+            "right": {
+              "n": 6252,
+              "prediction": 10
+            }
+          }
+        }
+      }
+    }
+  }
+}

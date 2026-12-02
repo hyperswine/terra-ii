@@ -1,0 +1,32 @@
+unsafe program.
+X = use "publicfeatures".
+F = use "fullactions".
+C = use "cards".
+B = use "board".
+M = use "model".
+L = use "std/list".
+check s =
+  base=M.initAtLevel 2 0 3 512 119;
+  own=B.sideOf base s;
+  guard=B.mkU (C.cardOf 8) 0;
+  trooper=B.mkU (C.cardOf 4) 0;
+  p=B.setSlot (B.setSlot own 1 0 guard) 1 1 trooper;
+  game=B.setSide {base | turn=s} s {p | hand=[75,52]};
+  opp=B.sideOf game (1 - s);
+  hidden=B.mkU (C.cardOf 75) 1;
+  rival=B.setSlot opp 2 3 hidden;
+  a=B.setSide game (1 - s) rival;
+  swapped=B.setSlot {rival | hand=L.reverse rival.hand,deck=L.reverse rival.deck} 2 3 (B.mkU (C.cardOf 11) 1);
+  b=B.setSide (B.setSide game s {p | hand=[75,52],deck=L.reverse p.deck}) (1 - s) swapped;
+  v=F.observe a s; w=F.observe b s;
+  exposed=B.setSlot rival 2 3 {hidden | down=0};
+  moved=B.setSlot (B.sideOf a s) 1 1 {trooper | mp=2};
+  ok=List.len (X.state v)==955 and X.state v==X.state w
+     and X.state v!=X.state (F.observe (B.setSide a (1 - s) exposed) s)
+     and X.state v!=X.state (F.observe (B.setSide a s moved) s)
+     and X.slot v 0 (2,3)==[2]+X.zeros 36
+     and L.getWithDefault 0 27 (X.slot v 1 (1,1))==1
+     and L.drop 18 (X.hand v.en 0)==[3,1,2,2]
+     and L.getWithDefault 0 13 (X.hand v.en 1)==1;
+  if ok then Unit else error "public observation regression".
+main = _=check 0; _=check 1; print "public-v2 observations passed both seats".

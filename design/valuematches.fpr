@@ -1,0 +1,60 @@
+unsafe program.
+F = use "fullactions".
+G = use "fullpolicy".
+D = use "difficulty".
+X = use "fullfeatures".
+V = use "publicfeatures".
+M = use "model".
+R = use "rules".
+U = use "deckusage".
+Q = use "targetprobe".
+L = use "std/list".
+S = use "fullsearch".
+T = use "lookmatch".
+
+# A value checkpoint predicts the eventual outcome at the beginning of a turn.
+# Roll the remainder of this turn using Level 2 to reach the same kind of state.
+finish m s =
+  played=if m.over!=0 then m else G.replan D.trainedWeights s m;
+  if played.over!=0 then played else R.startTurn (R.endTurn played s) (1 - s).
+encode rich m = if rich then V.state m else X.state m.
+# Bound each native print interpolation even when every slot is occupied.
+emit prefix xs =
+  if List.len xs <= 422 then print "{prefix}{xs}" else
+    _=print "part {L.take 422 xs}"; emit prefix (L.drop 422 xs).
+successor rich world a =
+  next=F.resolve world 1 a;
+  leaf=if S.ended a then R.startTurn next 0 else finish next 1;
+  if leaf.over!=0 then [if leaf.over==2 then 1 else 0 - 1] else encode rich (F.observe leaf 0).
+choose rich m s k =
+  v=F.observe m s; legal=F.legalActions v; g=D.trainedWeights; prior=G.best g v legal;
+  if List.len legal==1 then prior else
+    world=T.sample v Nil Nil (337 + m.tno*7919 + k*991 + s);
+    ranked=S.top (List.len legal) (L.map (fn a -> (G.value g v a,a)) legal);
+    roots=L.unique ([prior] + T.short v ranked Nil + [M.AEnd 1]);
+    _=L.fold (fn u a -> emit "" (successor rich world a)) Unit roots;
+    _=print "q";
+    case Sys.readLine Unit of
+       Ok line -> i=Q.number line; if i<0 or i>=List.len roots then error "bad value choice" else L.getWithDefault prior i roots
+     | Err e -> error "missing value choice".
+turn rich challenger (s,m) =
+  start=R.startTurn m s;
+  _=if challenger<0 then emit "{s} " (encode rich (F.observe start s)) else Unit;
+  played=if start.over!=0 then start else if s!=challenger then G.replan D.trainedWeights s start else
+    (_,last)=Sys.loop (0,start) (fn pair -> (k,st)=pair; a=Sys.arena (fn _ -> choose rich st s k);
+      if S.ended a then (False,pair) else n=F.resolve st s a; (n.over==0,(k+1,n))); last;
+  end=if played.over!=0 then played else R.endTurn played s;
+  clean={end | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (end.over==0 and (s==0 or end.tno<100),(1 - s,clean)).
+one rich j =
+  spec=U.readInts Unit;
+  case spec of [a,b,x,y,seat] ->
+    base=M.initAtLevel 2 a b x y;
+    (_,last)=Sys.loop (0,base) (turn rich seat);
+    print "end {j} {last.over}"
+  | other -> error "bad deal".
+run rich count = L.fold (fn u i -> Sys.arena (fn _ -> one rich i)) Unit (L.range 0 (Q.number count - 1)).
+main = case Sys.args Unit of
+    [count] -> run False count
+  | [count,"public-v2"] -> run True count
+  | other -> error "expected match count and optional public-v2".

@@ -1,0 +1,54 @@
+unsafe program.
+H = use "cardmemory".
+B = use "board".
+C = use "cards".
+M = use "model".
+F = use "fullactions".
+L = use "std/list".
+R = use "rules".
+
+# Exercise legal actions with both assignments of physical seats. Observer is
+# the player across from the unit. A fresh face-down deployment has no history.
+check s =
+  other=1-s; base=M.initAtLevel 2 0 0 102 103;
+  ready=fn id -> {(B.mkU (C.cardOf id) 0) | ready=1,mp=1};
+  p=B.setSlot (B.sideOf base s) 2 2 (ready 8);
+  m=B.setSide {base | turn=s} s {p | hand=[5],stock=8};
+  h=H.update m (H.empty,H.empty);
+  hidden=F.step m s (M.AFlip 1 2);
+  hh=H.update hidden h;
+  known=H.opposing other hh;
+  hypothetical=H.sample (F.observe hidden other) known 65;
+  # Replace only the secret id under the same back to ensure it is ignored.
+  fake=B.setSide hidden s (B.setSlot (B.sideOf hidden s) 2 2 (B.mkU (C.cardOf 6) 1));
+  fresh=R.startTurn hidden s;
+  up=F.step fresh s (M.AFlip 1 2); hu=H.update up hh;
+  mobile=R.startTurn up s;
+  slide=F.step mobile s (M.AMove 1 2 2 2 3); hm=H.update slide hu;
+  recall=F.step (R.startTurn slide s) s (M.ARecall 1 3); hr=H.update recall hm;
+  again=F.step recall s (M.ACall 1 0 2 3); ha=H.update again hr;
+  # A destroyed known unit must not donate its identity to a replacement.
+  dead=R.slay hidden s 2 2;
+  hd=H.update dead hh;
+  hiddenUnit=B.slotOf (B.sideOf hidden s) 2 2;
+  sampledUnit=B.slotOf hypothetical.me 2 2;
+  movedUnit=B.slotOf (B.sideOf slide s) 2 3;
+  newUnit=B.slotOf (B.sideOf again s) 2 3;
+  afterMove=H.opposing other hm;
+  afterCall=H.opposing other ha;
+  afterDeath=H.opposing other hd;
+  ok=List.len (F.legalActions (F.observe m s))>0
+     and hiddenUnit.down==1
+     and H.update fake h==hh and sampledUnit.id==8
+     and sampledUnit.down==1
+     and L.getWithDefault 0 7 (H.features (F.observe hidden other) known)==9
+     and movedUnit.id==8
+     and L.getWithDefault 0 7 afterMove.slots==(0 - 1)
+     and L.getWithDefault 0 8 afterMove.slots==8
+     and not (B.alive (B.slotOf (B.sideOf recall s) 2 3))
+     and newUnit.down==1
+     and L.getWithDefault 0 8 afterCall.slots==(0 - 1)
+     and L.member 8 afterCall.seen and not (L.member 5 afterCall.seen)
+     and L.getWithDefault 0 7 afterDeath.slots==(0 - 1);
+  if ok then Unit else error "public card memory regression".
+main = _=check 0; _=check 1; print "public memory checks passed for both seats".

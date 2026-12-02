@@ -153,7 +153,10 @@ titleTree m =
               spacer 4 ::
               centred matchup ::
               centred (lbl 11 Pl.inkDim "left/right  your faction      up/down  enemy faction") ::
-              spacer 6 ::
+              centred (Box [Row, Gap 8, Mid] [lbl 12 Pl.inkDim "DIFFICULTY",
+                lbl 14 (if m.difficulty == 1 then Pl.yellow else Pl.inkDim) "1  Standard",
+                lbl 14 (if m.difficulty == 2 then Pl.yellow else Pl.inkDim) "2  Trained"]) ::
+              centred (lbl 11 Pl.inkDim (if m.difficulty == 2 then "Trained opponent and revised decks for both sides" else "Standard opponent and faction decks")) ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
               [centred (lbl 12 Pl.inkDim "C  cards      K  keys      S  stats      M  music      Q  quit")]);
@@ -361,7 +364,7 @@ ruleLines cd =
   aura = Ef.passiveDesc id;
   passive = if aura == "" then Nil else [lbl 12 Pl.ink aura];
   case Ef.abilOf id of
-      Ef.NoAbil -> if aura == "" then [lbl 12 Pl.ink (printedRole cd)] else passive
+      Ef.NoAbil -> if Bal.delivery id then [lbl 12 Pl.ink "Rear: +1 supply each turn.", lbl 12 Pl.ink "Extra +1 on turns 2, 4, 6... after call."] + passive else if aura == "" then [lbl 12 Pl.ink (printedRole cd)] else passive
     | Ef.Abil nm sh kd cost desc ->
         amt = case kd of Ef.EfDmg n -> n | Ef.EfHeal n -> n;
         details = case sh of

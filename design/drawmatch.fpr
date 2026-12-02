@@ -1,0 +1,46 @@
+unsafe program.
+G = use "actionpolicy".
+F = use "fullactions".
+B = use "board".
+C = use "cards".
+M = use "model".
+R = use "rules".
+L = use "std/list".
+S = use "std/string".
+Q = use "targetprobe".
+
+readInts u = case Sys.readLine Unit of
+    Ok line -> L.map Q.number (S.words line)
+  | Err e -> error "missing deal".
+side deck = B.mkSide (L.drop 5 deck) (L.take 5 deck).
+first old n occurs = if old == 0 and occurs then n else old.
+trace m a (gen,deploy,act,convoy) = case a of
+    M.ACall _ i _ _ -> id = L.getWithDefault (0 - 1) i m.en.hand;
+      (first gen m.tno (C.cGen (C.cardOf id) > 0),first deploy m.tno (C.heavy id),act,first convoy m.tno (id == 0))
+  | other ->
+      id = case a of
+          M.AAttack _ z c _ _ -> unit = B.slotOf m.en z c; unit.id
+        | M.AAbil _ z c _ _ -> unit = B.slotOf m.en z c; unit.id
+        | M.AFire _ c _ _ -> unit = B.slotOf m.en 1 c; unit.id
+        | x -> 0 - 1;
+      (gen,deploy,first act m.tno (C.heavy id),convoy).
+play m s stats =
+  view = F.observe m s; a = G.choose G.liveWeights view;
+  case a of M.AEnd _ -> (R.endTurn m s,stats)
+  | other -> next = F.resolve m s a; tracked = trace view a stats;
+    if next.over != 0 then (next,tracked) else play next s tracked.
+turn (s,m,own,opp) =
+  start = R.startTurn m s;
+  (end,tracked) = if start.over != 0 then (start,own) else play start s own;
+  clean = {end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean,opp,tracked)).
+one u =
+  fac = readInts Unit; a = L.getWithDefault 0 0 fac; b = L.getWithDefault 0 1 fac;
+  near = readInts Unit; far = readInts Unit;
+  base = M.initMatch a b 0 0;
+  (s,end,x,y) = Sys.loop (0,{base | me=side near,en=side far},(0,0,0,0),(0,0,0,0)) turn;
+  (g,d,h,c) = if s == 0 then x else y; (j,k,l,t) = if s == 0 then y else x;
+  print "{[end.over,end.tno,g,d,h,c,j,k,l,t]}".
+main = case Sys.args Unit of
+    [n] -> L.fold (fn u i -> Sys.arena one) Unit (L.range 1 (Q.number n))
+  | x -> error "expected match count".

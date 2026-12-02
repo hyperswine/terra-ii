@@ -1,0 +1,49 @@
+stage,mode,group,label,games,score
+parity,0,seat,1,24,0.5
+parity,0,seat,2,24,0.5
+parity,0,faction,Republic VI,12,0.25
+parity,0,faction,Southern Empire,12,0.6666666666666666
+parity,0,faction,Automaton Network,12,0.4166666666666667
+parity,0,faction,Human Continuity Project,12,0.6666666666666666
+discovery,2,seat,1,288,0.4305555555555556
+discovery,2,seat,2,288,0.2152777777777778
+discovery,2,faction,Republic VI,144,0.2013888888888889
+discovery,2,faction,Southern Empire,144,0.3888888888888889
+discovery,2,faction,Automaton Network,144,0.2847222222222222
+discovery,2,faction,Human Continuity Project,144,0.4166666666666667
+discovery,3,seat,1,288,0.3958333333333333
+discovery,3,seat,2,288,0.2048611111111111
+discovery,3,faction,Republic VI,144,0.125
+discovery,3,faction,Southern Empire,144,0.3888888888888889
+discovery,3,faction,Automaton Network,144,0.3055555555555556
+discovery,3,faction,Human Continuity Project,144,0.3819444444444444
+discovery,4,seat,1,288,0.4409722222222222
+discovery,4,seat,2,288,0.3090277777777778
+discovery,4,faction,Republic VI,144,0.2638888888888889
+discovery,4,faction,Southern Empire,144,0.4444444444444444
+discovery,4,faction,Automaton Network,144,0.4236111111111111
+discovery,4,faction,Human Continuity Project,144,0.3680555555555556
+confirmation,4,seat,1,1152,0.4982638888888889
+confirmation,4,seat,2,1152,0.2586805555555556
+confirmation,4,faction,Republic VI,576,0.2951388888888889
+confirmation,4,faction,Southern Empire,576,0.546875
+confirmation,4,faction,Automaton Network,576,0.2951388888888889
+confirmation,4,faction,Human Continuity Project,576,0.3767361111111111
+tactical-discovery,5,seat,1,384,0.5546875
+tactical-discovery,5,seat,2,384,0.4453125
+tactical-discovery,5,faction,Republic VI,192,0.375
+tactical-discovery,5,faction,Southern Empire,192,0.5625
+tactical-discovery,5,faction,Automaton Network,192,0.5989583333333334
+tactical-discovery,5,faction,Human Continuity Project,192,0.4635416666666667
+tactical-discovery,6,seat,1,384,0.5546875
+tactical-discovery,6,seat,2,384,0.4453125
+tactical-discovery,6,faction,Republic VI,192,0.375
+tactical-discovery,6,faction,Southern Empire,192,0.5625
+tactical-discovery,6,faction,Automaton Network,192,0.5989583333333334
+tactical-discovery,6,faction,Human Continuity Project,192,0.4635416666666667
+tactical-confirmation,5,seat,1,3072,0.5856119791666666
+tactical-confirmation,5,seat,2,3072,0.4153645833333333
+tactical-confirmation,5,faction,Republic VI,1536,0.3092447916666667
+tactical-confirmation,5,faction,Southern Empire,1536,0.6881510416666666
+tactical-confirmation,5,faction,Automaton Network,1536,0.517578125
+tactical-confirmation,5,faction,Human Continuity Project,1536,0.4869791666666667

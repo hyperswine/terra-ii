@@ -12,6 +12,7 @@ C = use "sol/lib/project".
 #       build/terra2, with no QOS: `fpr build` with the runner and host
 #       sources vendored under native/ (native/README.md). Needs fpr, a C
 #       compiler and GLFW (pkg-config glfw3).
+#   sol project.sol run native --no-build     launch the last native build
 #   sol project.sol sync-native QOS_CHECKOUT   refresh native/ from a qos
 #       checkout that has the native game runner, and record its revision
 
@@ -55,12 +56,14 @@ buildNative u =
   cflags = ["-Inative/hal", "-DQOSP_GFX", "-DFPR_DESKTOP_GL"] + snd + archC + glfwC;
   root = Str.trim (C.command ["pwd", "-P"]);
   _ = C.command ["/bin/mkdir", "-p", "build"];
+  _ = C.live ["/bin/echo", "Building Terra II (FP-RISC game and native host). This can take a couple of minutes."];
   _ = C.live (["/usr/bin/env", "FPR_PATH={root}/native", "fpr", "build", "src/terra2.fpr", "-o", "build/terra2", "--harts", "1"]
              + flagged "--with" srcs + flagged "--cflag" cflags + flagged "--link" (glfwL + sys));
   root.
 
-runNative u =
-  root = buildNative Unit;
+runNative root =
+  _ = C.check "No native executable. Run sol project.sol build native first." ((C.observe ["test", "-x", "build/terra2"]) == ProcessResult 0 "" "");
+  _ = C.live ["/bin/echo", "Starting Terra II..."];
   # music and saves are found from the project: FPR_ASSETS, data/terra2-native
   _ = C.live ["/usr/bin/env", "FPR_ASSETS={root}", "FPR_GAME_DATA={root}/data/terra2-native", "build/terra2"];
   Unit.
@@ -70,6 +73,7 @@ runNative u =
   | ["run"] -> _ = C.live ["qos","build"]; _ = C.live ["qos","run"]; Unit
   | ["test"] -> _ = C.live ["qos","build"]; print (C.command ["sol","tests/check.sol"])
   | ["build", "native"] -> _ = buildNative Unit; print "native: build/terra2"
-  | ["run", "native"] -> runNative Unit
+  | ["run", "native"] -> runNative (buildNative Unit)
+  | ["run", "native", "--no-build"] -> runNative (C.need (IO.cwd Unit))
   | ["sync-native", qos] -> sync qos
-  | other -> print "Usage: sol project.sol build | run | test | build native | run native | sync-native QOS_CHECKOUT".
+  | other -> print "Usage: sol project.sol build | run | test | build native | run native [--no-build] | sync-native QOS_CHECKOUT".

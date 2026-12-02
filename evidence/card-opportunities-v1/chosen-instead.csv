@@ -1,0 +1,874 @@
+card,chosen,count
+Mobile Convoy MkII,Attack,289
+Mobile Convoy MkII,Mechanised Infantry,66
+Mobile Convoy MkII,Field Depot,62
+Mobile Convoy MkII,Fuel Dump,40
+Mobile Convoy MkII,Coilgun Battery,26
+Mobile Convoy MkII,Combined Arms Battalion,25
+Mobile Convoy MkII,Civil Defence Corps,21
+Mobile Convoy MkII,Light Infantry,17
+Mobile Convoy MkII,Republic Guard,8
+Mobile Convoy MkII,Republic Conscript,6
+Mobile Convoy MkII,Strategic Air Wing,2
+Mobile Convoy MkII,Commander Jake,1
+Field Depot,Attack,217
+Field Depot,Light Infantry,38
+Field Depot,Civil Defence Corps,37
+Field Depot,Fuel Dump,29
+Field Depot,Mechanised Infantry,28
+Field Depot,Coilgun Battery,26
+Field Depot,Combined Arms Battalion,13
+Field Depot,Republic Guard,9
+Field Depot,Fire,2
+Engineering Corps,Attack,223
+Engineering Corps,Mechanised Infantry,63
+Engineering Corps,Field Depot,48
+Engineering Corps,Fuel Dump,44
+Engineering Corps,Mobile Convoy MkII,42
+Engineering Corps,Light Infantry,29
+Engineering Corps,Civil Defence Corps,26
+Engineering Corps,Coilgun Battery,22
+Engineering Corps,Republic Guard,22
+Engineering Corps,Combined Arms Battalion,12
+Engineering Corps,Republic Conscript,9
+Engineering Corps,Recon Section,3
+Engineering Corps,Field Medic,1
+Engineering Corps,Strategic Air Wing,1
+Engineering Corps,Fire,1
+Civil Registry,Attack,244
+Civil Registry,Mobile Convoy MkII,115
+Civil Registry,Mechanised Infantry,35
+Civil Registry,Light Infantry,31
+Civil Registry,Field Depot,27
+Civil Registry,Fuel Dump,27
+Civil Registry,Civil Defence Corps,18
+Civil Registry,Coilgun Battery,18
+Civil Registry,Recon Section,14
+Civil Registry,Republic Conscript,12
+Civil Registry,Combined Arms Battalion,6
+Civil Registry,Republic Guard,3
+Civil Registry,Commander Jake,2
+Civil Registry,Field Medic,2
+Civil Registry,Move,1
+Republic Conscript,Attack,202
+Republic Conscript,Mobile Convoy MkII,126
+Republic Conscript,Field Depot,53
+Republic Conscript,Light Infantry,50
+Republic Conscript,Civil Defence Corps,40
+Republic Conscript,Fuel Dump,32
+Republic Conscript,Mechanised Infantry,21
+Republic Conscript,Coilgun Battery,10
+Republic Conscript,Commander Jake,9
+Republic Conscript,Combined Arms Battalion,5
+Republic Conscript,Recon Section,2
+Republic Conscript,Republic Guard,2
+Civil Defence Corps,Attack,214
+Civil Defence Corps,Mobile Convoy MkII,82
+Civil Defence Corps,Field Depot,48
+Civil Defence Corps,Light Infantry,39
+Civil Defence Corps,Mechanised Infantry,29
+Civil Defence Corps,Fuel Dump,27
+Civil Defence Corps,Combined Arms Battalion,14
+Civil Defence Corps,End turn,11
+Civil Defence Corps,Strategic Air Wing,5
+Civil Defence Corps,Coilgun Battery,4
+Civil Defence Corps,Fire,1
+Civil Defence Corps,Use ability,1
+Field Medic,Attack,225
+Field Medic,Mobile Convoy MkII,107
+Field Medic,Light Infantry,43
+Field Medic,Field Depot,40
+Field Medic,Fuel Dump,40
+Field Medic,Mechanised Infantry,27
+Field Medic,Civil Defence Corps,21
+Field Medic,Coilgun Battery,21
+Field Medic,Combined Arms Battalion,14
+Field Medic,Republic Conscript,11
+Field Medic,End turn,10
+Field Medic,Recon Section,7
+Field Medic,Commander Jake,3
+Field Medic,Civil Registry,2
+Field Medic,Republic Guard,2
+Light Infantry,Attack,211
+Light Infantry,Mobile Convoy MkII,89
+Light Infantry,Civil Defence Corps,47
+Light Infantry,Field Depot,46
+Light Infantry,Fuel Dump,45
+Light Infantry,Mechanised Infantry,18
+Light Infantry,End turn,8
+Light Infantry,Coilgun Battery,7
+Light Infantry,Combined Arms Battalion,7
+Light Infantry,Recon Section,6
+Light Infantry,Strategic Air Wing,2
+Republic Guard,Attack,226
+Republic Guard,Mobile Convoy MkII,80
+Republic Guard,Mechanised Infantry,37
+Republic Guard,Light Infantry,37
+Republic Guard,Field Depot,33
+Republic Guard,Civil Defence Corps,26
+Republic Guard,Fuel Dump,25
+Republic Guard,Coilgun Battery,21
+Republic Guard,Combined Arms Battalion,16
+Republic Guard,Field Medic,13
+Republic Guard,Republic Conscript,12
+Republic Guard,Recon Section,11
+Republic Guard,End turn,6
+Republic Guard,Strategic Air Wing,1
+Republic Guard,Civil Registry,1
+Recon Section,Attack,220
+Recon Section,Mobile Convoy MkII,72
+Recon Section,Field Depot,49
+Recon Section,Light Infantry,47
+Recon Section,Fuel Dump,39
+Recon Section,Mechanised Infantry,33
+Recon Section,Civil Defence Corps,33
+Recon Section,Coilgun Battery,14
+Recon Section,Combined Arms Battalion,11
+Recon Section,Republic Conscript,7
+Recon Section,Republic Guard,5
+Recon Section,Commander Jake,5
+Recon Section,Strategic Air Wing,4
+Mechanised Infantry,Attack,234
+Mechanised Infantry,Mobile Convoy MkII,71
+Mechanised Infantry,Field Depot,37
+Mechanised Infantry,Combined Arms Battalion,33
+Mechanised Infantry,Light Infantry,22
+Mechanised Infantry,Civil Defence Corps,20
+Mechanised Infantry,Fuel Dump,19
+Mechanised Infantry,Field Medic,14
+Mechanised Infantry,End turn,12
+Mechanised Infantry,Coilgun Battery,11
+Mechanised Infantry,Republic Conscript,10
+Mechanised Infantry,Recon Section,8
+Mechanised Infantry,Fire,1
+Combined Arms Battalion,Attack,235
+Combined Arms Battalion,Mechanised Infantry,79
+Combined Arms Battalion,Field Depot,44
+Combined Arms Battalion,Mobile Convoy MkII,31
+Combined Arms Battalion,Fuel Dump,28
+Combined Arms Battalion,Coilgun Battery,22
+Combined Arms Battalion,Civil Defence Corps,21
+Combined Arms Battalion,Light Infantry,20
+Combined Arms Battalion,Republic Guard,7
+Combined Arms Battalion,Republic Conscript,6
+Combined Arms Battalion,Recon Section,3
+Combined Arms Battalion,Engineering Corps,2
+Combined Arms Battalion,Field Medic,2
+Combined Arms Battalion,Fire,1
+Combined Arms Battalion,Use ability,1
+Coilgun Battery,Attack,248
+Coilgun Battery,Mechanised Infantry,71
+Coilgun Battery,Fuel Dump,58
+Coilgun Battery,Field Depot,49
+Coilgun Battery,Mobile Convoy MkII,27
+Coilgun Battery,Light Infantry,24
+Coilgun Battery,Combined Arms Battalion,17
+Coilgun Battery,Civil Defence Corps,15
+Coilgun Battery,Republic Guard,13
+Coilgun Battery,Republic Conscript,9
+Coilgun Battery,Recon Section,5
+Coilgun Battery,Field Medic,2
+Coilgun Battery,Civil Registry,1
+Strategic Air Wing,Attack,205
+Strategic Air Wing,Combined Arms Battalion,54
+Strategic Air Wing,Coilgun Battery,51
+Strategic Air Wing,Civil Defence Corps,15
+Strategic Air Wing,Mechanised Infantry,14
+Strategic Air Wing,Light Infantry,3
+Strategic Air Wing,Fuel Dump,2
+Strategic Air Wing,Field Depot,2
+Strategic Air Wing,Republic Guard,2
+Strategic Air Wing,Mobile Convoy MkII,1
+Strategic Air Wing,Fire,1
+Strategic Air Wing,Use ability,1
+Commander Jake,Attack,157
+Commander Jake,Combined Arms Battalion,43
+Commander Jake,Coilgun Battery,42
+Commander Jake,Light Infantry,13
+Commander Jake,Strategic Air Wing,6
+Commander Jake,Civil Defence Corps,6
+Commander Jake,Recon Section,4
+Commander Jake,Mechanised Infantry,4
+Commander Jake,Fuel Dump,3
+Commander Jake,End turn,2
+Commander Jake,Republic Guard,2
+Commander Jake,Field Depot,1
+Commander Jake,Use ability,1
+Commander Jake,Republic Conscript,1
+Commander Jake,Field Medic,1
+Fuel Dump,Attack,151
+Fuel Dump,Field Depot,28
+Fuel Dump,Coilgun Battery,18
+Fuel Dump,Combined Arms Battalion,17
+Fuel Dump,Light Infantry,13
+Fuel Dump,Mechanised Infantry,10
+Fuel Dump,Civil Defence Corps,8
+Fuel Dump,Republic Guard,6
+Fuel Dump,Fire,1
+Fuel Dump,Commander Jake,1
+Forward Depot,Attack,228
+Forward Depot,Veteran Assault Squad,120
+Forward Depot,Assault Gun,85
+Forward Depot,Conscript Levy,69
+Forward Depot,Ironclad Infantry,31
+Forward Depot,Grenadier Corps,23
+Forward Depot,Exploitation Post,22
+Forward Depot,Storm Battalion,17
+Forward Depot,Imperial Gunship,13
+Forward Depot,Iron Column,3
+Forward Depot,Railgun Battery,3
+Forward Depot,Use ability,2
+Forward Depot,Field Commissar,2
+Forward Depot,War Industry Depot,2
+War Industry Depot,Attack,193
+War Industry Depot,Railgun Battery,57
+War Industry Depot,Iron Column,14
+War Industry Depot,Heavy Armour Division,5
+War Industry Depot,Use ability,5
+War Industry Depot,Storm Battalion,3
+War Industry Depot,Grenadier Corps,3
+War Industry Depot,Ironclad Infantry,3
+War Industry Depot,Assault Gun,3
+War Industry Depot,The Executors,3
+War Industry Depot,Imperial Gunship,1
+Salvage Crew,Attack,198
+Salvage Crew,Veteran Assault Squad,77
+Salvage Crew,Assault Gun,59
+Salvage Crew,Conscript Levy,53
+Salvage Crew,Forward Depot,38
+Salvage Crew,Ironclad Infantry,27
+Salvage Crew,Storm Battalion,20
+Salvage Crew,Exploitation Post,16
+Salvage Crew,Grenadier Corps,13
+Salvage Crew,Field Commissar,8
+Salvage Crew,Imperial Gunship,7
+Salvage Crew,Use ability,5
+Salvage Crew,Railgun Battery,5
+Salvage Crew,The Executors,2
+Salvage Crew,War Industry Depot,1
+Salvage Crew,Heavy Armour Division,1
+Salvage Crew,Iron Column,1
+Salvage Crew,Lt. Maximillan,1
+Exploitation Post,Attack,160
+Exploitation Post,Assault Gun,42
+Exploitation Post,Grenadier Corps,22
+Exploitation Post,Railgun Battery,18
+Exploitation Post,Veteran Assault Squad,14
+Exploitation Post,Storm Battalion,14
+Exploitation Post,Iron Column,8
+Exploitation Post,Heavy Armour Division,2
+Exploitation Post,Imperial Gunship,1
+Exploitation Post,Fire,1
+Exploitation Post,The Executors,1
+Exploitation Post,Use ability,1
+Conscript Levy,Attack,325
+Conscript Levy,Veteran Assault Squad,60
+Conscript Levy,Assault Gun,49
+Conscript Levy,Grenadier Corps,14
+Conscript Levy,Storm Battalion,14
+Conscript Levy,Exploitation Post,13
+Conscript Levy,Imperial Gunship,8
+Conscript Levy,Railgun Battery,6
+Conscript Levy,Use ability,5
+Conscript Levy,Iron Column,4
+Conscript Levy,Fire,2
+Conscript Levy,Heavy Armour Division,2
+Conscript Levy,War Industry Depot,1
+Ironclad Infantry,Attack,284
+Ironclad Infantry,Veteran Assault Squad,74
+Ironclad Infantry,Assault Gun,38
+Ironclad Infantry,Conscript Levy,32
+Ironclad Infantry,Grenadier Corps,20
+Ironclad Infantry,Exploitation Post,18
+Ironclad Infantry,Storm Battalion,12
+Ironclad Infantry,End turn,10
+Ironclad Infantry,Use ability,7
+Ironclad Infantry,Imperial Gunship,6
+Ironclad Infantry,Railgun Battery,5
+Ironclad Infantry,Iron Column,2
+Ironclad Infantry,War Industry Depot,2
+Ironclad Infantry,Fire,1
+Ironclad Infantry,Heavy Armour Division,1
+Ironclad Infantry,Lt. Maximillan,1
+Ironclad Infantry,The Executors,1
+Veteran Assault Squad,Attack,281
+Veteran Assault Squad,Assault Gun,61
+Veteran Assault Squad,End turn,14
+Veteran Assault Squad,Railgun Battery,12
+Veteran Assault Squad,Use ability,6
+Veteran Assault Squad,Iron Column,4
+Veteran Assault Squad,Flip,3
+Veteran Assault Squad,Forward Depot,1
+Veteran Assault Squad,Conscript Levy,1
+Veteran Assault Squad,Advance,1
+Grenadier Corps,Attack,218
+Grenadier Corps,Veteran Assault Squad,89
+Grenadier Corps,Assault Gun,59
+Grenadier Corps,Ironclad Infantry,37
+Grenadier Corps,Forward Depot,33
+Grenadier Corps,Conscript Levy,28
+Grenadier Corps,Storm Battalion,19
+Grenadier Corps,End turn,14
+Grenadier Corps,Field Commissar,10
+Grenadier Corps,Railgun Battery,9
+Grenadier Corps,Exploitation Post,7
+Grenadier Corps,Salvage Crew,5
+Grenadier Corps,Heavy Armour Division,2
+Grenadier Corps,Iron Column,2
+Grenadier Corps,Use ability,1
+Storm Battalion,Attack,224
+Storm Battalion,Veteran Assault Squad,107
+Storm Battalion,Assault Gun,58
+Storm Battalion,Forward Depot,31
+Storm Battalion,Conscript Levy,28
+Storm Battalion,Ironclad Infantry,24
+Storm Battalion,Exploitation Post,11
+Storm Battalion,Field Commissar,11
+Storm Battalion,Grenadier Corps,11
+Storm Battalion,Salvage Crew,10
+Storm Battalion,Railgun Battery,10
+Storm Battalion,End turn,7
+Storm Battalion,Use ability,4
+Storm Battalion,Iron Column,3
+Storm Battalion,Heavy Armour Division,1
+Field Commissar,Attack,255
+Field Commissar,Veteran Assault Squad,77
+Field Commissar,Assault Gun,45
+Field Commissar,Conscript Levy,35
+Field Commissar,Forward Depot,30
+Field Commissar,Ironclad Infantry,26
+Field Commissar,Storm Battalion,22
+Field Commissar,Exploitation Post,17
+Field Commissar,Grenadier Corps,17
+Field Commissar,End turn,7
+Field Commissar,Imperial Gunship,6
+Field Commissar,Use ability,4
+Field Commissar,Iron Column,4
+Field Commissar,Railgun Battery,2
+Field Commissar,Fire,1
+Field Commissar,Advance,1
+Field Commissar,Flip,1
+Assault Gun,Attack,267
+Assault Gun,Veteran Assault Squad,57
+Assault Gun,Forward Depot,36
+Assault Gun,Conscript Levy,32
+Assault Gun,Ironclad Infantry,26
+Assault Gun,Field Commissar,11
+Assault Gun,Salvage Crew,10
+Assault Gun,Railgun Battery,8
+Assault Gun,Use ability,7
+Assault Gun,Fire,1
+Railgun Battery,Attack,243
+Railgun Battery,Assault Gun,64
+Railgun Battery,Grenadier Corps,37
+Railgun Battery,Veteran Assault Squad,32
+Railgun Battery,Storm Battalion,30
+Railgun Battery,Exploitation Post,9
+Railgun Battery,Imperial Gunship,7
+Railgun Battery,Ironclad Infantry,4
+Railgun Battery,Use ability,4
+Railgun Battery,Conscript Levy,3
+Railgun Battery,Forward Depot,1
+Railgun Battery,Salvage Crew,1
+Iron Column,Attack,207
+Iron Column,Assault Gun,95
+Iron Column,Storm Battalion,29
+Iron Column,Grenadier Corps,28
+Iron Column,Veteran Assault Squad,26
+Iron Column,Exploitation Post,21
+Iron Column,Railgun Battery,16
+Iron Column,Imperial Gunship,13
+Iron Column,Conscript Levy,12
+Iron Column,Ironclad Infantry,7
+Iron Column,Use ability,5
+Iron Column,Forward Depot,3
+Iron Column,Fire,2
+Iron Column,Field Commissar,2
+Iron Column,Salvage Crew,1
+Iron Column,Lt. Maximillan,1
+Iron Column,The Executors,1
+Heavy Armour Division,Attack,121
+Heavy Armour Division,Railgun Battery,40
+Heavy Armour Division,Iron Column,14
+Heavy Armour Division,Use ability,7
+Heavy Armour Division,War Industry Depot,3
+Heavy Armour Division,Grenadier Corps,2
+Heavy Armour Division,Fire,1
+Heavy Armour Division,Veteran Assault Squad,1
+Heavy Armour Division,Ironclad Infantry,1
+Lt. Maximillan,Attack,130
+Lt. Maximillan,Railgun Battery,41
+Lt. Maximillan,Iron Column,5
+Lt. Maximillan,Grenadier Corps,3
+Lt. Maximillan,Use ability,3
+Lt. Maximillan,Heavy Armour Division,2
+Lt. Maximillan,Storm Battalion,1
+Lt. Maximillan,Assault Gun,1
+Lt. Maximillan,Fire,1
+The Executors,Attack,130
+The Executors,Railgun Battery,31
+The Executors,Iron Column,7
+The Executors,Use ability,5
+The Executors,Grenadier Corps,3
+The Executors,Ironclad Infantry,3
+The Executors,War Industry Depot,2
+The Executors,Storm Battalion,1
+The Executors,Assault Gun,1
+The Executors,Lt. Maximillan,1
+Imperial Gunship,Attack,131
+Imperial Gunship,Veteran Assault Squad,66
+Imperial Gunship,Assault Gun,33
+Imperial Gunship,Conscript Levy,25
+Imperial Gunship,Forward Depot,23
+Imperial Gunship,Grenadier Corps,18
+Imperial Gunship,Storm Battalion,15
+Imperial Gunship,Field Commissar,14
+Imperial Gunship,Ironclad Infantry,14
+Imperial Gunship,Exploitation Post,11
+Imperial Gunship,End turn,7
+Imperial Gunship,Iron Column,4
+Imperial Gunship,Salvage Crew,3
+Imperial Gunship,Heavy Armour Division,2
+Imperial Gunship,Use ability,2
+Imperial Gunship,Railgun Battery,2
+Terminal Supply Relay,Attack,203
+Terminal Supply Relay,Primary Sequence Infantry,157
+Terminal Supply Relay,Terminal Compliance Squad,84
+Terminal Supply Relay,Standing Allocation Corps,78
+Terminal Supply Relay,Deterministic Advance Unit,51
+Terminal Supply Relay,Sequential Retention Corps,17
+Terminal Supply Relay,Secondary Sequence Mechatron,14
+Terminal Supply Relay,Distributed Fire Platform,8
+Terminal Supply Relay,Calibrated Response Automaton,7
+Terminal Supply Relay,Deterministic Maintenance Relay,6
+Terminal Supply Relay,The Remainder,4
+Terminal Supply Relay,Persistent Drone Fleet,2
+Terminal Supply Relay,Cascading Probe Lattice,1
+Terminal Supply Relay,Fire,1
+Terminal Supply Relay,Central Consensus Node,1
+Distributed Repair Convoy,Attack,288
+Distributed Repair Convoy,Deterministic Advance Unit,71
+Distributed Repair Convoy,Standing Allocation Corps,49
+Distributed Repair Convoy,Primary Sequence Infantry,32
+Distributed Repair Convoy,Distributed Fire Platform,18
+Distributed Repair Convoy,Terminal Compliance Squad,18
+Distributed Repair Convoy,Sequential Retention Corps,15
+Distributed Repair Convoy,Secondary Sequence Mechatron,12
+Distributed Repair Convoy,Terminal Supply Relay,9
+Distributed Repair Convoy,Persistent Drone Fleet,5
+Distributed Repair Convoy,Calibrated Response Automaton,5
+Distributed Repair Convoy,Deterministic Maintenance Relay,3
+Distributed Repair Convoy,Cascading Probe Lattice,3
+Distributed Repair Convoy,Use ability,1
+Distributed Repair Convoy,The Remainder,1
+Distributed Repair Convoy,Fire,1
+Standing Allocation Corps,Attack,293
+Standing Allocation Corps,Deterministic Advance Unit,26
+Standing Allocation Corps,Sequential Retention Corps,21
+Standing Allocation Corps,Distributed Fire Platform,20
+Standing Allocation Corps,Secondary Sequence Mechatron,13
+Standing Allocation Corps,Primary Sequence Infantry,9
+Standing Allocation Corps,Use ability,5
+Standing Allocation Corps,Terminal Compliance Squad,3
+Standing Allocation Corps,Central Consensus Node,1
+Standing Allocation Corps,Fire,1
+Standing Allocation Corps,Continuous Surveillance Wing,1
+Standing Allocation Corps,The Remainder,1
+Deterministic Maintenance Relay,Attack,184
+Deterministic Maintenance Relay,Primary Sequence Infantry,53
+Deterministic Maintenance Relay,Terminal Compliance Squad,42
+Deterministic Maintenance Relay,Deterministic Advance Unit,29
+Deterministic Maintenance Relay,Standing Allocation Corps,21
+Deterministic Maintenance Relay,Terminal Supply Relay,18
+Deterministic Maintenance Relay,Sequential Retention Corps,10
+Deterministic Maintenance Relay,Distributed Fire Platform,9
+Deterministic Maintenance Relay,Secondary Sequence Mechatron,5
+Deterministic Maintenance Relay,Calibrated Response Automaton,3
+Deterministic Maintenance Relay,Persistent Drone Fleet,3
+Deterministic Maintenance Relay,Cascading Probe Lattice,3
+Deterministic Maintenance Relay,Use ability,1
+Deterministic Maintenance Relay,The Remainder,1
+Deterministic Maintenance Relay,Fire,1
+Persistent Drone Fleet,Attack,248
+Persistent Drone Fleet,Primary Sequence Infantry,80
+Persistent Drone Fleet,Terminal Compliance Squad,47
+Persistent Drone Fleet,Standing Allocation Corps,46
+Persistent Drone Fleet,Deterministic Advance Unit,42
+Persistent Drone Fleet,Terminal Supply Relay,35
+Persistent Drone Fleet,Sequential Retention Corps,13
+Persistent Drone Fleet,Secondary Sequence Mechatron,11
+Persistent Drone Fleet,Distributed Fire Platform,10
+Persistent Drone Fleet,Deterministic Maintenance Relay,9
+Persistent Drone Fleet,Use ability,4
+Persistent Drone Fleet,Fire,3
+Persistent Drone Fleet,Calibrated Response Automaton,2
+Persistent Drone Fleet,Cascading Probe Lattice,2
+Persistent Drone Fleet,Continuous Surveillance Wing,1
+Cascading Probe Lattice,Attack,268
+Cascading Probe Lattice,Primary Sequence Infantry,91
+Cascading Probe Lattice,Standing Allocation Corps,46
+Cascading Probe Lattice,Terminal Compliance Squad,45
+Cascading Probe Lattice,Deterministic Advance Unit,39
+Cascading Probe Lattice,Terminal Supply Relay,35
+Cascading Probe Lattice,Deterministic Maintenance Relay,9
+Cascading Probe Lattice,Sequential Retention Corps,8
+Cascading Probe Lattice,Persistent Drone Fleet,8
+Cascading Probe Lattice,Distributed Fire Platform,7
+Cascading Probe Lattice,Calibrated Response Automaton,5
+Cascading Probe Lattice,The Remainder,4
+Cascading Probe Lattice,Secondary Sequence Mechatron,2
+Cascading Probe Lattice,Fire,2
+Cascading Probe Lattice,Use ability,2
+Cascading Probe Lattice,Central Consensus Node,1
+Primary Sequence Infantry,Attack,330
+Primary Sequence Infantry,Deterministic Advance Unit,71
+Primary Sequence Infantry,Standing Allocation Corps,66
+Primary Sequence Infantry,Terminal Compliance Squad,55
+Primary Sequence Infantry,End turn,15
+Primary Sequence Infantry,Secondary Sequence Mechatron,14
+Primary Sequence Infantry,Distributed Fire Platform,10
+Primary Sequence Infantry,Calibrated Response Automaton,7
+Primary Sequence Infantry,The Remainder,7
+Primary Sequence Infantry,Persistent Drone Fleet,6
+Primary Sequence Infantry,Cascading Probe Lattice,5
+Primary Sequence Infantry,Fire,1
+Primary Sequence Infantry,Advance,1
+Primary Sequence Infantry,Use ability,1
+Terminal Compliance Squad,Attack,252
+Terminal Compliance Squad,Deterministic Advance Unit,57
+Terminal Compliance Squad,Primary Sequence Infantry,53
+Terminal Compliance Squad,Standing Allocation Corps,36
+Terminal Compliance Squad,End turn,13
+Terminal Compliance Squad,Cascading Probe Lattice,6
+Terminal Compliance Squad,The Remainder,6
+Terminal Compliance Squad,Secondary Sequence Mechatron,5
+Terminal Compliance Squad,Distributed Fire Platform,5
+Terminal Compliance Squad,Calibrated Response Automaton,3
+Terminal Compliance Squad,Persistent Drone Fleet,3
+Terminal Compliance Squad,Use ability,2
+Terminal Compliance Squad,Charge,1
+Terminal Compliance Squad,Fire,1
+Sequential Retention Corps,Attack,208
+Sequential Retention Corps,Primary Sequence Infantry,122
+Sequential Retention Corps,Terminal Compliance Squad,57
+Sequential Retention Corps,Deterministic Advance Unit,50
+Sequential Retention Corps,Standing Allocation Corps,44
+Sequential Retention Corps,Terminal Supply Relay,25
+Sequential Retention Corps,Secondary Sequence Mechatron,14
+Sequential Retention Corps,Deterministic Maintenance Relay,10
+Sequential Retention Corps,The Remainder,9
+Sequential Retention Corps,End turn,8
+Sequential Retention Corps,Persistent Drone Fleet,7
+Sequential Retention Corps,Cascading Probe Lattice,5
+Sequential Retention Corps,Distributed Fire Platform,4
+Sequential Retention Corps,Calibrated Response Automaton,3
+Sequential Retention Corps,Use ability,2
+Sequential Retention Corps,Fire,1
+Deterministic Advance Unit,Attack,241
+Deterministic Advance Unit,Primary Sequence Infantry,67
+Deterministic Advance Unit,Terminal Compliance Squad,46
+Deterministic Advance Unit,Standing Allocation Corps,39
+Deterministic Advance Unit,Terminal Supply Relay,27
+Deterministic Advance Unit,Persistent Drone Fleet,11
+Deterministic Advance Unit,End turn,11
+Deterministic Advance Unit,Distributed Fire Platform,8
+Deterministic Advance Unit,Cascading Probe Lattice,7
+Deterministic Advance Unit,Secondary Sequence Mechatron,6
+Deterministic Advance Unit,Deterministic Maintenance Relay,4
+Deterministic Advance Unit,The Remainder,3
+Deterministic Advance Unit,Use ability,1
+Secondary Sequence Mechatron,Attack,270
+Secondary Sequence Mechatron,Deterministic Advance Unit,61
+Secondary Sequence Mechatron,Standing Allocation Corps,56
+Secondary Sequence Mechatron,Primary Sequence Infantry,35
+Secondary Sequence Mechatron,Sequential Retention Corps,23
+Secondary Sequence Mechatron,Terminal Compliance Squad,22
+Secondary Sequence Mechatron,Distributed Fire Platform,14
+Secondary Sequence Mechatron,Terminal Supply Relay,8
+Secondary Sequence Mechatron,Persistent Drone Fleet,7
+Secondary Sequence Mechatron,The Remainder,3
+Secondary Sequence Mechatron,Use ability,3
+Secondary Sequence Mechatron,Deterministic Maintenance Relay,3
+Secondary Sequence Mechatron,Cascading Probe Lattice,2
+Secondary Sequence Mechatron,Distributed Repair Convoy,1
+Calibrated Response Automaton,Attack,272
+Calibrated Response Automaton,Deterministic Advance Unit,54
+Calibrated Response Automaton,Standing Allocation Corps,54
+Calibrated Response Automaton,Primary Sequence Infantry,39
+Calibrated Response Automaton,Distributed Fire Platform,18
+Calibrated Response Automaton,Sequential Retention Corps,17
+Calibrated Response Automaton,Secondary Sequence Mechatron,15
+Calibrated Response Automaton,Terminal Supply Relay,11
+Calibrated Response Automaton,Terminal Compliance Squad,9
+Calibrated Response Automaton,The Remainder,7
+Calibrated Response Automaton,Persistent Drone Fleet,6
+Calibrated Response Automaton,Cascading Probe Lattice,4
+Calibrated Response Automaton,Distributed Repair Convoy,4
+Calibrated Response Automaton,Deterministic Maintenance Relay,2
+Calibrated Response Automaton,Use ability,1
+Distributed Fire Platform,Attack,281
+Distributed Fire Platform,Deterministic Advance Unit,56
+Distributed Fire Platform,Standing Allocation Corps,50
+Distributed Fire Platform,Primary Sequence Infantry,34
+Distributed Fire Platform,Sequential Retention Corps,28
+Distributed Fire Platform,Secondary Sequence Mechatron,17
+Distributed Fire Platform,Terminal Compliance Squad,15
+Distributed Fire Platform,Terminal Supply Relay,13
+Distributed Fire Platform,The Remainder,7
+Distributed Fire Platform,Persistent Drone Fleet,4
+Distributed Fire Platform,Deterministic Maintenance Relay,4
+Distributed Fire Platform,Distributed Repair Convoy,2
+Distributed Fire Platform,Cascading Probe Lattice,2
+Distributed Fire Platform,Use ability,2
+Continuous Surveillance Wing,Attack,144
+Continuous Surveillance Wing,Secondary Sequence Mechatron,52
+Continuous Surveillance Wing,Distributed Fire Platform,35
+Continuous Surveillance Wing,The Remainder,16
+Continuous Surveillance Wing,Calibrated Response Automaton,10
+Continuous Surveillance Wing,Deterministic Advance Unit,8
+Continuous Surveillance Wing,Primary Sequence Infantry,5
+Continuous Surveillance Wing,Standing Allocation Corps,5
+Continuous Surveillance Wing,End turn,1
+Continuous Surveillance Wing,Terminal Compliance Squad,1
+Continuous Surveillance Wing,Fire,1
+Central Consensus Node,Attack,167
+Central Consensus Node,Standing Allocation Corps,32
+Central Consensus Node,Deterministic Advance Unit,30
+Central Consensus Node,Primary Sequence Infantry,22
+Central Consensus Node,Sequential Retention Corps,18
+Central Consensus Node,Distributed Fire Platform,14
+Central Consensus Node,Secondary Sequence Mechatron,12
+Central Consensus Node,Terminal Supply Relay,9
+Central Consensus Node,The Remainder,9
+Central Consensus Node,Persistent Drone Fleet,8
+Central Consensus Node,Terminal Compliance Squad,6
+Central Consensus Node,Deterministic Maintenance Relay,4
+Central Consensus Node,Calibrated Response Automaton,3
+Central Consensus Node,Cascading Probe Lattice,3
+Central Consensus Node,Fire,1
+Central Consensus Node,Distributed Repair Convoy,1
+Central Consensus Node,Use ability,1
+The Remainder,Attack,194
+The Remainder,Distributed Fire Platform,41
+The Remainder,Secondary Sequence Mechatron,38
+The Remainder,Primary Sequence Infantry,8
+The Remainder,Deterministic Advance Unit,6
+The Remainder,Standing Allocation Corps,4
+The Remainder,Terminal Compliance Squad,3
+The Remainder,Calibrated Response Automaton,3
+The Remainder,Sequential Retention Corps,1
+The Remainder,Use ability,1
+The Anointing,Attack,193
+The Anointing,Glorious Vanguard,149
+The Anointing,Seraphic Cohort,115
+The Anointing,Preservation Order,88
+The Anointing,Ministry of Sanctuary,58
+The Anointing,Sword Wardens,48
+The Anointing,The Sustaining,16
+The Anointing,Sanctuary Guard,15
+The Anointing,Holy Reckoning,12
+The Anointing,Assault Seraph,7
+The Anointing,Assault Dominion,6
+The Anointing,Eternal Archangel,4
+The Anointing,Strike Acolytes,3
+The Anointing,The Revelator,1
+The Anointing,Use ability,1
+The Anointing,Fire,1
+Ministry of Sanctuary,Attack,325
+Ministry of Sanctuary,Seraphic Cohort,49
+Ministry of Sanctuary,Assault Dominion,18
+Ministry of Sanctuary,Holy Reckoning,17
+Ministry of Sanctuary,Assault Seraph,10
+Ministry of Sanctuary,Sanctuary Guard,7
+Ministry of Sanctuary,Eternal Archangel,5
+Ministry of Sanctuary,Fire,3
+Ministry of Sanctuary,Glorious Vanguard,3
+Ministry of Sanctuary,Use ability,2
+Ministry of Sanctuary,Celestial Interdiction Wing,1
+Ministry of Sanctuary,The Revelator,1
+Radiant Almoners,Attack,324
+Radiant Almoners,Seraphic Cohort,74
+Radiant Almoners,Ministry of Sanctuary,40
+Radiant Almoners,Holy Reckoning,28
+Radiant Almoners,Glorious Vanguard,26
+Radiant Almoners,Preservation Order,25
+Radiant Almoners,Sanctuary Guard,17
+Radiant Almoners,The Anointing,10
+Radiant Almoners,Sword Wardens,9
+Radiant Almoners,Strike Acolytes,6
+Radiant Almoners,Assault Seraph,5
+Radiant Almoners,Assault Dominion,5
+Radiant Almoners,Eternal Archangel,2
+The Sustaining,Attack,230
+The Sustaining,Glorious Vanguard,65
+The Sustaining,Preservation Order,62
+The Sustaining,Ministry of Sanctuary,51
+The Sustaining,Seraphic Cohort,39
+The Sustaining,Sword Wardens,25
+The Sustaining,The Anointing,17
+The Sustaining,Holy Reckoning,15
+The Sustaining,Sanctuary Guard,11
+The Sustaining,Assault Dominion,9
+The Sustaining,Use ability,5
+The Sustaining,Fire,3
+The Sustaining,Eternal Archangel,3
+The Sustaining,Assault Seraph,3
+Strike Acolytes,Attack,196
+Strike Acolytes,The Anointing,35
+Strike Acolytes,Preservation Order,35
+Strike Acolytes,Seraphic Cohort,33
+Strike Acolytes,Sword Wardens,29
+Strike Acolytes,Glorious Vanguard,27
+Strike Acolytes,Ministry of Sanctuary,18
+Strike Acolytes,Sanctuary Guard,10
+Strike Acolytes,Holy Reckoning,8
+Strike Acolytes,Assault Dominion,3
+Strike Acolytes,Eternal Archangel,3
+Strike Acolytes,The Sustaining,2
+Strike Acolytes,Use ability,2
+Strike Acolytes,Assault Seraph,1
+Sword Wardens,Attack,223
+Sword Wardens,Seraphic Cohort,31
+Sword Wardens,Assault Seraph,6
+Sword Wardens,Use ability,6
+Sword Wardens,Ministry of Sanctuary,6
+Sword Wardens,Assault Dominion,4
+Sword Wardens,Eternal Archangel,2
+Sword Wardens,Holy Reckoning,2
+Sword Wardens,Celestial Interdiction Wing,1
+Glorious Vanguard,Attack,281
+Glorious Vanguard,Seraphic Cohort,109
+Glorious Vanguard,Sword Wardens,54
+Glorious Vanguard,Preservation Order,50
+Glorious Vanguard,Ministry of Sanctuary,48
+Glorious Vanguard,Assault Seraph,13
+Glorious Vanguard,Holy Reckoning,10
+Glorious Vanguard,End turn,10
+Glorious Vanguard,Eternal Archangel,8
+Glorious Vanguard,Assault Dominion,8
+Glorious Vanguard,Strike Acolytes,6
+Glorious Vanguard,Use ability,4
+Glorious Vanguard,The Anointing,1
+Glorious Vanguard,The Revelator,1
+Glorious Vanguard,Celestial Interdiction Wing,1
+Preservation Order,Attack,250
+Preservation Order,Seraphic Cohort,47
+Preservation Order,Glorious Vanguard,41
+Preservation Order,Ministry of Sanctuary,28
+Preservation Order,Sword Wardens,15
+Preservation Order,End turn,11
+Preservation Order,Assault Dominion,7
+Preservation Order,Eternal Archangel,6
+Preservation Order,Holy Reckoning,5
+Preservation Order,Assault Seraph,4
+Preservation Order,Fire,3
+Preservation Order,Use ability,2
+Preservation Order,Charge,1
+Preservation Order,Celestial Interdiction Wing,1
+Preservation Order,The Revelator,1
+Seraphic Cohort,Attack,239
+Seraphic Cohort,Glorious Vanguard,73
+Seraphic Cohort,Preservation Order,35
+Seraphic Cohort,Sword Wardens,30
+Seraphic Cohort,The Anointing,24
+Seraphic Cohort,Holy Reckoning,23
+Seraphic Cohort,Ministry of Sanctuary,18
+Seraphic Cohort,The Sustaining,16
+Seraphic Cohort,Assault Dominion,8
+Seraphic Cohort,Assault Seraph,7
+Seraphic Cohort,Eternal Archangel,6
+Seraphic Cohort,End turn,5
+Seraphic Cohort,Use ability,4
+Seraphic Cohort,Strike Acolytes,3
+Sanctuary Guard,Attack,214
+Sanctuary Guard,Glorious Vanguard,90
+Sanctuary Guard,Preservation Order,81
+Sanctuary Guard,Seraphic Cohort,64
+Sanctuary Guard,Ministry of Sanctuary,31
+Sanctuary Guard,The Anointing,21
+Sanctuary Guard,Sword Wardens,18
+Sanctuary Guard,Holy Reckoning,14
+Sanctuary Guard,The Sustaining,9
+Sanctuary Guard,End turn,8
+Sanctuary Guard,Assault Dominion,7
+Sanctuary Guard,Assault Seraph,6
+Sanctuary Guard,Eternal Archangel,5
+Sanctuary Guard,Strike Acolytes,4
+Sanctuary Guard,The Revelator,2
+Sanctuary Guard,Fire,1
+Sanctuary Guard,Use ability,1
+Assault Seraph,Attack,299
+Assault Seraph,Seraphic Cohort,89
+Assault Seraph,Ministry of Sanctuary,53
+Assault Seraph,Preservation Order,33
+Assault Seraph,Holy Reckoning,23
+Assault Seraph,Glorious Vanguard,21
+Assault Seraph,The Anointing,11
+Assault Seraph,Sanctuary Guard,10
+Assault Seraph,Sword Wardens,9
+Assault Seraph,Radiant Almoners,5
+Assault Seraph,Assault Dominion,5
+Assault Seraph,Eternal Archangel,3
+Assault Seraph,The Sustaining,2
+Assault Seraph,Use ability,1
+Assault Dominion,Attack,291
+Assault Dominion,Seraphic Cohort,71
+Assault Dominion,Glorious Vanguard,37
+Assault Dominion,Ministry of Sanctuary,33
+Assault Dominion,Sanctuary Guard,26
+Assault Dominion,The Anointing,18
+Assault Dominion,Eternal Archangel,10
+Assault Dominion,Sword Wardens,10
+Assault Dominion,Holy Reckoning,10
+Assault Dominion,Preservation Order,9
+Assault Dominion,Assault Seraph,8
+Assault Dominion,Strike Acolytes,6
+Assault Dominion,The Sustaining,5
+Assault Dominion,Radiant Almoners,4
+Assault Dominion,Fire,3
+Assault Dominion,Use ability,1
+Holy Reckoning,Attack,308
+Holy Reckoning,Seraphic Cohort,73
+Holy Reckoning,Ministry of Sanctuary,26
+Holy Reckoning,Glorious Vanguard,20
+Holy Reckoning,Sword Wardens,19
+Holy Reckoning,Preservation Order,15
+Holy Reckoning,Sanctuary Guard,11
+Holy Reckoning,The Anointing,11
+Holy Reckoning,The Sustaining,5
+Holy Reckoning,Radiant Almoners,5
+Holy Reckoning,Strike Acolytes,3
+Holy Reckoning,Use ability,2
+Celestial Interdiction Wing,Attack,185
+Celestial Interdiction Wing,Holy Reckoning,61
+Celestial Interdiction Wing,Assault Seraph,18
+Celestial Interdiction Wing,Eternal Archangel,13
+Celestial Interdiction Wing,Assault Dominion,13
+Celestial Interdiction Wing,Glorious Vanguard,3
+Celestial Interdiction Wing,Ministry of Sanctuary,3
+Celestial Interdiction Wing,The Revelator,2
+Celestial Interdiction Wing,Seraphic Cohort,1
+Celestial Interdiction Wing,Fire,1
+The Revelator,Attack,205
+The Revelator,Seraphic Cohort,46
+The Revelator,Ministry of Sanctuary,26
+The Revelator,Glorious Vanguard,26
+The Revelator,Sanctuary Guard,13
+The Revelator,The Anointing,10
+The Revelator,Holy Reckoning,10
+The Revelator,Assault Seraph,8
+The Revelator,The Sustaining,7
+The Revelator,Assault Dominion,6
+The Revelator,Strike Acolytes,4
+The Revelator,Preservation Order,4
+The Revelator,Eternal Archangel,3
+The Revelator,Use ability,2
+The Revelator,Celestial Interdiction Wing,1
+Eternal Archangel,Attack,249
+Eternal Archangel,Holy Reckoning,81
+Eternal Archangel,Assault Seraph,23
+Eternal Archangel,Assault Dominion,13
+Eternal Archangel,The Revelator,6
+Eternal Archangel,Glorious Vanguard,3
+Eternal Archangel,Ministry of Sanctuary,3
+Eternal Archangel,Seraphic Cohort,1

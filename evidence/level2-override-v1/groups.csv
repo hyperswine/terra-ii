@@ -1,0 +1,25 @@
+stage,threshold,group,label,games,score
+validation,0,seat,1,576,0.6423611111111112
+validation,0,seat,2,576,0.3993055555555556
+validation,0,faction,Republic VI,288,0.3923611111111111
+validation,0,faction,Southern Empire,288,0.6319444444444444
+validation,0,faction,Automaton Network,288,0.5659722222222222
+validation,0,faction,Human Continuity Project,288,0.4930555555555556
+validation,20,seat,1,576,0.5954861111111112
+validation,20,seat,2,576,0.3923611111111111
+validation,20,faction,Republic VI,288,0.3541666666666667
+validation,20,faction,Southern Empire,288,0.6076388888888888
+validation,20,faction,Automaton Network,288,0.5763888888888888
+validation,20,faction,Human Continuity Project,288,0.4375
+validation,50,seat,1,576,0.5954861111111112
+validation,50,seat,2,576,0.3993055555555556
+validation,50,faction,Republic VI,288,0.375
+validation,50,faction,Southern Empire,288,0.6076388888888888
+validation,50,faction,Automaton Network,288,0.5763888888888888
+validation,50,faction,Human Continuity Project,288,0.4305555555555556
+test,0,seat,1,3072,0.6129557291666666
+test,0,seat,2,3072,0.4375
+test,0,faction,Republic VI,1536,0.3587239583333333
+test,0,faction,Southern Empire,1536,0.693359375
+test,0,faction,Automaton Network,1536,0.5319010416666666
+test,0,faction,Human Continuity Project,1536,0.5169270833333334

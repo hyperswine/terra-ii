@@ -5,6 +5,7 @@ Everything Terra II needs to build as a plain executable with no QOS:
 ```sh
 sol project.sol build native    # build/terra2
 sol project.sol run native      # build, then run with FPR_ASSETS and saves set to this project
+sol project.sol run native --no-build  # replay the last build without compiling source edits
 ```
 
 Needs `fpr` (FP-RISC 0.17.0 or later), a C compiler and GLFW

@@ -1,0 +1,14 @@
+{
+  "seed": 20261220,
+  "blocks": 256,
+  "sha256": {
+    "evidence/deck-mix-v1/selected-decks.json": "10dff6cf9d2a0db45970a7a90c95287f0aff3a224078234b7415ca675ddbd338",
+    "evidence/level2-override-v1/gatefit.fpr": "87a4b4f5db3571359caeeef6774b17766e6575241301f5e829b34399f31a4096",
+    "src/difficulty.fpr": "9cd14bbcce4943b94738cb5117694f9bb1e79ac88b85fbbe70535d94fcf407de",
+    "training/full-v1/champion.json": "8eacc016ffd742690ce06582c98a9e5d42aa8da01e87dfe26a0c15a0a41f0992",
+    "training/leagueprobe.fpr": "74885f48dfd9119ce8c4a385f00a1fb2b2a6f7b8653ee61c1e4e294ebc508bb7",
+    "training/neural/coreml-v1/champion.json": "725156d7199b3458890c72ec4227e7a8740da5348de75fc55b734254b7154420",
+    "training/neural/coreml-wide/champion.json.gz": "fce91bc07c12d040d8b8936299035d485612d60e8c83f6ddba5dbaf8e70424de",
+    "training/neural/rl-pilot/candidate.json.gz": "f486d4431a27178e1d07b066ce47bdd459886cfe028182c8f89ff744ad890452"
+  }
+}

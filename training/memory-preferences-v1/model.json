@@ -1,0 +1,103 @@
+{
+  "schema": "terra-memory-preferences-v1",
+  "features": [
+    "base_action",
+    "alternative_action",
+    "base_zone",
+    "alternative_zone",
+    "base_call",
+    "alternative_call",
+    "base_priority",
+    "alternative_priority",
+    "round",
+    "own_hq",
+    "enemy_hq",
+    "stock",
+    "income",
+    "hand",
+    "own_front",
+    "enemy_front",
+    "faction",
+    "opponent",
+    "level2_leaf_value_milli",
+    "memory_leaf_value_milli"
+  ],
+  "threshold": 20,
+  "tree": {
+    "feature": 7,
+    "cut": 113,
+    "equals": false,
+    "left": {
+      "feature": 9,
+      "cut": 18,
+      "equals": false,
+      "left": {
+        "feature": 6,
+        "cut": 45,
+        "equals": false,
+        "left": {
+          "n": 80,
+          "prediction": 15
+        },
+        "right": {
+          "n": 80,
+          "prediction": 60
+        }
+      },
+      "right": {
+        "feature": 7,
+        "cut": 66,
+        "equals": false,
+        "left": {
+          "feature": 8,
+          "cut": 2,
+          "equals": false,
+          "left": {
+            "n": 99,
+            "prediction": 18
+          },
+          "right": {
+            "feature": 13,
+            "cut": 7,
+            "equals": false,
+            "left": {
+              "n": 2054,
+              "prediction": -2
+            },
+            "right": {
+              "n": 98,
+              "prediction": 10
+            }
+          }
+        },
+        "right": {
+          "feature": 8,
+          "cut": 3,
+          "equals": false,
+          "left": {
+            "n": 83,
+            "prediction": 35
+          },
+          "right": {
+            "feature": 15,
+            "cut": 1,
+            "equals": false,
+            "left": {
+              "n": 152,
+              "prediction": 2
+            },
+            "right": {
+              "n": 185,
+              "prediction": 14
+            }
+          }
+        }
+      }
+    },
+    "right": {
+      "n": 86,
+      "prediction": 55
+    }
+  },
+  "parent_sha256": "60454e639825a46dc23d887d035fb41d38303aa3a85ca85d477cefaa516d0c10"
+}

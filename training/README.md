@@ -186,3 +186,15 @@ python3 -B training/islands.py --policy "$policy" --out build/full-islands
 For two physical workers, add `--remote user@host` to the islands command. The remote worker needs Python 3, SSH access and a compatible simulator binary. Use `--remote-binary PATH` for a different target architecture. The coordinator checks candidate scores against its local simulator before admitting the worker.
 
 The [faction design study](../docs/FACTION-DESIGN.md) retrains the general policy, faction-specific scorers, state-value network and search student on an isolated experimental catalogue.
+
+The [December AI playtest decks](../docs/2026-12-03-AI-PLAYTEST-DECKS.md) have a dedicated [full-action checkpoint](deck-mix-v1/champion.json). To reproduce its evolutionary training and held-out tournament, run `python design/train_deckmix.py` from the repository root with the deck-study dependencies.
+
+## Level 2 value network data scaling
+
+The [December 3 comparison](value-scale-v1/README.md) evaluates the same network on 1,000, 5,000 and 50,000 self-play matches with held-out prediction, equal-update controls and matched games against Level 2.
+
+The [public battlefield observation pilot](public-value-v2/README.md) adds explicit effect, targeting, movement and board information to the value-guided AI and compares it on the same 5,000-match split.
+
+The [50,000-match card-memory study](memory-value-v3/README.md) compares a player that remembers revealed units with a matched public-board control on two Level 2 tournament schedules.
+
+The [paired move study](memory-preferences-v1/README.md) trains a selector on terminal rollouts from positions where the memory checkpoint and Level 2 disagree.

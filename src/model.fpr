@@ -3,6 +3,7 @@
 Pr = use "prelude".
 Music = use "music".
 Cd = use "cards".
+Difficulty = use "difficulty".
 Bd = use "board".
 Sfx = use "mods/sfx".
 
@@ -71,12 +72,14 @@ animDur m kind s fz fc = durOf kind.
 # animation and the visual clock (ms, shake, marks, floating numbers), the
 # profile and the pending disk writes, and the screens' own state.  Only the
 # rules' fields are ever loaded back from the disk (see save).
-initMatch f0 f1 s0 s1 =
-  d0 = Cd.shuffle s0 (Cd.facDeck f0);
-  d1 = Cd.shuffle s1 (Cd.facDeck f1);
+initMatch f0 f1 s0 s1 = initAtLevel 1 f0 f1 s0 s1.
+deckFor level f = if level == 2 then Difficulty.trainedDeck f else Cd.facDeck f.
+initAtLevel level f0 f1 s0 s1 =
+  d0 = Cd.shuffle s0 (deckFor level f0);
+  d1 = Cd.shuffle s1 (deckFor level f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
+  { difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
     me = Bd.mkSide r0 h0, en = Bd.mkSide r1 h1, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0,
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
     msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,

@@ -38,3 +38,6 @@ NOTES.txt
 *.[hH]264
 *.[hH]265
 *.[aA][vV]1
+
+# Python interpreter caches from local experiments
+__pycache__/

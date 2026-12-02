@@ -17,6 +17,7 @@ Bd = use "../../src/board".
 Cd = use "../../src/cards".
 Gm = use "../../src/game".
 Inp = use "../../src/input".
+Policy = use "../../src/actionpolicy".
 Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
 Ui = use "../../src/ui".
@@ -526,6 +527,36 @@ liveEnemy u =
   check "trained enemy ends its turn and returns control to the player"
     (passed.over == 0 and passed.turn == 0 and passed.tno == quiet.tno + 1).
 
+difficultyModes u =
+  base = Md.initWith 101 202;
+  (standard,_) = Inp.key base 28;
+  (picked,_) = Inp.key base 3;
+  (hard,_) = Inp.key picked 28;
+  _ = check "difficulty defaults to 1 and preserves the original deal"
+    (standard.difficulty == 1 and standard.me.hand == base.me.hand and standard.en.deck == base.en.deck);
+  _ = check "level 2 deals both trained decks through the title selector"
+    (hard.difficulty == 2 and hard.me.hand + hard.me.deck == Cd.shuffle 101 (Md.deckFor 2 0)
+       and hard.en.hand + hard.en.deck == Cd.shuffle 202 (Md.deckFor 2 1) and hard.me.deck != standard.me.deck);
+  other = Md.initAtLevel 2 2 3 31 37;
+  (swap,_) = Inp.rematch other;
+  (restart,_) = Inp.newGame other;
+  _ = check "trained Network and HCP decks survive restart and swapped rematch"
+    (swap.difficulty == 2 and swap.me.hand + swap.me.deck == other.en.hand + other.en.deck
+     and restart.me.hand + restart.me.deck == Cd.shuffle restart.dealNear (Md.deckFor 2 2));
+  loaded = Sv.loadGame base (Sv.gameRec hard);
+  (same,_) = Inp.key loaded 3;
+  (continued,_) = Inp.key same 28;
+  (changed,_) = Inp.key loaded 2;
+  (easy,_) = Inp.key changed 28;
+  old = Sv.loadGame hard ("terra2 5\ng 1 0 2 0 0 0 0 0 0 1\n" + Sv.sideRec standard.me + Sv.sideRec standard.en);
+  _ = check "continue retains difficulty and switching levels starts a new deck"
+    (loaded.cont == 1 and same.cont == 1 and continued.difficulty == 2 and Sv.gameRec continued == Sv.gameRec hard
+     and changed.cont == 0 and easy.difficulty == 1 and easy.me == standard.me and old.difficulty == 1);
+  enemy = {base.en | hand=[28,1],stock=3};
+  test = {base | en=enemy,turn=1};
+  check "live enemy dispatch chooses the trained opening only at level 2"
+    (Policy.enemyAction test == Md.ACall 1 0 1 0 and Policy.enemyAction {test | difficulty=2} == Md.ACall 1 1 2 2).
+
 rematchRecap u =
   base = Md.initMatch 0 3 123 456;
   over = {base | over=2,title=0,screen=Md.scrOver,tno=8};
@@ -740,6 +771,7 @@ main =
   _ = flipRules Unit;
   _ = recallRules Unit;
   _ = movement Unit;
+  _ = difficultyModes Unit;
   _ = rematchRecap Unit;
   _ = liveEnemy Unit;
   _ = factionActions Unit;

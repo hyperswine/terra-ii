@@ -1,0 +1,64 @@
+unsafe program.
+T = use "lookmatch".
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+B = use "board".
+C = use "cards".
+M = use "model".
+L = use "std/list".
+Q = use "targetprobe".
+Pr = use "prelude".
+Fit = use "gatefit".
+
+kind (M.ACall _ _ _ _) = 1.
+kind (M.AAttack _ _ _ _ _) = 2.
+kind (M.AFire _ _ _ _) = 3.
+kind (M.AMove _ _ _ _ _) = 4.
+kind (M.AAbil _ _ _ _ _) = 5.
+kind (M.AAdvance _ _) = 6.
+kind (M.AEnd _) = 7.
+kind (M.AFlip _ _) = 8.
+kind (M.AOver _ _) = 9.
+kind (M.ARetreat _ _) = 10.
+kind (M.ARecall _ _) = 11.
+kind (M.ACharge _ _) = 12.
+kind other = 0.
+target (M.AAttack _ _ _ z _) = z.
+target (M.AFire _ _ z _) = z.
+target (M.ACall _ _ z _) = z.
+target other = 0.
+card v (M.ACall _ i _ _) = L.getWithDefault (0 - 1) i v.en.hand.
+card v other = 0 - 1.
+features v a b =
+  [kind a,kind b,target a,target b,card v a,card v b,G.value D.trainedWeights v a,G.value D.trainedWeights v b,
+   v.tno,v.en.hq,v.me.hq,v.en.stock,B.rate v v.en,List.len v.en.hand,
+   L.count B.alive v.en.fwd,L.count B.alive v.me.fwd,v.enFac,v.myFac].
+# Labels use the real deal. It is never passed to the fitted prediction.
+outcome m s a =
+  (n,t)=T.advance m s a;
+  (last,_) = Sys.loop (n,t) (fn pair ->
+    (st,seat)=pair;
+    if st.over!=0 or st.tno>100 then (False,pair) else
+      move=G.choose D.trainedWeights (F.observe st seat);
+      (next,k)=T.advance st seat move;
+      (True,(next,k)));
+  if last.over==0 then 0 else if last.over==s+1 then 1 else 0 - 1.
+decision m s v own opp =
+  k=List.len own.times;
+  seed=419 + m.tno*7919 + k*991 + s;
+  a=G.choose D.trainedWeights v;
+  if own.mode==0 then (a,False,False) else
+    (b,searched,changed)=T.choose v own.dead opp.dead 4 seed;
+    if not changed then (a,searched,False) else
+      xs=features v a b;
+      if own.mode==7 then
+        _=if k%3==0 then
+          old=Sys.arena (fn _ -> outcome m s a); alt=Sys.arena (fn _ -> outcome m s b);
+          print "label {xs}~{[old,alt]}"
+        else Unit;
+        (a,searched,False)
+      else if Fit.score xs > own.mode - 100 then (b,searched,True) else (a,searched,False).
+main = case Sys.args Unit of
+  [n,k] -> L.fold (fn u i -> Sys.arena (T.oneWith decision (Q.number k))) Unit (L.range 1 (Q.number n))
+  | x -> error "expected count and gate mode".

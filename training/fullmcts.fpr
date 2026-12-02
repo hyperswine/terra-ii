@@ -39,7 +39,8 @@ shortlist g m s =
 ucb table path side parent a =
   (n,total) = stats (a :: path) table;
   if n == 0 then 1000000 else
-    explore = F64.toInt (1400.0 * F64.sqrt (F64.log (F64.ofInt (parent + 1)) / F64.ofInt n));
+    # F64.toInt answers an Option (NaN and the infinities have no integer)
+    explore = case F64.toInt (1400.0 * F64.sqrt (F64.log (F64.ofInt (parent + 1)) / F64.ofInt n)) of Some e -> e | None -> 0;
     (if side == 1 then total else 0 - total) / n + explore.
 
 visit g m s table path depth =

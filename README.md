@@ -6,8 +6,7 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 [Train the attack-target model with Sol or native CPU workers](training/README.md) or [review the full-action policy, search and self-play results](docs/2026-12-01-FULL-POLICY-RESULTS.md).
 
-In single-player games the enemy uses the trained 12-weight full-action generalist. After each animation it observes the public board and chooses its next legal action, including ending its turn. Inference runs locally in FP-RISC with the normal game catalogue. [Checkpoint and evaluation](docs/FACTION-DESIGN.md#results-after-retraining)
-
+On the title screen, press **1** for **Standard** (the default) or **2** for **Trained**, then press **Enter**. Standard uses the original faction decks and existing enemy AI. Trained gives both sides their revised faction decks and uses the opponent trained on those lists. Continuing a saved match restores its difficulty. [Level 2 deck lists and training results](docs/2026-12-03-AI-PLAYTEST-DECKS.md)
 
 The second player receives one extra supply on their first turn. After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance study](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md) · [Which legal cards the AI passes over](docs/2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
 
@@ -57,6 +56,7 @@ The upstream V1 rules and existing exclusions are retained. This extraction does
 ```sh
 sol project.sol build native   # build/terra2, a plain executable
 sol project.sol run native
+sol project.sol run native --no-build  # replay the last build without compiling source edits
 ```
 
 The same sources build without QOS through the runner and host code vendored in [native/](native/README.md) (copies from the qos repository, refreshed with `sol project.sol sync-native QOS_CHECKOUT`; a proper package is the intention). Needs `fpr`, a C compiler and GLFW. Saves go to `data/terra2-native`. Tested on macOS ARM64.

@@ -1,0 +1,9 @@
+{
+  "training_games": 4608,
+  "samples": 32301,
+  "improved": 875,
+  "worsened": 1191,
+  "tied": 30235,
+  "selected_threshold": 0,
+  "seed": 20261208
+}

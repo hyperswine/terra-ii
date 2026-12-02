@@ -1,0 +1,84 @@
+[
+  {
+    "matches": 1000,
+    "positions": 20641,
+    "epochs": 17,
+    "selected_epoch": 9,
+    "validation_mse": 0.41461363434791565,
+    "test_mse": 0.41853248373389407,
+    "accuracy": 0.8478243512974052,
+    "seconds": 0.5142830000258982,
+    "test_matches": 2400,
+    "test_positions": 50100,
+    "fixed_updates_mse": 0.43016568202300576,
+    "opening_mse": 0.839896777849903,
+    "wins": 395,
+    "draws": 0,
+    "losses": 373,
+    "score": 0.5143229166666666,
+    "score_ci": [
+      0.5013020833333333,
+      0.5286458333333333
+    ]
+  },
+  {
+    "matches": 5000,
+    "positions": 104674,
+    "epochs": 24,
+    "selected_epoch": 16,
+    "validation_mse": 0.3765028715133667,
+    "test_mse": 0.3847574162029402,
+    "accuracy": 0.8599800399201597,
+    "seconds": 2.508750333043281,
+    "test_matches": 2400,
+    "test_positions": 50100,
+    "fixed_updates_mse": 0.4043198826652297,
+    "opening_mse": 0.8238475984777232,
+    "wins": 393,
+    "draws": 0,
+    "losses": 375,
+    "score": 0.51171875,
+    "score_ci": [
+      0.4921875,
+      0.5338541666666666
+    ],
+    "mse_change_ci": [
+      -0.04109242619454206,
+      -0.026390017689573973
+    ],
+    "score_change_ci": [
+      -0.02734375,
+      0.0234375
+    ]
+  },
+  {
+    "matches": 50000,
+    "positions": 1041019,
+    "epochs": 30,
+    "selected_epoch": 22,
+    "validation_mse": 0.33608388900756836,
+    "test_mse": 0.3444499780989277,
+    "accuracy": 0.8747305389221557,
+    "seconds": 112.66707500000484,
+    "test_matches": 2400,
+    "test_positions": 50100,
+    "fixed_updates_mse": 0.37564564601843126,
+    "opening_mse": 0.7898885204721,
+    "wins": 381,
+    "draws": 0,
+    "losses": 387,
+    "score": 0.49609375,
+    "score_ci": [
+      0.48697916666666663,
+      0.5052083333333333
+    ],
+    "mse_change_ci": [
+      -0.04665550650673773,
+      -0.034285896221161606
+    ],
+    "score_change_ci": [
+      -0.0390625,
+      0.006510416666666666
+    ]
+  }
+]

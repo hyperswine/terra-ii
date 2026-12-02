@@ -1,0 +1,12 @@
+unsafe program.
+C = use "cards".
+L = use "std/list".
+
+faction f =
+  deck = C.facDeck f;
+  _ = print "deck {f} {deck}";
+  _ = L.fold (fn u id ->
+    cd = C.cardOf id;
+    print "card {id} {[C.cCost cd,C.cAtk cd,C.cGen cd,C.cKind cd,if C.heavy id then 1 else 0]}") Unit (L.unique deck);
+  L.fold (fn u seed -> print "check {seed} {C.shuffle seed deck}") Unit [0,1,4242,8675309,2147483647].
+main = L.fold (fn u f -> faction f) Unit (L.range 0 (C.numFactions - 1)).

@@ -1,0 +1,38 @@
+# Each side's ledger contains only facts visible from across the board.
+B = use "board".
+C = use "cards".
+F = use "fullactions".
+Policy = use "policy".
+P = use "prelude".
+D = use "difficulty".
+L = use "std/list".
+S = use "fullsearch".
+
+empty = {slots=L.map (fn pos -> 0 - 1) F.slots,seen=Nil}.
+# A concealed unit cannot move or swap. Reconcile after every resolved action,
+# before a vacated slot can be filled by a new card.
+refresh p old =
+  slots=L.map (fn item -> (i,pos)=item; (z,c)=pos; u=B.slotOf p z c;
+    if not (B.alive u) then 0 - 1 else if u.down==0 then u.id
+    else L.getWithDefault (0 - 1) i old.slots) (L.indexed F.slots);
+  seen=L.fold (fn ids id -> if id<0 or L.member id ids then ids else id::ids) old.seen slots;
+  {slots=slots,seen=seen}.
+update m (near,far) = (refresh (Policy.publicSide m.me) near,refresh (Policy.publicSide m.en) far).
+opposing s (near,far) = if s==1 then near else far.
+bits fac ids = L.map (fn offset -> P.bi (L.member (20*fac+offset) ids)) (L.range 0 19).
+features v rival =
+  L.map (fn item -> (i,pos)=item; (z,c)=pos; u=B.slotOf v.me z c;
+    if B.alive u and u.down==1 then 1+L.getWithDefault (0 - 1) i rival.slots else 0)
+    (L.indexed F.slots) + bits v.myFac rival.seen.
+
+# Reserve identified concealed cards before drawing the remaining unknowns.
+# Temporarily mark their identity as assigned for sampleFrom, then restore
+# concealment. No private HP, readiness or other live stats are copied.
+sample v rival seed =
+  known=L.filter (fn c -> u=B.slotOf v.me 2 c;
+    u.down==1 and L.getWithDefault (0 - 1) (5+c) rival.slots>=0) F.cols;
+  assigned=L.fold (fn side c -> id=L.getWithDefault 0 (5+c) rival.slots;
+    B.setSlot side 2 c (B.mkU (C.cardOf id) 0)) v.me known;
+  sampled=S.sampleFrom (D.trainedDeck v.myFac) assigned False (P.rnd seed);
+  enemy=L.fold (fn side c -> u=B.slotOf side 2 c; B.setSlot side 2 c {u | down=1}) sampled known;
+  {v | en=S.sampleFrom (D.trainedDeck v.enFac) v.en True seed,me=enemy}.

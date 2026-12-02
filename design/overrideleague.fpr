@@ -1,0 +1,36 @@
+unsafe program.
+League = use "leagueprobe".
+Gate = use "overrideprobe".
+T = use "lookmatch".
+M = use "model".
+R = use "rules".
+B = use "board".
+U = use "deckusage".
+L = use "std/list".
+Q = use "targetprobe".
+
+turn mode rival genome challenger (s,m,own,opp) =
+  p=B.sideOf m s; start=R.startTurn m s;
+  (end,x,y)=if start.over!=0 then (start,own,opp)
+    else if s==challenger then
+      used=own.used;
+      ready={own | used=if p.deck==Nil then used else {used | fresh=used.fresh+[True]}};
+      T.playWith Gate.decision start s ready opp
+    else
+      played=League.play rival genome start s;
+      stop=if played.over!=0 then played else R.endTurn played s;
+      (stop,{own | dead=T.losses (B.sideOf start s) (B.sideOf stop s) + own.dead},
+            {opp | dead=T.losses (B.sideOf start (1 - s)) (B.sideOf stop (1 - s)) + opp.dead});
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over==0 and (s==0 or clean.tno<100),(1 - s,clean,y,x)).
+one mode rival genome job =
+  fac=U.readInts Unit; a=L.getWithDefault 0 0 fac; b=L.getWithDefault 0 1 fac; seat=L.getWithDefault 0 2 fac;
+  near=U.readInts Unit; far=U.readInts Unit; base=M.initAtLevel 2 a b 0 0;
+  (s,end,x,y)=Sys.loop (0,{base | me=U.side near,en=U.side far},T.init mode,T.init mode) (turn mode rival genome seat);
+  own=if s==seat then x else y; p=B.sideOf end seat;
+  print "end {[job,end.over,end.tno,List.len own.used.played,30 - List.len p.deck,if own.used.heavy then 1 else 0,own.changed]}".
+main = case Sys.args Unit of
+  count :: mode :: rival :: weights ->
+    L.fold (fn u j -> Sys.arena (fn _ -> one (Q.number mode) (Q.number rival) (L.map Q.number weights) j))
+      Unit (L.range 0 (Q.number count - 1))
+  | x -> error "expected games, model, opponent and full-policy weights".

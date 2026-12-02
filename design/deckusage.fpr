@@ -1,0 +1,52 @@
+unsafe program.
+G = use "actionpolicy".
+F = use "fullactions".
+M = use "model".
+C = use "cards".
+B = use "board".
+R = use "rules".
+L = use "std/list".
+S = use "std/string".
+Q = use "targetprobe".
+
+readInts u = case Sys.readLine Unit of
+    Ok line -> L.map Q.number (S.words line)
+  | Err e -> error "missing deal".
+side deck = B.mkSide (L.drop 5 deck) (L.take 5 deck).
+initial genes = {genes=genes,fresh=[True,True,True,True,True], played=Nil, heavy=False}.
+actor v (M.AAttack _ z c _ _) = u = B.slotOf v.en z c; u.id.
+actor v (M.AFire _ c _ _) = u = B.slotOf v.en 1 c; u.id.
+actor v (M.AAbil _ z c _ _) = u = B.slotOf v.en z c; u.id.
+actor v other = 0 - 1.
+trace v stats (M.ACall _ i _ _) =
+  id = L.getWithDefault (0 - 1) i v.en.hand;
+  {stats | played=if L.getWithDefault False i stats.fresh then id :: stats.played else stats.played,
+           fresh=L.removeAt i stats.fresh}.
+trace v stats (M.ARecall _ _) = {stats | fresh=stats.fresh + [False]}.
+trace v stats a = {stats | heavy=stats.heavy or C.heavy (actor v a)}.
+play m s stats =
+  v = F.observe m s;
+  a = G.choose stats.genes v;
+  if List.len v.en.hand != List.len stats.fresh then error "hand tracking drift" else
+  case a of M.AEnd _ -> (R.endTurn m s,{stats | fresh=L.take 7 stats.fresh})
+  | other -> next = F.resolve m s a; marked=trace v stats a;
+    if next.over != 0 then (next,marked) else play next s marked.
+turn (s,m,own,opp) =
+  p = B.sideOf m s; start = R.startTurn m s;
+  drawn = if p.deck == Nil then own else {own | fresh=own.fresh + [True]};
+  (end,tracked) = if start.over != 0 then (start,drawn) else play start s drawn;
+  clean = {end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over == 0 and (s == 0 or clean.tno < 100),(1 - s,clean,opp,tracked)).
+one genes u =
+  fac = readInts Unit; a = L.getWithDefault 0 0 fac; b = L.getWithDefault 0 1 fac;
+  challenger = L.getWithDefault (0 - 1) 2 fac;
+  near = readInts Unit; far = readInts Unit;
+  base = M.initMatch a b 0 0;
+  (s,end,x,y) = Sys.loop (0,{base | me=side near,en=side far},initial (if challenger==0 then genes else G.liveWeights),initial (if challenger==1 then genes else G.liveWeights)) turn;
+  n = if s==0 then x else y; f = if s==0 then y else x;
+  print "{[end.over,end.tno,List.len near - List.len end.me.deck,List.len far - List.len end.en.deck,if n.heavy then 1 else 0,if f.heavy then 1 else 0]}~{n.played}~{f.played}".
+main = case Sys.args Unit of
+    n :: weights -> genes = if weights==Nil then G.liveWeights else L.map Q.number weights;
+      if List.len genes != 12 then error "expected 12 policy weights" else
+        L.fold (fn u i -> Sys.arena (one genes)) Unit (L.range 1 (Q.number n))
+  | x -> error "expected match count".

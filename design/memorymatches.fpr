@@ -1,0 +1,63 @@
+unsafe program.
+F = use "fullactions".
+G = use "fullpolicy".
+D = use "difficulty".
+V = use "publicfeatures".
+H = use "cardmemory".
+M = use "model".
+R = use "rules".
+U = use "deckusage".
+Q = use "targetprobe".
+L = use "std/list".
+S = use "fullsearch".
+T = use "lookmatch".
+IO = use "valuematches".
+
+features m s history =
+  v=F.observe m s; V.state v + H.features v (H.opposing s history).
+advance s a (m,h) =
+  n=F.resolve m s a; (n,H.update n h).
+start s (m,h) =
+  n=R.startTurn m s; (n,H.update n h).
+finish s pair =
+  Sys.loop pair (fn p -> (m,h)=p;
+    if m.over!=0 then (False,p) else
+      a=G.choose D.trainedWeights (F.observe m s);
+      (not (S.ended a),advance s a p)).
+successor world history a =
+  first=advance 1 a (world,history);
+  (m,h)=if S.ended a then first else finish 1 first;
+  (leaf,mem)=if m.over!=0 then (m,h) else start 0 (m,h);
+  if leaf.over!=0 then [if leaf.over==2 then 1 else 0 - 1] else features leaf 0 mem.
+chooseWith pick m s h k =
+  v=F.observe m s; legal=F.legalActions v; g=D.trainedWeights; prior=G.best g v legal;
+  if List.len legal==1 then prior else
+    history=if s==1 then h else (H.opposing s h,H.opposing (1-s) h);
+    world=H.sample v (H.opposing s h) (337+m.tno*7919+k*991+s);
+    ranked=S.top (List.len legal) (L.map (fn a -> (G.value g v a,a)) legal);
+    roots=L.unique ([prior]+T.short v ranked Nil+[M.AEnd 1]);
+    _=L.fold (fn u a -> IO.emit "" (successor world history a)) Unit roots;
+    _=print "q";
+    case Sys.readLine Unit of Ok line -> i=Q.number line;
+         if i<0 or i>=List.len roots then error "bad choice" else pick v (H.opposing s h) k prior (L.getWithDefault prior i roots)
+       | Err e -> error "missing choice".
+original v rival k prior picked = picked.
+choose m s h k = chooseWith original m s h k.
+turnWith decide seat (s,pair) =
+  begun=start s pair; (m,h)=begun;
+  _=if seat<0 then IO.emit "{s} " (features m s h) else Unit;
+  (end,mem)=if seat!=s then finish s begun else
+    (k,last)=Sys.loop (0,begun) (fn p -> (i,current)=p; (st,hist)=current;
+      if st.over!=0 then (False,p) else
+        a=Sys.arena (fn _ -> decide st s hist i);
+        (not (S.ended a),(i+1,advance s a current))); last;
+  clean={end | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (end.over==0 and (s==0 or end.tno<100),(1-s,(clean,mem))).
+oneWith decide j = case U.readInts Unit of
+    [a,b,x,y,seat] -> base=M.initAtLevel 2 a b x y;
+      (_,result)=Sys.loop (0,(base,(H.empty,H.empty))) (turnWith decide seat);
+      (m,h)=result; print "end {j} {m.over}"
+  | other -> error "bad deal".
+main = case Sys.args Unit of
+    [count] -> L.fold (fn u i -> Sys.arena (fn _ -> oneWith choose i)) Unit (L.range 0 (Q.number count - 1))
+  | other -> error "expected count".

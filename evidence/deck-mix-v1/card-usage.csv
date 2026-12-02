@@ -1,0 +1,195 @@
+faction,deck,card,drawn,played,fraction,stage
+Republic VI,original,Mobile Convoy MkII,4837,4401,0.9098614843911516,holdout
+Republic VI,original,Field Depot,3321,2468,0.7431496537187594,holdout
+Republic VI,original,Engineering Corps,3278,1116,0.3404514948139109,holdout
+Republic VI,original,Civil Registry,3327,3093,0.9296663660955816,holdout
+Republic VI,original,Republic Conscript,3173,2943,0.9275133942641034,holdout
+Republic VI,original,Civil Defence Corps,3214,2925,0.9100808960796515,holdout
+Republic VI,original,Field Medic,3196,2035,0.6367334167709637,holdout
+Republic VI,original,Light Infantry,3264,2913,0.8924632352941176,holdout
+Republic VI,original,Republic Guard,3426,2291,0.6687098657326328,holdout
+Republic VI,original,Recon Section,3243,2982,0.9195189639222942,holdout
+Republic VI,original,Mechanised Infantry,3287,2697,0.8205050197748707,holdout
+Republic VI,original,Combined Arms Battalion,3181,2401,0.7547940899088337,holdout
+Republic VI,original,Coilgun Battery,3128,2240,0.7161125319693095,holdout
+Republic VI,original,Strategic Air Wing,1604,668,0.4164588528678304,holdout
+Republic VI,original,Commander Jake,1648,497,0.3015776699029126,holdout
+Republic VI,original,Fuel Dump,1651,1315,0.7964869775893398,holdout
+Republic VI,mixed,Mobile Convoy MkII,6529,5871,0.8992188696584469,holdout
+Republic VI,mixed,Field Depot,3359,2470,0.7353378981839833,holdout
+Republic VI,mixed,Engineering Corps,1672,577,0.3450956937799043,holdout
+Republic VI,mixed,Civil Registry,3356,3076,0.9165673420738975,holdout
+Republic VI,mixed,Republic Conscript,3194,2930,0.9173450219160927,holdout
+Republic VI,mixed,Civil Defence Corps,3247,2909,0.8959039113027409,holdout
+Republic VI,mixed,Field Medic,1563,916,0.5860524632117722,holdout
+Republic VI,mixed,Light Infantry,4912,4331,0.8817182410423453,holdout
+Republic VI,mixed,Republic Guard,3429,2318,0.6759988334791485,holdout
+Republic VI,mixed,Recon Section,3267,2970,0.9090909090909091,holdout
+Republic VI,mixed,Mechanised Infantry,3313,2796,0.8439480833081799,holdout
+Republic VI,mixed,Combined Arms Battalion,3218,2466,0.7663144810441268,holdout
+Republic VI,mixed,Coilgun Battery,3163,2330,0.7366424280746127,holdout
+Republic VI,mixed,Strategic Air Wing,1598,708,0.4430538172715895,holdout
+Republic VI,mixed,Commander Jake,1649,537,0.32565191024863555,holdout
+Republic VI,mixed,Fuel Dump,1663,1306,0.7853277209861695,holdout
+Southern Empire,original,Forward Depot,4792,3525,0.7356010016694491,holdout
+Southern Empire,original,War Industry Depot,3068,150,0.04889178617992177,holdout
+Southern Empire,original,Salvage Crew,3167,1237,0.3905904641616672,holdout
+Southern Empire,original,Exploitation Post,1519,739,0.48650427913100724,holdout
+Southern Empire,original,Conscript Levy,3235,3036,0.9384853168469861,holdout
+Southern Empire,original,Ironclad Infantry,3154,2566,0.813570069752695,holdout
+Southern Empire,original,Veteran Assault Squad,3145,2821,0.89697933227345,holdout
+Southern Empire,original,Grenadier Corps,3123,1557,0.49855907780979825,holdout
+Southern Empire,original,Storm Battalion,3008,1545,0.5136303191489362,holdout
+Southern Empire,original,Field Commissar,3119,1672,0.5360692529656942,holdout
+Southern Empire,original,Assault Gun,2979,2383,0.7999328633769721,holdout
+Southern Empire,original,Railgun Battery,3112,1484,0.4768637532133676,holdout
+Southern Empire,original,Iron Column,3077,826,0.2684432889177771,holdout
+Southern Empire,original,Heavy Armour Division,1631,256,0.15695892090741875,holdout
+Southern Empire,original,Lt. Maximillan,1588,145,0.09130982367758186,holdout
+Southern Empire,original,The Executors,1609,141,0.08763206960845245,holdout
+Southern Empire,original,Imperial Gunship,1698,641,0.37750294464075385,holdout
+Southern Empire,mixed,Forward Depot,6356,4235,0.6662995594713657,holdout
+Southern Empire,mixed,War Industry Depot,1513,100,0.06609385327164574,holdout
+Southern Empire,mixed,Salvage Crew,1531,425,0.2775963422599608,holdout
+Southern Empire,mixed,Exploitation Post,1477,733,0.4962762356127285,holdout
+Southern Empire,mixed,Conscript Levy,4780,4405,0.9215481171548117,holdout
+Southern Empire,mixed,Ironclad Infantry,3148,2451,0.7785895806861499,holdout
+Southern Empire,mixed,Veteran Assault Squad,3146,2801,0.8903369357914812,holdout
+Southern Empire,mixed,Grenadier Corps,3106,1623,0.5225370251126851,holdout
+Southern Empire,mixed,Storm Battalion,2956,1576,0.5331529093369418,holdout
+Southern Empire,mixed,Field Commissar,3083,1217,0.3947453778786896,holdout
+Southern Empire,mixed,Assault Gun,2950,2347,0.795593220338983,holdout
+Southern Empire,mixed,Railgun Battery,3059,1509,0.4932984635501798,holdout
+Southern Empire,mixed,Iron Column,3029,872,0.28788379002971276,holdout
+Southern Empire,mixed,Heavy Armour Division,1602,273,0.1704119850187266,holdout
+Southern Empire,mixed,Lt. Maximillan,1575,165,0.10476190476190476,holdout
+Southern Empire,mixed,The Executors,1589,135,0.08495909376966645,holdout
+Southern Empire,mixed,Imperial Gunship,1666,659,0.3955582232893157,holdout
+Automaton Network,original,Terminal Supply Relay,4931,3940,0.799026566619347,holdout
+Automaton Network,original,Distributed Repair Convoy,3142,557,0.1772756206238065,holdout
+Automaton Network,original,Standing Allocation Corps,3193,2184,0.6839962417788913,holdout
+Automaton Network,original,Deterministic Maintenance Relay,1641,1277,0.7781840341255332,holdout
+Automaton Network,original,Persistent Drone Fleet,3299,2874,0.8711730827523492,holdout
+Automaton Network,original,Cascading Probe Lattice,3276,2814,0.8589743589743589,holdout
+Automaton Network,original,Primary Sequence Infantry,4755,4119,0.8662460567823344,holdout
+Automaton Network,original,Terminal Compliance Squad,3170,2745,0.8659305993690851,holdout
+Automaton Network,original,Sequential Retention Corps,3163,1771,0.5599114764464116,holdout
+Automaton Network,original,Deterministic Advance Unit,3189,2484,0.7789275634995296,holdout
+Automaton Network,original,Secondary Sequence Mechatron,3199,1914,0.5983119724914036,holdout
+Automaton Network,original,Calibrated Response Automaton,3344,1138,0.340311004784689,holdout
+Automaton Network,original,Distributed Fire Platform,3324,1952,0.5872442839951865,holdout
+Automaton Network,original,Continuous Surveillance Wing,1569,188,0.11982154238368388,holdout
+Automaton Network,original,Central Consensus Node,1648,204,0.12378640776699029,holdout
+Automaton Network,original,The Remainder,1764,759,0.4302721088435374,holdout
+Automaton Network,early_pair,Terminal Supply Relay,4945,3876,0.7838220424671385,holdout
+Automaton Network,early_pair,Distributed Repair Convoy,1549,376,0.24273724983860556,holdout
+Automaton Network,early_pair,Standing Allocation Corps,3186,2176,0.6829880728185813,holdout
+Automaton Network,early_pair,Deterministic Maintenance Relay,1647,1246,0.7565270188221008,holdout
+Automaton Network,early_pair,Persistent Drone Fleet,4869,4147,0.8517149311973711,holdout
+Automaton Network,early_pair,Cascading Probe Lattice,3273,2747,0.8392911701802628,holdout
+Automaton Network,early_pair,Primary Sequence Infantry,6336,5360,0.8459595959595959,holdout
+Automaton Network,early_pair,Terminal Compliance Squad,3151,2709,0.8597270707711837,holdout
+Automaton Network,early_pair,Sequential Retention Corps,1583,886,0.5596967782691092,holdout
+Automaton Network,early_pair,Deterministic Advance Unit,3184,2437,0.7653894472361809,holdout
+Automaton Network,early_pair,Secondary Sequence Mechatron,3179,1878,0.5907518087448883,holdout
+Automaton Network,early_pair,Calibrated Response Automaton,3323,1056,0.3177851339151369,holdout
+Automaton Network,early_pair,Distributed Fire Platform,3315,1924,0.5803921568627451,holdout
+Automaton Network,early_pair,Continuous Surveillance Wing,1579,173,0.10956301456618113,holdout
+Automaton Network,early_pair,Central Consensus Node,1657,201,0.12130356065178033,holdout
+Automaton Network,early_pair,The Remainder,1762,722,0.4097616345062429,holdout
+Human Continuity Project,original,The Anointing,6479,4529,0.6990276277203272,holdout
+Human Continuity Project,original,Ministry of Sanctuary,3261,2223,0.6816927322907084,holdout
+Human Continuity Project,original,Radiant Almoners,3171,412,0.12992746767581204,holdout
+Human Continuity Project,original,The Sustaining,3348,2327,0.695041816009558,holdout
+Human Continuity Project,original,Strike Acolytes,1586,1372,0.8650693568726355,holdout
+Human Continuity Project,original,Sword Wardens,1635,1525,0.9327217125382263,holdout
+Human Continuity Project,original,Glorious Vanguard,4521,3955,0.8748064587480646,holdout
+Human Continuity Project,original,Preservation Order,3383,2985,0.8823529411764706,holdout
+Human Continuity Project,original,Seraphic Cohort,3262,2669,0.8182096873083997,holdout
+Human Continuity Project,original,Sanctuary Guard,3287,2042,0.6212351688469729,holdout
+Human Continuity Project,original,Assault Seraph,3239,1864,0.5754862611917259,holdout
+Human Continuity Project,original,Assault Dominion,3332,1885,0.5657262905162065,holdout
+Human Continuity Project,original,Holy Reckoning,3189,2629,0.8243963624960803,holdout
+Human Continuity Project,original,Celestial Interdiction Wing,1590,359,0.22578616352201258,holdout
+Human Continuity Project,original,The Revelator,1560,536,0.3435897435897436,holdout
+Human Continuity Project,original,Eternal Archangel,1708,768,0.4496487119437939,holdout
+Human Continuity Project,combined,The Anointing,6468,4307,0.6658936301793444,holdout
+Human Continuity Project,combined,Ministry of Sanctuary,3261,2299,0.7049984667279976,holdout
+Human Continuity Project,combined,Radiant Almoners,1560,183,0.11730769230769231,holdout
+Human Continuity Project,combined,The Sustaining,4982,3220,0.6463267763950221,holdout
+Human Continuity Project,combined,Strike Acolytes,1587,1381,0.8701953371140516,holdout
+Human Continuity Project,combined,Sword Wardens,1650,1543,0.9351515151515152,holdout
+Human Continuity Project,combined,Glorious Vanguard,4551,3902,0.8573939793451989,holdout
+Human Continuity Project,combined,Preservation Order,3374,2956,0.8761114404267931,holdout
+Human Continuity Project,combined,Seraphic Cohort,3263,2618,0.8023291449586271,holdout
+Human Continuity Project,combined,Sanctuary Guard,1640,1080,0.6585365853658537,holdout
+Human Continuity Project,combined,Assault Seraph,4863,2735,0.5624100349578449,holdout
+Human Continuity Project,combined,Assault Dominion,3300,1783,0.5403030303030303,holdout
+Human Continuity Project,combined,Holy Reckoning,3190,2625,0.822884012539185,holdout
+Human Continuity Project,combined,Celestial Interdiction Wing,1595,304,0.19059561128526645,holdout
+Human Continuity Project,combined,The Revelator,1564,408,0.2608695652173913,holdout
+Human Continuity Project,combined,Eternal Archangel,1700,777,0.45705882352941174,holdout
+Automaton Network,original,Terminal Supply Relay,4952,3858,0.7790791599353797,followup
+Automaton Network,original,Distributed Repair Convoy,3171,520,0.1639861242510249,followup
+Automaton Network,original,Standing Allocation Corps,3239,2229,0.6881753627662859,followup
+Automaton Network,original,Deterministic Maintenance Relay,1617,1291,0.7983920841063699,followup
+Automaton Network,original,Persistent Drone Fleet,3241,2801,0.8642394322739895,followup
+Automaton Network,original,Cascading Probe Lattice,3200,2767,0.8646875,followup
+Automaton Network,original,Primary Sequence Infantry,4789,4171,0.8709542702025475,followup
+Automaton Network,original,Terminal Compliance Squad,3201,2759,0.8619181505779444,followup
+Automaton Network,original,Sequential Retention Corps,3151,1736,0.5509362107267534,followup
+Automaton Network,original,Deterministic Advance Unit,3386,2572,0.7595983461311282,followup
+Automaton Network,original,Secondary Sequence Mechatron,3160,1920,0.6075949367088608,followup
+Automaton Network,original,Calibrated Response Automaton,3281,1072,0.3267296555928071,followup
+Automaton Network,original,Distributed Fire Platform,3277,2030,0.6194690265486725,followup
+Automaton Network,original,Continuous Surveillance Wing,1645,177,0.10759878419452888,followup
+Automaton Network,original,Central Consensus Node,1632,175,0.10723039215686274,followup
+Automaton Network,original,The Remainder,1771,821,0.46357989836250707,followup
+Automaton Network,mixed,Terminal Supply Relay,6571,4847,0.7376350631562928,followup
+Automaton Network,mixed,Distributed Repair Convoy,1595,296,0.18557993730407524,followup
+Automaton Network,mixed,Standing Allocation Corps,3253,2259,0.6944359053181678,followup
+Automaton Network,mixed,Deterministic Maintenance Relay,1621,1191,0.7347316471314004,followup
+Automaton Network,mixed,Persistent Drone Fleet,3230,2756,0.853250773993808,followup
+Automaton Network,mixed,Cascading Probe Lattice,3202,2705,0.8447845096814491,followup
+Automaton Network,mixed,Primary Sequence Infantry,6369,5494,0.8626157952582824,followup
+Automaton Network,mixed,Terminal Compliance Squad,3233,2753,0.851531085678936,followup
+Automaton Network,mixed,Sequential Retention Corps,1544,842,0.5453367875647669,followup
+Automaton Network,mixed,Deterministic Advance Unit,3392,2630,0.7753537735849056,followup
+Automaton Network,mixed,Secondary Sequence Mechatron,3146,1954,0.621106166560712,followup
+Automaton Network,mixed,Calibrated Response Automaton,3299,1122,0.3401030615337981,followup
+Automaton Network,mixed,Distributed Fire Platform,3256,2043,0.6274570024570024,followup
+Automaton Network,mixed,Continuous Surveillance Wing,1646,167,0.10145808019441069,followup
+Automaton Network,mixed,Central Consensus Node,1646,213,0.12940461725394897,followup
+Automaton Network,mixed,The Remainder,1779,900,0.5059021922428331,followup
+Human Continuity Project,original,The Anointing,6620,4817,0.7276435045317221,followup
+Human Continuity Project,original,Ministry of Sanctuary,3190,2162,0.6777429467084639,followup
+Human Continuity Project,original,Radiant Almoners,3405,446,0.13098384728340676,followup
+Human Continuity Project,original,The Sustaining,3199,2252,0.7039699906220694,followup
+Human Continuity Project,original,Strike Acolytes,1584,1338,0.8446969696969697,followup
+Human Continuity Project,original,Sword Wardens,1641,1532,0.9335770871419866,followup
+Human Continuity Project,original,Glorious Vanguard,4938,4446,0.9003645200486027,followup
+Human Continuity Project,original,Preservation Order,3216,2847,0.8852611940298507,followup
+Human Continuity Project,original,Seraphic Cohort,3232,2617,0.8097153465346535,followup
+Human Continuity Project,original,Sanctuary Guard,3189,2020,0.6334274067105676,followup
+Human Continuity Project,original,Assault Seraph,3123,1831,0.5862952289465257,followup
+Human Continuity Project,original,Assault Dominion,3227,1846,0.572048342113418,followup
+Human Continuity Project,original,Holy Reckoning,3096,2424,0.7829457364341085,followup
+Human Continuity Project,original,Celestial Interdiction Wing,1649,349,0.21164342025469982,followup
+Human Continuity Project,original,The Revelator,1588,537,0.33816120906801006,followup
+Human Continuity Project,original,Eternal Archangel,1830,866,0.473224043715847,followup
+Human Continuity Project,second_sustaining,The Anointing,6648,4540,0.6829121540312876,followup
+Human Continuity Project,second_sustaining,Ministry of Sanctuary,3209,2182,0.679962605172951,followup
+Human Continuity Project,second_sustaining,Radiant Almoners,1701,184,0.10817166372721929,followup
+Human Continuity Project,second_sustaining,The Sustaining,4918,3274,0.6657177714518097,followup
+Human Continuity Project,second_sustaining,Strike Acolytes,1587,1344,0.8468809073724007,followup
+Human Continuity Project,second_sustaining,Sword Wardens,1653,1544,0.9340592861464004,followup
+Human Continuity Project,second_sustaining,Glorious Vanguard,4959,4464,0.9001814882032668,followup
+Human Continuity Project,second_sustaining,Preservation Order,3221,2860,0.887923005277864,followup
+Human Continuity Project,second_sustaining,Seraphic Cohort,3235,2645,0.8176197836166924,followup
+Human Continuity Project,second_sustaining,Sanctuary Guard,3215,2069,0.6435458786936237,followup
+Human Continuity Project,second_sustaining,Assault Seraph,3134,1806,0.576260370134014,followup
+Human Continuity Project,second_sustaining,Assault Dominion,3231,1853,0.5735066542865985,followup
+Human Continuity Project,second_sustaining,Holy Reckoning,3104,2433,0.7838273195876289,followup
+Human Continuity Project,second_sustaining,Celestial Interdiction Wing,1644,343,0.2086374695863747,followup
+Human Continuity Project,second_sustaining,The Revelator,1596,539,0.33771929824561403,followup
+Human Continuity Project,second_sustaining,Eternal Archangel,1826,894,0.4895947426067908,followup

@@ -1,0 +1,537 @@
+faction,deck,card,copies
+Republic VI,original,Mobile Convoy MkII,3
+Republic VI,original,Field Depot,2
+Republic VI,original,Engineering Corps,2
+Republic VI,original,Civil Registry,2
+Republic VI,original,Republic Conscript,2
+Republic VI,original,Civil Defence Corps,2
+Republic VI,original,Field Medic,2
+Republic VI,original,Light Infantry,2
+Republic VI,original,Republic Guard,2
+Republic VI,original,Recon Section,2
+Republic VI,original,Mechanised Infantry,2
+Republic VI,original,Combined Arms Battalion,2
+Republic VI,original,Coilgun Battery,2
+Republic VI,original,Strategic Air Wing,1
+Republic VI,original,Commander Jake,1
+Republic VI,original,Fuel Dump,1
+Republic VI,infantry,Mobile Convoy MkII,3
+Republic VI,infantry,Field Depot,2
+Republic VI,infantry,Engineering Corps,1
+Republic VI,infantry,Civil Registry,2
+Republic VI,infantry,Republic Conscript,2
+Republic VI,infantry,Civil Defence Corps,2
+Republic VI,infantry,Field Medic,2
+Republic VI,infantry,Light Infantry,3
+Republic VI,infantry,Republic Guard,2
+Republic VI,infantry,Recon Section,2
+Republic VI,infantry,Mechanised Infantry,2
+Republic VI,infantry,Combined Arms Battalion,2
+Republic VI,infantry,Coilgun Battery,2
+Republic VI,infantry,Strategic Air Wing,1
+Republic VI,infantry,Commander Jake,1
+Republic VI,infantry,Fuel Dump,1
+Republic VI,early_pair,Mobile Convoy MkII,3
+Republic VI,early_pair,Field Depot,2
+Republic VI,early_pair,Engineering Corps,1
+Republic VI,early_pair,Civil Registry,2
+Republic VI,early_pair,Republic Conscript,3
+Republic VI,early_pair,Civil Defence Corps,2
+Republic VI,early_pair,Field Medic,1
+Republic VI,early_pair,Light Infantry,3
+Republic VI,early_pair,Republic Guard,2
+Republic VI,early_pair,Recon Section,2
+Republic VI,early_pair,Mechanised Infantry,2
+Republic VI,early_pair,Combined Arms Battalion,2
+Republic VI,early_pair,Coilgun Battery,2
+Republic VI,early_pair,Strategic Air Wing,1
+Republic VI,early_pair,Commander Jake,1
+Republic VI,early_pair,Fuel Dump,1
+Republic VI,early_trio,Mobile Convoy MkII,3
+Republic VI,early_trio,Field Depot,2
+Republic VI,early_trio,Engineering Corps,1
+Republic VI,early_trio,Civil Registry,2
+Republic VI,early_trio,Republic Conscript,3
+Republic VI,early_trio,Civil Defence Corps,3
+Republic VI,early_trio,Field Medic,1
+Republic VI,early_trio,Light Infantry,3
+Republic VI,early_trio,Republic Guard,1
+Republic VI,early_trio,Recon Section,2
+Republic VI,early_trio,Mechanised Infantry,2
+Republic VI,early_trio,Combined Arms Battalion,2
+Republic VI,early_trio,Coilgun Battery,2
+Republic VI,early_trio,Strategic Air Wing,1
+Republic VI,early_trio,Commander Jake,1
+Republic VI,early_trio,Fuel Dump,1
+Republic VI,heavy,Mobile Convoy MkII,3
+Republic VI,heavy,Field Depot,2
+Republic VI,heavy,Engineering Corps,1
+Republic VI,heavy,Civil Registry,2
+Republic VI,heavy,Republic Conscript,2
+Republic VI,heavy,Civil Defence Corps,2
+Republic VI,heavy,Field Medic,2
+Republic VI,heavy,Light Infantry,2
+Republic VI,heavy,Republic Guard,2
+Republic VI,heavy,Recon Section,2
+Republic VI,heavy,Mechanised Infantry,2
+Republic VI,heavy,Combined Arms Battalion,3
+Republic VI,heavy,Coilgun Battery,2
+Republic VI,heavy,Strategic Air Wing,1
+Republic VI,heavy,Commander Jake,1
+Republic VI,heavy,Fuel Dump,1
+Republic VI,logistics,Mobile Convoy MkII,4
+Republic VI,logistics,Field Depot,2
+Republic VI,logistics,Engineering Corps,2
+Republic VI,logistics,Civil Registry,2
+Republic VI,logistics,Republic Conscript,2
+Republic VI,logistics,Civil Defence Corps,2
+Republic VI,logistics,Field Medic,1
+Republic VI,logistics,Light Infantry,2
+Republic VI,logistics,Republic Guard,2
+Republic VI,logistics,Recon Section,2
+Republic VI,logistics,Mechanised Infantry,2
+Republic VI,logistics,Combined Arms Battalion,2
+Republic VI,logistics,Coilgun Battery,2
+Republic VI,logistics,Strategic Air Wing,1
+Republic VI,logistics,Commander Jake,1
+Republic VI,logistics,Fuel Dump,1
+Republic VI,combined,Mobile Convoy MkII,4
+Republic VI,combined,Field Depot,2
+Republic VI,combined,Engineering Corps,1
+Republic VI,combined,Civil Registry,2
+Republic VI,combined,Republic Conscript,2
+Republic VI,combined,Civil Defence Corps,2
+Republic VI,combined,Field Medic,1
+Republic VI,combined,Light Infantry,2
+Republic VI,combined,Republic Guard,2
+Republic VI,combined,Recon Section,2
+Republic VI,combined,Mechanised Infantry,2
+Republic VI,combined,Combined Arms Battalion,3
+Republic VI,combined,Coilgun Battery,2
+Republic VI,combined,Strategic Air Wing,1
+Republic VI,combined,Commander Jake,1
+Republic VI,combined,Fuel Dump,1
+Republic VI,mixed,Mobile Convoy MkII,4
+Republic VI,mixed,Field Depot,2
+Republic VI,mixed,Engineering Corps,1
+Republic VI,mixed,Civil Registry,2
+Republic VI,mixed,Republic Conscript,2
+Republic VI,mixed,Civil Defence Corps,2
+Republic VI,mixed,Field Medic,1
+Republic VI,mixed,Light Infantry,3
+Republic VI,mixed,Republic Guard,2
+Republic VI,mixed,Recon Section,2
+Republic VI,mixed,Mechanised Infantry,2
+Republic VI,mixed,Combined Arms Battalion,2
+Republic VI,mixed,Coilgun Battery,2
+Republic VI,mixed,Strategic Air Wing,1
+Republic VI,mixed,Commander Jake,1
+Republic VI,mixed,Fuel Dump,1
+Southern Empire,original,Forward Depot,3
+Southern Empire,original,War Industry Depot,2
+Southern Empire,original,Salvage Crew,2
+Southern Empire,original,Exploitation Post,1
+Southern Empire,original,Conscript Levy,2
+Southern Empire,original,Ironclad Infantry,2
+Southern Empire,original,Veteran Assault Squad,2
+Southern Empire,original,Grenadier Corps,2
+Southern Empire,original,Storm Battalion,2
+Southern Empire,original,Field Commissar,2
+Southern Empire,original,Assault Gun,2
+Southern Empire,original,Railgun Battery,2
+Southern Empire,original,Iron Column,2
+Southern Empire,original,Heavy Armour Division,1
+Southern Empire,original,Lt. Maximillan,1
+Southern Empire,original,The Executors,1
+Southern Empire,original,Imperial Gunship,1
+Southern Empire,infantry,Forward Depot,3
+Southern Empire,infantry,War Industry Depot,1
+Southern Empire,infantry,Salvage Crew,2
+Southern Empire,infantry,Exploitation Post,1
+Southern Empire,infantry,Conscript Levy,3
+Southern Empire,infantry,Ironclad Infantry,2
+Southern Empire,infantry,Veteran Assault Squad,2
+Southern Empire,infantry,Grenadier Corps,2
+Southern Empire,infantry,Storm Battalion,2
+Southern Empire,infantry,Field Commissar,2
+Southern Empire,infantry,Assault Gun,2
+Southern Empire,infantry,Railgun Battery,2
+Southern Empire,infantry,Iron Column,2
+Southern Empire,infantry,Heavy Armour Division,1
+Southern Empire,infantry,Lt. Maximillan,1
+Southern Empire,infantry,The Executors,1
+Southern Empire,infantry,Imperial Gunship,1
+Southern Empire,early_pair,Forward Depot,3
+Southern Empire,early_pair,War Industry Depot,1
+Southern Empire,early_pair,Salvage Crew,1
+Southern Empire,early_pair,Exploitation Post,1
+Southern Empire,early_pair,Conscript Levy,3
+Southern Empire,early_pair,Ironclad Infantry,3
+Southern Empire,early_pair,Veteran Assault Squad,2
+Southern Empire,early_pair,Grenadier Corps,2
+Southern Empire,early_pair,Storm Battalion,2
+Southern Empire,early_pair,Field Commissar,2
+Southern Empire,early_pair,Assault Gun,2
+Southern Empire,early_pair,Railgun Battery,2
+Southern Empire,early_pair,Iron Column,2
+Southern Empire,early_pair,Heavy Armour Division,1
+Southern Empire,early_pair,Lt. Maximillan,1
+Southern Empire,early_pair,The Executors,1
+Southern Empire,early_pair,Imperial Gunship,1
+Southern Empire,early_trio,Forward Depot,3
+Southern Empire,early_trio,War Industry Depot,1
+Southern Empire,early_trio,Salvage Crew,1
+Southern Empire,early_trio,Exploitation Post,1
+Southern Empire,early_trio,Conscript Levy,3
+Southern Empire,early_trio,Ironclad Infantry,3
+Southern Empire,early_trio,Veteran Assault Squad,3
+Southern Empire,early_trio,Grenadier Corps,2
+Southern Empire,early_trio,Storm Battalion,1
+Southern Empire,early_trio,Field Commissar,2
+Southern Empire,early_trio,Assault Gun,2
+Southern Empire,early_trio,Railgun Battery,2
+Southern Empire,early_trio,Iron Column,2
+Southern Empire,early_trio,Heavy Armour Division,1
+Southern Empire,early_trio,Lt. Maximillan,1
+Southern Empire,early_trio,The Executors,1
+Southern Empire,early_trio,Imperial Gunship,1
+Southern Empire,heavy,Forward Depot,3
+Southern Empire,heavy,War Industry Depot,1
+Southern Empire,heavy,Salvage Crew,2
+Southern Empire,heavy,Exploitation Post,1
+Southern Empire,heavy,Conscript Levy,2
+Southern Empire,heavy,Ironclad Infantry,2
+Southern Empire,heavy,Veteran Assault Squad,2
+Southern Empire,heavy,Grenadier Corps,2
+Southern Empire,heavy,Storm Battalion,2
+Southern Empire,heavy,Field Commissar,2
+Southern Empire,heavy,Assault Gun,3
+Southern Empire,heavy,Railgun Battery,2
+Southern Empire,heavy,Iron Column,2
+Southern Empire,heavy,Heavy Armour Division,1
+Southern Empire,heavy,Lt. Maximillan,1
+Southern Empire,heavy,The Executors,1
+Southern Empire,heavy,Imperial Gunship,1
+Southern Empire,logistics,Forward Depot,4
+Southern Empire,logistics,War Industry Depot,2
+Southern Empire,logistics,Salvage Crew,1
+Southern Empire,logistics,Exploitation Post,1
+Southern Empire,logistics,Conscript Levy,2
+Southern Empire,logistics,Ironclad Infantry,2
+Southern Empire,logistics,Veteran Assault Squad,2
+Southern Empire,logistics,Grenadier Corps,2
+Southern Empire,logistics,Storm Battalion,2
+Southern Empire,logistics,Field Commissar,2
+Southern Empire,logistics,Assault Gun,2
+Southern Empire,logistics,Railgun Battery,2
+Southern Empire,logistics,Iron Column,2
+Southern Empire,logistics,Heavy Armour Division,1
+Southern Empire,logistics,Lt. Maximillan,1
+Southern Empire,logistics,The Executors,1
+Southern Empire,logistics,Imperial Gunship,1
+Southern Empire,combined,Forward Depot,4
+Southern Empire,combined,War Industry Depot,1
+Southern Empire,combined,Salvage Crew,1
+Southern Empire,combined,Exploitation Post,1
+Southern Empire,combined,Conscript Levy,2
+Southern Empire,combined,Ironclad Infantry,2
+Southern Empire,combined,Veteran Assault Squad,2
+Southern Empire,combined,Grenadier Corps,2
+Southern Empire,combined,Storm Battalion,2
+Southern Empire,combined,Field Commissar,2
+Southern Empire,combined,Assault Gun,3
+Southern Empire,combined,Railgun Battery,2
+Southern Empire,combined,Iron Column,2
+Southern Empire,combined,Heavy Armour Division,1
+Southern Empire,combined,Lt. Maximillan,1
+Southern Empire,combined,The Executors,1
+Southern Empire,combined,Imperial Gunship,1
+Southern Empire,mixed,Forward Depot,4
+Southern Empire,mixed,War Industry Depot,1
+Southern Empire,mixed,Salvage Crew,1
+Southern Empire,mixed,Exploitation Post,1
+Southern Empire,mixed,Conscript Levy,3
+Southern Empire,mixed,Ironclad Infantry,2
+Southern Empire,mixed,Veteran Assault Squad,2
+Southern Empire,mixed,Grenadier Corps,2
+Southern Empire,mixed,Storm Battalion,2
+Southern Empire,mixed,Field Commissar,2
+Southern Empire,mixed,Assault Gun,2
+Southern Empire,mixed,Railgun Battery,2
+Southern Empire,mixed,Iron Column,2
+Southern Empire,mixed,Heavy Armour Division,1
+Southern Empire,mixed,Lt. Maximillan,1
+Southern Empire,mixed,The Executors,1
+Southern Empire,mixed,Imperial Gunship,1
+Automaton Network,original,Terminal Supply Relay,3
+Automaton Network,original,Distributed Repair Convoy,2
+Automaton Network,original,Standing Allocation Corps,2
+Automaton Network,original,Deterministic Maintenance Relay,1
+Automaton Network,original,Persistent Drone Fleet,2
+Automaton Network,original,Cascading Probe Lattice,2
+Automaton Network,original,Primary Sequence Infantry,3
+Automaton Network,original,Terminal Compliance Squad,2
+Automaton Network,original,Sequential Retention Corps,2
+Automaton Network,original,Deterministic Advance Unit,2
+Automaton Network,original,Secondary Sequence Mechatron,2
+Automaton Network,original,Calibrated Response Automaton,2
+Automaton Network,original,Distributed Fire Platform,2
+Automaton Network,original,Continuous Surveillance Wing,1
+Automaton Network,original,Central Consensus Node,1
+Automaton Network,original,The Remainder,1
+Automaton Network,infantry,Terminal Supply Relay,3
+Automaton Network,infantry,Distributed Repair Convoy,1
+Automaton Network,infantry,Standing Allocation Corps,2
+Automaton Network,infantry,Deterministic Maintenance Relay,1
+Automaton Network,infantry,Persistent Drone Fleet,2
+Automaton Network,infantry,Cascading Probe Lattice,2
+Automaton Network,infantry,Primary Sequence Infantry,4
+Automaton Network,infantry,Terminal Compliance Squad,2
+Automaton Network,infantry,Sequential Retention Corps,2
+Automaton Network,infantry,Deterministic Advance Unit,2
+Automaton Network,infantry,Secondary Sequence Mechatron,2
+Automaton Network,infantry,Calibrated Response Automaton,2
+Automaton Network,infantry,Distributed Fire Platform,2
+Automaton Network,infantry,Continuous Surveillance Wing,1
+Automaton Network,infantry,Central Consensus Node,1
+Automaton Network,infantry,The Remainder,1
+Automaton Network,early_pair,Terminal Supply Relay,3
+Automaton Network,early_pair,Distributed Repair Convoy,1
+Automaton Network,early_pair,Standing Allocation Corps,2
+Automaton Network,early_pair,Deterministic Maintenance Relay,1
+Automaton Network,early_pair,Persistent Drone Fleet,3
+Automaton Network,early_pair,Cascading Probe Lattice,2
+Automaton Network,early_pair,Primary Sequence Infantry,4
+Automaton Network,early_pair,Terminal Compliance Squad,2
+Automaton Network,early_pair,Sequential Retention Corps,1
+Automaton Network,early_pair,Deterministic Advance Unit,2
+Automaton Network,early_pair,Secondary Sequence Mechatron,2
+Automaton Network,early_pair,Calibrated Response Automaton,2
+Automaton Network,early_pair,Distributed Fire Platform,2
+Automaton Network,early_pair,Continuous Surveillance Wing,1
+Automaton Network,early_pair,Central Consensus Node,1
+Automaton Network,early_pair,The Remainder,1
+Automaton Network,early_trio,Terminal Supply Relay,3
+Automaton Network,early_trio,Distributed Repair Convoy,1
+Automaton Network,early_trio,Standing Allocation Corps,2
+Automaton Network,early_trio,Deterministic Maintenance Relay,1
+Automaton Network,early_trio,Persistent Drone Fleet,3
+Automaton Network,early_trio,Cascading Probe Lattice,2
+Automaton Network,early_trio,Primary Sequence Infantry,4
+Automaton Network,early_trio,Terminal Compliance Squad,3
+Automaton Network,early_trio,Sequential Retention Corps,1
+Automaton Network,early_trio,Deterministic Advance Unit,2
+Automaton Network,early_trio,Secondary Sequence Mechatron,2
+Automaton Network,early_trio,Calibrated Response Automaton,1
+Automaton Network,early_trio,Distributed Fire Platform,2
+Automaton Network,early_trio,Continuous Surveillance Wing,1
+Automaton Network,early_trio,Central Consensus Node,1
+Automaton Network,early_trio,The Remainder,1
+Automaton Network,heavy,Terminal Supply Relay,3
+Automaton Network,heavy,Distributed Repair Convoy,1
+Automaton Network,heavy,Standing Allocation Corps,2
+Automaton Network,heavy,Deterministic Maintenance Relay,1
+Automaton Network,heavy,Persistent Drone Fleet,2
+Automaton Network,heavy,Cascading Probe Lattice,2
+Automaton Network,heavy,Primary Sequence Infantry,3
+Automaton Network,heavy,Terminal Compliance Squad,2
+Automaton Network,heavy,Sequential Retention Corps,2
+Automaton Network,heavy,Deterministic Advance Unit,2
+Automaton Network,heavy,Secondary Sequence Mechatron,3
+Automaton Network,heavy,Calibrated Response Automaton,2
+Automaton Network,heavy,Distributed Fire Platform,2
+Automaton Network,heavy,Continuous Surveillance Wing,1
+Automaton Network,heavy,Central Consensus Node,1
+Automaton Network,heavy,The Remainder,1
+Automaton Network,logistics,Terminal Supply Relay,4
+Automaton Network,logistics,Distributed Repair Convoy,2
+Automaton Network,logistics,Standing Allocation Corps,2
+Automaton Network,logistics,Deterministic Maintenance Relay,1
+Automaton Network,logistics,Persistent Drone Fleet,2
+Automaton Network,logistics,Cascading Probe Lattice,2
+Automaton Network,logistics,Primary Sequence Infantry,3
+Automaton Network,logistics,Terminal Compliance Squad,2
+Automaton Network,logistics,Sequential Retention Corps,1
+Automaton Network,logistics,Deterministic Advance Unit,2
+Automaton Network,logistics,Secondary Sequence Mechatron,2
+Automaton Network,logistics,Calibrated Response Automaton,2
+Automaton Network,logistics,Distributed Fire Platform,2
+Automaton Network,logistics,Continuous Surveillance Wing,1
+Automaton Network,logistics,Central Consensus Node,1
+Automaton Network,logistics,The Remainder,1
+Automaton Network,combined,Terminal Supply Relay,4
+Automaton Network,combined,Distributed Repair Convoy,1
+Automaton Network,combined,Standing Allocation Corps,2
+Automaton Network,combined,Deterministic Maintenance Relay,1
+Automaton Network,combined,Persistent Drone Fleet,2
+Automaton Network,combined,Cascading Probe Lattice,2
+Automaton Network,combined,Primary Sequence Infantry,3
+Automaton Network,combined,Terminal Compliance Squad,2
+Automaton Network,combined,Sequential Retention Corps,1
+Automaton Network,combined,Deterministic Advance Unit,2
+Automaton Network,combined,Secondary Sequence Mechatron,3
+Automaton Network,combined,Calibrated Response Automaton,2
+Automaton Network,combined,Distributed Fire Platform,2
+Automaton Network,combined,Continuous Surveillance Wing,1
+Automaton Network,combined,Central Consensus Node,1
+Automaton Network,combined,The Remainder,1
+Automaton Network,mixed,Terminal Supply Relay,4
+Automaton Network,mixed,Distributed Repair Convoy,1
+Automaton Network,mixed,Standing Allocation Corps,2
+Automaton Network,mixed,Deterministic Maintenance Relay,1
+Automaton Network,mixed,Persistent Drone Fleet,2
+Automaton Network,mixed,Cascading Probe Lattice,2
+Automaton Network,mixed,Primary Sequence Infantry,4
+Automaton Network,mixed,Terminal Compliance Squad,2
+Automaton Network,mixed,Sequential Retention Corps,1
+Automaton Network,mixed,Deterministic Advance Unit,2
+Automaton Network,mixed,Secondary Sequence Mechatron,2
+Automaton Network,mixed,Calibrated Response Automaton,2
+Automaton Network,mixed,Distributed Fire Platform,2
+Automaton Network,mixed,Continuous Surveillance Wing,1
+Automaton Network,mixed,Central Consensus Node,1
+Automaton Network,mixed,The Remainder,1
+Human Continuity Project,original,The Anointing,4
+Human Continuity Project,original,Ministry of Sanctuary,2
+Human Continuity Project,original,Radiant Almoners,2
+Human Continuity Project,original,The Sustaining,2
+Human Continuity Project,original,Strike Acolytes,1
+Human Continuity Project,original,Sword Wardens,1
+Human Continuity Project,original,Glorious Vanguard,3
+Human Continuity Project,original,Preservation Order,2
+Human Continuity Project,original,Seraphic Cohort,2
+Human Continuity Project,original,Sanctuary Guard,2
+Human Continuity Project,original,Assault Seraph,2
+Human Continuity Project,original,Assault Dominion,2
+Human Continuity Project,original,Holy Reckoning,2
+Human Continuity Project,original,Celestial Interdiction Wing,1
+Human Continuity Project,original,The Revelator,1
+Human Continuity Project,original,Eternal Archangel,1
+Human Continuity Project,infantry,The Anointing,4
+Human Continuity Project,infantry,Ministry of Sanctuary,2
+Human Continuity Project,infantry,Radiant Almoners,1
+Human Continuity Project,infantry,The Sustaining,2
+Human Continuity Project,infantry,Strike Acolytes,1
+Human Continuity Project,infantry,Sword Wardens,1
+Human Continuity Project,infantry,Glorious Vanguard,4
+Human Continuity Project,infantry,Preservation Order,2
+Human Continuity Project,infantry,Seraphic Cohort,2
+Human Continuity Project,infantry,Sanctuary Guard,2
+Human Continuity Project,infantry,Assault Seraph,2
+Human Continuity Project,infantry,Assault Dominion,2
+Human Continuity Project,infantry,Holy Reckoning,2
+Human Continuity Project,infantry,Celestial Interdiction Wing,1
+Human Continuity Project,infantry,The Revelator,1
+Human Continuity Project,infantry,Eternal Archangel,1
+Human Continuity Project,early_pair,The Anointing,4
+Human Continuity Project,early_pair,Ministry of Sanctuary,2
+Human Continuity Project,early_pair,Radiant Almoners,1
+Human Continuity Project,early_pair,The Sustaining,2
+Human Continuity Project,early_pair,Strike Acolytes,1
+Human Continuity Project,early_pair,Sword Wardens,2
+Human Continuity Project,early_pair,Glorious Vanguard,4
+Human Continuity Project,early_pair,Preservation Order,2
+Human Continuity Project,early_pair,Seraphic Cohort,2
+Human Continuity Project,early_pair,Sanctuary Guard,1
+Human Continuity Project,early_pair,Assault Seraph,2
+Human Continuity Project,early_pair,Assault Dominion,2
+Human Continuity Project,early_pair,Holy Reckoning,2
+Human Continuity Project,early_pair,Celestial Interdiction Wing,1
+Human Continuity Project,early_pair,The Revelator,1
+Human Continuity Project,early_pair,Eternal Archangel,1
+Human Continuity Project,early_trio,The Anointing,4
+Human Continuity Project,early_trio,Ministry of Sanctuary,2
+Human Continuity Project,early_trio,Radiant Almoners,1
+Human Continuity Project,early_trio,The Sustaining,2
+Human Continuity Project,early_trio,Strike Acolytes,1
+Human Continuity Project,early_trio,Sword Wardens,2
+Human Continuity Project,early_trio,Glorious Vanguard,4
+Human Continuity Project,early_trio,Preservation Order,3
+Human Continuity Project,early_trio,Seraphic Cohort,2
+Human Continuity Project,early_trio,Sanctuary Guard,1
+Human Continuity Project,early_trio,Assault Seraph,2
+Human Continuity Project,early_trio,Assault Dominion,1
+Human Continuity Project,early_trio,Holy Reckoning,2
+Human Continuity Project,early_trio,Celestial Interdiction Wing,1
+Human Continuity Project,early_trio,The Revelator,1
+Human Continuity Project,early_trio,Eternal Archangel,1
+Human Continuity Project,heavy,The Anointing,4
+Human Continuity Project,heavy,Ministry of Sanctuary,2
+Human Continuity Project,heavy,Radiant Almoners,1
+Human Continuity Project,heavy,The Sustaining,2
+Human Continuity Project,heavy,Strike Acolytes,1
+Human Continuity Project,heavy,Sword Wardens,1
+Human Continuity Project,heavy,Glorious Vanguard,3
+Human Continuity Project,heavy,Preservation Order,2
+Human Continuity Project,heavy,Seraphic Cohort,2
+Human Continuity Project,heavy,Sanctuary Guard,2
+Human Continuity Project,heavy,Assault Seraph,3
+Human Continuity Project,heavy,Assault Dominion,2
+Human Continuity Project,heavy,Holy Reckoning,2
+Human Continuity Project,heavy,Celestial Interdiction Wing,1
+Human Continuity Project,heavy,The Revelator,1
+Human Continuity Project,heavy,Eternal Archangel,1
+Human Continuity Project,logistics,The Anointing,4
+Human Continuity Project,logistics,Ministry of Sanctuary,2
+Human Continuity Project,logistics,Radiant Almoners,2
+Human Continuity Project,logistics,The Sustaining,3
+Human Continuity Project,logistics,Strike Acolytes,1
+Human Continuity Project,logistics,Sword Wardens,1
+Human Continuity Project,logistics,Glorious Vanguard,3
+Human Continuity Project,logistics,Preservation Order,2
+Human Continuity Project,logistics,Seraphic Cohort,2
+Human Continuity Project,logistics,Sanctuary Guard,1
+Human Continuity Project,logistics,Assault Seraph,2
+Human Continuity Project,logistics,Assault Dominion,2
+Human Continuity Project,logistics,Holy Reckoning,2
+Human Continuity Project,logistics,Celestial Interdiction Wing,1
+Human Continuity Project,logistics,The Revelator,1
+Human Continuity Project,logistics,Eternal Archangel,1
+Human Continuity Project,combined,The Anointing,4
+Human Continuity Project,combined,Ministry of Sanctuary,2
+Human Continuity Project,combined,Radiant Almoners,1
+Human Continuity Project,combined,The Sustaining,3
+Human Continuity Project,combined,Strike Acolytes,1
+Human Continuity Project,combined,Sword Wardens,1
+Human Continuity Project,combined,Glorious Vanguard,3
+Human Continuity Project,combined,Preservation Order,2
+Human Continuity Project,combined,Seraphic Cohort,2
+Human Continuity Project,combined,Sanctuary Guard,1
+Human Continuity Project,combined,Assault Seraph,3
+Human Continuity Project,combined,Assault Dominion,2
+Human Continuity Project,combined,Holy Reckoning,2
+Human Continuity Project,combined,Celestial Interdiction Wing,1
+Human Continuity Project,combined,The Revelator,1
+Human Continuity Project,combined,Eternal Archangel,1
+Human Continuity Project,mixed,The Anointing,4
+Human Continuity Project,mixed,Ministry of Sanctuary,2
+Human Continuity Project,mixed,Radiant Almoners,1
+Human Continuity Project,mixed,The Sustaining,3
+Human Continuity Project,mixed,Strike Acolytes,1
+Human Continuity Project,mixed,Sword Wardens,1
+Human Continuity Project,mixed,Glorious Vanguard,4
+Human Continuity Project,mixed,Preservation Order,2
+Human Continuity Project,mixed,Seraphic Cohort,2
+Human Continuity Project,mixed,Sanctuary Guard,1
+Human Continuity Project,mixed,Assault Seraph,2
+Human Continuity Project,mixed,Assault Dominion,2
+Human Continuity Project,mixed,Holy Reckoning,2
+Human Continuity Project,mixed,Celestial Interdiction Wing,1
+Human Continuity Project,mixed,The Revelator,1
+Human Continuity Project,mixed,Eternal Archangel,1
+Human Continuity Project,second_sustaining,The Anointing,4
+Human Continuity Project,second_sustaining,Ministry of Sanctuary,2
+Human Continuity Project,second_sustaining,Radiant Almoners,1
+Human Continuity Project,second_sustaining,The Sustaining,3
+Human Continuity Project,second_sustaining,Strike Acolytes,1
+Human Continuity Project,second_sustaining,Sword Wardens,1
+Human Continuity Project,second_sustaining,Glorious Vanguard,3
+Human Continuity Project,second_sustaining,Preservation Order,2
+Human Continuity Project,second_sustaining,Seraphic Cohort,2
+Human Continuity Project,second_sustaining,Sanctuary Guard,2
+Human Continuity Project,second_sustaining,Assault Seraph,2
+Human Continuity Project,second_sustaining,Assault Dominion,2
+Human Continuity Project,second_sustaining,Holy Reckoning,2
+Human Continuity Project,second_sustaining,Celestial Interdiction Wing,1
+Human Continuity Project,second_sustaining,The Revelator,1
+Human Continuity Project,second_sustaining,Eternal Archangel,1

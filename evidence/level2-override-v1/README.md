@@ -1,0 +1,11 @@
+# Learned lookahead overrides for Terra II Level 2
+
+Run `python design/override_study.py` in the deck-study environment. The gate sits between the frozen Level 2 policy and the previous triggered three-action search. Its inputs are public state, the two action types and targets, deployment card IDs and the Level 2 scores of both actions. Search samples hidden information as in the [lookahead study](../level2-lookahead-v1/README.md).
+
+On 192 training deal blocks, both players followed Level 2. Every third acting decision was eligible for a label if the two policies disagreed. From the identical underlying position and remaining decks, the trainer played each choice once, then let Level 2 control both players until the match ended. The underlying deal was available only to the label simulator. Each baseline branch was required to reproduce the eventual result of its source game. A label is the alternative's final match score minus the baseline's (win 1, draw 0.5, loss 0). This evaluates one deterministic continuation per branch.
+
+The decision tree uses squared-error splits, minimum leaf size 80, maximum depth five, and leaf values shrunk toward zero with 40 pseudo-observations. Three thresholds were compared on 48 fresh blocks in full matches. The threshold with the best validation match score was frozen before 256 independent test blocks. Each block includes all six faction pairings, both seat orders, and both policy assignments. Confidence intervals resample deal blocks. The separate branch audit uses another 48 fresh Level 2 blocks after selection. Raw training rows are arrays of block index, game index, features, baseline terminal reward, and alternative terminal reward; rewards are encoded as -1, 0, +1.
+
+The gate won 3,227 of 6,144 test games, with an estimated 52.52% score and a 51.82–53.24% paired interval. It changed 10.73% of its decisions, increased ground-heavy activity and decreased the percentage of drawn copies deployed. Decision latency excludes rendering and animation. Its result applies to the tested opponent and deck lists.
+
+[Model and threshold](model.json) · [Native scorer](gatefit.fpr) · [Evaluation](evaluation.csv) · [Independent branch audit](branch-audit.csv)

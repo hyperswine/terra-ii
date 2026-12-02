@@ -1,0 +1,26 @@
+{
+  "training_games": 1152,
+  "disagreements": 2917,
+  "pairs": 23336,
+  "favorable": 150,
+  "tied": 2652,
+  "unfavorable": 115,
+  "threshold": 20,
+  "test_games": 3072,
+  "wins": 1571,
+  "draws": 0,
+  "score": 0.5113932291666666,
+  "score_interval": [
+    0.5071614583333333,
+    0.5159505208333334
+  ],
+  "parent_wins": 1566,
+  "parent_draws": 0,
+  "difference": 0.0016276041666666667,
+  "difference_interval": [
+    -0.0048828125,
+    0.008138020833333332
+  ],
+  "disagreements_encountered": 8708,
+  "overrides": 615
+}
