@@ -1,6 +1,7 @@
-// emp_fwddepot_trim -- Terra II unit model (CoScad)
-door = box 46 12 42 |> move 0 46 28
-ventL = box 20 20 18 |> move -30 -10 88
-ventR = box 20 20 18 |> move 30 -10 88
-rack = box 54 18 22 |> move 0 -54 22
-main = door |> add ventL |> add ventR |> add rack
+// Imperial parapet, heavy gate lintel and a split-tail standard.
+lintel = (▣ 59 9 10 2 |> move 0 51 45)
+crest = ((((▣ 5 5 5 1 |> move 0 52 48) |> add (▣ 5 5 5 1 |> move 18 51 59)) |> hull)) |> add ((((▣ 5 5 5 1 |> move 0 52 48) |> add (▣ 5 5 5 1 |> move 18 51 59)) |> hull) |> mirror 1 0 0)
+bevels = ((((▣ 9 9 9 1 |> move 48 49 68) |> add (▣ 9 9 9 1 |> move 68 49 38)) |> hull)) |> add ((((▣ 9 9 9 1 |> move 48 49 68) |> add (▣ 9 9 9 1 |> move 68 49 38)) |> hull) |> mirror 1 0 0)
+pole = (prism 6 2 53 |> move 49 -15 78)
+flag = (((▣ 4 3 19 1 |> move 49 -17 115) |> add (▣ 3 6 9 1 |> move 52 -52 110)) |> hull)
+main = lintel |> add crest |> add bevels |> add pole |> add flag

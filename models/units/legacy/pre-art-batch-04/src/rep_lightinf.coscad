@@ -1,0 +1,9 @@
+// rep_lightinf -- Terra II unit model (CoScad)
+leg = ▣ 13 18 38 3
+trousers = (leg |> move -8 0 0) |> add (leg |> move 8 -2 0)
+hips = ▣ 24 17 6 2 |> move 0 0 -16
+ribs = ▣ 34 22 10 4 |> move 0 0 14
+ribcage = (hips |> add ribs) |> hull
+s1 = (trousers |> move -32 18 19) |> add (ribcage |> move -32 18 55) |> add (prism 8 13 18 |> move -32 18 76)
+s2 = (trousers |> move 34 -18 19) |> add (ribcage |> move 34 -18 55) |> add (prism 8 13 18 |> move 34 -18 76)
+main = s1 |> add s2

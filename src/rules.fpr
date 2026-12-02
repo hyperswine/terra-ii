@@ -160,10 +160,17 @@ matchupDamage source target dmg =
   else if Cd.heavy target and not (Cd.heavy source or Cd.artillery source) then dmg / 2
   else dmg.
 
+energyHit m id shooterPos s z c reaction | id < 40 = m.
+energyHit m id shooterPos s z c reaction =
+  (ax,ay,az) = shooterPos;
+  (tx,ty,tz) = Bd.tgtPos s z c (1-s);
+  event = (id,s,z,c,(ax,ay+820,az),(tx,if z==3 then 1150 else 820,tz),reaction,0);
+  {m | energyHits = event :: List.take m.energyHits 7}.
+
 unitHit : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 unitHit m source s z c dmg =
   target = Bd.slotOf (Bd.sideOf m s) z c;
-  impact = if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
+  impact = if source >= 60 then Tones.gravityHit else if source >= 40 then Tones.laserHit else if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
   applyDamage m s z c (matchupDamage source target.id dmg) impact.
 
 damageUnit : unsafe _ -> _ -> _ -> _ -> _ -> _ .
@@ -201,7 +208,9 @@ applyEffList m source kd l = case l of
   | (ts, tz, tc) :: r ->
       m2 = case kd of
           Ef.EfHeal amt -> healUnit m ts tz tc amt
-        | Ef.EfDmg amt -> unitHit { m | fx = sparks m.fx (Bd.posOf ts tz tc) 4 } source ts tz tc amt;
+        | Ef.EfDmg amt -> Md.An kind side row col tz0 tc0 t done = m.anim;
+              hit = if source >= 40 then energyHit m source (Bd.posOf side row col) ts tz tc False else {m | fx=sparks m.fx (Bd.posOf ts tz tc) 4};
+              unitHit hit source ts tz tc amt;
       applyEffList m2 source kd r.
 
 resolveAbility : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
@@ -230,14 +239,16 @@ slay m s z c =
                    fx = sparks m2.fx (Bd.posOf s z c) (case wreck of Wr.Plain -> 6 | other -> 2), shake = 160, marks = (mx, mz, 0, wreck) :: m2.marks,
                    lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") (if wreck == Wr.Aircraft 53 then Tones.airShort else Sfx.kill).
 damageHq : unsafe _ -> _ -> _ -> _ .
-damageHq m s dmg =
+damageHq m s dmg = hqImpact m s dmg 0.
+hqImpact : unsafe _ -> _ -> _ -> _ -> _ .
+hqImpact m s dmg source =
   p = Bd.sideOf m s;
   hq2 = p.hq - dmg;
   m2 = Bd.setSide { m | dmg = m.dmg + (if s == 1 then dmg else 0) } s { p | hq = hq2 };
   (hx, hy, hz) = Bd.hqPos s;
-  m3 = Md.cue (Md.number (Md.note { m2 | fx = sparks m2.fx (Bd.hqPos s) 8, shake = 320,
+  m3 = Md.cue (Md.number (Md.note { m2 | fx = if source>=40 then m2.fx else sparks m2.fx (Bd.hqPos s) 8, shake = 320,
                                marks = (hx + (p.hq * 1237) % 2400 - 1200, hz - Bd.dirOf s * ((p.hq * 811) % 900 + 300), 0, Wr.Plain) :: m2.marks }
-                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") Sfx.hqHit;
+                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") (if source>=60 then Tones.gravityHit else if source>=40 then Tones.laserHit else Sfx.hqHit);
   if hq2 <= 0
     then Md.cue (Md.note (Sv.endRec { m3 | over = 1 + (1 - s), screen = Md.scrOver, banner = (if s == 1 then "VICTORY" else "DEFEAT"), bt = 100000, queue = Nil,
                                      msg = "ENTER  new game      ESC  main menu      S  stats      Q  quit" } (s == 1))
@@ -261,10 +272,13 @@ resolveShot m s c tz tc ordinary =
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
   if Bd.alive a
     then shot = spend m2 s 1 c;
-      landBlow (if ordinary then Md.cue shot (Voice.attack a.id) else shot) s c tz tc (effAtk m2 s 1 c)
+      struck = energyHit shot a.id (Bd.posOf s 1 c) (1-s) tz tc False;
+      landBlow (if ordinary and a.id < 40 then Md.cue struck (Voice.attack a.id) else struck) s c tz tc (effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
-landBlow m s c 3 tc dmg = damageHq {m | firstHit=Md.firstAt m.firstHit s m.tno} (1 - s) dmg.
+landBlow m s c 3 tc dmg =
+  shooter = Bd.slotOf (Bd.sideOf m s) 1 c;
+  hqImpact {m | firstHit=Md.firstAt m.firstHit s m.tno} (1 - s) dmg shooter.id.
 landBlow m s c tz tc dmg =
   shooter = Bd.slotOf (Bd.sideOf m s) 1 c;
   unitHit m shooter.id (1 - s) tz tc dmg.
@@ -287,9 +301,9 @@ watchSlots m s c exempt k hi =
       then
         atk = effAtk m (1 - s) 1 k;
         if atk <= 0 then m else
-          hit = unitHit (Md.cue m (Voice.attack guard.id)) guard.id s 1 c (Int.max 1 (atk / 2));
+          hit = unitHit (energyHit (Md.cue m (Voice.attack guard.id)) guard.id (Bd.posOf (1-s) 1 k) s 1 c True) guard.id s 1 c (Int.max 1 (atk / 2));
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
-          Md.cue (Md.note {hit | fx=sparks hit.fx (Bd.posOf s 1 c) 4}
+          Md.cue (Md.note {hit | fx=if guard.id>=40 then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
             "{Cd.cName (Bd.uCard guard)} overwatch hits {Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
       else m;
     watchSlots next s c exempt (k + 1) hi.
@@ -309,7 +323,7 @@ reveal : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
   m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | down = 0, born = 0 });
-  m3 = unitHit (Md.cue m2 (Voice.attack u.id)) u.id s 1 c u.atk;
+  m3 = unitHit (energyHit (Md.cue m2 (Voice.attack u.id)) u.id (Bd.posOf (1-s) 2 tc) s 1 c True) u.id s 1 c u.atk;
   Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} strikes from ambush") Sfx.ambush.
 
 # ---- rules: phases --------------------------------------------------------------------

@@ -1,0 +1,5 @@
+// Civil Registry domed archive rotunda beacon and signal spire.
+dome = ((prism 12 30 12 |> move 0 -6 102) |> add (prism 10 18 12 |> move 0 -6 116)) |> hull
+spire = prism 6 3 44 |> move 0 -6 142
+dish = prism 10 16 6 |> rotx -52 |> move 0 10 144
+main = dome |> add spire |> add dish

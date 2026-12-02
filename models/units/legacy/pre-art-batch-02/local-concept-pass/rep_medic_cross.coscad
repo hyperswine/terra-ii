@@ -1,0 +1,8 @@
+// Field Medic crimson compass-star crest over the tent ridge and hanging lantern.
+bar1 = ▣ 38 8 12 2 |> move 0 42 86
+bar2 = ▣ 12 8 38 2 |> move 0 42 86
+diag1 = ▣ 28 8 8 1 |> roty 45 |> move 0 42 86
+diag2 = ▣ 28 8 8 1 |> roty -45 |> move 0 42 86
+lPost = prism 6 3 78 |> move 36 32 42
+lantern = prism 8 10 18 |> move 36 32 82
+main = bar1 |> add bar2 |> add diag1 |> add diag2 |> add lPost |> add lantern

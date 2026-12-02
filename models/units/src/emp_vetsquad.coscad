@@ -1,5 +1,10 @@
-// emp_vetsquad -- Terra II unit model (CoScad)
-f = (box 28 20 36 |> move 0 30 18) |> add (box 34 22 36 |> move 0 30 52) |> add (prism 8 13 18 |> move 0 30 72)
-l = (box 28 20 36 |> move -42 -22 18) |> add (box 34 22 36 |> move -42 -22 52) |> add (prism 8 13 18 |> move -42 -22 72)
-r = (box 28 20 36 |> move 42 -22 18) |> add (box 34 22 36 |> move 42 -22 52) |> add (prism 8 13 18 |> move 42 -22 72)
-main = f |> add l |> add r
+// Three veterans taking a knee in formation.
+knee = ▣ 16 24 12 3 |> move -9 4 8
+shin = ▣ 14 31 11 3 |> move -9 -12 8
+thigh = ▣ 15 18 27 4 |> move -9 -2 24
+front = (▣ 14 17 25 4 |> move 11 15 14) |> add (▣ 16 29 13 3 |> move 11 4 30)
+breast = ((▣ 26 19 6 3 |> move 0 -3 37) |> add (▣ 38 25 13 5 |> move 0 -2 58)) |> hull
+head = ▣ 22 21 19 6 |> move 0 0 78
+elbow = ▣ 13 20 19 4 |> rotx -23 |> move 19 3 49
+soldier = knee |> add shin |> add thigh |> add front |> add breast |> add head |> add elbow |> add (elbow |> mirror 1 0 0)
+main = (soldier |> move 0 30 0) |> add (soldier |> move -38 -21 0) |> add (soldier |> move 38 -21 0)

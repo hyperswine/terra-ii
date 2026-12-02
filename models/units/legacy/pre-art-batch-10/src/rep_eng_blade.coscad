@@ -1,0 +1,8 @@
+// Engineering Corps orange crane derrick boom, spreader bar, and hoist cables.
+boomL = ▣ 10 124 12 2 |> rotx 38 |> move -14 14 106
+boomR = ▣ 10 124 12 2 |> rotx 38 |> move 14 14 106
+cross = ▣ 36 10 10 2 |> move 0 54 142
+spreader = ▣ 64 12 10 2 |> move 0 54 114
+cL = prism 6 2 34 |> move -26 54 96
+cR = prism 6 2 34 |> move 26 54 96
+main = boomL |> add boomR |> add cross |> add spreader |> add cL |> add cR

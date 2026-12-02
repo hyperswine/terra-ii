@@ -1,0 +1,11 @@
+// net_advunit -- Deterministic Advance Unit (Automaton Network)
+footL = box 24 46 12 |> move -32 6 6
+footR = box 24 46 12 |> move 32 6 6
+shinL = box 16 18 48 |> rotx -18 |> move -32 -4 32
+shinR = box 16 18 48 |> rotx -18 |> move 32 -4 32
+thighL = box 18 22 36 |> rotx 22 |> move -30 4 62
+thighR = box 18 22 36 |> rotx 22 |> move 30 4 62
+pod = box 54 68 38 |> move 0 6 86
+gunL = box 12 72 14 |> move -36 32 84
+gunR = box 12 72 14 |> move 36 32 84
+main = footL |> add footR |> add shinL |> add shinR |> add thighL |> add thighR |> add pod |> add gunL |> add gunR

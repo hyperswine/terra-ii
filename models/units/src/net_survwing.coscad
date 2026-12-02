@@ -1,8 +1,10 @@
-// Continuous Surveillance Wing: ultra-wide razor-thin stealth flying wing with ventral optic pod.
-center = ((▣ 42 54 14 4 |> move 0 4 22) |> add (▣ 16 24 12 3 |> move 0 12 36)) |> hull
-nose = ((▣ 34 26 12 3 |> move 0 26 20) |> add (▣ 8 8 6 2 |> move 0 58 18)) |> hull
-wingIn = ((▣ 36 46 10 3 |> move 28 2 21) |> add (▣ 22 36 8 2 |> move 82 -14 21)) |> hull
-wingOut = ((▣ 22 36 8 2 |> move 82 -14 21) |> add (▣ 6 12 4 1 |> move 148 -36 22)) |> hull
-wing = wingIn |> add wingOut
-pod = prism 12 18 22 |> rotx -90 |> move 0 16 10
-main = center |> add nose |> add wing |> add (wing |> mirror 1 0 0) |> add pod
+// Low-observable flying sensor with a shallow diamond fuselage and tapered fins.
+waist = ▣ 34 58 10 4 |> move 0 1 21
+ridge = ▣ 12 33 8 3 |> move 0 0 31
+belly = ▣ 17 30 9 3 |> move 0 4 13
+core = ((waist |> add ridge) |> hull) |> add ((waist |> add belly) |> hull)
+inner = ▣ 16 44 8 3 |> move 17 0 21
+mid = ▣ 12 24 5 2 |> move 52 -9 23
+tip = ▣ 3 5 3 1 |> move 95 -28 28
+wing = ((inner |> add mid) |> hull) |> add ((mid |> add tip) |> hull)
+main = core |> add wing |> add (wing |> mirror 1 0 0)

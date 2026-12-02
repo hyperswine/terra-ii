@@ -1,0 +1,7 @@
+// Six-wheel Republic field lorry with a deep bonnet and stepped fenders.
+chassis = (▣ 95 190 15 4 |> move 0 0 31)
+cargo = (▣ 100 109 19 5 |> move 0 -38 46)
+cab = (((▣ 87 46 9 4 |> move 0 36 47) |> add (▣ 78 42 8 3 |> move 0 37 81)) |> hull)
+bonnet = (((▣ 77 45 11 4 |> move 0 78 45) |> add (▣ 61 36 8 3 |> move 0 80 61)) |> hull)
+arches = ((▣ 19 51 8 3 |> move 51 -67 53) |> add (▣ 19 51 8 3 |> move 51 -17 53) |> add (▣ 19 51 8 3 |> move 51 64 53)) |> add ((▣ 19 51 8 3 |> move 51 -67 53) |> add (▣ 19 51 8 3 |> move 51 -17 53) |> add (▣ 19 51 8 3 |> move 51 64 53) |> mirror 1 0 0)
+main = chassis |> add cargo |> add cab |> add bonnet |> add arches

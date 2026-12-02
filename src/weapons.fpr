@@ -1,0 +1,72 @@
+# Weapon presentation. The shooter's card supplies the faction in mixed decks.
+Mo = use "motion".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+point (x,y,z) (tx,ty,tz) k = (x+(tx-x)*k/1000,y+(ty-y)*k/1000,z+(tz-z)*k/1000).
+
+# Derive the diagonal from its longest axis and the fixed-point angle.
+hypot a b =
+  hi = Int.max (Int.abs a) (Int.abs b);
+  lo = Int.min (Int.abs a) (Int.abs b);
+  hi*1000 / Int.max 1 (Mo.cosM (Mo.atanM lo hi)).
+
+beam es from to power =
+  (x,y,z) = from;
+  (tx,ty,tz) = to;
+  dx = tx-x; dz = tz-z; dy = ty-y;
+  flat = Int.max 1 (hypot dx dz);
+  length = hypot flat dy;
+  yaw = if dz >= 0 then Mo.atanM dx dz else 3142 - Mo.atanM dx (0-dz);
+  rot = (0 - Mo.atanM dy flat,yaw,0);
+  mid = point from to 500;
+  Ent "cube" mid rot (power,power,length) (1370,1620,1500) ::
+  Ent "cube" mid rot (power*3,power*3,length) (120,1350,930,420) :: es.
+
+ring es pos yaw radius col =
+  List.fold (fn roll acc -> Ent "arc" pos (0,yaw,roll) (radius,radius,1) col :: acc) es [0,1571,3142,4712].
+
+wave es from to yaw k width | k < 0 or k > 1000 = es.
+wave es from to yaw k width =
+  pos = point from to k;
+  radius = width + k * 7 / 10;
+  outer = ring es pos yaw (radius+90) (270,655,1410,430);
+  ring outer pos yaw radius (750,1150,1550,910).
+
+flight es id from to yaw t mid heavy =
+  k = t*1000 / Int.max 1 mid;
+  if id < 60 then
+    if k < 380 then
+      r = 110+k/2;
+      Ent "sphere" from 0 (r,r,r) (130,1150,890,750) :: es
+    else if (k >= 420 and k < 635) or (k >= 810 and k <= 1050) then
+      beam es from to (if heavy then 98 else 54)
+    else es
+  else
+    width = if heavy then 650 else 405;
+    first = wave es from to yaw k width;
+    wave first from to yaw (k - 220) (width*3/4).
+
+# A reaction has no action animation of its own. Its brief trajectory shares the hit lifetime.
+impact es (id,s,z,c,from,to,reaction,age) =
+  (x,y,zz) = to;
+  r = 220 + age*4;
+  alpha = Int.max 0 (940-age*2);
+  (ax,ay,az) = from;
+  yaw = if zz>=az then Mo.atanM (x-ax) (zz-az) else 3142-Mo.atanM (x-ax) (az-zz);
+  trail = if reaction and age<150 then
+      (if id<60 then beam es from to 60 else wave es from to yaw (age*1000/150) 470)
+    else es;
+  if id < 60 then
+    Ent "sphere" to 0 (r/2,Int.max 40 (560-age),r/2) (245,1410,1080,alpha) ::
+    Ent "cube" to (0,0,630) (65,r,65) (1100,1530,1430,alpha) :: trail
+  else
+    Ent "coin" (x,y,zz) (1571,yaw,0) (r,1000,r) (890,1310,1510,alpha) ::
+    Ent "coin" (x,115,zz) 0 (r+240,1000,r+240) (440,800,1430,alpha) :: trail.
+
+shove hits s z c =
+  List.fold (fn event push ->
+    (id,side,row,col,from,to,reaction,age) = event;
+    if id>=60 and s==side and z==row and c==col then
+      Int.max push (if age<95 then age*7 else Int.max 0 (665 - (age - 95)*2))
+    else push) 0 hits.

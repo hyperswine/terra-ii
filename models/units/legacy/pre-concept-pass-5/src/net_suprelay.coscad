@@ -1,0 +1,11 @@
+// net_suprelay -- Terminal Supply Relay (Automaton Network)
+base = prism 8 64 14 |> move 0 0 7
+plinth = box 92 92 18 |> move 0 0 22
+core = prism 8 24 72 |> move 0 0 64
+py1 = box 14 14 78 |> move -38 -38 56
+py2 = box 14 14 78 |> move 38 -38 56
+py3 = box 14 14 78 |> move -38 38 56
+py4 = box 14 14 78 |> move 38 38 56
+bar = box 96 16 14 |> move 0 0 98
+cap = box 44 44 14 |> move 0 0 110
+main = base |> add plinth |> add core |> add py1 |> add py2 |> add py3 |> add py4 |> add bar |> add cap

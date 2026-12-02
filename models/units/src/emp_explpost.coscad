@@ -1,8 +1,6 @@
-// Exploitation Post: imperial survey mast with giant flowing red banner and driven boundary stake.
-plinth = ▣ 124 112 10 3 |> move 0 0 5
-pole = prism 6 4 146 |> move -44 -16 78
-flag1 = ((▣ 4 8 44 1 |> move -44 -16 126) |> add (▣ 4 46 34 1 |> move 4 -16 134)) |> hull
-flag2 = ((▣ 4 46 34 1 |> move 4 -16 134) |> add (▣ 3 18 14 1 |> move 58 -16 128)) |> hull
-stake = ▣ 16 16 58 2 |> move 36 32 34
-crate = ▣ 36 28 24 3 |> move -24 28 22
-main = plinth |> add pole |> add flag1 |> add flag2 |> add stake |> add crate
+// Survey emplacement with a trench kiosk, marker stakes and supply bins.
+base = (▣ 132 117 7 2 |> move 0 0 4)
+hut = (((▣ 56 56 10 2 |> move -25 -19 14) |> add (▣ 45 41 10 2 |> move -25 -24 63)) |> hull)
+stakes = (▣ 7 9 33 2 |> move -51 47 22) |> add (▣ 7 9 33 2 |> move 0 47 22) |> add (▣ 7 9 33 2 |> move 52 47 22)
+crates = (▣ 27 24 22 2 |> move 37 -33 19) |> add (▣ 27 24 22 2 |> move 36 -6 19)
+main = base |> add hut |> add stakes |> add crates

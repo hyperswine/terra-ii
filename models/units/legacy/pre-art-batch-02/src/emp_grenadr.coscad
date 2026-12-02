@@ -1,0 +1,12 @@
+// emp_grenadr -- Terra II unit model (CoScad)
+leg = ▣ 19 24 42 3
+trousers = (leg |> move -11 0 0) |> add (leg |> move 11 -2 0)
+hips = ▣ 36 27 6 2 |> move 0 0 -20
+ribs = ▣ 50 32 10 4 |> move 0 0 18
+ribcage = (hips |> add ribs) |> hull
+legs = trousers |> move 0 -6 21
+torso = ribcage |> move 0 -6 64
+shL = box 16 28 22 |> move -32 -6 74
+shR = box 16 28 22 |> move 32 -6 74
+helm = prism 8 16 22 |> move 0 -6 88
+main = legs |> add torso |> add shL |> add shR |> add helm

@@ -1,0 +1,5 @@
+// emp_grenadr_kit -- Terra II unit model (CoScad)
+launcher = prism 8 9 72 |> rotx -90 |> move 20 12 64
+drum = prism 8 16 18 |> roty 90 |> move 20 28 54
+pack = box 42 22 40 |> move 0 -30 68
+main = launcher |> add drum |> add pack

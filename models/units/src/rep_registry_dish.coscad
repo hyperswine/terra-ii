@@ -1,5 +1,6 @@
-// Civil Registry domed archive rotunda beacon and signal spire.
-dome = ((prism 12 30 12 |> move 0 -6 102) |> add (prism 10 18 12 |> move 0 -6 116)) |> hull
-spire = prism 6 3 44 |> move 0 -6 142
-dish = prism 10 16 6 |> rotx -52 |> move 0 10 144
-main = dome |> add spire |> add dish
+// A vaulted canvas awning with projecting eaves and a suspended lamp.
+awning = (((▣ 147 111 5 2 |> move 0 0 91) |> add (▣ 36 101 5 2 |> move 0 0 116)) |> hull)
+eave = ((▣ 7 119 7 2 |> move 70 0 89)) |> add ((▣ 7 119 7 2 |> move 70 0 89) |> mirror 1 0 0)
+chain = (prism 6 2 20 |> move 0 0 82)
+lamp = ((sphere 10 |> scale 1 1 0.700) |> move 0 0 80)
+main = awning |> add eave |> add chain |> add lamp

@@ -1,0 +1,5 @@
+// emp_vetsquad -- Terra II unit model (CoScad)
+f = (box 28 20 36 |> move 0 30 18) |> add (box 34 22 36 |> move 0 30 52) |> add (prism 8 13 18 |> move 0 30 72)
+l = (box 28 20 36 |> move -42 -22 18) |> add (box 34 22 36 |> move -42 -22 52) |> add (prism 8 13 18 |> move -42 -22 72)
+r = (box 28 20 36 |> move 42 -22 18) |> add (box 34 22 36 |> move 42 -22 52) |> add (prism 8 13 18 |> move 42 -22 72)
+main = f |> add l |> add r

@@ -1,6 +1,6 @@
-// Mechanised Infantry roof cupola, autocannon mount, and comms aerial.
-cupola = ▣ 46 54 22 6 |> move 0 18 98
-hatch = prism 10 14 8 |> move 0 8 112
-barrel = prism 8 6 72 |> rotx -90 |> move 0 54 102
-mast = prism 6 2 46 |> move 18 -12 110
-main = cupola |> add hatch |> add barrel |> add mast
+// Compact remote weapon station leaves the carrier roof and troop door visible.
+ring = prism 12 19 6 |> move 0 6 75
+station = ▣ 35 33 17 4 |> move 0 6 87
+barrel = prism 8 4 49 |> rotx -90 |> move 0 19 88
+optics = ▣ 12 16 11 2 |> move 17 11 93
+main = ring |> add station |> add barrel |> add optics

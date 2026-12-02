@@ -1,8 +1,6 @@
-// Exploitation Post tall 3-legged survey tripod topped with circular brass searchlight beacon.
-leg1 = ((▣ 12 12 10 2 |> move 0 -46 6) |> add (▣ 10 10 10 2 |> move 0 -10 92)) |> hull
-leg2 = ((▣ 12 12 10 2 |> move -40 24 6) |> add (▣ 10 10 10 2 |> move -10 8 92)) |> hull
-leg3 = ((▣ 12 12 10 2 |> move 40 24 6) |> add (▣ 10 10 10 2 |> move 10 8 92)) |> hull
-collar = prism 10 18 12 |> move 0 -6 94
-drum = prism 12 20 22 |> rotx -90 |> move 0 -6 118
-lens = prism 12 16 8 |> rotx -90 |> move 0 8 118
-main = leg1 |> add leg2 |> add leg3 |> add collar |> add drum |> add lens
+// Field survey mast and a broad forked red campaign banner.
+pole = (prism 8 3 124 |> move -35 18 9)
+banner = (((▣ 4 5 34 2 |> move -34 17 110) |> add (▣ 4 8 18 2 |> move -24 -42 106)) |> hull)
+tail = (((▣ 4 7 14 2 |> move -24 -40 112) |> add (▣ 2 4 5 1 |> move -20 -61 119)) |> hull)
+picket = (▣ 9 11 60 2 |> move 31 22 38)
+main = pole |> add banner |> add tail |> add picket

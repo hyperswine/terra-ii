@@ -1,0 +1,10 @@
+// Iron Column: tall sloped-sided riveted imperial heavy tank on full-length tracks.
+tSide = ((▣ 30 186 24 6 |> move 58 0 18) |> add (▣ 28 164 20 6 |> move 58 0 38)) |> hull
+tracks = tSide |> add (tSide |> mirror 1 0 0)
+low = ▣ 98 176 26 6 |> move 0 0 44
+high = ▣ 74 148 26 6 |> move 0 -6 80
+hull = (low |> add high) |> hull
+cupola = ((▣ 48 48 18 5 |> move 0 -32 102) |> add (▣ 36 36 14 4 |> move 0 -32 118)) |> hull
+mast = prism 6 2 52 |> move -12 -46 122
+flag = ((▣ 3 3 20 1 |> move -12 -46 154) |> add (▣ 2 2 6 1 |> move -18 -86 146)) |> hull
+main = tracks |> add hull |> add cupola |> add mast |> add flag

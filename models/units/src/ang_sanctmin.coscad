@@ -1,9 +1,10 @@
-// Ministry of Sanctuary: crashed colossal ribbed starship hull with wide-open sanctuary blast doors.
-hull = prism 12 62 172 |> roty 90 |> move -86 -16 62 |> rotz -10
-rib1 = prism 12 68 14 |> roty 90 |> move -48 -16 62 |> rotz -10
-rib2 = prism 12 68 14 |> roty 90 |> move 34 -16 62 |> rotz -10
-arch = ▣ 64 34 62 6 |> move 0 42 36
-doorL = ▣ 10 48 64 2 |> rotz -36 |> move -48 66 36
-doorR = ▣ 10 48 64 2 |> rotz 36 |> move 48 66 36
-plaza = ▣ 136 84 10 3 |> move 0 46 5
-main = hull |> add rib1 |> add rib2 |> add arch |> add doorL |> add doorR |> add plaza
+// Processional arcade. Three portal ribs span a clear central aisle.
+plinth = ▣ 125 105 9 3 |> move 0 0 5
+foot = ▣ 18 13 12 3 |> move 48 0 14
+upright = ((▣ 13 12 8 2 |> move 48 0 20) |> add (▣ 11 12 7 2 |> move 44 0 73)) |> hull
+haunch = ((▣ 11 12 7 2 |> move 44 0 73) |> add (▣ 13 13 8 3 |> move 30 0 92)) |> hull
+crown = ((▣ 13 13 8 3 |> move 30 0 92) |> add (▣ 10 13 8 2 |> move 0 0 98)) |> hull
+half = foot |> add upright |> add haunch |> add crown
+portal = half |> add (half |> mirror 1 0 0)
+spine = ▣ 9 82 8 2 |> move 0 0 98
+main = plinth |> add portal |> add (portal |> move 0 37 0) |> add (portal |> move 0 -37 0) |> add spine

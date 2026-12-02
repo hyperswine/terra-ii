@@ -1,0 +1,9 @@
+// Salvage Crew: heavy salvage platform hoisting a giant circular jet-turbine rotor ring.
+base = ▣ 128 144 20 5 |> move 0 -6 10
+cab = ▣ 56 54 38 5 |> move -32 -42 38
+ringT = ▣ 76 34 14 3 |> move 10 26 98
+ringB = ▣ 76 34 14 3 |> move 10 26 30
+ringL = ▣ 14 34 76 3 |> move -24 26 64
+ringR = ▣ 14 34 76 3 |> move 44 26 64
+rotor = ringT |> add ringB |> add ringL |> add ringR
+main = base |> add cab |> add rotor

@@ -1,0 +1,6 @@
+// emp_warind -- Terra II unit model (CoScad)
+base = box 152 132 14 |> move 0 0 7
+hall = box 138 110 62 |> move 0 -4 44
+saw1 = box 138 34 22 |> rotx 24 |> move 0 -30 80
+saw2 = box 138 34 22 |> rotx 24 |> move 0 18 80
+main = base |> add hall |> add saw1 |> add saw2

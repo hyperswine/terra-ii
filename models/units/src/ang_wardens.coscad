@@ -1,12 +1,9 @@
-// ang_wardens -- Sword Wardens (Silver Angels)
-leg = ▣ 15 22 42 3
-trousers = (leg |> move -9 0 0) |> add (leg |> move 9 -2 0)
-hips = ▣ 28 23 6 2 |> move 0 0 -17
-ribs = ▣ 40 28 10 4 |> move 0 0 15
-ribcage = (hips |> add ribs) |> hull
-w1 = (trousers |> move 0 0 21)
-  |> add (ribcage |> move 0 0 58)
-  |> add (box 22 22 24 |> move 0 0 88)
-  |> add (box 8 14 78 |> rotx 24 |> move 24 22 78)
-w2 = w1 |> move 40 -18 0
-main = (w1 |> move -36 18 0) |> add w2
+// Twin silver wardens with flared robes, high collars and slender crystal swords.
+robe = ((prism 8 19 5 |> move 0 -3 1) |> add (prism 8 11 4 |> move 0 0 50)) |> hull
+chest = ((▣ 21 16 6 2 |> move 0 0 49) |> add (▣ 33 22 12 4 |> move 0 0 72)) |> hull
+head = ▣ 18 18 23 5 |> move 0 1 91
+mantle = ((▣ 30 6 7 2 |> move 0 -10 76) |> add (▣ 34 7 7 2 |> move 0 -22 14)) |> hull
+sleeve = ((▣ 14 18 10 3 |> move 18 0 71) |> add (▣ 10 12 9 2 |> move 15 13 52)) |> hull
+blade = ((prism 4 5 3 |> move 16 16 53) |> add (prism 4 1 2 |> move 31 19 119)) |> hull
+warden = robe |> add chest |> add head |> add mantle |> add sleeve |> add (sleeve |> mirror 1 0 0) |> add blade
+main = (warden |> move -30 13 0) |> add (warden |> move 30 -15 0)

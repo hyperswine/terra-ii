@@ -1,11 +1,8 @@
-// Lt. Maximillan: crimson-cloaked imperial officer at a folding campaign map desk.
-skirt = ((▣ 48 44 12 5 |> move -12 -6 6) |> add (▣ 32 28 14 4 |> move -12 -4 64)) |> hull
-cloak = ((▣ 50 32 14 5 |> move -12 -14 96) |> add (▣ 62 20 10 4 |> move -12 -28 12)) |> hull
-torso = ((▣ 34 26 14 4 |> move -12 -2 68) |> add (▣ 42 28 16 5 |> move -12 0 98)) |> hull
-head = ▣ 20 22 24 6 |> move -12 2 120
-bun = prism 8 10 12 |> move -12 -12 118
-arm = ((▣ 12 14 22 3 |> move 10 4 92) |> add (▣ 12 22 12 3 |> move 14 22 76)) |> hull
-deskTop = ▣ 56 42 6 2 |> move 22 24 64
-dLeg1 = ▣ 6 6 64 1 |> roty 18 |> move 8 24 32
-dLeg2 = ▣ 6 6 64 1 |> roty -18 |> move 36 24 32
-main = skirt |> add cloak |> add torso |> add head |> add bun |> add arm |> add deskTop |> add dLeg1 |> add dLeg2
+// Imperial campaign commander overseeing a map table.
+boot = ▣ 16 25 32 3 |> move 11 0 17
+coat = ((▣ 44 32 7 3 |> move 0 -4 28) |> add (▣ 30 23 9 3 |> move 0 0 56)) |> hull
+chest = ((▣ 30 23 8 3 |> move 0 0 56) |> add (▣ 46 27 13 5 |> move 0 0 81)) |> hull
+face = ▣ 22 21 22 6 |> move 0 1 100
+bun = ▣ 14 14 13 5 |> move 0 -14 104
+arm = ((▣ 15 18 13 4 |> move 23 0 80) |> add (▣ 10 14 9 3 |> move 20 23 61)) |> hull
+main = boot |> add (boot |> mirror 1 0 0) |> add coat |> add chest |> add face |> add bun |> add arm |> add (arm |> mirror 1 0 0)

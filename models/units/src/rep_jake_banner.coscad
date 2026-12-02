@@ -1,8 +1,7 @@
-// Commander Jake's gold shoulder epaulettes, field scarf, mess tin, and command pennant.
-epL = ▣ 18 14 6 2 |> move -24 2 102
-epR = ▣ 18 14 6 2 |> move 24 2 102
-scarf = ▣ 30 24 9 3 |> move 0 4 102
-bowl = prism 10 14 12 |> move 0 28 76
-pole = prism 6 3 136 |> move -38 -12 72
-flag = ((▣ 4 4 32 1 |> move -38 -12 134) |> add (▣ 3 3 12 1 |> move -38 -48 126)) |> hull
-main = epL |> add epR |> add scarf |> add bowl |> add pole |> add flag
+// Supply crate seat and field chart replacing the parade standard.
+seat = ▣ 40 31 26 3 |> move 0 -10 14
+strap = ▣ 5 33 28 1 |> move 12 -10 14
+casebox = ▣ 32 23 15 2 |> move -33 27 9
+mapboard = ▣ 33 20 3 1 |> rotx 11 |> move -32 25 18
+canteen = prism 8 5 13 |> move -21 30 19
+main = seat |> add strap |> add (strap |> mirror 1 0 0) |> add casebox |> add mapboard |> add canteen

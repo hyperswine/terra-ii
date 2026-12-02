@@ -1,12 +1,13 @@
-// The Revelator: tall draped faceless chrome angel with outstretched hand and broken-ring halo.
-robe = ((▣ 58 46 12 6 |> move 0 -2 6) |> add (▣ 34 28 16 5 |> move 0 0 88)) |> hull
-mantle = ((▣ 66 36 16 6 |> move 0 -10 112) |> add (▣ 86 24 12 5 |> move 0 -22 14)) |> hull
-pauldron = ((▣ 26 32 22 6 |> move 34 0 116) |> add (▣ 16 22 14 4 |> move 48 -4 104)) |> hull
-armR = ((▣ 14 16 28 4 |> rotx -28 |> move 38 14 96) |> add (▣ 14 28 12 3 |> move 32 36 86)) |> hull
-armL = ▣ 14 16 44 4 |> move -38 2 84
-hood = ((▣ 28 30 20 6 |> move 0 -2 132) |> add (▣ 20 24 16 5 |> move 0 -4 148)) |> hull
-mask = ((▣ 18 16 14 5 |> move 0 10 142) |> add (▣ 10 12 10 3 |> move 0 12 126)) |> hull
-haloT = ▣ 46 8 8 2 |> move 0 -14 176
-haloL = ▣ 8 8 36 2 |> roty -18 |> move -38 -14 150
-haloR = ▣ 8 8 36 2 |> roty 18 |> move 38 -14 150
-main = robe |> add mantle |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add armR |> add armL |> add hood |> add mask |> add haloT |> add haloL |> add haloR
+// The Revelator opening its arms beneath a suspended silver crescent.
+hem = prism 10 29 5 |> scale 1 0.78 1 |> move 0 -3 2
+waist = prism 8 16 7 |> move 0 0 51
+skirt = (hem |> add waist) |> hull
+bodice = ((▣ 29 21 7 3 |> move 0 0 56) |> add (▣ 45 28 15 5 |> move 0 0 78)) |> hull
+hood = ▣ 25 24 23 7 |> move 0 1 100
+train = ((▣ 39 6 8 3 |> move 0 -13 82) |> add (▣ 45 7 8 2 |> move -6 -27 12)) |> hull
+
+mask = ▣ 21 9 20 4 |> move 0 12 101
+sleeve = ((▣ 22 23 15 5 |> move 24 0 80) |> add (▣ 13 17 11 4 |> move 37 15 63)) |> hull
+palm = ▣ 11 15 6 2 |> roty -18 |> move 44 21 69
+halo = ((prism 24 28 4) |> cut (prism 24 24 7 |> move 3 2 -1)) |> rotx 81 |> move 0 -12 115
+main = skirt |> add bodice |> add hood |> add mask |> add train |> add sleeve |> add (sleeve |> mirror 1 0 0) |> add palm |> add (palm |> mirror 1 0 0) |> add halo

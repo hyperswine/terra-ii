@@ -1,0 +1,11 @@
+// Terminal Supply Relay: stepped circular relay tower with giant tilted crescent dish and cargo loader.
+base1 = prism 12 68 18 |> move 0 -10 9
+base2 = prism 12 52 22 |> move 0 -10 28
+base3 = prism 12 34 24 |> move 0 -10 48
+dishBack = prism 12 58 14 |> rotx -54 |> move 0 -18 112
+dishRim = prism 12 64 8 |> rotx -54 |> move 0 -14 114
+horn = prism 8 8 44 |> rotx -54 |> move 0 10 118
+arm = ▣ 18 52 14 3 |> rotx -18 |> move -14 48 36
+fork = ▣ 46 38 6 2 |> move 0 72 22
+crate = ▣ 38 30 28 3 |> move 0 72 38
+main = base1 |> add base2 |> add base3 |> add dishBack |> add dishRim |> add horn |> add arm |> add fork |> add crate

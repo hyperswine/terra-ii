@@ -1,0 +1,4 @@
+// emp_executrs -- Terra II unit model (CoScad)
+s1 = (box 36 26 42 |> move -36 10 21) |> add (box 46 30 44 |> move -36 10 62) |> add (box 16 28 22 |> move -58 10 72) |> add (prism 8 15 20 |> move -36 10 86)
+s2 = (box 36 26 42 |> move 36 -10 21) |> add (box 46 30 44 |> move 36 -10 62) |> add (box 16 28 22 |> move 58 -10 72) |> add (prism 8 15 20 |> move 36 -10 86)
+main = s1 |> add s2

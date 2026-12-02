@@ -1,8 +1,12 @@
-// ang_presordr -- Preservation Order (Silver Angels)
-body = box 48 34 86 |> move 0 -14 43
-pauld = box 68 32 22 |> move 0 -14 76
-helm = box 26 26 24 |> move 0 -14 98
-shield = box 84 16 106 |> move 0 28 54
-crest = box 32 20 26 |> rotz 45 |> move 0 32 76
-spear = box 10 88 10 |> move 36 24 72
-main = body |> add pauld |> add helm |> add shield |> add crest |> add spear
+// Robed custodian holding the preservation vessel above an altar.
+hem = prism 10 29 5 |> scale 1 0.78 1 |> move 0 -3 2
+waist = prism 8 16 7 |> move 0 0 51
+skirt = (hem |> add waist) |> hull
+bodice = ((▣ 29 21 7 3 |> move 0 0 56) |> add (▣ 45 28 15 5 |> move 0 0 78)) |> hull
+hood = ▣ 25 24 23 7 |> move 0 1 100
+train = ((▣ 39 6 8 3 |> move 0 -13 82) |> add (▣ 45 7 8 2 |> move -6 -27 12)) |> hull
+
+forearm = ((▣ 16 19 13 4 |> move 23 0 75) |> add (▣ 10 14 9 3 |> move 12 25 70)) |> hull
+altar = (prism 10 17 5 |> move 0 33 0) |> add (prism 8 7 39 |> move 0 33 4) |> add (prism 12 21 6 |> move 0 33 42)
+jar = (prism 10 11 5 |> move 0 31 54) |> add (prism 10 9 19 |> move 0 31 59) |> add (prism 10 12 5 |> move 0 31 78)
+main = skirt |> add bodice |> add hood |> add train |> add forearm |> add (forearm |> mirror 1 0 0) |> add altar |> add jar

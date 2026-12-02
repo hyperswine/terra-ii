@@ -1,0 +1,6 @@
+// Compact service carbine laid across the conscript’s hands.
+receiver = (▣ 37 8 10 2 |> move 4 22 77)
+coil = (prism 8 4 22 |> roty 90 |> move 18 22 79)
+grip = (▣ 7 8 11 2 |> roty 15 |> move -2 22 69)
+stock = (▣ 15 8 6 2 |> move -19 22 75)
+main = receiver |> add coil |> add grip |> add stock

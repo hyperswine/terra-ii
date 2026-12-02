@@ -1,8 +1,8 @@
-// Cascading Probe Lattice: spiral cascade of five hovering octahedral diamond probes.
-oct = ((▣ 32 32 8 2 |> rotz 45 |> move 0 0 0) |> add (▣ 4 4 4 1 |> move 0 0 24)) |> hull |> add (((▣ 32 32 8 2 |> rotz 45 |> move 0 0 0) |> add (▣ 4 4 4 1 |> move 0 0 -24)) |> hull)
-p1 = oct |> scale 1.15 1.15 1.15 |> move 0 28 52
-p2 = oct |> scale 0.85 0.85 0.85 |> move -46 10 88
-p3 = oct |> scale 0.72 0.72 0.72 |> move -24 -42 118
-p4 = oct |> scale 0.62 0.62 0.62 |> move 36 -36 138
-p5 = oct |> scale 0.54 0.54 0.54 |> move 48 16 154
-main = p1 |> add p2 |> add p3 |> add p4 |> add p5
+// A cascade of diamond probes, each suspended between faceted upper and lower fins.
+waist = prism 4 27 3 |> rotz 45
+crown = ((waist |> move 0 0 73) |> add (prism 4 3 2 |> move 0 0 101)) |> hull
+tip = ((waist |> move 0 0 66) |> add (prism 4 2 2 |> move 0 0 34)) |> hull
+bridge = ▣ 13 18 12 3 |> move 0 -6 68
+probe = crown |> add tip |> add bridge
+small = probe |> scale 0.58 0.58 0.58
+main = probe |> add (small |> move -49 -18 40) |> add (small |> move 47 23 3)

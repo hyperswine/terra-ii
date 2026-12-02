@@ -1,5 +1,7 @@
-// rep_medic_cross -- Terra II unit model (CoScad)
-c1 = box 48 16 12 |> move 0 0 92
-c2 = box 16 48 12 |> move 0 0 92
-door = box 34 10 38 |> move 0 52 24
-main = c1 |> add c2 |> add door
+// Dark harness, medical satchel and the lamp under the helmet brim.
+pack = ▣ 29 13 23 4 |> move 0 -11 59
+flap = ▣ 33 7 8 2 |> move 0 -18 65
+strap = ▣ 5 29 5 1 |> move 12 3 74
+goggles = ▣ 27 8 7 2 |> move 0 25 87
+scanner = ▣ 12 14 5 1 |> move 23 32 52
+main = pack |> add flap |> add strap |> add (strap |> mirror 1 0 0) |> add goggles |> add scanner

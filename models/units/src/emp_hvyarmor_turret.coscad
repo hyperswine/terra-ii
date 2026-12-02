@@ -1,9 +1,7 @@
-// Heavy Armour Division stepped fortress superstructure, twin cannons, and rear boiler domes.
-tier1 = ▣ 94 128 34 8 |> move 0 -14 106
-tier2 = ▣ 70 86 28 6 |> move 0 -18 134
-bridge = ▣ 46 46 20 5 |> move 0 -14 156
-dome = ((prism 10 18 8 |> move 0 -64 118) |> add (prism 8 10 8 |> move 0 -64 132)) |> hull
-domes = (dome |> move -18 0 0) |> add (dome |> move 18 0 0)
-bL = prism 8 9 112 |> rotx -90 |> move -18 52 110
-bR = prism 8 9 112 |> rotx -90 |> move 18 52 110
-main = tier1 |> add tier2 |> add bridge |> add domes |> add bL |> add bR
+// Armoured command deck, step-back citadel and lateral gun mount.
+lower = ((▣ 84 102 8 3 |> move 0 -9 77) |> add (▣ 65 78 15 5 |> move 0 -13 91)) |> hull
+upper = ▣ 55 52 14 4 |> move 0 -21 103
+cap = prism 12 22 8 |> move 0 -23 111
+mantlet = ▣ 29 21 18 4 |> move 0 34 87
+barrel = prism 10 7 55 |> rotx -90 |> move 0 37 87
+main = lower |> add upper |> add cap |> add mantlet |> add barrel

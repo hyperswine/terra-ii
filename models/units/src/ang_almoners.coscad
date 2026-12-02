@@ -1,8 +1,9 @@
-// ang_almoners -- Radiant Almoners (Silver Angels)
-hull = box 86 138 36 |> move 0 0 28
-skidL = box 20 144 22 |> move -46 0 14
-skidR = box 20 144 22 |> move 46 0 14
-canopy = box 70 84 36 |> move 0 -10 62
-crossV = box 14 14 48 |> move 0 -10 98
-crossH = box 42 14 12 |> move 0 -10 104
-main = hull |> add skidL |> add skidR |> add canopy |> add crossV |> add crossH
+// Robed almoner offering a light to a smaller pilgrim.
+gown = (((prism 12 25 5 |> move -15 -8 3) |> add (prism 12 13 6 |> move -15 -8 68)) |> hull)
+breast = (((▣ 23 18 8 2 |> move -15 -8 74) |> add (▣ 38 25 10 4 |> move -15 -10 91)) |> hull)
+hood = ((sphere 14 |> scale 1 1 1.357) |> move -15 -5 108)
+mantle = (((▣ 13 13 13 1 |> move -28 -8 85) |> add (▣ 13 13 13 1 |> move -30 6 68)) |> hull) |> add (((▣ 13 13 13 1 |> move -30 6 68) |> add (▣ 13 13 13 1 |> move -14 23 66)) |> hull)
+palm = (((▣ 10 10 10 1 |> move 2 -6 88) |> add (▣ 10 10 10 1 |> move 11 11 72)) |> hull) |> add (((▣ 10 10 10 1 |> move 11 11 72) |> add (▣ 10 10 10 1 |> move 23 25 75)) |> hull)
+pilgrim = (((prism 10 15 5 |> move 42 30 3) |> add (prism 10 8 7 |> move 42 30 42)) |> hull)
+head = ((sphere 9 |> scale 1 1 1.222) |> move 42 30 56)
+main = gown |> add breast |> add hood |> add mantle |> add palm |> add pilgrim |> add head

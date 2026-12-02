@@ -1,0 +1,11 @@
+// Secondary Sequence Mechatron domed cyclops helmet and segmented dorsal halo crest.
+neck = prism 10 18 16 |> move 0 2 132
+helm = ((▣ 38 44 18 7 |> move 0 4 146) |> add (▣ 28 32 14 6 |> move 0 2 162)) |> hull
+visor = ▣ 32 16 14 4 |> move 0 22 150
+crestL = ▣ 10 12 42 3 |> roty 32 |> move -32 -16 164
+crestR = ▣ 10 12 42 3 |> roty -32 |> move 32 -16 164
+crestTop = ▣ 52 12 10 3 |> move 0 -16 184
+spokeL = ▣ 8 8 24 2 |> roty 45 |> move -18 -16 162
+spokeR = ▣ 8 8 24 2 |> roty -45 |> move 18 -16 162
+spokeC = ▣ 8 8 22 2 |> move 0 -16 174
+main = neck |> add helm |> add visor |> add crestL |> add crestR |> add crestTop |> add spokeL |> add spokeR |> add spokeC

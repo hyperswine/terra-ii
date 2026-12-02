@@ -1,0 +1,9 @@
+// Distributed Fire Platform base: four tall articulated spider legs under a central hip hub.
+hub = prism 10 34 24 |> move 0 0 66
+hip = ▣ 20 22 18 5 |> move 36 36 68
+knee = ▣ 18 20 18 5 |> move 62 62 56
+foot = ▣ 14 16 10 3 |> move 76 76 5
+leg = ((hip |> add knee) |> hull) |> add ((knee |> add foot) |> hull)
+legs = leg |> add (leg |> mirror 1 0 0)
+allLegs = legs |> add (legs |> mirror 0 1 0)
+main = hub |> add allLegs

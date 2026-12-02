@@ -1,13 +1,6 @@
-// Holy Reckoning turret: tilted concentric golden orbital rings channeling a vertical light pillar.
-r1a = ▣ 132 10 10 2 |> move 0 62 144
-r1b = ▣ 132 10 10 2 |> move 0 -62 144
-r1c = ▣ 10 132 10 2 |> move -62 0 144
-r1d = ▣ 10 132 10 2 |> move 62 0 144
-outer = (r1a |> add r1b |> add r1c |> add r1d) |> rotx 14
-r2a = ▣ 88 8 8 2 |> move 0 40 164
-r2b = ▣ 88 8 8 2 |> move 0 -40 164
-r2c = ▣ 8 88 8 2 |> move -40 0 164
-r2d = ▣ 8 88 8 2 |> move 40 0 164
-inner = (r2a |> add r2b |> add r2c |> add r2d) |> rotx -12
-beam = prism 12 14 148 |> move 0 0 112
-main = outer |> add inner |> add beam
+// An axial light column threading a suspended square halo.
+socket = prism 12 17 9 |> move 0 0 24
+core = prism 12 8 105 |> move 0 0 33
+halo = ((▣ 75 69 8 3) |> cut (▣ 62 56 12 3)) |> move 0 0 88
+cap = prism 12 11 5 |> move 0 0 138
+main = socket |> add core |> add halo |> add cap

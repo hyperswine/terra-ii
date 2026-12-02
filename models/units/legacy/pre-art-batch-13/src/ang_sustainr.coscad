@@ -1,0 +1,10 @@
+// ang_sustainr -- The Sustaining (Silver Angels)
+base = prism 8 58 18 |> move 0 0 9
+tower = prism 8 34 94 |> move 0 0 64
+but1 = box 16 44 64 |> move 0 38 42
+but2 = box 16 44 64 |> move 0 -38 42
+but3 = box 44 16 64 |> move 38 0 42
+but4 = box 44 16 64 |> move -38 0 42
+crown = prism 8 40 16 |> move 0 0 116
+spire = box 18 18 42 |> rotz 45 |> move 0 0 138
+main = base |> add tower |> add but1 |> add but2 |> add but3 |> add but4 |> add crown |> add spire

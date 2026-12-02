@@ -1,10 +1,8 @@
-// net_repconvy -- Distributed Repair Convoy (Automaton Network)
-hull = box 86 138 34 |> move 0 0 32
-trackL = box 22 146 24 |> move -46 0 14
-trackR = box 22 146 24 |> move 46 0 14
-cab = box 64 46 34 |> move 0 34 62
-rack = box 68 58 26 |> move 0 -30 58
-armL = box 12 46 12 |> rotx 35 |> move -36 -8 82
-armR = box 12 46 12 |> rotx 35 |> move 36 -8 82
-dish = prism 8 20 8 |> rotx 45 |> move 0 42 86
-main = hull |> add trackL |> add trackR |> add cab |> add rack |> add armL |> add armR |> add dish
+// Autonomous repair walker, articulated manipulator and exposed service bay.
+chassis = (▣ 79 118 21 5 |> move 0 0 37)
+wheels = (((prism 16 21 12 |> roty 90) |> move 40 -39 22) |> add ((prism 16 21 12 |> roty 90) |> move 40 38 22)) |> add (((prism 16 21 12 |> roty 90) |> move 40 -39 22) |> add ((prism 16 21 12 |> roty 90) |> move 40 38 22) |> mirror 1 0 0)
+toolrack = (▣ 49 40 26 4 |> move 0 -32 57)
+arm = (((▣ 10 10 10 1 |> move -28 -13 53) |> add (▣ 10 10 10 1 |> move -48 -19 120)) |> hull) |> add (((▣ 10 10 10 1 |> move -48 -19 120) |> add (▣ 10 10 10 1 |> move -32 52 118)) |> hull)
+hand = ((((▣ 4 4 4 1 |> move -31 51 116) |> add (▣ 4 4 4 1 |> move -26 57 98)) |> hull)) |> add ((((▣ 4 4 4 1 |> move -31 51 116) |> add (▣ 4 4 4 1 |> move -26 57 98)) |> hull) |> mirror 1 0 0)
+hinges = ((prism 16 8 9 |> roty 90) |> move -52 -19 120) |> add ((prism 16 8 9 |> roty 90) |> move -37 52 117)
+main = chassis |> add wheels |> add toolrack |> add arm |> add hand |> add hinges

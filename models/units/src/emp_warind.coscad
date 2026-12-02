@@ -1,10 +1,8 @@
-// War Industry Depot: giant circular riveted crucible forge flanked by twin press posts.
-vatBot = prism 12 72 22 |> move 0 0 11
-vatTop = prism 12 62 20 |> move 0 0 32
-vat = (vatBot |> add vatTop) |> hull
-rib = ▣ 14 20 38 3 |> move 68 0 22
-ribs = rib |> add (rib |> rotz 60) |> add (rib |> rotz 120) |> add (rib |> rotz 180) |> add (rib |> rotz 240) |> add (rib |> rotz 300)
-post = ▣ 26 26 112 4 |> move 66 -12 62
+// Open furnace deck above a drum-shaped foundry.
+foot = ▣ 129 108 12 4 |> move 0 0 6
+base = prism 10 49 33 |> move 0 0 11
+lip = prism 12 55 8 |> move 0 0 43
+post = ▣ 11 12 38 3 |> move 38 26 66
 posts = post |> add (post |> mirror 1 0 0)
-arch = ▣ 144 28 18 4 |> move 0 -12 118
-main = vat |> add ribs |> add posts |> add arch
+hood = prism 12 52 15 |> move 0 0 83
+main = foot |> add base |> add lip |> add posts |> add (posts |> mirror 0 1 0) |> add hood

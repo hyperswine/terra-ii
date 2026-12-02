@@ -1,0 +1,6 @@
+// rep_lightinf_gear -- Terra II unit model (CoScad)
+r1 = box 8 62 10 |> move -16 42 56
+p1 = box 22 14 26 |> move -32 2 54
+r2 = box 8 62 10 |> move 50 6 56
+p2 = box 22 14 26 |> move 34 -34 54
+main = r1 |> add p1 |> add r2 |> add p2

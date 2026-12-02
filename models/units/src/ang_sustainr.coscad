@@ -1,10 +1,9 @@
-// ang_sustainr -- The Sustaining (Silver Angels)
-base = prism 8 58 18 |> move 0 0 9
-tower = prism 8 34 94 |> move 0 0 64
-but1 = box 16 44 64 |> move 0 38 42
-but2 = box 16 44 64 |> move 0 -38 42
-but3 = box 44 16 64 |> move 38 0 42
-but4 = box 44 16 64 |> move -38 0 42
-crown = prism 8 40 16 |> move 0 0 116
-spire = box 18 18 42 |> rotz 45 |> move 0 0 138
-main = base |> add tower |> add but1 |> add but2 |> add but3 |> add but4 |> add crown |> add spire
+// Open reliquary, luminous chamber and four sloping cathedral buttresses.
+dais = (prism 12 52 8 |> move 0 0 0)
+tier = (prism 12 42 8 |> move 0 0 10)
+pillars = (prism 8 5 88 |> move -21 -21 17) |> add (prism 8 5 88 |> move -21 21 17) |> add (prism 8 5 88 |> move 21 -21 17) |> add (prism 8 5 88 |> move 21 21 17)
+crown = (((prism 12 37 10) |> cut (prism 12 31 14 |> move 0 0 -2)) |> move 0 0 105)
+dome = ((sphere 27 |> scale 1 1 0.481) |> move 0 0 121)
+spire = (prism 8 4 24 |> move 0 0 129)
+buttresses = ((((prism 12 6 3 |> move 55 42 7) |> add (prism 12 4 3 |> move 25 23 89)) |> hull) |> add (((prism 12 6 3 |> move 55 -42 7) |> add (prism 12 4 3 |> move 25 -23 89)) |> hull)) |> add ((((prism 12 6 3 |> move 55 42 7) |> add (prism 12 4 3 |> move 25 23 89)) |> hull) |> add (((prism 12 6 3 |> move 55 -42 7) |> add (prism 12 4 3 |> move 25 -23 89)) |> hull) |> mirror 1 0 0)
+main = dais |> add tier |> add pillars |> add crown |> add dome |> add spire |> add buttresses

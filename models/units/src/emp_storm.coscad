@@ -1,4 +1,10 @@
-// emp_storm -- Terra II unit model (CoScad)
-s1 = (box 28 22 38 |> move -32 14 19) |> add (box 36 24 40 |> rotx 12 |> move -32 20 56) |> add (prism 8 14 18 |> move -32 26 78)
-s2 = (box 28 22 38 |> move 32 -10 19) |> add (box 36 24 40 |> rotx 12 |> move 32 -4 56) |> add (prism 8 14 18 |> move 32 2 78)
-main = s1 |> add s2
+// Storm infantry advancing in step, angled greaves and a reinforced cuirass.
+heel = ▣ 15 24 11 3 |> move 10 1 6
+shin = ▣ 13 17 23 3 |> rotx 8 |> move 10 0 21
+thigh = ▣ 16 19 21 4 |> move 10 -2 40
+leg = heel |> add shin |> add thigh
+chest = ((▣ 30 22 8 3 |> move 0 0 50) |> add (▣ 43 27 14 5 |> move 0 1 71)) |> hull
+helm = ▣ 23 25 21 6 |> move 0 2 91
+arm = ((▣ 15 18 12 4 |> move 22 1 68) |> add (▣ 11 13 9 3 |> move 17 16 55)) |> hull
+troop = leg |> add (leg |> mirror 1 0 0 |> move 0 -8 0) |> add chest |> add helm |> add arm |> add (arm |> mirror 1 0 0)
+main = (troop |> move -32 18 0) |> add (troop |> move 34 -18 0)

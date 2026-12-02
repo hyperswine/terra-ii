@@ -1,0 +1,6 @@
+// net_calauto_hull -- Calibrated Response Automaton hull
+body = box 104 128 42 |> move 0 0 38
+podL = box 32 142 36 |> move -60 0 22
+podR = box 32 142 36 |> move 60 0 22
+front = box 86 24 28 |> move 0 68 30
+main = body |> add podL |> add podR |> add front

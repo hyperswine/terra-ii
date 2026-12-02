@@ -1,0 +1,4 @@
+// emp_storm -- Terra II unit model (CoScad)
+s1 = (box 28 22 38 |> move -32 14 19) |> add (box 36 24 40 |> rotx 12 |> move -32 20 56) |> add (prism 8 14 18 |> move -32 26 78)
+s2 = (box 28 22 38 |> move 32 -10 19) |> add (box 36 24 40 |> rotx 12 |> move 32 -4 56) |> add (prism 8 14 18 |> move 32 2 78)
+main = s1 |> add s2

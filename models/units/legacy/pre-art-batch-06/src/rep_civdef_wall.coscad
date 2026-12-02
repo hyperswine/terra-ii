@@ -1,0 +1,7 @@
+// rep_civdef_wall -- Terra II unit model (CoScad)
+wall = box 132 24 46 |> move 0 28 23
+wingL = box 24 48 42 |> move -58 8 21
+wingR = box 24 48 42 |> move 58 8 21
+bag1 = box 42 18 14 |> move -36 28 52
+bag2 = box 42 18 14 |> move 36 28 52
+main = wall |> add wingL |> add wingR |> add bag1 |> add bag2

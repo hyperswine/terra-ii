@@ -1,5 +1,6 @@
-// emp_vetsquad_gear -- Terra II unit model (CoScad)
-rf = box 8 60 10 |> move 16 52 54
-rl = box 8 60 10 |> move -26 2 54
-rr = box 8 60 10 |> move 58 2 54
-main = rf |> add rl |> add rr
+// Scalloped red shoulder plate and short campaign half-cape.
+shoulder = ▣ 19 26 14 5 |> roty 15 |> move -18 -2 61
+cloak = ((▣ 28 5 5 2 |> move -3 -14 62) |> add (▣ 33 6 5 2 |> move -7 -24 21)) |> hull
+gun = ▣ 9 44 8 2 |> move 17 18 46
+kit = shoulder |> add cloak |> add gun
+main = (kit |> move 0 30 0) |> add (kit |> move -38 -21 0) |> add (kit |> move 38 -21 0)

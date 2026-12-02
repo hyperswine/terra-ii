@@ -1,9 +1,10 @@
-// rep_lightinf -- Terra II unit model (CoScad)
-leg = ▣ 13 18 38 3
-trousers = (leg |> move -8 0 0) |> add (leg |> move 8 -2 0)
-hips = ▣ 24 17 6 2 |> move 0 0 -16
-ribs = ▣ 34 22 10 4 |> move 0 0 14
-ribcage = (hips |> add ribs) |> hull
-s1 = (trousers |> move -32 18 19) |> add (ribcage |> move -32 18 55) |> add (prism 8 13 18 |> move -32 18 76)
-s2 = (trousers |> move 34 -18 19) |> add (ribcage |> move 34 -18 55) |> add (prism 8 13 18 |> move 34 -18 76)
-main = s1 |> add s2
+// Two light troopers advancing in staggered order. Low-profile helmets and segmented harness.
+boot = ▣ 13 22 9 3 |> move 8 2 5
+shin = ▣ 10 14 19 3 |> rotx 9 |> move 8 1 17
+thigh = ▣ 13 16 22 4 |> move 8 -2 34
+leg = boot |> add shin |> add thigh
+vest = ((▣ 23 16 5 2 |> move 0 0 42) |> add (▣ 35 23 12 5 |> move 0 2 65)) |> hull
+hood = ▣ 22 22 20 6 |> move 0 3 84
+arm = ((▣ 13 17 11 4 |> move 18 1 65) |> add (▣ 10 13 10 3 |> move 15 15 51)) |> hull
+trooper = leg |> add (leg |> mirror 1 0 0 |> move 0 -8 0) |> add vest |> add hood |> add arm |> add (arm |> mirror 1 0 0)
+main = (trooper |> move -32 18 0) |> add (trooper |> move 34 -18 0)

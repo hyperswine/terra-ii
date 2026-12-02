@@ -1,6 +1,9 @@
-// net_calauto_turret -- Calibrated Response Automaton turret
-tur = prism 8 42 40 |> move 0 -4 76
-sensor = box 24 34 32 |> move 42 -4 80
-barrel = box 20 132 22 |> move 0 76 78
-brace = box 34 48 12 |> move 0 42 90
-main = tur |> add sensor |> add barrel |> add brace
+// Pivoting optical chassis with an upturned articulated manipulator.
+chest = ((▣ 29 19 7 3 |> move 0 -2 74) |> add (▣ 44 25 14 5 |> move 0 0 92)) |> hull
+head = ▣ 19 45 14 4 |> move 0 9 115
+neck = prism 8 6 12 |> move 0 0 99
+humerus = ▣ 10 13 24 3 |> roty -22 |> move 26 0 86
+forearm = ((▣ 9 11 7 2 |> move 31 1 77) |> add (▣ 8 11 6 2 |> move 43 11 88)) |> hull
+palm = ▣ 11 14 5 2 |> roty -15 |> move 46 12 92
+left = ▣ 11 17 34 3 |> move -26 1 78
+main = chest |> add head |> add neck |> add humerus |> add forearm |> add palm |> add left

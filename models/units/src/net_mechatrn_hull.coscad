@@ -1,10 +1,9 @@
-// Secondary Sequence Mechatron lower frame: heavy bipedal legs, faceted torso, and broad shoulders.
-foot = ▣ 26 42 12 4 |> move 28 4 6
-leg = ((▣ 24 28 14 4 |> move 28 4 18) |> add (▣ 26 30 14 4 |> move 24 0 68)) |> hull
-legs = (foot |> add leg) |> add ((foot |> add leg) |> mirror 1 0 0)
-waist = ▣ 42 34 22 5 |> move 0 0 74
-chest = ((▣ 52 38 16 5 |> move 0 0 88) |> add (▣ 86 54 24 8 |> move 0 4 116)) |> hull
-pauldron = ((▣ 34 48 26 7 |> move 56 0 116) |> add (▣ 24 38 22 6 |> move 70 -4 96)) |> hull
-arm = ▣ 20 26 48 5 |> rotx 14 |> move 62 12 72
-arms = (pauldron |> add arm) |> add ((pauldron |> add arm) |> mirror 1 0 0)
-main = legs |> add waist |> add chest |> add arms
+// Upright machine chassis on piston legs, with separate ankle and hip bearings.
+foot = ▣ 25 42 10 3 |> move 23 4 6
+ankle = prism 8 9 18 |> roty 90 |> move 13 0 17
+shin = ((▣ 12 15 6 2 |> move 23 0 18) |> add (▣ 18 22 9 3 |> move 28 -9 46)) |> hull
+thigh = ((▣ 16 21 8 3 |> move 28 -9 48) |> add (▣ 20 23 8 3 |> move 20 -1 72)) |> hull
+hip = ▣ 47 28 13 4 |> move 0 -1 74
+spine = prism 8 13 12 |> move 0 -1 77
+side = foot |> add ankle |> add shin |> add thigh
+main = side |> add (side |> mirror 1 0 0) |> add hip |> add spine

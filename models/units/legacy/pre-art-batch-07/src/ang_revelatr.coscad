@@ -1,0 +1,9 @@
+// ang_revelatr -- The Revelator (Silver Angels Commander)
+plinth = prism 8 48 16 |> move 0 0 8
+robe = box 46 38 66 |> move 0 0 48
+torso = box 54 32 42 |> move 0 0 92
+head = box 24 24 24 |> move 0 0 122
+halo = box 64 8 64 |> rotz 45 |> move 0 -16 126
+staff = box 10 10 144 |> move 36 16 80
+banner = box 42 8 36 |> move 54 16 130
+main = plinth |> add robe |> add torso |> add head |> add halo |> add staff |> add banner

@@ -1,7 +1,6 @@
-// Distributed Fire Platform domed saucer carapace, front emitter ring, and twin dorsal fins.
-belly = prism 12 46 14 |> move 0 0 82
-dome = ((prism 12 50 14 |> move 0 0 94) |> add (prism 12 34 12 |> move 0 0 110)) |> hull
-eyeRing = prism 12 20 14 |> rotx -90 |> move 0 46 96
-fin = ((▣ 8 26 8 2 |> move 16 -24 114) |> add (▣ 5 14 8 1 |> move 16 -38 158)) |> hull
-fins = fin |> add (fin |> mirror 1 0 0)
-main = belly |> add dome |> add eyeRing |> add fins
+// Shallow circular emitter head and twin dorsal cooling fins.
+disk = ((prism 16 34 6 |> move 0 0 70) |> add (prism 16 38 9 |> move 0 0 78)) |> hull
+lid = ((prism 16 36 4 |> move 0 0 88) |> add (prism 16 22 3 |> move 0 0 95)) |> hull
+fin = ((▣ 6 17 4 2 |> move 11 -13 95) |> add (▣ 5 9 4 2 |> move 11 -20 117)) |> hull
+emitter = prism 10 10 20 |> rotx -90 |> move 0 26 82
+main = disk |> add lid |> add fin |> add (fin |> mirror 1 0 0) |> add emitter

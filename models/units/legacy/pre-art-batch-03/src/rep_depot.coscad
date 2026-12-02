@@ -1,0 +1,7 @@
+// rep_depot -- Terra II unit model (CoScad)
+base = box 145 120 12 |> move 0 0 6
+bunker = box 125 90 58 |> move 0 -8 41
+bay = box 72 34 42 |> move 0 42 33
+crate1 = box 26 24 22 |> move -44 42 23
+crate2 = box 26 24 22 |> move 44 42 23
+main = base |> add bunker |> add bay |> add crate1 |> add crate2

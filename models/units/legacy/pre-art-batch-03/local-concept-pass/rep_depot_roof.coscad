@@ -1,0 +1,5 @@
+// Field Depot hinged pop-up serving awning, counter shelf, and roof rack.
+awning = ▣ 56 106 8 2 |> roty -18 |> move 64 -24 88
+counter = ▣ 26 98 8 2 |> move 52 -24 44
+rack = ▣ 72 96 10 2 |> move 0 -24 96
+main = awning |> add counter |> add rack

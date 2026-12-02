@@ -1,0 +1,12 @@
+// The Anointing: sanctuary dais with monumental bowed silver bust beneath a suspended golden ewer.
+dais = prism 12 68 14 |> move 0 0 7
+plinth = prism 12 48 22 |> move 0 0 24
+shoulders = ▣ 76 48 34 8 |> move 0 0 52
+neck = prism 10 18 16 |> move 0 4 74
+head = ((▣ 30 34 26 7 |> rotx 24 |> move 0 12 96) |> add (▣ 22 24 14 5 |> rotx 24 |> move 0 16 112)) |> hull
+archL = ▣ 12 16 124 3 |> move -54 -14 70
+archR = ▣ 12 16 124 3 |> move 54 -14 70
+archTop = ▣ 120 16 14 3 |> move 0 -14 134
+ewer = prism 10 16 26 |> rotx 38 |> move 0 4 146
+stream = prism 6 3 34 |> move 0 16 122
+main = dais |> add plinth |> add shoulders |> add neck |> add head |> add archL |> add archR |> add archTop |> add ewer |> add stream

@@ -1,8 +1,6 @@
-// Lt. Maximillan's metallic shoulder pauldron, gold aiguillette, campaign lantern, and brass spyglass.
-pauldron = ▣ 24 28 14 5 |> move 8 0 104
-collar = ▣ 22 22 10 3 |> move -12 2 108
-inkwell = prism 8 6 10 |> move 18 28 72
-spyglass = prism 8 5 30 |> roty 90 |> move 22 16 71
-lPost = prism 6 2 52 |> move -38 24 90
-lantern = prism 8 9 18 |> move -38 24 114
-main = pauldron |> add collar |> add inkwell |> add spyglass |> add lPost |> add lantern
+// Draped crimson officer cloak and a folding campaign desk.
+cape = ((▣ 39 7 7 2 |> move -3 -12 84) |> add (▣ 53 8 6 2 |> rotz -19 |> move -12 -34 27)) |> hull
+top = ▣ 65 33 5 2 |> move 0 37 52
+leg = ▣ 5 7 51 1 |> move 26 39 26
+chart = ▣ 31 23 2 1 |> rotz 12 |> move 5 37 56
+main = cape |> add top |> add leg |> add (leg |> mirror 1 0 0) |> add chart

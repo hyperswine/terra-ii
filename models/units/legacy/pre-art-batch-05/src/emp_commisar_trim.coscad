@@ -1,0 +1,5 @@
+// emp_commisar_trim -- Terra II unit model (CoScad)
+pole = prism 6 4 142 |> move 30 4 12
+emblem = box 36 8 28 |> move 30 4 148
+pistol = box 8 34 10 |> move -24 22 78
+main = pole |> add emblem |> add pistol

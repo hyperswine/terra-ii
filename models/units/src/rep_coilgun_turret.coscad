@@ -1,20 +1,9 @@
-// Coilgun Battery turret: stepped induction spire, floating copper rings, and long stepped barrel.
-breech = ▣ 46 58 34 8 |> move 0 -6 74
-spireBase = prism 8 24 22 |> move 0 -16 94
-spireMid = prism 8 16 24 |> move 0 -16 114
-spireTip = prism 6 7 24 |> move 0 -16 136
-ring1a = ▣ 96 8 7 2 |> move 0 28 118
-ring1b = ▣ 96 8 7 2 |> move 0 -60 118
-ring1c = ▣ 8 96 7 2 |> move -44 -16 118
-ring1d = ▣ 8 96 7 2 |> move 44 -16 118
-ring1 = ring1a |> add ring1b |> add ring1c |> add ring1d
-ring2a = ▣ 64 6 6 2 |> move 0 12 134
-ring2b = ▣ 64 6 6 2 |> move 0 -44 134
-ring2c = ▣ 6 64 6 2 |> move -29 -16 134
-ring2d = ▣ 6 64 6 2 |> move 29 -16 134
-ring2 = ring2a |> add ring2b |> add ring2c |> add ring2d
-sleeve = prism 10 16 56 |> rotx -82 |> move 0 24 80
-barrel = prism 10 11 96 |> rotx -82 |> move 0 72 88
-muzzle = prism 10 15 16 |> rotx -82 |> move 0 160 100
-collar = prism 10 18 10 |> rotx -82 |> move 0 98 92
-main = breech |> add spireBase |> add spireMid |> add spireTip |> add ring1 |> add ring2 |> add sleeve |> add barrel |> add muzzle |> add collar
+// Circular induction crown enclosing a central cannon on two yokes.
+breech = ▣ 37 53 27 5 |> move 0 -2 79
+yoke = ((▣ 8 11 8 2 |> move 26 -14 65) |> add (▣ 8 11 8 2 |> move 36 -16 110)) |> hull
+ring = ((prism 24 52 5) |> cut (prism 24 46 8 |> move 0 0 -1)) |> move 0 -16 110
+cannon = prism 10 7 107 |> rotx -86 |> move 0 13 82
+sleeve = prism 10 12 36 |> rotx -86 |> move 0 15 82
+coil = prism 10 11 5 |> rotx -86
+bands = (coil |> move 0 60 85) |> add (coil |> move 0 74 86) |> add (coil |> move 0 88 87)
+main = breech |> add yoke |> add (yoke |> mirror 1 0 0) |> add ring |> add cannon |> add sleeve |> add bands

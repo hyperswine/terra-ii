@@ -1,9 +1,12 @@
-// emp_levy -- Terra II unit model (CoScad)
-leg = ▣ 12 18 36 3
-trousers = (leg |> move -7 0 0) |> add (leg |> move 7 -2 0)
-hips = ▣ 23 17 6 2 |> move 0 0 -15
-ribs = ▣ 32 22 10 4 |> move 0 0 13
-ribcage = (hips |> add ribs) |> hull
-s1 = (trousers |> move -30 8 18) |> add (ribcage |> move -30 8 52) |> add (prism 6 14 20 |> move -30 8 72)
-s2 = (trousers |> move 30 -8 18) |> add (ribcage |> move 30 -8 52) |> add (prism 6 14 20 |> move 30 -8 72)
-main = s1 |> add s2
+// Recruits at the issue counter, bare heads and folded red coats.
+boot = ▣ 14 22 16 3 |> move 9 1 9
+shin = ▣ 12 16 23 3 |> move 9 -2 26
+leg = boot |> add shin
+tails = ((▣ 35 22 7 2 |> move 0 -2 31) |> add (▣ 24 18 6 2 |> move 0 0 52)) |> hull
+jacket = ((▣ 25 19 7 2 |> move 0 0 50) |> add (▣ 36 24 13 4 |> move 0 1 69)) |> hull
+head = ▣ 21 20 21 6 |> move 0 1 88
+arm = ((▣ 13 16 12 4 |> move 19 1 68) |> add (▣ 10 12 9 3 |> move 12 17 57)) |> hull
+
+hair = ▣ 22 22 8 3 |> move 0 0 96
+soldier = leg |> add (leg |> mirror 1 0 0) |> add tails |> add jacket |> add arm |> add (arm |> mirror 1 0 0) |> add head |> add hair
+main = (soldier |> move -30 14 0) |> add (soldier |> move 31 -18 0)

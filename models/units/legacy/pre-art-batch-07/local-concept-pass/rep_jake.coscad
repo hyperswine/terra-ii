@@ -1,0 +1,13 @@
+// Commander Jake: bare-headed officer in wide-collared field coat holding a tin mess bowl.
+boot = ▣ 20 30 14 4
+leg = ▣ 18 20 42 4
+stance = (boot |> move -14 4 7) |> add (boot |> move 14 -4 7) |> add (leg |> move -14 2 30) |> add (leg |> move 14 -4 30)
+hem = ▣ 52 38 12 5 |> move 0 -2 50
+chest = ▣ 50 32 14 5 |> move 0 2 92
+coat = (hem |> add chest) |> hull
+collar = ▣ 42 30 12 4 |> move 0 -2 104
+armL = ((▣ 14 16 24 3 |> move -28 2 88) |> add (▣ 13 24 13 3 |> move -18 22 76)) |> hull
+armR = ((▣ 14 16 24 3 |> move 28 2 88) |> add (▣ 13 24 13 3 |> move 18 22 76)) |> hull
+head = ▣ 24 24 28 6 |> move 0 4 118
+hair = ▣ 26 26 12 5 |> move 0 2 132
+main = stance |> add coat |> add collar |> add armL |> add armR |> add head |> add hair

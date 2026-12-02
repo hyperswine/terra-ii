@@ -1,5 +1,6 @@
-// emp_grenadr_kit -- Terra II unit model (CoScad)
-launcher = prism 8 9 72 |> rotx -90 |> move 20 12 64
-drum = prism 8 16 18 |> roty 90 |> move 20 28 54
-pack = box 42 22 40 |> move 0 -30 68
-main = launcher |> add drum |> add pack
+// Asymmetric red shoulder mantle with a diagonal row of grenade canisters.
+yoke = ▣ 33 32 17 6 |> roty 12 |> move -24 -5 82
+cape = ((▣ 34 7 8 2 |> move -9 -20 87) |> add (▣ 48 8 7 2 |> move -13 -39 31)) |> hull
+canister = prism 8 6 13 |> roty 20
+band = (canister |> move -11 12 76) |> add (canister |> move 0 13 69) |> add (canister |> move 11 12 62)
+main = yoke |> add cape |> add band

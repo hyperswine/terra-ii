@@ -1,0 +1,10 @@
+// net_retencrp -- Sequential Retention Corps (Automaton Network)
+legL = box 20 24 44 |> move -18 -14 22
+legR = box 20 24 44 |> move 18 -14 22
+torso = box 56 34 48 |> move 0 -12 66
+head = box 26 24 20 |> move 0 -10 98
+shield = box 96 14 96 |> move 0 30 52
+wingL = box 22 14 82 |> rotz -28 |> move -52 20 48
+wingR = box 22 14 82 |> rotz 28 |> move 52 20 48
+gun = box 12 58 14 |> move 34 22 68
+main = legL |> add legR |> add torso |> add head |> add shield |> add wingL |> add wingR |> add gun

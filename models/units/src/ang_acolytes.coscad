@@ -1,12 +1,13 @@
-// ang_acolytes -- Strike Acolytes (Silver Angels)
-leg = ▣ 14 22 44 3
-trousers = (leg |> move -8 0 0) |> add (leg |> move 8 -2 0)
-hips = ▣ 25 21 6 2 |> move 0 0 -16
-ribs = ▣ 36 26 10 4 |> move 0 0 14
-ribcage = (hips |> add ribs) |> hull
-ac1 = (trousers |> move 0 0 22)
-  |> add (ribcage |> move 0 0 60)
-  |> add (▣ 22 22 22 6 |> move 0 0 88)
-  |> add (box 8 68 8 |> move 22 24 62)
-ac2 = ac1 |> move 38 -20 0
-main = (ac1 |> move -36 18 0) |> add ac2
+// Hooded acolytes channel light through an outstretched hand.
+hem = prism 10 19 4 |> scale 1 0.80 1 |> move 0 -3 2
+waist = prism 8 11 5 |> move 0 0 43
+skirt = (hem |> add waist) |> hull
+bodice = ((▣ 22 16 7 3 |> move 0 0 47) |> add (▣ 33 21 12 4 |> move 0 0 66)) |> hull
+hood = ▣ 20 22 21 6 |> move 0 0 86
+train = ((▣ 29 6 6 2 |> move 0 -11 72) |> add (▣ 34 6 6 2 |> rotz -13 |> move -6 -28 15)) |> hull
+
+reach = ((▣ 13 17 10 3 |> move 19 0 68) |> add (▣ 8 12 7 2 |> move 32 23 80)) |> hull
+palm = ▣ 8 12 5 2 |> roty -22 |> move 35 28 85
+sleeve = ▣ 14 17 29 4 |> roty -10 |> move -18 0 56
+figure = skirt |> add bodice |> add hood |> add train |> add reach |> add palm |> add sleeve
+main = (figure |> move -32 15 0) |> add (figure |> move 32 -15 0)

@@ -1,10 +1,8 @@
-// Coilgun Battery base: elevated circular ring gantry on four splayed buttress legs.
-deck = prism 12 68 18 |> move 0 0 42
-rim = prism 12 76 10 |> move 0 0 36
-plinth = prism 12 52 14 |> move 0 0 58
-hip = ▣ 20 26 16 4 |> move 48 48 40
-foot = ▣ 22 28 12 4 |> move 68 68 6
-leg = (hip |> add foot) |> hull
-legs = leg |> add (leg |> mirror 1 0 0)
-allLegs = legs |> add (legs |> mirror 0 1 0)
-main = deck |> add rim |> add plinth |> add allLegs
+// Open four-legged gun gantry, with splayed footings beneath its circular deck.
+foot = ▣ 25 30 9 3 |> move 55 50 5
+brace = ((▣ 21 23 7 2 |> move 55 50 11) |> add (▣ 17 20 7 2 |> move 37 34 44)) |> hull
+shoe = foot |> add brace
+pair = shoe |> add (shoe |> mirror 1 0 0)
+deck = prism 16 58 10 |> move 0 0 47
+race = prism 16 49 9 |> move 0 0 56
+main = pair |> add (pair |> mirror 0 1 0) |> add deck |> add race

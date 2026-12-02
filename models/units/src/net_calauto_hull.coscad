@@ -1,6 +1,8 @@
-// net_calauto_hull -- Calibrated Response Automaton hull
-body = box 104 128 42 |> move 0 0 38
-podL = box 32 142 36 |> move -60 0 22
-podR = box 32 142 36 |> move 60 0 22
-front = box 86 24 28 |> move 0 68 30
-main = body |> add podL |> add podR |> add front
+// Upright workstation automaton with long straight actuators and a narrow waist.
+foot = ▣ 18 30 8 3 |> move 15 3 5
+shin = ▣ 11 15 29 3 |> move 15 -3 23
+knee = prism 8 8 14 |> roty 90 |> move 8 -2 39
+thigh = ▣ 14 17 24 3 |> move 15 -2 53
+leg = foot |> add shin |> add knee |> add thigh
+pelvis = ▣ 38 20 9 3 |> move 0 -2 67
+main = leg |> add (leg |> mirror 1 0 0) |> add pelvis

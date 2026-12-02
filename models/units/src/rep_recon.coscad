@@ -7,4 +7,11 @@ chest = ▣ 43 28 12 5 |> move 0 2 85
 coat = (hem |> add chest) |> hull
 arm = (▣ 13 16 23 3 |> rotx -25 |> move 0 6 80) |> add (▣ 13 28 13 3 |> rotx 35 |> move 0 16 87)
 face = ▣ 23 23 23 5 |> move 0 4 104
-main = stance |> add coat |> add (arm |> move -24 0 0) |> add (arm |> move 24 0 0) |> add face
+// Segment the silhouette at the ankle, knee and waist.
+greave = ▣ 19 11 24 4 |> rotx 8 |> move -12 16 29
+knee = ▣ 21 13 13 4 |> move -12 16 44
+belt = ▣ 48 35 8 3 |> move 0 -1 57
+// Dark retention bands cross the pale rucksack on the camera-facing side.
+strap = ▣ 6 6 31 2 |> move -11 -26 73
+radioCase = ▣ 12 11 15 3 |> move 0 -28 75
+main = stance |> add coat |> add (arm |> move -24 0 0) |> add (arm |> move 24 0 0) |> add face |> add greave |> add knee |> add (greave |> move 26 -13 0) |> add (knee |> move 26 -13 0) |> add belt |> add strap |> add (strap |> mirror 1 0 0) |> add radioCase

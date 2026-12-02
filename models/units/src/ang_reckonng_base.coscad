@@ -1,7 +1,7 @@
-// Holy Reckoning base: stepped sanctuary plinth with robed choristers gazing skyward.
-step1 = prism 12 72 12 |> move 0 0 6
-step2 = prism 12 56 14 |> move 0 0 18
-altar = prism 12 24 22 |> move 0 0 34
-fig = ((▣ 18 18 10 3 |> move 0 46 28) |> add (▣ 12 12 10 3 |> move 0 46 62)) |> hull |> add (▣ 10 10 12 3 |> move 0 46 72)
-choir = fig |> add (fig |> rotz 60) |> add (fig |> rotz 120) |> add (fig |> rotz 180) |> add (fig |> rotz 240) |> add (fig |> rotz 300)
-main = step1 |> add step2 |> add altar |> add choir
+// Tiered ceremonial altar, with an empty processional aisle and four votive pylons.
+foot = ▣ 119 103 9 3 |> move 0 0 5
+step = ▣ 100 87 7 2 |> move 0 0 13
+dais = ▣ 75 68 8 3 |> move 0 0 20
+obelisk = ((prism 4 10 5 |> move 40 32 16) |> add (prism 4 4 4 |> move 40 32 49)) |> hull
+pair = obelisk |> add (obelisk |> mirror 1 0 0)
+main = foot |> add step |> add dais |> add pair |> add (pair |> mirror 0 1 0)

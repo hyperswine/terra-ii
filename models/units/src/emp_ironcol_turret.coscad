@@ -1,7 +1,8 @@
-// Iron Column forward-stepped armoured turret and heavy gun barrel.
-tur = ((▣ 58 64 26 6 |> move 0 28 102) |> add (▣ 46 50 18 5 |> move 0 26 120)) |> hull
-mantlet = ▣ 30 22 22 5 |> move 0 58 108
-sleeve = prism 10 11 32 |> rotx -90 |> move 0 66 108
-barrel = prism 10 7 82 |> rotx -90 |> move 0 98 108
-muzzle = prism 10 10 10 |> rotx -90 |> move 0 138 108
-main = tur |> add mantlet |> add sleeve |> add barrel |> add muzzle
+// Angular single-gun turret and aft-facing Imperial pennant.
+turret = ((▣ 67 77 10 4 |> move 0 -13 70) |> add (▣ 53 53 18 5 |> move 0 -19 87)) |> hull
+barrel = prism 10 6 103 |> rotx -90 |> move 0 12 83
+sleeve = prism 8 10 31 |> rotx -90 |> move 0 14 83
+hatch = prism 10 13 5 |> move 13 -24 96
+mast = prism 6 2 41 |> move -23 -32 82
+flag = ((▣ 3 3 15 1 |> move -23 -32 113) |> add (▣ 3 4 8 1 |> move -28 -62 106)) |> hull
+main = turret |> add barrel |> add sleeve |> add hatch |> add mast |> add flag

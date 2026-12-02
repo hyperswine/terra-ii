@@ -1,8 +1,10 @@
-// ang_vanguard -- Glorious Vanguard (Silver Angels)
-v1 = (box 34 26 44 |> move 0 0 22)
-  |> add (box 46 28 42 |> move 0 0 62)
-  |> add (box 24 24 24 |> move 0 0 92)
-  |> add (box 28 10 56 |> move -24 20 56)
-  |> add (box 8 78 8 |> move 26 28 66)
-v2 = v1 |> move 42 -18 0
-main = (v1 |> move -38 18 0) |> add v2
+// Processional vanguard with an upswept helm, long fluttering mantle and a halo.
+leg = ▣ 12 17 42 4 |> move 9 0 24
+body = ((▣ 24 17 8 3 |> move 0 0 44) |> add (▣ 37 23 14 5 |> move 0 0 70)) |> hull
+helmet = ▣ 20 21 22 6 |> move 0 0 92
+cape = ((▣ 33 7 7 2 |> move 0 -11 74) |> add (▣ 39 6 7 2 |> rotz -25 |> move -10 -32 24)) |> hull
+shoulder = ▣ 15 22 12 4 |> roty -18 |> move 20 0 71
+arm = ▣ 10 15 25 3 |> move 20 1 55
+halo = ((prism 16 18 3) |> cut (prism 16 15 5 |> move 0 0 -1)) |> rotx 83 |> move 0 -10 94
+guard = leg |> add (leg |> mirror 1 0 0) |> add body |> add helmet |> add cape |> add shoulder |> add (shoulder |> mirror 1 0 0) |> add arm |> add (arm |> mirror 1 0 0) |> add halo
+main = (guard |> move -38 18 0) |> add (guard |> move 42 -18 0)

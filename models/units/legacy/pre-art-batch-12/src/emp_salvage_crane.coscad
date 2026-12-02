@@ -1,0 +1,6 @@
+// Salvage Crew angled yellow lattice crane boom, pulley block, and hoist cables.
+boom = ▣ 18 128 16 3 |> rotx 40 |> move 10 -12 108
+pulley = ▣ 18 18 22 3 |> move 10 26 140
+cL = prism 6 2 44 |> roty 20 |> move -4 26 116
+cR = prism 6 2 44 |> roty -20 |> move 24 26 116
+main = boom |> add pulley |> add cL |> add cR

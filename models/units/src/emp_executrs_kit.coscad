@@ -1,6 +1,7 @@
-// emp_executrs_kit -- Terra II unit model (CoScad)
-g1 = box 14 74 16 |> move -14 42 62
-g2 = box 14 74 16 |> move 58 22 62
-p1 = box 32 18 36 |> move -36 -12 66
-p2 = box 32 18 36 |> move 36 -32 66
-main = g1 |> add g2 |> add p1 |> add p2
+// Gilt execution masks and the forward officer’s sealed dispatch.
+mask = ▣ 15 6 18 3 |> move 0 12 90
+brow = ▣ 19 7 5 2 |> move 0 12 98
+seal = (prism 6 4 3 |> rotx 90 |> move 0 23 59)
+paper = ▣ 24 3 15 1 |> move 0 20 59
+face = mask |> add brow
+main = (face |> add paper |> add seal |> move -36 16 0) |> add (face |> move 36 -16 0)

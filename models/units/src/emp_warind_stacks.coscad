@@ -1,9 +1,5 @@
-// War Industry Depot winged Imperial Eagle drop-hammer and twin hydraulic pistons.
-stamp = prism 12 44 18 |> move 0 0 66
-head = ((▣ 28 32 30 5 |> move 0 12 96) |> add (▣ 16 24 14 3 |> move 0 28 104)) |> hull
-wing1 = ((▣ 34 22 26 4 |> move 34 6 98) |> add (▣ 42 16 18 3 |> move 76 2 108)) |> hull
-wing2 = ((▣ 28 18 18 3 |> move 28 4 84) |> add (▣ 34 14 14 3 |> move 62 0 90)) |> hull
-eagle = stamp |> add head |> add wing1 |> add wing2 |> add (wing1 |> mirror 1 0 0) |> add (wing2 |> mirror 1 0 0)
-piston = prism 10 12 64 |> move 26 -8 134
-pistons = piston |> add (piston |> mirror 1 0 0)
-main = eagle |> add pistons
+// Paired capped chimneys, furnace crucible and vertical heat louvers.
+stack = (prism 10 13 41 |> move 0 0 95) |> add (prism 10 16 6 |> move 0 0 128)
+crucible = ((prism 10 24 5 |> move 0 0 51) |> add (prism 10 36 5 |> move 0 0 68)) |> hull
+slat = ▣ 5 5 20 1 |> move 0 -48 30
+main = (stack |> move -24 4 0) |> add (stack |> move 24 4 0) |> add crucible |> add slat |> add (slat |> move 11 2 0) |> add (slat |> move -11 2 0)

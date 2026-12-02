@@ -1,0 +1,15 @@
+// Broad field helmet, rolled pack, neckerchief, and paired binocular barrels.
+brim = prism 12 22 4 |> scale 1 1.12 1 |> move 0 3 112
+crown = ((prism 12 18 2 |> move 0 3 115) |> add (prism 10 11 2 |> move 0 2 126)) |> hull
+barrel = prism 10 7 22 |> rotx -90
+optics = (barrel |> move -9 18 104) |> add (barrel |> move 9 18 104) |> add (▣ 24 5 4 1 |> move 0 24 104)
+scarf = ▣ 32 27 8 3 |> move 0 1 94
+pack = ▣ 33 17 32 4 |> move 0 -18 72
+roll = prism 10 8 40 |> roty 90 |> move -20 -19 89
+// Pale shoulder shells and a split cuirass frame the observer's optics.
+shoulder = ▣ 23 30 13 5 |> roty 18 |> move -23 1 85
+cuirass = ((▣ 15 7 5 2 |> move -8 15 65) |> add (▣ 21 10 8 3 |> move -11 15 84)) |> hull
+pouch = ▣ 13 11 14 2 |> move -17 16 54
+ear = prism 10 9 5 |> roty 90 |> move 10 0 104
+radio = ▣ 5 6 30 1 |> rotx -8 |> move -12 -22 105
+main = brim |> add crown |> add optics |> add scarf |> add pack |> add roll |> add shoulder |> add (shoulder |> mirror 1 0 0) |> add cuirass |> add (cuirass |> mirror 1 0 0) |> add pouch |> add (pouch |> mirror 1 0 0) |> add ear |> add (ear |> mirror 1 0 0) |> add radio

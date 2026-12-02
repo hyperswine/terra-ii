@@ -1,0 +1,48 @@
+unitModel es m s z c 0 kind soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
+
+unitModel es m s z c 3 kind soft x y z0 d k col acc ty ms ph =
+  hy = if d < 0 then 0 else 3142;
+  spin = (ms / 55 + ph) % 6284;
+  dualMesh es "rep_registry" "rep_registry_dish" x y z0 hy spin (k * 104 / 100) (mixCol col (420,460,340) 520) (matIvory col).
+
+unitModel es m s z c 4 kind soft x y z0 d k col acc ty ms ph = riflemanModel es x y z0 d k col ms ph ty (poseWeight m s z c).
+
+unitModel es m s z c 11 kind soft x y z0 d k col acc ty ms ph =
+  tankModel es x y z0 d k col (matIvory col) ty (hullPitch m s z c 11) (turretKick m s z c 11).
+
+unitModel es m s z c 15 kind soft x y z0 d k col acc ty ms ph = fuelDump es x y z0 d k col.
+
+truckModel es x y z d k col ms ph =
+  hy = if d < 0 then 0 else 3142;
+  vibe = (Mo.tri 115 (ms + ph) + 1000) * 16 / 2000 + (Mo.tri 260 (ms + ph * 3) + 1000) * 10 / 2000;
+  wiggle = Mo.tri 155 (ms + ph * 2) * 18 / 1000;
+  es1 = exhaustPuffs es x y z d ms ph 0;
+  glass = Ent "pressed_shell" (x, y + vibe + 1030 * k / 1000, z + d * 820 * k / 1000)
+              (0, hy, wiggle) (810 * k / 1000, 128 * k / 1000, 450 * k / 1000) (matSlate col) :: es1;
+  Ent "truck" (x, y + vibe, z) (0, hy, wiggle) (k, k, k) col ::
+  Ent "truck_kit" (x, y, z) hy (k, k, k) (matSteel col) ::
+  Ent "truck_canvas" (x, y + vibe + (Mo.tri 240 (ms + ph) + 1000) * 8 / 2000, z) (0, hy, wiggle) (k, k, k) (matIvory col) :: glass.
+riflemanModel es x y z d k col ms ph by alert =
+  sc = k * 13 / 10;
+  sway = Mo.tri 3400 (ms + ph);
+  stride = Mo.sweep 5300 (ms + ph * 5);
+  bx = x + sway * 40 / 1000;
+
+  rz = z + d * (0 - (stride + 1000) * 60 / 2000);
+  Ent "infantry" (bx, y, z) by (sc, sc, sc) col ::
+  Ent "infantry_kit" (bx, y, z) by (sc, sc, sc) (matIvory col) ::
+  Ent "infantry_rifle" (bx, y + (stride + 1000) * 30 / 2000 + alert * 145 / 1000, rz) (by + stride * 160 / 1000) (sc, sc, sc) (matSteel col) :: es.
+fuelDump es x y z d k col =
+  b = k * 9 / 10;
+  Ent "fuel_barrel" (x - 380 * k / 1000, y, z + d * 260 * k / 1000) 400 (b, b, b) col ::
+  Ent "fuel_barrel" (x + 380 * k / 1000, y, z + d * 260 * k / 1000) 1900 (b, b, b) (matCopper col) ::
+  Ent "fuel_barrel" (x, y, z - d * 330 * k / 1000) 1100 (b, b, b) (matAmber col) :: es.
+tankModel es x y z d k col acc ty pitch tkick =
+  hy = if d < 0 then 0 else 3142;
+  sc = k * 115 / 100;
+  (fx, fz) = Mo.facing (0 - ty);
+  tx = x - fx * tkick / 1000;
+  tz = z - fz * tkick / 1000;
+  deck = armorFittings es (290, 815, 445) x y z hy sc col;
+  Ent "tank_hull" (x, y, z) (pitch, hy, 0) (sc, sc, sc) col ::
+  Ent "tank_turret" (tx, y + 750 * sc / 1000, tz) (pitch / 2, ty, 0) (sc, sc, sc) acc :: deck.

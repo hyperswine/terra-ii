@@ -1,6 +1,13 @@
-// rep_medic -- Terra II unit model (CoScad)
-floor = box 138 118 10 |> move 0 0 5
-wall = box 122 104 46 |> move 0 0 33
-ridge = box 126 68 24 |> move 0 0 66
-top = box 126 32 14 |> move 0 0 82
-main = floor |> add wall |> add ridge |> add top
+// Kneeling field medic leaning over a stretcher.
+boot = ▣ 17 36 13 3 |> move -14 -14 8
+knee = ▣ 20 29 15 5 |> move -14 7 14
+thigh = ▣ 19 21 35 5 |> rotx -12 |> move -13 3 32
+frontLeg = (▣ 17 21 32 4 |> move 16 18 23) |> add (▣ 18 38 16 4 |> move 15 7 41)
+vest = ((▣ 34 22 8 3 |> move 0 0 44) |> add (▣ 45 26 16 5 |> move 0 7 66)) |> hull
+helm = ▣ 28 28 23 6 |> rotx -12 |> move 0 13 87
+sleeve = ((▣ 18 22 13 4 |> move 22 8 66) |> add (▣ 12 16 10 3 |> move 24 32 47)) |> hull
+litter = ▣ 76 30 6 2 |> move 3 40 11
+blanket = ▣ 53 24 12 4 |> move 4 40 20
+// Raised pale insignia on the dark back of the medical satchel.
+crossmark = (box 11 2 4 |> move 0 -19 57) |> add (box 4 2 12 |> move 0 -19 57)
+main = crossmark |> add boot |> add knee |> add thigh |> add frontLeg |> add vest |> add helm |> add sleeve |> add (sleeve |> mirror 1 0 0) |> add litter |> add blanket

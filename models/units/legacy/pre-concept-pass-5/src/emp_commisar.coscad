@@ -1,0 +1,6 @@
+// emp_commisar -- Terra II unit model (CoScad)
+coat = box 44 34 58 |> move 0 0 29
+torso = box 44 28 42 |> move 0 0 76
+head = prism 8 14 20 |> move 0 0 98
+cap = box 34 36 10 |> move 0 4 118
+main = coat |> add torso |> add head |> add cap

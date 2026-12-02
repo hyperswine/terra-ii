@@ -1,12 +1,13 @@
-// net_complsqd -- Terminal Compliance Squad (Automaton Network)
-hips = ▣ 31 21 6 2 |> move 0 0 -18
-ribs = ▣ 44 26 10 4 |> move 0 0 16
-ribcage = (hips |> add ribs) |> hull
-bot1 = (box 16 18 40 |> move -12 0 20)
-  |> add (box 16 18 40 |> move 12 0 20)
-  |> add (ribcage |> move 0 0 58)
-  |> add (box 58 22 18 |> move 0 0 74)
-  |> add (box 24 22 20 |> move 0 0 88)
-  |> add (box 10 62 12 |> move 28 24 58)
-bot2 = bot1 |> move 40 -18 0
-main = (bot1 |> move -36 16 0) |> add bot2
+// Slim compliance walkers with canted shins, sensor pods and baton forearms.
+foot = ▣ 12 23 6 2 |> move 9 2 4
+shin = ((▣ 7 9 6 2 |> move 9 -1 9) |> add (▣ 11 13 7 2 |> move 13 -7 31)) |> hull
+femur = ▣ 10 13 20 3 |> roty -10 |> move 11 -5 42
+hip = ▣ 27 16 9 3 |> move 0 -4 52
+torso = ((▣ 20 15 6 2 |> move 0 -4 57) |> add (▣ 35 20 13 4 |> move 0 -3 74)) |> hull
+sensor = ▣ 19 23 12 4 |> move 0 2 89
+joint = prism 8 7 9 |> roty 90 |> move 15 -3 76
+arm = ▣ 8 12 21 3 |> move 22 -3 65
+baton = ▣ 6 10 24 2 |> rotx 19 |> move 23 0 45
+side = foot |> add shin |> add femur |> add joint |> add arm |> add baton
+bot = hip |> add torso |> add sensor |> add side |> add (side |> mirror 1 0 0)
+main = (bot |> move -36 16 0) |> add (bot |> move 40 -18 0)

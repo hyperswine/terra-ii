@@ -1,0 +1,11 @@
+// Open-front assembly hall with a rear gantry, flanking machine bays and roof exhausts.
+slab = ▣ 409 204 11 4 |> move 0 0 6
+bay = ▣ 82 152 64 6 |> move 145 -8 42
+cap = ▣ 89 158 9 3 |> move 145 -8 79
+stack = (prism 10 13 40 |> move 145 -39 80) |> add (prism 10 16 5 |> move 145 -39 117)
+bank = bay |> add cap |> add stack |> add (stack |> move 0 43 0)
+column = ▣ 14 17 112 3 |> move 91 -57 66
+wall = ▣ 185 13 73 4 |> move 0 -77 48
+gantry = ▣ 198 19 16 3 |> move 0 -57 124
+toprail = ▣ 209 12 6 2 |> move 0 -57 136
+main = slab |> add bank |> add (bank |> mirror 1 0 0) |> add column |> add (column |> mirror 1 0 0) |> add wall |> add gantry |> add toprail

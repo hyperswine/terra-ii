@@ -1,0 +1,7 @@
+// Iron Column forward-stepped armoured turret and heavy gun barrel.
+tur = ((▣ 58 64 26 6 |> move 0 28 102) |> add (▣ 46 50 18 5 |> move 0 26 120)) |> hull
+mantlet = ▣ 30 22 22 5 |> move 0 58 108
+sleeve = prism 10 11 32 |> rotx -90 |> move 0 66 108
+barrel = prism 10 7 82 |> rotx -90 |> move 0 98 108
+muzzle = prism 10 10 10 |> rotx -90 |> move 0 138 108
+main = tur |> add mantlet |> add sleeve |> add barrel |> add muzzle

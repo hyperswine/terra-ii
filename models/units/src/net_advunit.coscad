@@ -1,11 +1,10 @@
-// net_advunit -- Deterministic Advance Unit (Automaton Network)
-footL = box 24 46 12 |> move -32 6 6
-footR = box 24 46 12 |> move 32 6 6
-shinL = box 16 18 48 |> rotx -18 |> move -32 -4 32
-shinR = box 16 18 48 |> rotx -18 |> move 32 -4 32
-thighL = box 18 22 36 |> rotx 22 |> move -30 4 62
-thighR = box 18 22 36 |> rotx 22 |> move 30 4 62
-pod = box 54 68 38 |> move 0 6 86
-gunL = box 12 72 14 |> move -36 32 84
-gunR = box 12 72 14 |> move 36 32 84
-main = footL |> add footR |> add shinL |> add shinR |> add thighL |> add thighR |> add pod |> add gunL |> add gunR
+// Fast survey biped with a long optical head and reverse-jointed legs.
+pad = ▣ 17 30 8 2 |> move 14 3 5
+calf = ((▣ 9 13 7 2 |> move 14 -1 13) |> add (▣ 12 15 9 3 |> move 23 -11 37)) |> hull
+femur = ((▣ 12 15 8 3 |> move 23 -11 37) |> add (▣ 15 19 8 3 |> move 12 2 54)) |> hull
+leg = pad |> add calf |> add femur
+waist = ▣ 31 20 10 3 |> move 0 1 56
+trunk = ((▣ 20 18 8 2 |> move 0 1 63) |> add (▣ 35 22 12 4 |> move 0 6 79)) |> hull
+neck = prism 8 6 11 |> move 0 6 85
+sensor = ▣ 16 48 13 3 |> move 0 13 102
+main = leg |> add (leg |> mirror 1 0 0 |> move 0 -15 0) |> add waist |> add trunk |> add neck |> add sensor

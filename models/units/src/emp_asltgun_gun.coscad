@@ -6,4 +6,18 @@ barrel = prism 10 8 75 |> rotx -90 |> move 0 90 79
 rim = prism 10 10 6 |> rotx -90 |> move 0 160 79
 mast = prism 6 2 41 |> move -14 -28 88
 flag = ((▣ 3 3 15 1 |> move -14 -28 120) |> add (▣ 2 2 3 0 |> move -23 -61 117)) |> hull
-main = cupola |> add mantlet |> add sleeve |> add barrel |> add rim |> add mast |> add flag
+// Raised crimson armor sweeps along the flanks and forms a split glacis.
+cheek = ((▣ 8 58 10 3 |> move 59 -12 63) |> add (▣ 9 42 7 2 |> move 43 -20 84)) |> hull
+brow = ((▣ 11 7 7 2 |> move 12 64 73) |> add (▣ 13 8 6 2 |> move 42 48 76)) |> hull
+shin = ((▣ 20 22 6 2 |> move 72 43 48) |> add (▣ 15 18 5 2 |> move 83 52 18)) |> hull
+plates = cheek |> add brow |> add shin |> add (shin |> move 0 -88 0)
+collar = prism 8 11 10 |> rotx -90 |> move 0 134 79
+// Armored cooling louvers wrap the sloping aft deck.
+louver = ▣ 66 9 5 2 |> rotx 31 |> move 0 -58 78
+louvers = louver |> add (louver |> move 0 -8 -7)
+original = cupola |> add mantlet |> add sleeve |> add barrel |> add rim |> add mast |> add flag |> add plates |> add (plates |> mirror 1 0 0) |> add collar |> add louvers
+// Forked muzzle shroud, cheek vents and the Empire's swept red crest.
+collar2 = ((prism 8 15 28) |> cut (prism 8 9 34 |> move 0 0 -2)) |> rotx -90 |> move 0 149 79
+bladeMark = ((▣ 4 4 5 1 |> move 55 21 77) |> add (▣ 4 5 3 1 |> move 48 -3 91)) |> hull
+vanes = bladeMark |> add (bladeMark |> move 1 -8 -2) |> add (bladeMark |> move 2 -16 -5)
+main = original |> add collar2 |> add vanes |> add (vanes |> mirror 1 0 0)

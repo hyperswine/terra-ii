@@ -1,9 +1,9 @@
-// Assault Seraph: swooping armored figure diving forward dynamically with outstretched arm.
-torso = ((▣ 36 58 26 6 |> rotx -28 |> move 0 4 86) |> add (▣ 26 36 22 5 |> rotx -28 |> move 0 -22 72)) |> hull
-head = ▣ 20 22 22 6 |> move 0 36 106
-pauldron = ▣ 22 28 18 5 |> move 24 14 96
-armF = ((▣ 12 30 12 3 |> rotx -18 |> move 26 42 84) |> add (▣ 12 32 10 3 |> rotx -24 |> move 20 74 68)) |> hull
-armB = ▣ 12 38 12 3 |> rotx 18 |> move -28 -26 98
-legL = ((▣ 16 32 16 4 |> rotx 22 |> move -14 -44 60) |> add (▣ 14 34 14 4 |> rotx -28 |> move -14 -68 42)) |> hull
-legR = ((▣ 16 32 16 4 |> rotx 12 |> move 14 -48 64) |> add (▣ 14 34 14 4 |> rotx -18 |> move 14 -76 52)) |> hull
-main = torso |> add head |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add armF |> add armB |> add legL |> add legR
+// Assault Seraph dives forward, legs trailing beneath layered silver armour.
+boot = ((▣ 10 15 8 3 |> move 12 -33 15) |> add (▣ 13 18 9 3 |> move 13 -16 33)) |> hull
+thigh = ((▣ 13 16 7 2 |> move 13 -16 35) |> add (▣ 17 18 11 4 |> move 10 2 53)) |> hull
+hips = ▣ 32 23 12 4 |> move 0 2 54
+chest = ((▣ 27 17 7 2 |> move 0 3 58) |> add (▣ 39 24 13 4 |> move 0 16 73)) |> hull
+head = ▣ 21 20 20 6 |> move 0 23 91
+reach = ((▣ 14 19 13 4 |> move 21 16 73) |> add (▣ 8 13 7 2 |> move 33 46 62)) |> hull
+leg = boot |> add thigh
+main = leg |> add (leg |> mirror 1 0 0) |> add hips |> add chest |> add head |> add reach |> add (reach |> mirror 1 0 0)

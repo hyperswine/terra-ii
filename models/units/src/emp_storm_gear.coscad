@@ -1,6 +1,7 @@
-// emp_storm_gear -- Terra II unit model (CoScad)
-g1 = box 10 54 12 |> move -14 48 56
-g2 = box 10 54 12 |> move 50 24 56
-p1 = box 24 16 28 |> move -32 -2 58
-p2 = box 24 16 28 |> move 32 -26 58
-main = g1 |> add g2 |> add p1 |> add p2
+// Campaign mantles, forward rifles and a single swallowtail standard.
+mantle = ((▣ 34 6 8 2 |> move 0 -13 74) |> add (▣ 39 7 5 2 |> rotz -15 |> move -8 -30 30)) |> hull
+gun = ▣ 9 45 9 2 |> move 15 18 57
+kit = mantle |> add gun
+staff = prism 6 2 106 |> move 58 -15 23
+silk = ((▣ 3 4 26 1 |> move 58 -15 112) |> add (▣ 3 4 14 1 |> move 54 -51 103)) |> hull
+main = (kit |> move -32 18 0) |> add (kit |> move 34 -18 0) |> add staff |> add silk

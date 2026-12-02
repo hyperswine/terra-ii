@@ -1,0 +1,10 @@
+// War Industry Depot: giant circular riveted crucible forge flanked by twin press posts.
+vatBot = prism 12 72 22 |> move 0 0 11
+vatTop = prism 12 62 20 |> move 0 0 32
+vat = (vatBot |> add vatTop) |> hull
+rib = ▣ 14 20 38 3 |> move 68 0 22
+ribs = rib |> add (rib |> rotz 60) |> add (rib |> rotz 120) |> add (rib |> rotz 180) |> add (rib |> rotz 240) |> add (rib |> rotz 300)
+post = ▣ 26 26 112 4 |> move 66 -12 62
+posts = post |> add (post |> mirror 1 0 0)
+arch = ▣ 144 28 18 4 |> move 0 -12 118
+main = vat |> add ribs |> add posts |> add arch
