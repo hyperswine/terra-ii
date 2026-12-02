@@ -1,9 +1,8 @@
--- Three tightly clocked digital pulses, high-low-high.
 tempo 120
 tuning 12 at C4
-sound oscsquare = tone square
-instrument square = oscsquare gain 0.15
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.18
 sound oscsine = tone sine
-instrument sine = oscsine gain 0.14
-square: 19:1/12 _:1/16 7:1/12 _:1/16 19:1/12
-sine: pitch (7 -> -5) [-5:1/4]
+instrument sine = oscsine gain 0.22
+saw: pitch (12 -> -9) [17:1/4] _:1/8 pitch (8 -> -12) [23:1/6]
+sine: pitch (3 -> -8) [31:1/4]

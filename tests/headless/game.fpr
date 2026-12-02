@@ -494,7 +494,15 @@ factionActions u =
     side = Bd.setSlot {base.me | stock=4} 1 2 actor;
     other = Bd.setSlot base.en 1 2 (Bd.mkU (Cd.cardOf 33) 0);
     board = {base | me=side,en=other,sfx=Nil};
-    strike = Ac.advance (Ac.attack board 0 2 1 2) 10000;
+    start = Ac.attack board 0 2 1 2;
+    strike = Ac.advance start 10000;
+    expired = Ac.ageAll strike 500;
+    _ = if id >= 40 then
+      check "energy weapon {id}: one launch cue, clear muzzle, faction impact, transient clears"
+        (start.sfx == [attack] and start.puffs == Nil and List.length strike.energyHits == 1
+         and has (if id>=60 then Tones.gravityHit else Tones.laserHit) strike.sfx
+         and expired.energyHits == Nil)
+      else check "ballistic weapon {id}: muzzle smoke and conventional hit" (start.puffs != Nil and strike.energyHits == Nil);
     cast = Ac.advance (Ac.castAbil board 0 1 2 1 2) 10000;
     denied = Ac.castAbil {board | me=Bd.setSlot side 1 2 {actor | ready=0}} 0 1 2 1 2;
     check "combat sound {id}: attack and ability use the actor's faction, refused cast stays distinct"

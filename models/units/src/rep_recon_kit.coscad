@@ -12,4 +12,10 @@ cuirass = ((▣ 15 7 5 2 |> move -8 15 65) |> add (▣ 21 10 8 3 |> move -11 15 
 pouch = ▣ 13 11 14 2 |> move -17 16 54
 ear = prism 10 9 5 |> roty 90 |> move 10 0 104
 radio = ▣ 5 6 30 1 |> rotx -8 |> move -12 -22 105
-main = brim |> add crown |> add optics |> add scarf |> add pack |> add roll |> add shoulder |> add (shoulder |> mirror 1 0 0) |> add cuirass |> add (cuirass |> mirror 1 0 0) |> add pouch |> add (pouch |> mirror 1 0 0) |> add ear |> add (ear |> mirror 1 0 0) |> add radio
+original = brim |> add crown |> add optics |> add scarf |> add pack |> add roll |> add shoulder |> add (shoulder |> mirror 1 0 0) |> add cuirass |> add (cuirass |> mirror 1 0 0) |> add pouch |> add (pouch |> mirror 1 0 0) |> add ear |> add (ear |> mirror 1 0 0) |> add radio
+// Helmet-mounted twin optics, wrist receiver and a folded observation aerial.
+optic = prism 12 6 12 |> rotx -90 |> move -10 13 119
+receiver = ▣ 16 17 9 3 |> rotx -20 |> move -24 18 90
+screen = ▣ 12 4 11 2 |> rotx -25 |> move -24 24 99
+aerial = prism 6 2 43 |> rotx 16 |> move 10 -20 88
+main = original |> add optic |> add (optic |> move 20 0 0) |> add receiver |> add screen |> add aerial

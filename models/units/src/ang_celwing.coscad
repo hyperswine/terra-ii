@@ -13,4 +13,9 @@ quillOuter = ((▣ 12 16 7 2 |> move 74 -17 26) |> add (▣ 3 5 3 1 |> move 99 -
 canopy = ((▣ 24 28 9 4 |> move 0 0 32) |> add (▣ 6 10 5 2 |> move 0 34 29)) |> hull
 nozzle = prism 12 13 13 |> rotx -90 |> move 18 -64 17
 half = blade |> add engine |> add nozzle |> add quill |> add quillOuter
-main = half |> add (half |> mirror 1 0 0) |> add prow |> add canopy
+original = half |> add (half |> mirror 1 0 0) |> add prow |> add canopy
+// Swept outer scythes and an open suspension halo around the twin drives.
+spur = ((▣ 12 17 6 2 |> move 81 -6 27) |> add (▣ 3 6 4 1 |> move 117 40 36)) |> hull
+scythe = ((▣ 6 12 5 2 |> move 117 40 36) |> add (▣ 2 3 3 0 |> move 123 67 46)) |> hull
+halo = ((prism 24 23 4) |> cut (prism 24 19 8 |> move 0 0 -2)) |> scale 1 1.35 1 |> move 0 -33 26
+main = original |> add spur |> add scythe |> add (spur |> mirror 1 0 0) |> add (scythe |> mirror 1 0 0) |> add halo

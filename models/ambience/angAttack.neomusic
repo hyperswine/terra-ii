@@ -1,9 +1,8 @@
--- A bright struck fifth with a brief metallic overtone.
 tempo 120
 tuning 12 at C4
 sound oscsine = tone sine
-instrument sine = oscsine gain 0.18
+instrument sine = oscsine gain 0.22
 sound osctriangle = tone triangle
-instrument triangle = osctriangle gain 0.13
-sine: (14 21):1/2
-triangle: pitch (1 -> -1) [33:1/4]
+instrument triangle = osctriangle gain 0.22
+sine: pitch (-5 -> 2) [(2 9):1/2]
+triangle: _:1/8 pitch (-4 -> 1) [(21 28):1/2]

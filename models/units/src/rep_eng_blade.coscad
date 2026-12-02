@@ -4,4 +4,12 @@ armL = box 12 36 12 |> move -38 62 24
 armR = box 12 36 12 |> move 38 62 24
 boom = box 14 96 14 |> rotx 34 |> move 22 -24 96
 hook = box 18 18 16 |> move 22 14 118
-main = blade |> add armL |> add armR |> add boom |> add hook
+// Open truss boom carries a suspended bridge segment.
+chord = ▣ 5 154 6 1 |> move 0 0 0
+diagonal = ▣ 5 23 4 1 |> rotx 43 |> move 0 0 7
+panel = diagonal |> add (diagonal |> mirror 0 1 0 |> move 0 16 0)
+web = chord |> add (chord |> move 0 0 16) |> add (panel |> move 0 -65 0) |> add (panel |> move 0 -33 0) |> add (panel |> move 0 -1 0) |> add (panel |> move 0 31 0)
+jib = (web |> add (web |> move 13 0 0)) |> rotx 32 |> move 17 26 120
+cable = prism 6 2 34 |> move 23 87 132
+load = ▣ 83 14 11 3 |> move 23 87 130
+main = blade |> add armL |> add armR |> add jib |> add cable |> add load

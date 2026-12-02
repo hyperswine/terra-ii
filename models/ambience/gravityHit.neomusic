@@ -1,0 +1,8 @@
+tempo 120
+tuning 12 at C4
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.22
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.22
+sine: pitch (4 -> -12) [0:1/2]
+triangle: (19 26):1/4

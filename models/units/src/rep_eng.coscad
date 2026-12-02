@@ -3,4 +3,10 @@ tl = box 28 138 30 |> move -46 0 15
 tr = box 28 138 30 |> move 46 0 15
 hull = box 76 122 34 |> move 0 -4 36
 cab = box 64 52 38 |> move 0 -20 70
-main = tl |> add tr |> add hull |> add cab
+// Water-crossing crane carriage, recessed glazing and separated crawler wheels.
+cabShell = ((▣ 64 58 9 4 |> move -8 -20 66) |> add (▣ 54 47 9 4 |> move -8 -23 100)) |> hull
+glass = ▣ 42 45 22 4 |> move -8 -17 84
+wheel = prism 12 13 7 |> roty 90 |> move 57 0 14
+rollers = (wheel |> move 0 -47 0) |> add (wheel |> move 0 -15 0) |> add (wheel |> move 0 17 0) |> add (wheel |> move 0 49 0)
+pedestal = prism 12 18 23 |> move 25 -33 60
+main = tl |> add tr |> add hull |> add (cabShell |> cut glass) |> add rollers |> add (rollers |> mirror 1 0 0) |> add pedestal

@@ -1,0 +1,16 @@
+// A pearl crescent with forward-curving blade tips and twin aft nacelles.
+root = ▣ 36 63 12 5 |> move 12 0 21
+inner = ▣ 17 56 8 3 |> move 43 -15 22
+mid = ▣ 13 37 7 3 |> move 76 -9 25
+outer = ▣ 8 18 5 2 |> move 101 10 29
+tip = ▣ 2 3 3 0 |> move 119 45 38
+blade = ((root |> add inner) |> hull) |> add ((inner |> add mid) |> hull) |> add ((mid |> add outer) |> hull) |> add ((outer |> add tip) |> hull)
+prow = ((▣ 38 42 19 6 |> move 0 0 22) |> add (▣ 5 5 5 1 |> move 0 78 20)) |> hull
+engine = prism 10 10 78 |> rotx -90 |> move 18 -58 17
+// Stepped paired vanes leave daylight between the aft edges of the crescent.
+quill = ((▣ 15 20 8 3 |> move 46 -24 23) |> add (▣ 4 8 4 1 |> move 77 -51 31)) |> hull
+quillOuter = ((▣ 12 16 7 2 |> move 74 -17 26) |> add (▣ 3 5 3 1 |> move 99 -34 35)) |> hull
+canopy = ((▣ 24 28 9 4 |> move 0 0 32) |> add (▣ 6 10 5 2 |> move 0 34 29)) |> hull
+nozzle = prism 12 13 13 |> rotx -90 |> move 18 -64 17
+half = blade |> add engine |> add nozzle |> add quill |> add quillOuter
+main = half |> add (half |> mirror 1 0 0) |> add prow |> add canopy

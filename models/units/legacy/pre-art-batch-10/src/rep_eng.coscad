@@ -1,0 +1,6 @@
+// rep_eng -- Terra II unit model (CoScad)
+tl = box 28 138 30 |> move -46 0 15
+tr = box 28 138 30 |> move 46 0 15
+hull = box 76 122 34 |> move 0 -4 36
+cab = box 64 52 38 |> move 0 -20 70
+main = tl |> add tr |> add hull |> add cab

@@ -1,3 +1,4 @@
+Weapon = use "weapons".
 Bases = use "headquarters".
 # ---- the view: the whole board as a Scene, every frame -----------------------------------
 
@@ -39,7 +40,7 @@ scene m =
   es4 = es3;
   es5 = projEnts m (shotEnts m es4);
   es5b = puffEnts m.puffs es5;
-  es6 = fxEnts m.fx es5b;
+  es6 = List.fold (fn event acc -> Weapon.impact acc event) (fxEnts m.fx es5b) m.energyHits;
   es7 = numEnts m.nums es6;
   es8 = veil m es7;
   Scene Tr.statics es8 (Tr.lightsOf m) (cameraOf m).
@@ -484,7 +485,7 @@ unitEnts es m s z c u =
   es1 = if u.down == 1
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) (x + lateral) (y + lift - stance * k / 1000 + kick / 7 - catchStep / 14) (zz - d * stagger) d k col (accent m s u) (turretYaw m s z c x zz + lateral * 2) m.ms ph;
+    else unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) (x + lateral) (y + lift - stance * k / 1000 + kick / 7 - catchStep / 14) (zz - d * (stagger + Weapon.shove m.energyHits s z c)) d k col (accent m s u) (turretYaw m s z c x zz + lateral * 2) m.ms ph;
   shScale = if Cd.airWing u.id then 1250 * k / 1000 else 1500 * k / 1000;
   es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: es1;
   (sx, sy, sz) = Bd.posOf s z c;
@@ -865,9 +866,11 @@ unitModel es m s z c 1 kind soft x y z0 d k col acc ty ms ph =
   dualMesh es "rep_depot" "rep_depot_roof" x y z0 hy hy (k * 105 / 100) (mixCol col (465,475,415) 710) (mixCol col (880,730,470) 800).
 unitModel es m s z c 2 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
-  bob = (Mo.tri 125 (ms + ph) + 1000) * 14 / 2000;
-  es1 = exhaustPuffs es x y z0 d ms ph 2;
-  dualMesh es1 "rep_eng" "rep_eng_blade" x (y + bob) z0 hy hy (k * 105 / 100) col (matBrass col).
+  bob = Mo.tri 740 (ms + ph) * 12 / 1000;
+  chassis = mixCol col (365,415,465) 820;
+  ochre = mixCol col (980,690,255) 840;
+  cab = Ent "cube" (x - 80*k/1000,y+835*k/1000,z0+d*85*k/1000) hy (407*k/1000,211*k/1000,220*k/1000) (250,750,850) :: es;
+  dualMesh cab "rep_eng" "rep_eng_blade" x (y + bob) z0 hy hy (k * 105 / 100) chassis ochre.
 unitModel es m s z c 3 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   spin = (ms / 55 + ph) % 6284;
@@ -894,7 +897,13 @@ unitModel es m s z c 8 kind soft x y z0 d k col acc ty ms ph =
   infSway field (0, 1020, -67) x y z0 sc ty alert "rep_guard" "rep_guard_shield" (mixCol col (800,700,485) 730) (490,1030,1170,850).
 unitModel es m s z c 9 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 125 / 100;
-  dualMesh es "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (170,235,295) 760) (mixCol col (880,790,575) 830).
+  cs = Mo.cosM ty; sn = Mo.sinM ty;
+  lens = fn lx ly lz size paint acc0 ->
+    Ent "sphere" (x+(lx*cs+lz*sn)*sc/1000000,y+ly*sc/1000,z0+(lz*cs-lx*sn)*sc/1000000) ty
+      (size*sc/1000,size*sc/1000,45*sc/1000) paint :: acc0;
+  wrist = lens (0 - 240) 980 (0 - 241) 125 (250,1180,1360) es;
+  optics = lens 90 1050 (0 - 402) 80 (470,1070,1210) (lens (0 - 90) 1050 (0 - 402) 80 (470,1070,1210) wrist);
+  dualMesh optics "rep_recon" "rep_recon_kit" x y z0 ty ty sc (mixCol col (180,240,300) 760) (mixCol col (905,750,475) 850).
 unitModel es m s z c 10 kind soft x y z0 d k col acc ty ms ph =
   hy = if d < 0 then 0 else 3142;
   turretUnit es (290,740,390) "rep_mechinf_hull" "rep_mechinf_turret" x y z0 hy ty (hullPitch m s z c 10) (turretKick m s z c 10) (k * 102 / 100) (mixCol col (790,705,535) 760) (matSteel col).
@@ -1001,7 +1010,7 @@ unitModel es m s z c 44 kind soft x y z0 d k col acc ty ms ph =
     pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
     Ent "sphere" (px,y + hv + h * sc / 1000,pz) yaw (150*k/1000,152*k/1000,150*k/1000) (matAmber col) ::
     Ent "pressed_shell" (px,y + hv + (h+205) * sc / 1000,pz + (0 - d) * 110 * k / 1000) yaw
-      (90*k/1000,200*k/1000,110*k/1000) (matCyan col) :: acc) es [(0,780,0 - 590),(0 - 520,590,145),(520,650,145)];
+      (90*k/1000,200*k/1000,110*k/1000) (matCyan col) :: acc) es [(0,780,0 - 590),(0 - 670,570,207),(670,650,207)];
   Ent "net_drnfleet" (x, y + hv, z0) yaw (sc, sc, sc) (mixCol col (425,535,575) 790) :: lights.
 unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
   hv = 190 + Mo.tri 1400 (ms + ph) * 90 / 1000;
@@ -1220,8 +1229,8 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
     then
       (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;
       (fx, fz2) = Mo.facing yaw;
-      es1 = Ent "sphere" (x - fx * 920 / 1000, y + 140, z0 - fz2 * 920 / 1000) 0 (250, 220, 250) (1500, 1180, 520, 820) ::
-            Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
+      es1 = Ent "sphere" (x - fx * 920 / 1000, y + 140, z0 - fz2 * 920 / 1000) 0 (250, 220, 250) (if mesh=="ang_celwing" then (920,1240,1490,820) else if mesh=="net_survwing" then (260,1430,1060,820) else (1500,1180,520,820)) ::
+            Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (if mesh=="ang_celwing" then (440,710,1470,480) else if mesh=="net_survwing" then (140,900,780,480) else (1200,680,220,480)) :: es;
       wingSkin es1 mesh x y z0 (pitch,yaw,roll) sc col
     else
       hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
@@ -1317,7 +1326,8 @@ hpBarEnts es u x z =
 shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 2
-    then artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
+    then shooter = Bd.slotOf (Bd.sideOf m s) 1 fc;
+      if shooter.id >= 40 then energyFlight es m s fc tz tc t 2 else artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
     else if kind == 5
       then cardFlight es m s fz tz tc t
       else if kind == 6
@@ -1331,7 +1341,7 @@ abilFx es m s fz fc tz tc t =
   (cx, cy, cz) = Bd.posOf s fz fc;
   (r, g, b, sh) = case Ef.abilOf u.id of
       Ef.Abil nm s2 (Ef.EfHeal amt) co d -> (280, 960, 620, s2)
-    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (1000, 620, 180, s2)
+    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
     | a -> (900, 900, 900, Ef.ShEnemy);
   rad = if t < half then 1600 - windup else 600 + k * 1500 / 1000;
   al = 720 - k * 720 / 1000;
@@ -1339,7 +1349,7 @@ abilFx es m s fz fc tz tc t =
   if t < half then es1 else
     (tx, ty, targetZ) = Bd.posOf (1 - s) tz tc;
     shaft = if u.id == 75 then
-        Ent "cube" (tx, 1600, targetZ) 0 (350 - k / 4, 3000, 350 - k / 4) (1450, 1200, 770, al) ::
+        Ent "cube" (tx, 1600, targetZ) 0 (350 - k / 4, 3000, 350 - k / 4) (980, 1310, 1500, al) ::
         Ent "cube" (tx, 1600, targetZ) 760 (155, 3450, 155) (1150, 1480, 1550, al) :: es1
       else es1;
     abilHitRings (Ru.abilSlots m s tz tc sh) r g b k shaft.
@@ -1400,7 +1410,7 @@ projOf m es s c tz tc t =
   yaw = Bd.aimYaw m s c tz tc;
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if Cd.airWing id
+  if id >= 40 then energyFlight es m s c tz tc t 1 else if Cd.airWing id
     then airStrikeFx es (Bd.posOf s 1 c) to (Bd.dirOf s) yaw t
     else if id == 27
       then grenadeArc es from to t
@@ -1413,6 +1423,20 @@ projOf m es s c tz tc t =
             else if Bd.uSoft u == 1 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48
               then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0
               else tankShot es from to yaw t.
+
+energyFlight es m s c tz tc t kind =
+  u = Bd.slotOf (Bd.sideOf m s) 1 c;
+  yaw = Bd.aimYaw m s c tz tc;
+  pos = Bd.tgtPos (1-s) tz tc s;
+  (tx,ty,tz0) = pos;
+  mid = Md.animDur m kind s 1 c / 2;
+  origin = Bd.posOf s 1 c;
+  (x,y,z) = origin;
+  (fx,fz) = Mo.facing yaw;
+  reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
+  from = if Cd.airWing u.id then airPos origin pos (Bd.dirOf s) (if u.id<60 then t else 0)
+    else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
+  Weapon.flight es u.id from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 
 flash es (x, y, z) t startMs endMs size | t >= startMs and t < endMs =
   Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.

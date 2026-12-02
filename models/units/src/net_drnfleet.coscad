@@ -11,4 +11,8 @@ rail = ((▣ 7 11 7 2 |> move 19 13 2) |> add (▣ 5 8 6 1 |> move 46 -3 3)) |> 
 heel = ((▣ 5 8 6 1 |> move 46 -3 3) |> add (▣ 7 8 6 1 |> move 38 -16 3)) |> hull
 collar = prism 12 9 7 |> rotx -90 |> move 0 18 0
 finished = drone |> add rail |> add (rail |> mirror 1 0 0) |> add heel |> add (heel |> mirror 1 0 0) |> add collar
-main = (finished |> move 0 38 78) |> add (finished |> scale 0.72 0.72 0.72 |> move -52 -32 59) |> add (finished |> scale 0.72 0.72 0.72 |> move 52 -32 65)
+// Closed field rails around each emitter leave an open aperture beneath the wings.
+loop = ((prism 8 19 4) |> cut (prism 8 14 8 |> move 0 0 -2)) |> rotx 90 |> move 0 9 -9
+prong = ((▣ 5 7 4 1 |> move 13 10 -15) |> add (▣ 2 5 3 0 |> move 4 20 -30)) |> hull
+emitter = finished |> add loop |> add prong |> add (prong |> mirror 1 0 0)
+main = (emitter |> move 0 38 78) |> add (emitter |> scale 0.74 0.74 0.74 |> move -67 -37 57) |> add (emitter |> scale 0.74 0.74 0.74 |> move 67 -37 65)

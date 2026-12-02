@@ -81,7 +81,7 @@ attack m s c tz tc =
   ok = Ru.canAttack m s c u tz tc;
   if ok
     then
-      puffs2 = if Cd.airWing u.id
+      puffs2 = if Cd.airWing u.id or u.id >= 40
         then m.puffs
         else smoke m.puffs
                    (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
@@ -89,7 +89,7 @@ attack m s c tz tc =
                    (if Bd.uSoft u == 1 then 20 else 60);
       Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An 1 s 1 c tz tc 0 0, puffs = puffs2 }
                       "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
-             (if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
+             (if u.id >= 40 then Voice.attack u.id else if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
     else Md.oops m "no valid attack there".
 # muzzle smoke: n puffs around a point, held (negative age) until the shot
 smoke : _ -> _ -> (n : Int | measure n) -> Int -> _ .
@@ -141,6 +141,9 @@ finishAn m k s fz fc tz tc = { m | anim = Md.noAn }.
 ageAll m dt =
   m1 = chase m dt;
   { m1 | me = ageSide m.me dt, en = ageSide m.en dt, bt = Int.max 0 (m.bt - dt), fx = ageFx m.fx dt Nil,
+         energyHits = List.fold (fn event acc ->
+           (id,s,z,c,from,to,reaction,t) = event;
+           if t+dt >= 420 then acc else (id,s,z,c,from,to,reaction,t+dt) :: acc) Nil m.energyHits,
          marks = ageMarks m.marks dt Nil, vt = (if m.turn == 1 then Int.min 400 (m.vt + dt) else Int.max 0 (m.vt - dt)),
          gone = ageGone m.gone dt, dealt = Int.min 1000 (m.dealt + dt),
          nums = ageNums m.nums dt Nil, shake = Int.max 0 (m.shake - dt), puffs = agePuffs m.puffs dt Nil }.
