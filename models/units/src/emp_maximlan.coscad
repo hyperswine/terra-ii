@@ -1,9 +1,8 @@
-// emp_maximlan -- Terra II unit model (CoScad)
-p1 = prism 8 54 12 |> move 0 0 0
-p2 = prism 8 42 12 |> move 0 0 12
-legs = box 42 28 44 |> move 0 0 46
-torso = box 54 34 48 |> move 0 0 88
-shL = box 22 34 26 |> move -36 0 100
-shR = box 22 34 26 |> move 36 0 100
-helm = box 28 28 26 |> move 0 0 122
-main = p1 |> add p2 |> add legs |> add torso |> add shL |> add shR |> add helm
+// Imperial campaign commander overseeing a map table.
+boot = ▣ 16 25 32 3 |> move 11 0 17
+coat = ((▣ 44 32 7 3 |> move 0 -4 28) |> add (▣ 30 23 9 3 |> move 0 0 56)) |> hull
+chest = ((▣ 30 23 8 3 |> move 0 0 56) |> add (▣ 46 27 13 5 |> move 0 0 81)) |> hull
+face = ▣ 22 21 22 6 |> move 0 1 100
+bun = ▣ 14 14 13 5 |> move 0 -14 104
+arm = ((▣ 15 18 13 4 |> move 23 0 80) |> add (▣ 10 14 9 3 |> move 20 23 61)) |> hull
+main = boot |> add (boot |> mirror 1 0 0) |> add coat |> add chest |> add face |> add bun |> add arm |> add (arm |> mirror 1 0 0)

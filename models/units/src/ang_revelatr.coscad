@@ -1,9 +1,13 @@
-// ang_revelatr -- The Revelator (Silver Angels Commander)
-plinth = prism 8 48 16 |> move 0 0 8
-robe = box 46 38 66 |> move 0 0 48
-torso = box 54 32 42 |> move 0 0 92
-head = box 24 24 24 |> move 0 0 122
-halo = box 64 8 64 |> rotz 45 |> move 0 -16 126
-staff = box 10 10 144 |> move 36 16 80
-banner = box 42 8 36 |> move 54 16 130
-main = plinth |> add robe |> add torso |> add head |> add halo |> add staff |> add banner
+// The Revelator opening its arms beneath a suspended silver crescent.
+hem = prism 10 29 5 |> scale 1 0.78 1 |> move 0 -3 2
+waist = prism 8 16 7 |> move 0 0 51
+skirt = (hem |> add waist) |> hull
+bodice = ((▣ 29 21 7 3 |> move 0 0 56) |> add (▣ 45 28 15 5 |> move 0 0 78)) |> hull
+hood = ▣ 25 24 23 7 |> move 0 1 100
+train = ((▣ 39 6 8 3 |> move 0 -13 82) |> add (▣ 45 7 8 2 |> move -6 -27 12)) |> hull
+
+mask = ▣ 21 9 20 4 |> move 0 12 101
+sleeve = ((▣ 22 23 15 5 |> move 24 0 80) |> add (▣ 13 17 11 4 |> move 37 15 63)) |> hull
+palm = ▣ 11 15 6 2 |> roty -18 |> move 44 21 69
+halo = ((prism 24 28 4) |> cut (prism 24 24 7 |> move 3 2 -1)) |> rotx 81 |> move 0 -12 115
+main = skirt |> add bodice |> add hood |> add mask |> add train |> add sleeve |> add (sleeve |> mirror 1 0 0) |> add palm |> add (palm |> mirror 1 0 0) |> add halo

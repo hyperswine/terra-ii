@@ -1,9 +1,13 @@
-// rep_jake -- Terra II unit model (CoScad)
-plinth = prism 8 46 14 |> move 0 0 0
-legs = box 36 24 42 |> move 0 0 35
-torso = box 48 30 44 |> move 0 0 76
-pauldL = box 16 28 22 |> move -30 0 86
-pauldR = box 16 28 22 |> move 30 0 86
-head = prism 8 15 22 |> move 0 0 98
-cape = box 46 10 66 |> rotx -14 |> move 0 -22 62
-main = plinth |> add legs |> add torso |> add pauldL |> add pauldR |> add head |> add cape
+// Commander Jake at an informal field briefing, seated and gesturing.
+boot = ▣ 17 29 11 3 |> move -12 -11 7
+knee = ▣ 18 22 14 4 |> move -12 5 11
+thigh = ▣ 17 20 28 4 |> rotx -8 |> move -12 1 27
+raised = (▣ 16 20 25 4 |> move 12 16 18) |> add (▣ 17 30 14 3 |> move 12 7 33)
+vest = ((▣ 31 22 7 3 |> move 0 -3 39) |> add (▣ 42 27 14 5 |> move 0 1 61)) |> hull
+head = ▣ 23 23 21 6 |> move 0 2 81
+body = boot |> add knee |> add thigh |> add raised |> add vest |> add head
+
+hand = ((▣ 15 17 12 4 |> move 21 0 63) |> add (▣ 9 15 7 2 |> move 32 17 73)) |> hull
+sleeve = ▣ 13 22 23 4 |> rotx -15 |> move -20 1 51
+hair = ▣ 24 22 9 4 |> move 0 0 90
+main = body |> add hair |> add hand |> add sleeve

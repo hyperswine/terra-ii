@@ -1,6 +1,13 @@
-// rep_civdef -- Terra II unit model (CoScad)
-legs = box 34 22 34 |> move 0 -24 17
-torso = box 40 24 38 |> move 0 -24 52
-head = prism 8 14 18 |> move 0 -24 74
-gun = box 10 64 10 |> move 10 6 58
-main = legs |> add torso |> add head |> add gun
+// Civil defence crew bracing a portable flood barrier.
+boot = ▣ 17 29 11 3 |> move -12 -11 7
+knee = ▣ 18 22 14 4 |> move -12 5 11
+thigh = ▣ 17 20 28 4 |> rotx -8 |> move -12 1 27
+raised = (▣ 16 20 25 4 |> move 12 16 18) |> add (▣ 17 30 14 3 |> move 12 7 33)
+vest = ((▣ 31 22 7 3 |> move 0 -3 39) |> add (▣ 42 27 14 5 |> move 0 1 61)) |> hull
+head = ▣ 23 23 21 6 |> move 0 2 81
+body = boot |> add knee |> add thigh |> add raised |> add vest |> add head
+
+brim = ▣ 27 25 6 2 |> move 0 4 89
+arm = ((▣ 14 16 12 4 |> move 21 2 62) |> add (▣ 9 11 8 2 |> move 21 21 60)) |> hull
+worker = body |> add brim |> add arm |> add (arm |> mirror 1 0 0)
+main = (worker |> move -20 -2 0) |> add (worker |> scale 0.79 0.79 0.79 |> move 34 -25 0)

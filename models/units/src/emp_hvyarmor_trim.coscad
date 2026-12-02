@@ -1,11 +1,6 @@
-// Triple rear smokestacks and imperial banner standards for Heavy Armour Division.
-s1 = prism 8 8 44 |> move -20 -46 146
-s2 = prism 8 9 52 |> move 0 -46 150
-s3 = prism 8 8 44 |> move 20 -46 146
-stacks = s1 |> add s2 |> add s3
-pole = prism 6 3 58 |> move 0 20 156
-banner = ▣ 32 4 46 1 |> move 0 24 146
-sidePole = prism 6 2 44 |> move 42 4 132
-sideFlag = ▣ 18 3 30 1 |> move 42 8 128
-sideBanners = (sidePole |> add sideFlag) |> add ((sidePole |> add sideFlag) |> mirror 1 0 0)
-main = stacks |> add pole |> add banner |> add sideBanners
+// Industrial rows of exhaust stacks and signal pennants.
+vent = (prism 8 5 23) |> add (prism 8 6 4 |> move 0 0 21)
+bank = (vent |> move -23 -39 109) |> add (vent |> move -9 -39 114) |> add (vent |> move 9 -39 114) |> add (vent |> move 23 -39 109)
+mast = prism 6 2 39 |> move 0 -11 114
+silk = ((▣ 3 4 18 1 |> move 0 -11 142) |> add (▣ 3 4 10 1 |> move -5 -31 136)) |> hull
+main = bank |> add mast |> add silk

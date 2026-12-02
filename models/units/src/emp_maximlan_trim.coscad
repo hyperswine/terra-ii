@@ -1,5 +1,6 @@
-// emp_maximlan_trim -- Terra II unit model (CoScad)
-pole = prism 6 4 156 |> move -38 -6 12
-wings = box 54 8 22 |> move -38 -6 158
-cape = box 54 10 74 |> rotx -12 |> move 0 -26 72
-main = pole |> add wings |> add cape
+// Draped crimson officer cloak and a folding campaign desk.
+cape = ((▣ 39 7 7 2 |> move -3 -12 84) |> add (▣ 53 8 6 2 |> rotz -19 |> move -12 -34 27)) |> hull
+top = ▣ 65 33 5 2 |> move 0 37 52
+leg = ▣ 5 7 51 1 |> move 26 39 26
+chart = ▣ 31 23 2 1 |> rotz 12 |> move 5 37 56
+main = cape |> add top |> add leg |> add (leg |> mirror 1 0 0) |> add chart

@@ -1,0 +1,10 @@
+// Calibrated Response Automaton body: sleek bipedal teal-armored automaton with outstretched cupped hand.
+foot = ▣ 20 34 10 3 |> move 20 4 5
+leg = ((▣ 18 22 12 3 |> move 20 4 16) |> add (▣ 20 24 12 3 |> move 18 0 64)) |> hull
+legs = (foot |> add leg) |> add ((foot |> add leg) |> mirror 1 0 0)
+waist = ▣ 32 24 18 4 |> move 0 0 70
+chest = ((▣ 40 28 14 4 |> move 0 0 84) |> add (▣ 62 40 20 6 |> move 0 4 110)) |> hull
+pauldron = ▣ 24 34 22 5 |> move 40 0 112
+armR = ((▣ 14 16 28 3 |> move 42 4 88) |> add (▣ 14 34 12 3 |> rotx 16 |> move 36 32 82)) |> hull
+armL = ▣ 14 16 44 3 |> move -42 -2 80
+main = legs |> add waist |> add chest |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add armR |> add armL

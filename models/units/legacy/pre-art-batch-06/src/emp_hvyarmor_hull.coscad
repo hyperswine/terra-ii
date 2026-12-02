@@ -1,0 +1,11 @@
+// Heavy Armour Division landship hull: sloped glacis prow and four pairs of articulated track pods.
+hullMid = ▣ 124 210 46 10 |> move 0 -4 52
+hullTop = ▣ 104 176 26 8 |> move 0 -12 84
+prow = ▣ 116 38 30 6 |> rotx -28 |> move 0 106 36
+body = hullMid |> add hullTop |> add prow
+lamp = ▣ 18 16 16 3 |> move 48 102 48
+lamps = lamp |> add (lamp |> mirror 1 0 0)
+pod = ▣ 34 48 38 7
+row = (pod |> move 74 68 20) |> add (pod |> move 74 18 20) |> add (pod |> move 74 -32 20) |> add (pod |> move 74 -82 20)
+tracks = row |> add (row |> mirror 1 0 0)
+main = body |> add lamps |> add tracks

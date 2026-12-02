@@ -1,5 +1,7 @@
-// rep_jake_banner -- Terra II unit model (CoScad)
-pole = prism 6 4 148 |> move 36 -8 12
-flag = box 48 6 32 |> move 60 -8 138
-star = box 14 10 14 |> move 60 -8 138
-main = pole |> add flag |> add star
+// Supply crate seat and field chart replacing the parade standard.
+seat = ▣ 40 31 26 3 |> move 0 -10 14
+strap = ▣ 5 33 28 1 |> move 12 -10 14
+casebox = ▣ 32 23 15 2 |> move -33 27 9
+mapboard = ▣ 33 20 3 1 |> rotx 11 |> move -32 25 18
+canteen = prism 8 5 13 |> move -21 30 19
+main = seat |> add strap |> add (strap |> mirror 1 0 0) |> add casebox |> add mapboard |> add canteen

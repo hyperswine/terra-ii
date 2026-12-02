@@ -1,0 +1,6 @@
+// Calibrated Response Automaton iconic long rectangular horizontal optical camera-bar head.
+neck = prism 8 12 20 |> move 0 0 124
+bar = ▣ 28 76 22 4 |> move 0 14 146
+bezel = ▣ 22 14 18 3 |> move 0 54 146
+lens = prism 10 8 8 |> rotx -90 |> move 0 60 146
+main = neck |> add bar |> add bezel |> add lens

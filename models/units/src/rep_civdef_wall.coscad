@@ -1,7 +1,6 @@
-// rep_civdef_wall -- Terra II unit model (CoScad)
-wall = box 132 24 46 |> move 0 28 23
-wingL = box 24 48 42 |> move -58 8 21
-wingR = box 24 48 42 |> move 58 8 21
-bag1 = box 42 18 14 |> move -36 28 52
-bag2 = box 42 18 14 |> move 36 28 52
-main = wall |> add wingL |> add wingR |> add bag1 |> add bag2
+// Slanted portable barrier with embossed panel ribs and stabilising feet.
+slab = ▣ 87 8 43 3 |> rotx -14 |> move 0 32 25
+foot = ▣ 12 25 7 2 |> move 34 29 4
+strap = ▣ 5 11 47 1 |> rotx -14 |> move 29 32 25
+rail = ▣ 92 11 6 2 |> move 0 37 47
+main = slab |> add rail |> add strap |> add (strap |> mirror 1 0 0) |> add foot |> add (foot |> mirror 1 0 0)
