@@ -1,0 +1,6 @@
+// emp_levy_gear -- Terra II unit model (CoScad)
+r1 = box 8 68 8 |> move -14 34 54
+r2 = box 8 68 8 |> move 46 18 54
+p1 = box 20 14 24 |> move -30 -8 52
+p2 = box 20 14 24 |> move 30 -24 52
+main = r1 |> add r2 |> add p1 |> add p2

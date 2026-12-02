@@ -1,7 +1,6 @@
-// ang_reckonng_turret -- Holy Reckoning mortar turret
-breech = box 72 82 44 |> move 0 -12 72
-shield = box 96 14 66 |> move 0 28 84
-barrel = box 28 164 28 |> rotx 28 |> move 0 56 108
-wingL = box 12 44 58 |> move -46 18 92
-wingR = box 12 44 58 |> move 46 18 92
-main = breech |> add shield |> add barrel |> add wingL |> add wingR
+// An axial light column threading a suspended square halo.
+socket = prism 12 17 9 |> move 0 0 24
+core = prism 12 8 105 |> move 0 0 33
+halo = ((▣ 75 69 8 3) |> cut (▣ 62 56 12 3)) |> move 0 0 88
+cap = prism 12 11 5 |> move 0 0 138
+main = socket |> add core |> add halo |> add cap

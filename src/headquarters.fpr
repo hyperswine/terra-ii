@@ -1,0 +1,112 @@
+# A site uses local coordinates with its entrance facing negative Z.
+Tr = use "terrain".
+Mo = use "motion".
+Ent = Tr.Ent.
+
+part es site mesh (lx,ly,lz) turn (w,t,depth) color =
+  (x,z,f,h) = site;
+  yaw = if f == 1 then turn else turn + 3142;
+  Ent mesh (x + lx * f, ly * h / 1000, z + lz * f) yaw (w,t * h / 1000,depth) color :: es.
+
+draw es fac site paint stone steel lamp ms stage =
+  case fac of
+      0 -> civic es site paint stone steel lamp
+    | 1 -> garrison es site paint stone steel
+    | 2 -> factory es site paint steel lamp ms stage
+    | other -> sanctuary es site paint stone lamp ms stage.
+
+# The glass council chamber faces a colonnaded plaza between two civic wings.
+civic es site paint stone steel lamp =
+  plaza = part es site "cube" (0,65,0) 0 (4200,130,2230) stone;
+  stairs = part plaza site "cube" (0,165,-420) 0 (1700,155,830) stone;
+  hall = part stairs site "cube" (0,590,250) 0 (1690,865,1080) paint;
+  glass = part hall site "cube" (0,640,-300) 0 (1450,530,38) steel;
+  pillars = List.fold (fn lx acc -> part acc site "cube" (lx,635,-515) 0 (98,770,115) stone)
+    glass [-660,-400,-135,135,400,660];
+  cornice = part pillars site "cube" (0,1060,10) 0 (1880,150,1290) stone;
+  dome = part cornice site "sphere" (0,1130,175) 0 (1260,730,945) paint;
+  wings = List.fold (fn lx acc ->
+    wing = part acc site "cube" (lx,425,365) 0 (945,640,880) paint;
+    windows = part wing site "cube" (lx,485,-81) 0 (825,255,30) lamp;
+    frames = List.fold (fn off parts -> part parts site "cube" (lx + off,485,-105) 0 (42,300,48) stone) windows [-220,0,220];
+    part frames site "cube" (lx,775,365) 0 (1020,110,955) stone) dome [-1400,1400];
+  # Powered fence segments leave a pedestrian gate aligned with the council steps.
+  posts = List.fold (fn lx acc -> part acc site "cube" (lx,280,-960) 0 (80,425,85) steel)
+    wings [-1930,-1220,-510,510,1220,1930];
+  List.fold (fn lx acc ->
+    panel = part acc site "cube" (lx,285,-960) 0 (667,237,42) (305,825,1010,490);
+    part panel site "cube" (lx,425,-960) 0 (683,35,50) lamp) posts [-1575,-865,865,1575].
+
+# Low barracks line one side of a motor pool. Two wire runs leave a convoy gate.
+garrison es site paint stone steel =
+  yard = part es site "cube" (0,50,0) 0 (4200,100,2240) steel;
+  huts = List.fold (fn lx acc ->
+    wall = part acc site "cube" (lx,365,370) 0 (845,560,1150) paint;
+    (x,z,f,h) = site;
+    # Two roof planes meet along a ridge above each long bunkhouse.
+    roofs = List.fold (fn side parts ->
+      Ent "cube" (x + (lx + side * 217) * f,727 * h / 1000,z + 370 * f)
+        (0,if f == 1 then 0 else 3142,0 - side * 283) (480,85 * h / 1000,1230) steel :: parts) wall [-1,1];
+    ridge = part roofs site "cube" (lx,804,370) 0 (78,65,1240) stone;
+    roof = List.fold (fn offset parts ->
+      part parts site "cube" (lx + 432,430,370 + offset) 0 (30,180,205) (840,640,390))
+      ridge [-340,0,340];
+    door = part roof site "cube" (lx,320,-215) 0 (255,415,32) stone;
+    part door site "cube" (lx + 240,465,-215) 0 (150,155,32) (840,640,390)) yard [-1330,-300];
+  trucks = List.fold (fn pos acc ->
+    (lx,lz) = pos;
+    cab = part acc site "truck" (lx,100,lz) 1570 (490,490,490) paint;
+    kit = part cab site "truck_kit" (lx,100,lz) 1570 (490,490,490) steel;
+    part kit site "truck_canvas" (lx,100,lz) 1570 (490,490,490) stone) huts [(1230,330),(880,-405)];
+  wire = part trucks site "imperial_wire" (-1750,90,-930) 0 (1050,1050,1050) stone;
+  part wire site "imperial_wire" (690,90,-930) 0 (1050,1050,1050) stone.
+
+# Processional spires flank the crescent. Suspended reliquaries settle as power fails.
+sanctuary es site paint stone lamp ms stage =
+  gate = part es site "sanctuary_gate" (0,0,0) 0 (1100,1200,1100) stone;
+  chapels = List.fold (fn lx acc ->
+    part acc site "ang_sanctmin" (lx,122,255) 0 (580,710,530) paint) gate [-840,840];
+  steps = part chapels site "cube" (0,105,-690) 0 (980,110,460) stone;
+  phase = if stage == 3 then 0 else ms;
+  lift = if stage == 3 then 185 else 690;
+  orbit = Mo.tri 2800 phase * 135 / 1000;
+  outer = List.fold (fn side acc ->
+    lx = side * (805 + orbit / 3);
+    ly = lift + side * orbit;
+    foot = part acc site "coin" (side * 805,160,-520) 0 (365,220,365) paint;
+    gem = part foot site "net_consnode" (lx,ly,-520) (phase / 32) (290,370,290) lamp;
+    part gem site "sphere" (lx,ly + 300,-520) 0 (180,40,180) (880,625,1090)) steps [-1,1];
+  heart = part outer site "net_consnode" (0,435 + orbit / 3,-160) (phase / 35) (320,550,320) (780,620,1070);
+  part heart site "sphere" (0,1080,-100) 0 (1070,1310,45) (490,250,930,230).
+
+# An open assembly lane exposes the belt, workpieces, overhead carriage and inspection drones.
+factory es site paint steel lamp ms stage =
+  hall = part es site "automaton_works" (0,0,0) 0 (1000,1000,1000) paint;
+  belt = part hall site "cube" (0,305,-145) 0 (2030,160,560) steel;
+  phase = if stage == 3 then 0 else ms;
+  offset = (phase / 6) % 460;
+  ribs = List.fold (fn lx acc -> part acc site "cube" (lx + offset,395,-145) 0 (43,23,530) lamp)
+    belt [-995,-535,-75,385];
+  work = List.fold (fn shift acc ->
+    lx = ((phase / 6 + shift) % 1850) - 925;
+    part acc site "pressed_shell" (lx,508,-145) 0 (275,210,270) paint) ribs [0,925];
+  # A lower feeder carries castings in from the front loading apron.
+  feeder = part work site "cube" (0,155,-680) 0 (370,95,820) steel;
+  feedMarks = List.fold (fn lz acc ->
+    part acc site "cube" (0,207,lz + offset / 3) 0 (335,18,39) lamp) feeder [-1050,-855,-660,-465];
+  inlet = part feedMarks site "pressed_shell" (0,282,-990 + (phase / 9) % 570) 0 (185,145,175) paint;
+  travel = Mo.tri 3200 phase * 700 / 1000;
+  trolley = part inlet site "cube" (travel,1130,560) 0 (320,170,290) steel;
+  tool = part trolley site "cube" (travel,885,500) 0 (90,350,100) lamp;
+  stoneMetal = (545,645,675);
+  clamp = part tool site "cube" (travel,735,500) 0 (210,60,150) lamp;
+  drones = List.fold (fn side acc ->
+    lx = side * (590 + Mo.tri 2300 phase * 175 / 1000);
+    ly = 750 + side * Mo.tri 1700 phase * 140 / 1000;
+    pod = part acc site "net_survwing" (lx,ly,-420) (phase / 28) (236,236,236) stoneMetal;
+    part pod site "sphere" (lx,ly - 52,-450) 0 (103,82,103) lamp) clamp [-1,1];
+  List.fold (fn lx acc ->
+    glass = part acc site "cube" (lx,490,-695) 0 (590,145,25) lamp;
+    List.fold (fn off parts -> part parts site "cube" (lx + off,490,-710) 0 (36,187,50) steel)
+      glass [-215,-74,74,215])
+    drones [-1450,1450].

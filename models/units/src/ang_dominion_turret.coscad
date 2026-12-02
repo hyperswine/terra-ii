@@ -1,11 +1,11 @@
-// Assault Dominion golden dome, roof ridge, and six gothic corner spires.
-roof = ((▣ 66 126 10 3 |> move 0 -6 134) |> add (▣ 20 116 10 3 |> move 0 -6 150)) |> hull
-domeLow = prism 12 34 12 |> move 0 14 146
-domeTop = prism 12 20 14 |> move 0 14 162
-dome = (domeLow |> add domeTop) |> hull
-finial = prism 6 4 18 |> move 0 14 178
-spire = ((prism 6 7 24 |> move 38 62 142) |> add (prism 6 2 22 |> move 38 62 172)) |> hull
-spiresF = spire |> add (spire |> mirror 1 0 0)
-spiresM = (spire |> move 0 -58 0) |> add ((spire |> move 0 -58 0) |> mirror 1 0 0)
-spiresR = (spire |> scale 0.85 0.85 0.85 |> move 0 -116 18) |> add ((spire |> scale 0.85 0.85 0.85 |> move 0 -116 18) |> mirror 1 0 0)
-main = roof |> add dome |> add finial |> add spiresF |> add spiresM |> add spiresR
+// Ivory sanctuary nave with a gold-lit clerestory and spires.
+floorplate = ▣ 84 91 8 3 |> move 0 0 86
+nave = ▣ 63 74 26 4 |> move 0 0 103
+ridge = ((▣ 71 77 6 2 |> move 0 0 118) |> add (▣ 24 65 6 2 |> move 0 0 137)) |> hull
+column = prism 8 6 32 |> move 31 30 90
+spire = ((prism 8 8 5 |> move 31 30 123) |> add (prism 6 1 2 |> move 31 30 145)) |> hull
+tower = column |> add spire
+pair = tower |> add (tower |> mirror 1 0 0)
+lantern = prism 12 17 16 |> move 0 -5 137
+crown = ((prism 12 20 4 |> move 0 -5 152) |> add (prism 8 4 4 |> move 0 -5 166)) |> hull
+main = floorplate |> add nave |> add ridge |> add pair |> add (pair |> mirror 0 1 0) |> add lantern |> add crown

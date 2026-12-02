@@ -1,4 +1,13 @@
-// emp_executrs -- Terra II unit model (CoScad)
-s1 = (box 36 26 42 |> move -36 10 21) |> add (box 46 30 44 |> move -36 10 62) |> add (box 16 28 22 |> move -58 10 72) |> add (prism 8 15 20 |> move -36 10 86)
-s2 = (box 36 26 42 |> move 36 -10 21) |> add (box 46 30 44 |> move 36 -10 62) |> add (box 16 28 22 |> move 58 -10 72) |> add (prism 8 15 20 |> move 36 -10 86)
-main = s1 |> add s2
+// Hooded imperial enforcers presenting a sealed writ.
+boot = ▣ 14 22 16 3 |> move 9 1 9
+shin = ▣ 12 16 23 3 |> move 9 -2 26
+leg = boot |> add shin
+tails = ((▣ 35 22 7 2 |> move 0 -2 31) |> add (▣ 24 18 6 2 |> move 0 0 52)) |> hull
+jacket = ((▣ 25 19 7 2 |> move 0 0 50) |> add (▣ 36 24 13 4 |> move 0 1 69)) |> hull
+head = ▣ 21 20 21 6 |> move 0 1 88
+arm = ((▣ 13 16 12 4 |> move 19 1 68) |> add (▣ 10 12 9 3 |> move 12 17 57)) |> hull
+
+hood = ((▣ 28 25 21 5 |> move 0 0 90) |> add (▣ 14 14 7 3 |> move 0 -6 104)) |> hull
+mantle = ((▣ 39 8 9 3 |> move -2 -10 72) |> add (▣ 46 7 6 2 |> rotz -14 |> move -6 -28 13)) |> hull
+guard = leg |> add (leg |> mirror 1 0 0) |> add tails |> add jacket |> add arm |> add (arm |> mirror 1 0 0) |> add hood |> add mantle
+main = (guard |> move -36 16 0) |> add (guard |> move 36 -16 0)

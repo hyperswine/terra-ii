@@ -1,16 +1,14 @@
-// Eternal Archangel: towering winged ivory mech with pleated tassets, open arms, and 3-spire crown.
-robe = ((▣ 64 46 12 5 |> move 0 0 8) |> add (▣ 34 28 14 4 |> move 0 0 74)) |> hull
-tasset = ((▣ 16 20 12 3 |> move 28 4 68) |> add (▣ 22 24 10 3 |> move 42 8 10)) |> hull
-torso = ((▣ 34 26 14 4 |> move 0 0 78) |> add (▣ 58 38 22 6 |> move 0 2 114)) |> hull
-pauldron = ((▣ 26 30 20 5 |> move 36 0 122) |> add (▣ 16 20 14 4 |> move 50 -2 112)) |> hull
-arm = ((▣ 14 16 32 3 |> roty -32 |> move 48 6 100) |> add (▣ 14 16 34 3 |> roty -48 |> move 70 16 78)) |> hull
-helm = ((▣ 18 22 20 4 |> move 0 2 138) |> add (▣ 10 14 12 2 |> move 0 4 152)) |> hull
-crownC = prism 6 4 24 |> move 0 2 162
-crownS = prism 6 3 16 |> move 11 2 154
-crown = crownC |> add crownS |> add (crownS |> mirror 1 0 0)
-feath1 = ((▣ 26 10 12 2 |> move 32 -18 122) |> add (▣ 16 8 6 1 |> move 148 -26 144)) |> hull
-feath2 = ((▣ 24 10 10 2 |> move 30 -18 110) |> add (▣ 14 8 6 1 |> move 134 -24 114)) |> hull
-feath3 = ((▣ 22 10 10 2 |> move 28 -18 98) |> add (▣ 12 8 6 1 |> move 114 -22 86)) |> hull
-feath4 = ((▣ 18 10 10 2 |> move 26 -18 86) |> add (▣ 10 8 6 1 |> move 90 -20 62)) |> hull
-wings = feath1 |> add feath2 |> add feath3 |> add feath4
-main = robe |> add tasset |> add (tasset |> mirror 1 0 0) |> add torso |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add arm |> add (arm |> mirror 1 0 0) |> add helm |> add crown |> add wings |> add (wings |> mirror 1 0 0)
+// Faceless archangel in a fluted robe with three tiers of radiant wings.
+hem = prism 10 33 7 |> scale 1 0.73 1 |> move 0 -3 3
+waist = prism 8 14 7 |> move 0 0 67
+gown = (hem |> add waist) |> hull
+breast = ((▣ 27 20 8 3 |> move 0 0 74) |> add (▣ 49 29 17 5 |> move 0 1 102)) |> hull
+helm = ((▣ 21 21 14 5 |> move 0 0 125) |> add (▣ 9 14 8 3 |> move 0 -4 141)) |> hull
+sleeve = ((▣ 18 20 14 5 |> move 26 1 98) |> add (▣ 11 15 11 3 |> move 37 7 82)) |> hull
+palm = ▣ 12 16 6 2 |> roty -14 |> move 43 13 84
+upper = ((▣ 13 14 8 3 |> move 20 -9 105) |> add (▣ 3 7 3 1 |> move 74 -23 138)) |> hull
+middle = ((▣ 13 14 8 3 |> move 21 -11 99) |> add (▣ 3 6 3 1 |> move 72 -27 107)) |> hull
+lower = ((▣ 11 12 7 2 |> move 19 -10 90) |> add (▣ 3 6 3 1 |> move 60 -26 74)) |> hull
+fold = ((▣ 7 5 6 2 |> move 6 -11 69) |> add (▣ 11 5 8 2 |> move 17 -21 11)) |> hull
+half = sleeve |> add palm |> add upper |> add middle |> add lower |> add fold
+main = gown |> add breast |> add helm |> add half |> add (half |> mirror 1 0 0)

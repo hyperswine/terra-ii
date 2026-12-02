@@ -1,0 +1,13 @@
+// The Remainder: towering jagged colossal mech with sloped pauldrons, back arch, and wedge head.
+foot = ▣ 26 42 12 3 |> move 28 6 6
+shin = ((▣ 22 30 14 3 |> move 28 4 18) |> add (▣ 26 32 14 3 |> move 26 8 54)) |> hull
+thigh = ((▣ 24 28 14 3 |> move 26 6 58) |> add (▣ 22 26 14 3 |> move 20 0 88)) |> hull
+skirt = ((▣ 18 34 12 3 |> move 34 4 86) |> add (▣ 10 24 10 2 |> move 42 0 58)) |> hull
+leg = foot |> add shin |> add thigh |> add skirt
+waist = ▣ 32 28 24 4 |> move 0 0 92
+chest = ((▣ 38 30 14 4 |> move 0 0 104) |> add (▣ 64 46 22 6 |> move 0 4 134)) |> hull
+pauldron = ((▣ 36 44 26 5 |> move 48 0 144) |> add (▣ 18 28 14 3 |> move 68 -6 122)) |> hull
+arm = ((▣ 18 20 34 3 |> rotx -12 |> move 56 8 112) |> add (▣ 22 28 44 3 |> rotx 18 |> move 62 22 76)) |> hull
+head = ((▣ 18 26 14 3 |> move 0 8 156) |> add (▣ 8 44 10 2 |> rotx -18 |> move 0 18 164)) |> hull
+arch = (▣ 10 10 46 2 |> roty 28 |> move 32 -24 156) |> add (▣ 10 10 46 2 |> roty -28 |> move -32 -24 156) |> add (▣ 58 10 10 2 |> move 0 -24 180)
+main = leg |> add (leg |> mirror 1 0 0) |> add waist |> add chest |> add pauldron |> add (pauldron |> mirror 1 0 0) |> add arm |> add (arm |> mirror 1 0 0) |> add head |> add arch

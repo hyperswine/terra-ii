@@ -1,0 +1,6 @@
+// emp_executrs_kit -- Terra II unit model (CoScad)
+g1 = box 14 74 16 |> move -14 42 62
+g2 = box 14 74 16 |> move 58 22 62
+p1 = box 32 18 36 |> move -36 -12 66
+p2 = box 32 18 36 |> move 36 -32 66
+main = g1 |> add g2 |> add p1 |> add p2

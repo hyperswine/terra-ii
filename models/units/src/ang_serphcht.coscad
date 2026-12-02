@@ -1,8 +1,10 @@
-// ang_serphcht -- Seraphic Cohort (Silver Angels)
-legs = box 34 24 46 |> move 0 0 23
-torso = box 46 30 44 |> move 0 0 64
-helm = box 24 24 24 |> move 0 0 96
-wingL = box 64 10 44 |> rotz -26 |> move -44 -20 82
-wingR = box 64 10 44 |> rotz 26 |> move 44 -20 82
-gun = box 12 64 14 |> move 26 26 64
-main = legs |> add torso |> add helm |> add wingL |> add wingR |> add gun
+// A staggered pair of flying seraphs, their limbs and wings swept back.
+torso = ((▣ 19 13 7 3 |> move 0 -5 47) |> add (▣ 28 17 12 4 |> move 0 6 62)) |> hull
+head = ▣ 16 17 17 5 |> move 0 13 77
+leg = ((▣ 10 15 8 3 |> move 7 -5 44) |> add (▣ 6 13 5 2 |> move 11 -34 23)) |> hull
+arm = ((▣ 10 13 9 3 |> move 15 6 62) |> add (▣ 6 10 5 2 |> move 22 -16 47)) |> hull
+wing = ((▣ 11 12 6 2 |> move 11 -2 66) |> add (▣ 3 7 3 1 |> move 40 -22 88)) |> hull
+feather = ((▣ 9 12 5 2 |> move 12 -6 60) |> add (▣ 3 6 3 1 |> move 34 -33 67)) |> hull
+side = leg |> add arm |> add wing |> add feather
+seraph = torso |> add head |> add side |> add (side |> mirror 1 0 0)
+main = (seraph |> move -34 18 9) |> add (seraph |> scale 0.78 0.78 0.78 |> move 37 -27 0)

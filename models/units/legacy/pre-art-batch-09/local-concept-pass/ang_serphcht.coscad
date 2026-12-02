@@ -1,0 +1,8 @@
+// Seraphic Cohort: V-formation of three horizontal gliding winged seraphs.
+body = ((▣ 18 52 14 4 |> move 0 4 0) |> add (▣ 10 24 10 3 |> move 0 -32 -2)) |> hull
+head = ▣ 14 16 14 5 |> move 0 36 4
+wIn = ((▣ 18 20 8 2 |> move 18 4 6) |> add (▣ 12 36 6 2 |> move 62 -28 16)) |> hull
+wOut = ((▣ 12 36 6 2 |> move 62 -28 16) |> add (▣ 6 18 4 1 |> move 98 -56 24)) |> hull
+wing = wIn |> add wOut
+seraph = body |> add head |> add wing |> add (wing |> mirror 1 0 0)
+main = (seraph |> move 0 38 74) |> add (seraph |> scale 0.76 0.76 0.76 |> move -54 -30 58) |> add (seraph |> scale 0.76 0.76 0.76 |> move 54 -30 62)

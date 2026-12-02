@@ -1,0 +1,9 @@
+// A run of crossed concertina loops, carried on angled posts. Leave the gate clear.
+loop = ((prism 10 18 3) |> cut (prism 10 15 6 |> move 0 0 -1)) |> roty 68 |> rotx 12
+other = loop |> rotx -24
+turn = (loop |> move -6 0 25) |> add (other |> move 5 0 25)
+strand = turn |> add (turn |> move 19 0 0) |> add (turn |> move 38 0 0)
+barb = (box 2 2 11 |> roty 40) |> add (box 2 2 11 |> roty -40)
+stake = (box 4 4 41 |> move -15 0 20) |> add (barb |> move -15 0 42)
+run = strand |> add stake |> add (barb |> move 10 0 40)
+main = run |> add (run |> move 57 0 0)
