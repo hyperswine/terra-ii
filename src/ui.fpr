@@ -68,11 +68,10 @@ logoMesh 2 = "logo_net".
 logoMesh f = "logo_ang".
 uiLogo fac px py sz z col =
   S2.Ent (logoMesh fac) ((px - uiW / 2) * S2.pxm, (uiH / 2 - py) * S2.pxm, z) 0 (sz * S2.pxm, sz * S2.pxm, 1) col.
-screenLogos m | m.title == 1 and m.screen == 0 =
-  (r1,g1,b1) = Pl.facLight m.myFac;
-  (r2,g2,b2) = Pl.facLight m.enFac;
-  [uiLogo m.myFac 214 304 42 185 (r1,g1,b1,960),
-   uiLogo m.enFac 746 304 42 185 (r2,g2,b2,960)].
+titleInsignia acc (S2.Sl fac x y size color width vp fs) =
+  (r,g,b) = Pl.facLight fac;
+  uiLogo fac (x + width / 2) (y + size / 2) size 185 (r,g,b,960) :: acc.
+titleInsignia acc other = acc.
 screenLogos m | m.screen == Md.scrCards =
   (fac, i) = m.ccur;
   (r,g,b) = Pl.facLight fac;
@@ -81,8 +80,9 @@ screenLogos m = Nil.
 
 layout tree m previous =
   (ents, slots) = S2.buildW (uiW, uiH) tree;
-  faces = refreshFaces slots previous;
-  printed = ents + faces.rendered + screenLogos m;
+  picking = m.title == 1 and m.screen == Md.scrTitle;
+  faces = refreshFaces (if picking then Nil else slots) previous;
+  printed = ents + (if picking then L.fold titleInsignia Nil slots else faces.rendered + screenLogos m);
   all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
   ((all, S2.camAt uiH), faces).
 
@@ -135,16 +135,18 @@ uiTree slots m =
   Box [Col, W uiW, H uiH]
       [topBar m, msgLine m, middle slots m, handBar slots m].
 # the title: a glass card over the drifting board, with fixed-width faction matchup picker
-facPill f =
-  Box [Row, W 216, Pad 5, Gap 7, Round 9, Bg (Pl.facDark f), Center, Mid] [factionStamp f, lbl 12 (Pl.facLight f) (Cd.facShort f)].
+factionChoice role fac =
+  size = 42;
+  name = Box [Row, W 216, Pad 5, Round 9, Bg (Pl.facDark fac), Center, Mid]
+             [lbl 12 (Pl.facLight fac) (Cd.facShort fac)];
+  Box [Col, W 216, Gap 8]
+      [centred (lbl 11 Pl.inkDim role),
+       centred (S2.Slot [W size, H size, S2.Sc size] fac size),
+       name].
 titleTree m =
   blink = if Mo.tri 1200 m.ms > 0 then Pl.ink else Pl.inkDim;
   matchup = Box [Row, Gap 14, Center, Mid]
-                [lbl 11 Pl.inkDim "YOU",
-                 facPill m.myFac,
-                 lbl 12 Pl.yellow "VS",
-                 facPill m.enFac,
-                 lbl 11 Pl.inkDim "ENEMY"];
+                [factionChoice "PLAYER" m.myFac, lbl 12 Pl.yellow "VS", factionChoice "ENEMY" m.enFac];
   logo = Box [Col, W 648, Pad 26, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (centred (lbl 64 Pl.yellow "TERRA II") ::
               centred (lbl 14 Pl.inkDim "a positional card game  |  4 factions") ::
