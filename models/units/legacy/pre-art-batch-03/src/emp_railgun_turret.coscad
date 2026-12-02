@@ -1,0 +1,10 @@
+// Railgun Battery turret: domed imperial cupola and massive stacked twin accelerator rails.
+breech = ▣ 64 76 36 8 |> move 0 -18 82
+dome = ((prism 12 24 8 |> move 0 -22 102) |> add (prism 10 14 8 |> move 0 -22 118)) |> hull
+finial = prism 6 3 16 |> move 0 -22 126
+railLo = ▣ 26 176 16 3 |> rotx 20 |> move 0 58 96
+railHi = ▣ 26 176 16 3 |> rotx 20 |> move 0 52 126
+muzzleLo = ▣ 32 18 22 3 |> rotx 20 |> move 0 138 124
+muzzleHi = ▣ 32 18 22 3 |> rotx 20 |> move 0 132 154
+cradle = ((▣ 34 26 14 3 |> move 0 42 74) |> add (▣ 28 24 14 3 |> move 0 74 96)) |> hull
+main = breech |> add dome |> add finial |> add railLo |> add railHi |> add muzzleLo |> add muzzleHi |> add cradle

@@ -1,0 +1,8 @@
+// net_prblattc -- Cascading Probe Lattice (Automaton Network)
+core = box 42 42 42 |> rotz 45 |> move 0 0 74
+ring = box 96 14 14 |> move 0 0 74
+ring2 = box 14 96 14 |> move 0 0 74
+finT = box 12 12 36 |> move 0 0 106
+finB = box 12 12 28 |> move 0 0 42
+optic = box 22 24 22 |> move 0 28 74
+main = core |> add ring |> add ring2 |> add finT |> add finB |> add optic

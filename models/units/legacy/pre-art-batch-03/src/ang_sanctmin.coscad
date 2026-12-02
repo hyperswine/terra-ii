@@ -1,0 +1,9 @@
+// ang_sanctmin -- Ministry of Sanctuary (Silver Angels)
+base = box 138 118 16 |> move 0 0 8
+nave = box 98 96 62 |> move 0 0 46
+roof = box 86 92 28 |> roty 45 |> move 0 0 82
+spireL = box 24 24 106 |> move -52 -24 66
+spireR = box 24 24 106 |> move 52 -24 66
+capL = box 16 16 28 |> rotz 45 |> move -52 -24 128
+capR = box 16 16 28 |> rotz 45 |> move 52 -24 128
+main = base |> add nave |> add roof |> add spireL |> add spireR |> add capL |> add capR

@@ -1,8 +1,8 @@
-// net_prblattc -- Cascading Probe Lattice (Automaton Network)
-core = box 42 42 42 |> rotz 45 |> move 0 0 74
-ring = box 96 14 14 |> move 0 0 74
-ring2 = box 14 96 14 |> move 0 0 74
-finT = box 12 12 36 |> move 0 0 106
-finB = box 12 12 28 |> move 0 0 42
-optic = box 22 24 22 |> move 0 28 74
-main = core |> add ring |> add ring2 |> add finT |> add finB |> add optic
+// A cascade of diamond probes, each suspended between faceted upper and lower fins.
+waist = prism 4 27 3 |> rotz 45
+crown = ((waist |> move 0 0 73) |> add (prism 4 3 2 |> move 0 0 101)) |> hull
+tip = ((waist |> move 0 0 66) |> add (prism 4 2 2 |> move 0 0 34)) |> hull
+bridge = ▣ 13 18 12 3 |> move 0 -6 68
+probe = crown |> add tip |> add bridge
+small = probe |> scale 0.58 0.58 0.58
+main = probe |> add (small |> move -49 -18 40) |> add (small |> move 47 23 3)

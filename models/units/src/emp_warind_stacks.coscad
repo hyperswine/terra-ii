@@ -1,6 +1,5 @@
-// emp_warind_stacks -- Terra II unit model (CoScad)
-st1 = prism 8 15 138 |> move -44 -36 14
-st2 = prism 8 15 128 |> move 44 -36 14
-pipe = box 96 14 14 |> move 0 -36 86
-gate = box 42 12 40 |> move 0 54 28
-main = st1 |> add st2 |> add pipe |> add gate
+// Paired capped chimneys, furnace crucible and vertical heat louvers.
+stack = (prism 10 13 41 |> move 0 0 95) |> add (prism 10 16 6 |> move 0 0 128)
+crucible = ((prism 10 24 5 |> move 0 0 51) |> add (prism 10 36 5 |> move 0 0 68)) |> hull
+slat = ▣ 5 5 20 1 |> move 0 -48 30
+main = (stack |> move -24 4 0) |> add (stack |> move 24 4 0) |> add crucible |> add slat |> add (slat |> move 11 2 0) |> add (slat |> move -11 2 0)

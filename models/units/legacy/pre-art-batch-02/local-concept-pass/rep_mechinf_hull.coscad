@@ -1,0 +1,10 @@
+// Mechanised Infantry APC: faceted 6-wheeled troop carrier with lowered rear boarding ramp.
+low = ▣ 108 176 22 6 |> move 0 4 36
+mid = ▣ 118 164 26 6 |> move 0 6 58
+top = ▣ 82 140 16 5 |> move 0 12 82
+hull = ((low |> add mid) |> hull) |> add ((mid |> add top) |> hull)
+ramp = ▣ 78 58 8 2 |> rotx -28 |> move 0 -106 20
+wheel = prism 10 24 20 |> roty 90
+wSide = (wheel |> move 62 56 24) |> add (wheel |> move 62 0 24) |> add (wheel |> move 62 -56 24)
+wheels = wSide |> add (wSide |> mirror 1 0 0)
+main = hull |> add ramp |> add wheels

@@ -1,0 +1,9 @@
+// Field Depot: 6-wheeled olive canteen truck with cargo box and spare axle strapped to the flank.
+cab = ▣ 76 52 58 6 |> move 0 58 52
+nose = ▣ 70 24 38 5 |> move 0 92 42
+boxBody = ▣ 82 118 68 6 |> move 0 -24 58
+axleBar = prism 8 6 58 |> rotx -90 |> move -46 -32 58
+wheel = prism 10 20 18 |> roty 90
+wSide = (wheel |> move 46 60 20) |> add (wheel |> move 46 -12 20) |> add (wheel |> move 46 -56 20)
+wheels = wSide |> add (wSide |> mirror 1 0 0)
+main = cab |> add nose |> add boxBody |> add axleBar |> add wheels

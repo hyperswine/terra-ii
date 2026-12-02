@@ -1,10 +1,8 @@
-// Railgun Battery carriage: heavy 8-wheeled armored chassis with rear imperial banner mast.
-hullLow = ▣ 96 164 26 6 |> move 0 -4 34
-hullTop = ▣ 78 134 24 6 |> move 0 -12 58
-body = (hullLow |> add hullTop) |> hull
-wheel = prism 10 22 14 |> roty 90
-wRow = (wheel |> move 52 54 22) |> add (wheel |> move 52 16 22) |> add (wheel |> move 52 -24 22) |> add (wheel |> move 52 -64 22)
-wheels = wRow |> add (wRow |> mirror 1 0 0)
-mast = prism 6 3 72 |> move -24 -76 66
-flag = ((▣ 4 4 30 1 |> move -24 -76 122) |> add (▣ 3 3 8 1 |> move -30 -116 112)) |> hull
-main = body |> add wheels |> add mast |> add flag
+// Long eight-wheel carriage, low armoured skirts and a forked imperial pennant.
+keel = ▣ 87 149 23 5 |> move 0 -3 32
+casemate = ((▣ 88 118 10 3 |> move 0 -6 47) |> add (▣ 65 82 10 4 |> move 0 -11 65)) |> hull
+wheel = (prism 12 20 12 |> roty 90) |> add (prism 8 9 15 |> roty 90)
+row = (wheel |> move 39 -58 20) |> add (wheel |> move 39 -19 20) |> add (wheel |> move 39 20 20) |> add (wheel |> move 39 59 20)
+mast = prism 6 2 77 |> move -31 -55 50
+flag = ((▣ 3 4 26 1 |> move -31 -55 111) |> add (▣ 3 4 16 1 |> move -34 -82 106)) |> hull
+main = keel |> add casemate |> add row |> add (row |> mirror 1 0 0) |> add mast |> add flag

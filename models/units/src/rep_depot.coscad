@@ -1,7 +1,11 @@
-// rep_depot -- Terra II unit model (CoScad)
-base = box 145 120 12 |> move 0 0 6
-bunker = box 125 90 58 |> move 0 -8 41
-bay = box 72 34 42 |> move 0 42 33
-crate1 = box 26 24 22 |> move -44 42 23
-crate2 = box 26 24 22 |> move 44 42 23
-main = base |> add bunker |> add bay |> add crate1 |> add crate2
+// Open-sided mobile field station, with wheels, stairs and cargo under the awning.
+deck = ▣ 110 74 11 3 |> move 0 0 32
+cab = ▣ 26 67 37 5 |> move 49 0 52
+back = ▣ 88 7 40 2 |> move -2 30 55
+wheel = prism 12 16 9 |> rotx 90
+pair = (wheel |> move -38 -30 17) |> add (wheel |> move 36 -30 17)
+racks = ▣ 39 19 17 3 |> move -25 13 46
+step = ▣ 35 13 6 1
+stairs = (step |> move 12 -40 27) |> add (step |> move 12 -48 18) |> add (step |> move 12 -56 9)
+crate = ▣ 19 20 17 3 |> move -42 -44 9
+main = deck |> add cab |> add back |> add pair |> add (pair |> mirror 0 1 0) |> add racks |> add stairs |> add crate

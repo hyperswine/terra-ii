@@ -1,6 +1,8 @@
-// emp_warind -- Terra II unit model (CoScad)
-base = box 152 132 14 |> move 0 0 7
-hall = box 138 110 62 |> move 0 -4 44
-saw1 = box 138 34 22 |> rotx 24 |> move 0 -30 80
-saw2 = box 138 34 22 |> rotx 24 |> move 0 18 80
-main = base |> add hall |> add saw1 |> add saw2
+// Open furnace deck above a drum-shaped foundry.
+foot = ▣ 129 108 12 4 |> move 0 0 6
+base = prism 10 49 33 |> move 0 0 11
+lip = prism 12 55 8 |> move 0 0 43
+post = ▣ 11 12 38 3 |> move 38 26 66
+posts = post |> add (post |> mirror 1 0 0)
+hood = prism 12 52 15 |> move 0 0 83
+main = foot |> add base |> add lip |> add posts |> add (posts |> mirror 0 1 0) |> add hood

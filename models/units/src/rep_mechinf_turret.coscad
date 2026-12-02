@@ -1,5 +1,6 @@
-// rep_mechinf_turret -- Terra II unit model (CoScad)
-tur = box 54 64 26 |> move 0 0 72
-gun = prism 6 6 92 |> rotx -90 |> move 0 32 74
-pod = box 16 26 18 |> move 32 -4 76
-main = tur |> add gun |> add pod
+// Compact remote weapon station leaves the carrier roof and troop door visible.
+ring = prism 12 19 6 |> move 0 6 75
+station = ▣ 35 33 17 4 |> move 0 6 87
+barrel = prism 8 4 49 |> rotx -90 |> move 0 19 88
+optics = ▣ 12 16 11 2 |> move 17 11 93
+main = ring |> add station |> add barrel |> add optics

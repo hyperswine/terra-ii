@@ -1,11 +1,15 @@
-// rep_mechinf_hull -- Terra II unit model (CoScad)
-body = ▣ 104 176 42 12 |> move 0 0 38
-nose = ▣ 96 42 28 8 |> rotx 22 |> move 0 88 32
-ramp = ▣ 86 14 34 5 |> move 0 -90 36
-w1 = prism 8 20 18 |> roty 90 |> move -58 54 20
-w2 = prism 8 20 18 |> roty 90 |> move -58 0 20
-w3 = prism 8 20 18 |> roty 90 |> move -58 -54 20
-w4 = prism 8 20 18 |> roty 90 |> move 58 54 20
-w5 = prism 8 20 18 |> roty 90 |> move 58 0 20
-w6 = prism 8 20 18 |> roty 90 |> move 58 -54 20
-main = body |> add nose |> add ramp |> add w1 |> add w2 |> add w3 |> add w4 |> add w5 |> add w6
+// Six-wheel rear-loading carrier with an open troop bay.
+chassis = ▣ 87 137 23 7 |> move 0 0 29
+nose = ((▣ 85 16 24 5 |> move 0 57 43) |> add (▣ 72 14 11 4 |> move 0 75 33)) |> hull
+side = ▣ 12 104 31 4 |> move 39 -4 53
+roof = ▣ 90 105 8 3 |> move 0 0 71
+wheel = prism 12 19 14 |> roty 90
+row = (wheel |> move 41 43 21) |> add (wheel |> move 41 0 21) |> add (wheel |> move 41 -43 21)
+ramp = ▣ 64 42 6 2 |> rotx 28 |> move 0 -72 21
+// A dismount on the ramp gives the infantry carrier its sense of scale.
+torso = ▣ 18 12 17 3 |> move 15 -76 43
+helmet = ▣ 12 12 10 3 |> move 15 -77 57
+legs = (▣ 7 9 14 2 |> move 10 -75 29) |> add (▣ 7 9 15 2 |> move 20 -82 27)
+carbine = ▣ 5 17 5 1 |> move 24 -81 43
+dismount = torso |> add helmet |> add legs |> add carbine
+main = dismount |> add chassis |> add nose |> add side |> add (side |> mirror 1 0 0) |> add roof |> add row |> add (row |> mirror 1 0 0) |> add ramp

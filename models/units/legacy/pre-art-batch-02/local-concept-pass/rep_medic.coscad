@@ -1,0 +1,9 @@
+// Field Medic: field aid tent awning with kneeling medic figure and medical satchel.
+plinth = ▣ 124 106 8 3 |> move 0 0 4
+tL = ▣ 10 96 64 2 |> roty 28 |> move -38 -8 46
+tR = ▣ 10 96 64 2 |> roty -28 |> move 38 -8 46
+ridge = ▣ 22 98 12 3 |> move 0 -8 74
+body = ((▣ 34 30 28 5 |> move 0 18 22) |> add (▣ 32 24 28 5 |> rotx 22 |> move 0 24 56)) |> hull
+head = ▣ 20 22 22 5 |> move 0 32 80
+satchel = ▣ 16 20 22 3 |> move -22 14 34
+main = plinth |> add tL |> add tR |> add ridge |> add body |> add head |> add satchel

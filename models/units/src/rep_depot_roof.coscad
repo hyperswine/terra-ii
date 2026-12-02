@@ -1,7 +1,6 @@
-// rep_depot_roof -- Terra II unit model (CoScad)
-roof = box 136 98 14 |> move 0 -8 76
-rib1 = box 138 12 8 |> move 0 -36 86
-rib2 = box 138 12 8 |> move 0 -8 86
-rib3 = box 138 12 8 |> move 0 20 86
-mast = prism 6 4 46 |> move 42 -30 82
-main = roof |> add rib1 |> add rib2 |> add rib3 |> add mast
+// Folding canopy, slender struts and a shallow equipment rail.
+roof = ▣ 125 90 9 3 |> rotx 4 |> move 0 -3 79
+post = ▣ 5 5 41 1 |> move -50 -31 55
+rim = ▣ 115 5 6 1 |> move 0 -45 77
+hatch = ▣ 39 29 5 2 |> move 24 7 85
+main = roof |> add post |> add (post |> mirror 1 0 0) |> add rim |> add hatch
