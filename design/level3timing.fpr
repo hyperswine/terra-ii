@@ -1,0 +1,35 @@
+unsafe program.
+G = use "actionpolicy".
+F = use "fullactions".
+D = use "difficulty".
+Expert = use "levelthree".
+R = use "rules".
+M = use "model".
+L = use "std/list".
+S = use "std/string".
+Q = use "targetprobe".
+play m s times =
+  before=Sys.timeUs Unit;
+  a=if s==1 then Expert.enemyAction m else G.choose D.trainedWeights (F.observe m s);
+  elapsed=Sys.timeUs Unit - before;
+  end=F.resolve m s a;
+  next=Expert.track m {end | searchStep=m.searchStep+(if s==1 then 1 else 0)};
+  measured=if s==1 then elapsed::times else times;
+  case a of M.AEnd _ -> (next,measured)
+  | other -> if next.over!=0 then (next,measured) else play next s measured.
+turn (s,m) =
+  start=Expert.track m (R.startTurn m s);
+  (end,times)=if start.over!=0 then (start,Nil) else play start s Nil;
+  _=if s==1 and times!=Nil then print "turn {times}" else Unit;
+  clean={end | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (end.over==0 and (s==0 or end.tno<100),(1 - s,clean)).
+one tier u = case Sys.readLine Unit of
+  Err e -> error "missing deal"
+  | Ok line -> case L.map Q.number (S.words line) of
+    [a,b,x,y] -> base=M.initWithMode 3 tier a b x y;
+      (_,end)=Sys.loop (0,{base | title=0,screen=M.scrPlay}) turn;
+      print "end {end.over} {end.tno}"
+    | bad -> error "bad deal".
+main = case Sys.args Unit of
+  [t,n] -> L.fold (fn u i -> Sys.arena (one (Q.number t))) Unit (L.range 1 (Q.number n))
+  | bad -> error "expected tier and number of matches".

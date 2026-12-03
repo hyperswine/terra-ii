@@ -1,0 +1,54 @@
+# v2 takes an actor-relative, redacted fullactions.observe result.
+B = use "board".
+C = use "cards".
+E = use "effects".
+R = use "rules".
+P = use "prelude".
+Bal = use "balance".
+L = use "std/list".
+F = use "fullactions".
+X = use "fullfeatures".
+
+zeros n = L.map (fn i -> 0) (L.range 1 n).
+scope E.ScSelf = 1.
+scope E.ScAdj = 2.
+scope E.ScRow = 3.
+scope E.ScAll = 4.
+aura E.NoAura = [0,0,0].
+aura (E.AuraAtk sc n) = [1,scope sc,n].
+aura (E.AuraArmor sc n) = [2,scope sc,n].
+aura (E.AuraRepair n) = [3,0,n].
+shape E.ShAlly = 1.
+shape E.ShEnemy = 2.
+shape E.ShEnemySplash = 3.
+shape E.ShEnemyRow = 4.
+shape E.ShAllAllies = 5.
+payload (E.EfHeal n) = [1,n].
+payload (E.EfDmg n) = [2,n].
+ability E.NoAbil = [0,0,0,0].
+ability (E.Abil name sh eff cost desc) = [shape sh,cost] + payload eff.
+card id = cardAt 0 id.
+cardAt tier id =
+  cd=C.cardOf id;
+  [id+1,C.cCost cd,C.cAtk cd,C.cDef cd + Bal.unitBonus tier,C.cKind cd,C.cSoft cd,C.cGen cd,C.cDrain cd,
+   C.moveAllowance id,P.bi (C.infantry id),P.bi (C.heavy id),P.bi (C.airWing id),
+   P.bi (C.artillery id),P.bi (C.antiAir id),P.bi (Bal.delivery id)]
+  + aura (E.auraOf id) + ability (E.abilOf id).
+slot m s (z,c) =
+  p=B.sideOf m s; u=B.slotOf p z c;
+  if not (B.alive u) then zeros 37 else if s==0 and u.down==1 then [2]+zeros 36 else
+    [1]+cardAt m.extended u.id+[u.hp,B.uMax u,u.atk,R.effAtk m s z c,R.effArmor m s z c,
+      u.vet,u.ready,u.mode,u.down,u.rdy,u.chg,u.age,u.mp,P.bi (R.canFlip p z c)].
+hand p i = handAt 0 p i.
+handAt tier p i =
+  id=L.getWithDefault (0 - 1) i p.hand;
+  if id<0 then zeros 22 else cardAt tier id.
+actionCounts m =
+  tags=L.map (fn a -> L.getWithDefault 0 0 (X.action a)) (F.legalActions m);
+  L.map (fn tag -> List.len (L.filter (fn t -> t==tag) tags)) (L.range 0 11).
+state m =
+  L.concatMap (slot m 1) F.slots + L.concatMap (slot m 0) F.slots
+  + L.concatMap (handAt m.extended m.en) (L.range 0 7)
+  + X.side m m.en + X.side m m.me
+  + [m.enFac,m.myFac,m.env,m.tno,m.firstSide,m.turn,m.over,B.hqGen m,
+     Bal.softEnv+Bal.envDelay m.extended,Bal.incomeEnv,Bal.maxEnv+Bal.envDelay m.extended,R.repairBonus m.en,R.repairBonus m.me] + actionCounts m.

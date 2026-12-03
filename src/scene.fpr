@@ -279,7 +279,7 @@ hqEnts es m s =
   (fr, fg, fb) = Pl.facHqCol (facOf m s);
   (sr, sg, sb) = if s == 0 then (170, 420, 830) else (850, 225, 175);
   col = ((2 * sr + fr) / 3, (2 * sg + fg) / 3, (2 * sb + fb) / 3);
-  stage = Bd.hqDamage p.hq;
+  stage = Bd.hqDamageAt m.extended p.hq;
   (r, g, b) = col;
   tint = 100 - stage * 17;
   shell = (r * tint / 100, g * tint / 100, b * tint / 100);

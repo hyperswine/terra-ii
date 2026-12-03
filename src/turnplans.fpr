@@ -1,0 +1,76 @@
+unsafe module.
+F = use "fullactions".
+H = use "cardmemory".
+G = use "actionpolicy".
+D = use "difficulty".
+M = use "model".
+B = use "board".
+C = use "cards".
+L = use "std/list".
+Ord = use "std/order".
+R = use "rules".
+V = use "publicfeatures".
+ended (M.AEnd _) = True.
+ended other = False.
+key v (M.ACall _ i z _) = (1,L.getWithDefault (0 - 1) i v.en.hand,z).
+key v (M.AAttack _ _ c z _) = (2,c,z).
+key v (M.AFire _ c z _) = (3,c,z).
+key v (M.AMove _ z c _ _) = (4,c,z).
+key v (M.AAbil _ z c _ _) = (5,c,z).
+key v (M.AAdvance _ c) = (6,c,0).
+key v (M.AEnd _) = (7,0,0).
+key v other = (8,0,0).
+short v ranked keys = case ranked of
+  Nil -> Nil
+  | (score,a) :: rest ->
+    k = key v a;
+    if List.len keys >= 5 then Nil else if L.member k keys then short v rest keys
+    else a :: short v rest (k :: keys).
+features m s history =
+  v=F.observe m s; V.state v + H.features v (H.opposing s history).
+advance s a (m,h) =
+  n=F.resolve m s a; (n,H.update n h).
+start s (m,h) =
+  n=R.startTurn m s; (n,H.update n h).
+finish s pair =
+  Sys.loop pair (fn p -> (m,h)=p;
+    if m.over!=0 then (False,p) else
+      a=G.choose D.trainedWeights (F.observe m s);
+      (not (ended a),advance s a p)).
+# Plans differ in opening action. Complete each plan through End with Level 2.
+plans v width =
+  legal=F.legalActions v; prior=G.best D.trainedWeights v legal;
+  ranked=L.sortBy Ord.int (fn pair -> (val,act)=pair; 0 - val) (L.map (fn a -> (G.value D.trainedWeights v a,a)) legal);
+  L.take width (L.unique ([prior]+short v ranked Nil+[M.AEnd 1])).
+after s pair action =
+  moved=advance s action pair;
+  if ended action then moved else finish s moved.
+terminal m = if m.over==2 then 200000 else 0 - 200000.
+# Start the next turn once so leaf observations match the network's training phase.
+branch evaluate s depth action pair =
+  (end,h)=after s pair action;
+  if end.over!=0 then terminal end else
+    next=1 - s; begun=start next (end,h); (m,mem)=begun;
+    if m.over!=0 then terminal m else if depth==1 then
+      score=evaluate (features m next mem); if next==1 then score else 0 - score
+    else v=F.observe m next; options=plans v 2;
+      scores=L.map (fn a -> branch evaluate next (depth - 1) a begun) options;
+      if next==1 then L.fold Int.max (0 - 200001) scores else L.fold Int.min 200001 scores.
+sample v history s seed =
+  rival=H.opposing s history; w=H.sample v rival seed;
+  # Sampler creates hypothetical card records at base stats. Apply the public
+  # preset to newly reconstructed concealed units, retaining their sampled IDs.
+  fix=fn u -> if u.down==1 then B.mkExtended v.extended (C.cardOf u.id) 1 else u;
+  world={w | me={w.me | rear=L.map fix w.me.rear}};
+  (world,if s==1 then history else (H.opposing s history,H.opposing (1 - s) history)).
+choose evaluate depth worlds m s history k =
+  v=F.observe m s; options=plans v 3;
+  case options of
+    [only] -> only
+    | prior :: others ->
+      samples=L.map (fn i -> sample v history s (337+m.tno*7919+k*991+s+i*6151)) (L.range 0 (worlds - 1));
+      (_,best)=L.fold (fn acc a -> (high,old)=acc;
+        score=L.fold (fn sum pair -> sum+Sys.arena (fn _ -> branch evaluate 1 depth a pair)) 0 samples;
+        if score>high then (score,a) else acc) (0 - 200001*worlds,prior) options;
+      best
+    | Nil -> M.AEnd 1.

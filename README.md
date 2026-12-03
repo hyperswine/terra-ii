@@ -6,7 +6,16 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 [Train the attack-target model with Sol or native CPU workers](training/README.md) or [review the full-action policy, search and self-play results](docs/2026-12-01-FULL-POLICY-RESULTS.md).
 
-On the title screen, press **1** for **Standard** (the default) or **2** for **Trained**, then press **Enter**. Standard uses the original faction decks and existing enemy AI. Trained gives both sides their revised faction decks and uses the opponent trained on those lists. Continuing a saved match restores its difficulty. [Level 2 deck lists and training results](docs/2026-12-03-AI-PLAYTEST-DECKS.md)
+On the title screen, press **1** for **Standard** (the default), **2** for **Trained**, or **3** for **Search**, then press **Enter**. Standard uses the original faction decks and existing enemy AI. Trained gives both sides their revised faction decks and uses the opponent trained on those lists. Search uses the trained decks, plays out this turn and the opposing reply, and scores the resulting positions with the 50,000-game card-memory network. Continuing a saved match restores its difficulty. [Level 2 deck lists and training results](docs/2026-12-03-AI-PLAYTEST-DECKS.md)
+
+Press **E** on the title screen to cycle match length independently of difficulty, then **Enter** to play. Both sides use the selected rules. ENV increases as units are destroyed. At the first threshold, soft units take damage at the end of their side’s turn. At the second, all units do.
+
+| Match length | Starting HQ HP | Extra HP per unit | ENV damages soft units | ENV damages all units |
+| --- | ---: | ---: | ---: | ---: |
+| Standard (default) | 22 | 0 | 8 | 16 |
+| Extended I | 30 | +2 | 12 | 20 |
+| Extended II | 40 | +4 | 16 | 24 |
+| Extended III | 50 | +6 | 20 | 28 |
 
 The second player receives one extra supply on their first turn. After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance study](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md) · [Which legal cards the AI passes over](docs/2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
 

@@ -118,12 +118,12 @@ portrait art id vp x y w h titleH artH =
   placeArt art mesh ((2*x-vw)*S2.pxm) ((vh - 2*artY)*S2.pxm) ([sky,paper,ground] + grid).
 
 # ---- sculpted stat medallions ---------------------------------------------------------
-statBadges cd | Cd.cKind cd == 1 =
+statBadges bonus cd | Cd.cKind cd == 1 =
   [medallion Pl.genBg Pl.genRim Pl.yellow "+{Cd.cGen cd}" "GEN",
-   medallion Pl.defBg Pl.defRim Pl.ink "{Cd.cDef cd}" "DEF"].
-statBadges cd =
+   medallion Pl.defBg Pl.defRim Pl.ink "{Cd.cDef cd + bonus}" "DEF"].
+statBadges bonus cd =
   [medallion Pl.atkBg Pl.atkRim Pl.white "{Cd.cAtk cd}" "ATK",
-   medallion Pl.defBg Pl.defRim Pl.ink "{Cd.cDef cd}" "DEF"].
+   medallion Pl.defBg Pl.defRim Pl.ink "{Cd.cDef cd + bonus}" "DEF"].
 
 medallion bg rim col v cap =
   Box [Row, Grow, H 24, Pad 2, Gap 4, Round 3, Bg bg, Bord rim, Center, Mid]
@@ -131,14 +131,14 @@ medallion bg rim col v cap =
        Lbl [Fs 8, Fg Pl.inkDim] cap].
 
 # Compact badges for the Cards gallery screen
-miniBadges cd | Cd.cKind cd == 1 =
+miniBadges bonus cd | Cd.cKind cd == 1 =
   [miniPill Pl.genBg Pl.yellow "+{Cd.cGen cd}",
    Box [Grow] Nil,
-   miniPill Pl.defBg Pl.ink "{Cd.cDef cd}"].
-miniBadges cd =
+   miniPill Pl.defBg Pl.ink "{Cd.cDef cd + bonus}"].
+miniBadges bonus cd =
   [miniPill Pl.atkBg Pl.white "{Cd.cAtk cd}",
    Box [Grow] Nil,
-   miniPill Pl.defBg Pl.ink "{Cd.cDef cd}"].
+   miniPill Pl.defBg Pl.ink "{Cd.cDef cd + bonus}"].
 
 miniPill bg col v =
   Box [Row, W 34, H 20, Round 5, Bg bg, Center, Mid]

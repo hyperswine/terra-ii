@@ -11,3 +11,15 @@ delivery id = pass >= 1 and (id == 0 or id == 20 or id == 40 or id == 60).
 
 # One-time grant after normal income on the second seat's first turn.
 secondOpeningSupply = 1.
+
+# Match length is independent of opponent difficulty. ENV rises with casualties.
+hqFor 1 = 30.
+hqFor 2 = 40.
+hqFor 3 = 50.
+hqFor tier = hq.
+unitBonus tier = 2 * tier.
+envDelay tier = 4 * tier.
+modeName 1 = "Extended I".
+modeName 2 = "Extended II".
+modeName 3 = "Extended III".
+modeName tier = "Standard".

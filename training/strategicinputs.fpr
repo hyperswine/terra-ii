@@ -1,0 +1,69 @@
+# Inputs for a full-action scorer, evaluated on its redacted actor-relative view.
+B = use "board".
+C = use "cards".
+M = use "model".
+R = use "rules".
+F = use "fullactions".
+L = use "std/list".
+Bal = use "balance".
+G = use "actionpolicy".
+
+# Expected gross production over three enemy income phases, holding ENV fixed.
+production v z c =
+  u=B.slotOf v.me z c;
+  if z!=2 or not (B.alive u) or u.down==1 or B.uKind u!=1 then 0 else
+    threshold=(if B.uSoft u==1 then Bal.softEnv else Bal.maxEnv) + Bal.envDelay v.extended;
+    phases=if v.env>=threshold then Int.min 3 u.hp else 3;
+    L.fold (fn total n -> if n<=phases then total+B.genRow [{u | age=u.age+n}] else total) 0 [1,2,3].
+
+# An ordinary forward attacker can reach the HQ through its own or an adjacent open lane.
+threat v c = L.any (fn col -> u=B.slotOf v.me 1 col;
+  Int.abs (col - c)<=1 and B.alive u and u.down==0 and u.mode==0 and B.uKind u==0
+  and R.effAtk v 0 1 col>0) F.cols.
+gap v c = if R.lane v.en c and threat v c then 1 else 0.
+lone v z c = B.occ v.en z c and not (B.occ v.en (3 - z) c).
+cover v (M.ACall _ _ z c) = gap v c.
+cover v (M.AMove _ z c tz tc) =
+  leaves=lone v z c and not (B.occ v.en tz tc) and threat v c;
+  gap v tc - (if leaves then 1 else 0).
+cover v a = 0.
+
+# Forecast the next income phase with actual upkeep, delivery age and bank cap.
+heavySoon v =
+  p=v.en; next={p | rear=R.readyRow p.rear};
+  income=B.rate v next;
+  bank=Int.max 0 (Int.min 3 p.stock + income);
+  L.any (fn id -> cd=C.cardOf id;
+    C.heavy id and L.any (fn z -> cost=R.callCost cd z;
+      cost>p.stock and cost<=bank and cost>income and L.any (fn c -> not (B.occ p z c)) F.cols) [1,2]
+    and not (L.any (fn pos -> (z,c)=pos; R.canPlace p cd z c) F.slots)) p.hand.
+
+hurtVet u = if B.alive u and u.vet>0 and u.hp<B.uMax u
+  then (u.vet * (B.uMax u - u.hp) * 4 + B.uMax u - 1) / B.uMax u else 0.
+protect v (M.ARetreat _ c) = hurtVet (B.slotOf v.en 1 c) - hurtVet (B.slotOf v.en 2 c).
+protect v (M.AAdvance _ c) = hurtVet (B.slotOf v.en 1 c) - hurtVet (B.slotOf v.en 2 c).
+protect v (M.ACall _ _ 1 c) = hurtVet (B.slotOf v.en 2 c).
+protect v a = 0.
+
+# Four-turn push estimate with fixed lanes, stats and no enemy replies. Count
+# only legal current shots; future artillery alternates charging and firing.
+shot v c turn =
+  u=B.slotOf v.en 1 c;
+  if not (B.alive u) or u.down==1 then 0 else
+    firing=if B.uKind u==2 then
+      first=if u.chg==1 then (if u.ready==1 then 1 else 2) else (if u.ready==1 then 2 else 3);
+      turn>=first and (turn - first)%2==0
+    else B.uKind u==0 and u.mode==0 and (turn>1 or u.ready==1) and R.targetOk v 1 c 3 c;
+    if firing then R.effAtk v 1 1 c else 0.
+push v =
+  (total,eta)=L.fold (fn acc turn -> (d,first)=acc;
+    if first!=0 then acc else n=d+L.fold (fn k c -> k+shot v c turn) 0 F.cols;
+      (n,if n>=v.me.hq then turn else 0)) (0,0) [1,2,3,4];
+  if eta==0 then 0 else 5 - eta.
+
+attack g v pressure 3 c = G.weight g 24 * pressure.
+attack g v pressure z c = G.weight g 20 * production v z c.
+value g v reserve pressure (M.AEnd _) = if reserve then G.weight g 22 else 0.
+value g v reserve pressure (M.AAttack _ _ _ z c) = attack g v pressure z c.
+value g v reserve pressure (M.AFire _ _ z c) = attack g v pressure z c.
+value g v reserve pressure a = G.weight g 21 * cover v a + G.weight g 23 * protect v a.

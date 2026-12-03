@@ -1,0 +1,11 @@
+unsafe module.
+G = use "actionpolicy".
+H = use "cardmemory".
+S = use "turnplans".
+V = use "turnnet".
+enemyAction m | m.difficulty==3 = Sys.arena (fn _ -> S.choose V.score 2 2 m 1 m.searchMemory m.searchStep).
+enemyAction m = G.enemyAction m.
+track old next | next.difficulty!=3 or next.title==1 = next.
+track old next =
+  {next | searchMemory=H.update next next.searchMemory,
+          searchStep=if old.turn!=next.turn or old.tno!=next.tno then 0 else next.searchStep}.

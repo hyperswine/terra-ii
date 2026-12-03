@@ -1,0 +1,24 @@
+# All search starts from the actor's public view. Unassigned faction copies
+# represent unobserved discards; hypothetical hands and decks never read the deal.
+Bd = use "board".
+F = use "fullactions".
+Cd = use "cards".
+L = use "std/list".
+without id Nil = Nil.
+without id (x :: xs) = if x == id then xs else x :: without id xs.
+consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
+  p.
+sampleFrom deck p own seed =
+  exposed = fn u -> own or u.down == 0;
+  available = consume (consume deck exposed p.fwd) exposed p.rear;
+  pool = Cd.shuffle seed (if own then L.fold (fn bag id -> without id bag) available p.hand else available);
+  # Face-down calls are always combat or artillery. Assign these before hands.
+  (side,remaining) = L.fold (fn acc c -> (current,bag) = acc;
+    u = Bd.slotOf p 2 c;
+    if own or u.down != 1 then acc else
+      viable = L.filter (fn id -> Cd.cKind (Cd.cardOf id) != 1) bag;
+      case viable of
+        Nil -> (current,bag)
+        | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
+  (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
+  {side | hand=hand,deck=L.take (List.len p.deck) deck}.

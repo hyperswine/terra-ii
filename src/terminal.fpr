@@ -6,6 +6,7 @@ Pr = use "prelude".
 L = use "std/list".
 Cd = use "cards".
 Bd = use "board".
+Bal = use "balance".
 Md = use "model".
 Music = use "music".
 Ru = use "rules".
@@ -108,7 +109,9 @@ zoneNo b | eq b "fwd" = 1.
 zoneNo b = 2.
 
 # paths, written (Ints)
-setP m (a :: Nil) v | eq a "env" = ({ m | env = Int.max 0 (Int.min 10 v) }, "env = {Int.max 0 (Int.min 10 v)}" :: Nil).
+setP m (a :: Nil) v | eq a "env" =
+  env = Int.max 0 (Int.min (Bal.maxEnv + Bal.envDelay m.extended) v);
+  ({m | env=env}, ["env = {env}"]).
 setP m (a :: Nil) v | eq a "tno" = ({ m | tno = v }, "tno = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "music" =
@@ -167,7 +170,7 @@ placeCmd m s z c id | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["place me|en ZONE(
 placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
 placeCmd m s z c id =
   p = Bd.sideOf m s;
-  u = Bd.mkU (Cd.cardOf id) 0;
+  u = Bd.mkExtended m.extended (Cd.cardOf id) 0;
   (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
 clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).
 clearCmd m s z c =

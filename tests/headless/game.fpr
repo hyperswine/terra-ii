@@ -18,6 +18,7 @@ Cd = use "../../src/cards".
 Gm = use "../../src/game".
 Inp = use "../../src/input".
 Policy = use "../../src/actionpolicy".
+Value = use "../../src/turnnet".
 Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
 Ui = use "../../src/ui".
@@ -320,12 +321,12 @@ cardFaceCache u =
     (moved.rendered == movedCold.rendered and
      moved.art == hand.art and hidden.art == Nil);
   cd = Cd.cardOf 8;
-  small = Ui.faceHeight Nil cd False True 140 33 64;
-  large = Ui.faceHeight Nil cd True True 238 42 86;
+  small = Ui.faceHeight 0 Nil cd False True 140 33 64;
+  large = Ui.faceHeight 0 Nil cd True True 238 42 86;
   measured = [S2.Sl 17 3 4 small (900,900,900) 140 vp 0];
   _ = check "face measurements: retain across affordability and position, remeasure preview width"
-    (Ui.faceHeight measured cd False False 140 33 64 == small and
-     Ui.faceHeight measured cd True False 238 42 86 == large and small != large);
+    (Ui.faceHeight 0 measured cd False False 140 33 64 == small and
+     Ui.faceHeight 0 measured cd True False 238 42 86 == large and small != large);
   check "printed faces: warm layout matches cold layout after reorder, preview and cost change"
     (changed.rendered == cold.rendered and changed.rendered != hand.rendered and
      hidden.rendered == Nil and hidden.entries == Nil).
@@ -526,6 +527,65 @@ liveEnemy u =
   (passed,_) = go quiet (ticks 90) Nil;
   check "trained enemy ends its turn and returns control to the player"
     (passed.over == 0 and passed.turn == 0 and passed.tno == quiet.tno + 1).
+
+extendedHp p c = u = Bd.slotOf p 1 c; u.hp.
+
+extendedPreset menu tier hq bonus soft hard =
+  (m,_) = Inp.key menu 28;
+  ready = {m | me={m.me | stock=20, hand=[4,11]}};
+  first = Ru.callCard ready 0 0 1 0;
+  both = Ru.callCard first 0 0 1 1;
+  a = Bd.slotOf both.me 1 0;
+  b = Bd.slotOf both.me 1 1;
+  exposure = fn env -> Bd.sideOf (Ru.endTurn {both | env=env} 0) 0;
+  before = exposure (soft - 1);
+  during = exposure soft;
+  last = exposure (hard - 1);
+  storm = exposure hard;
+  loaded = Sv.loadGame menu (Sv.gameRec {both | me=storm});
+  restored = Bd.slotOf loaded.me 1 1;
+  healed = Ru.repairOne restored 99;
+  (again,_) = Inp.rematch loaded;
+  _ = check "mode {tier}: HQ and deployed unit HP" (m.extended == tier and m.difficulty == 2
+    and m.me.hq == hq and m.en.hq == hq and a.id == 4 and b.id == 11
+    and a.hp == Cd.cDef (Cd.cardOf 4) + bonus and b.hp == Cd.cDef (Cd.cardOf 11) + bonus);
+  _ = check "mode {tier}: soft and hard ENV damage thresholds" (extendedHp before 0 == a.hp and extendedHp during 0 == a.hp - 1
+    and extendedHp last 1 == b.hp and extendedHp storm 1 == b.hp - 1);
+  check "mode {tier}: save, healing ceiling and rematch" (loaded.extended == tier and restored.hp == b.hp - 1
+    and Bd.uMax restored == b.hp and healed.hp == b.hp and again.extended == tier and again.me.hq == hq).
+
+extendedModes u =
+  (standard,_) = Inp.key (Md.initWith 101 202) 3;
+  (one,_) = Inp.key standard 18;
+  (two,_) = Inp.key one 18;
+  (three,_) = Inp.key two 18;
+  (wrap,_) = Inp.key three 18;
+  _ = extendedPreset one 1 30 2 12 20;
+  _ = extendedPreset two 2 40 4 16 24;
+  _ = extendedPreset three 3 50 6 20 28;
+  extendedPreset wrap 0 22 0 8 16.
+
+searchLevel u =
+  base=Md.initWith 101 202;
+  (selected,_)=Inp.key base 4;
+  (length,_)=Inp.key selected 18;
+  (m,_)=Inp.key length 28;
+  (again,_)=Inp.rematch m;
+  _=check "level 3 selection, trained decks and rematch" (m.difficulty==3 and m.extended==1 and again.difficulty==3
+    and m.me.hand + m.me.deck==Cd.shuffle 101 (Md.deckFor 2 0));
+  exposed=Bd.setSlot m.me 2 0 (Bd.mkExtended 1 (Cd.cardOf 4) 0);
+  (seen,_)=Gm.update Gm.Tick {m | me=exposed,queue=Nil};
+  concealed=Bd.setSlot seen.me 2 0 (Bd.mkExtended 1 (Cd.cardOf 4) 1);
+  (hidden,_)=Gm.update Gm.Tick {seen | me=concealed};
+  loaded=Sv.loadGame base (Sv.gameRec hidden);
+  (ledger,other)=loaded.searchMemory;
+  _=check "level 3 save retains concealed identity, preset and difficulty" (loaded.difficulty==3 and loaded.extended==1
+    and loaded.searchMemory==hidden.searchMemory and List.member 4 ledger.seen);
+  _=check "portable checkpoint agrees with archived neural score" (Int.abs (Value.score (List.map (fn i -> i%3 - 1) (List.range 0 984)) - (0 - 27552))<15);
+  enemy=Bd.setSlot {m.en | hand=[24],deck=[25]} 1 2 (Bd.mkExtended 1 (Cd.cardOf 26) 0);
+  state={m | me={m.me | hq=1},en=enemy,queue=[Md.AStart 1]};
+  (won,_)=go state (ticks 65) Nil;
+  check "level 3 live search selects lethal and resolves animation" (won.over==2 and won.en.hand==[24,25]).
 
 difficultyModes u =
   base = Md.initWith 101 202;
@@ -772,6 +832,8 @@ main =
   _ = recallRules Unit;
   _ = movement Unit;
   _ = difficultyModes Unit;
+  _ = searchLevel Unit;
+  _ = extendedModes Unit;
   _ = rematchRecap Unit;
   _ = liveEnemy Unit;
   _ = factionActions Unit;

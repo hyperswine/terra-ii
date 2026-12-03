@@ -238,7 +238,7 @@ slay m s z c =
   m2 = Bd.setSide m s (Bd.setSlot p z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
   wreck = if u.down == 0 then Wr.parts u.id else Wr.Plain;
-  Md.cue (Md.note { m2 | env = Int.min Bal.maxEnv (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
+  Md.cue (Md.note { m2 | env = Int.min (Bal.maxEnv + Bal.envDelay m.extended) (m2.env + (if Bd.uSoft u == 1 then 1 else 2)),
                    fx = sparks m2.fx (Bd.posOf s z c) (case wreck of Wr.Plain -> 6 | other -> 2), shake = 160, marks = (mx, mz, 0, wreck) :: m2.marks,
                    lostU = m2.lostU + Pr.bi (s == 0), kills = m2.kills + Pr.bi (s == 1) } "{Cd.cName (Bd.uCard u)} destroyed") (if wreck == Wr.Aircraft 53 then Tones.airShort else Sfx.kill).
 damageHq : unsafe _ -> _ -> _ -> _ .
@@ -373,8 +373,9 @@ drawn m s p = (p, Bd.setSide m s p).
 endTurn : unsafe _ -> _ -> _ .
 endTurn m s =
   p = Bd.sideOf m s;
-  p1 = { p | fwd = envRow p.fwd m.env, rear = envRow p.rear m.env, hand = trim p.hand 7 };
-  hits = envHits p.fwd m.env + envHits p.rear m.env;
+  exposure = m.env - Bal.envDelay m.extended;
+  p1 = { p | fwd = envRow p.fwd exposure, rear = envRow p.rear exposure, hand = trim p.hand 7 };
+  hits = envHits p.fwd exposure + envHits p.rear exposure;
   fx1 = if hits > 0 then envFlash m.fx (m.tno * 17 + s * 7 + m.env) 28 else m.fx;
   m1 = Bd.setSide { m | fx = fx1 } s p1;
   m2 = collect m1 s 1 0;
@@ -421,7 +422,7 @@ callCard m s i z c =
   down = callDown cd z;
   cost = callCost cd z;
   if k >= 0 and canPlace p cd z c
-    then called m s p i z c cd (Bd.mkU cd down) cost
+    then called m s p i z c cd (Bd.mkExtended m.extended cd down) cost
     else Md.oops m "cannot call {Cd.cName cd} there".
 called : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .
 called m s p i z c cd u cost =

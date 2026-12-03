@@ -20,7 +20,7 @@ Music = use "music".
 Amb = use "ambience".
 Ac = use "actions".
 Ai = use "ai".
-Policy = use "actionpolicy".
+Expert = use "levelthree".
 Bd = use "board".
 Ru = use "rules".
 Ui = use "ui".
@@ -43,7 +43,8 @@ update : unsafe _ -> _ -> _ .
 update msg m = updateAt (m.musicClock + (case msg of Tick -> tickMs | other -> 0)) msg m.
 updateAt : unsafe _ -> _ -> _ -> _ .
 updateAt now msg m =
-  (m1, cs) = step msg m;
+  (next, cs) = step msg m;
+  m1=Expert.track m next;
   (m2, tunes) = tuned now { m1 | musicClock=now };
   (m3, saves) = Sv.flush Wrote Checked m2;
   (m4, hints) = syncHint m msg m3;
@@ -105,7 +106,7 @@ idle : unsafe _ -> _ .
 idle m = case m.queue of
     a :: r -> (Ac.startAct { m | queue = r } a, Nil)
   | Nil -> if m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == Md.scrPlay
-      then (Ac.startAct m (Policy.enemyAction m), Nil) else takeKey m.
+      then (Ac.startAct (if m.difficulty==3 then {m | searchStep=m.searchStep+1} else m) (Expert.enemyAction m), Nil) else takeKey m.
 takeKey : unsafe _ -> _ .
 takeKey m = case m.keys of
     Nil -> (m, Nil)

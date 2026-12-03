@@ -1,0 +1,75 @@
+unsafe program.
+G = use "actionpolicy".
+F = use "fullactions".
+M = use "model".
+B = use "board".
+C = use "cards".
+E = use "effects".
+R = use "rules".
+Bal = use "balance".
+D = use "difficulty".
+H = use "cardmemory".
+P = use "prelude".
+Q = use "targetprobe".
+L = use "std/list".
+S = use "std/string".
+T = use "strategicinputs".
+
+# Extra features depend solely on the observer's view and public card ledger.
+known v memory z c =
+  u=B.slotOf v.me z c;
+  if not (B.alive u) then 0 - 1 else if u.down==0 then u.id
+  else L.getWithDefault (0 - 1) ((z - 1)*5+c) memory.slots.
+target g v memory z c | z==3 = 0.
+target g v memory z c =
+  id=known v memory z c;
+  if id<0 then 0 else G.weight g 16 * P.bi (E.hasAura id or E.hasAbil id)
+    + G.weight g 17 * C.cGen (C.cardOf id).
+extra g v memory (M.ACall s i z c) =
+  id=L.getWithDefault 0 i v.en.hand; cd=C.cardOf id;
+  danger=v.env >= Bal.softEnv + Bal.envDelay v.extended - 2 and C.cSoft cd==1;
+  lane=known v memory 1 c;
+  G.weight g 12 * P.bi (E.hasAura id or E.hasAbil id)
+  + G.weight g 13 * P.bi (C.heavy id or C.artillery id or C.airWing id)
+  + G.weight g 14 * P.bi danger
+  + G.weight g 15 * P.bi (z==1 and lane>=0 and R.matchupDamage id lane (C.cAtk cd)>C.cAtk cd)
+  + G.weight g 18 * P.bi (z==1 and v.en.hq<v.me.hq and lane>=0)
+  + G.weight g 19 * P.bi (List.len v.en.hand>=6).
+extra g v memory (M.AAttack s z c tz tc) = target g v memory tz tc.
+extra g v memory (M.AFire s c tz tc) = target g v memory tz tc.
+extra g v memory a = 0.
+choose g v memory =
+  (_,a)=L.fold (fn old act -> (hi,prev)=old; n=G.value g v act + extra g v memory act;
+    if n>hi then (n,act) else old) (0,M.AEnd 1) (F.legalActions v);
+  a.
+strategic g v memory =
+  reserve=T.heavySoon v; pressure=T.push v;
+  end=M.AEnd 1;
+  (_,a)=L.fold (fn old act -> (hi,prev)=old;
+    n=G.value g v act + extra g v memory act + T.value g v reserve pressure act;
+    if n>hi then (n,act) else old) (T.value g v reserve pressure end,end) (F.legalActions v);
+  a.
+play m s seat g mem =
+  v=F.observe m s;
+  memory=H.opposing s mem;
+  a=if List.len g==45 then (if s==seat then strategic (L.take 25 g) v memory else choose (L.drop 25 g) v memory)
+    else if s==seat and List.len g==25 then strategic g v memory
+    else if s==seat then choose g v memory else G.choose (if m.difficulty==2 then D.trainedWeights else G.liveWeights) v;
+  case a of M.AEnd _ -> end=R.endTurn m s; (end,H.update end mem)
+  | other -> next=F.resolve m s a;
+    if next.over!=0 then (next,H.update next mem) else play next s seat g (H.update next mem).
+turn seat g (s,m,mem) =
+  start=R.startTurn m s; seen=H.update start mem;
+  (end,last)=if start.over!=0 then (start,seen) else play start s seat g seen;
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (clean.over==0 and (s==0 or clean.tno<100),(1 - s,clean,last)).
+readDeal u = case Sys.readLine Unit of Ok line -> L.map Q.number (S.words line) | Err e -> error "missing game".
+one tier level g u = case readDeal Unit of
+    [a,b,seat,seedA,seedB] -> base=M.initWithMode level tier a b seedA seedB;
+      (_,end,_)=Sys.loop (0,base,(H.empty,H.empty)) (turn seat g);
+      print "{end.over} {end.tno}"
+    | other -> error "expected factions, seat, seeds".
+main = case Sys.args Unit of
+  n :: tier :: level :: weights -> g=L.map Q.number weights;
+    L.fold (fn u i -> Sys.arena (one (Q.number tier) (Q.number level) g)) Unit (L.range 1 (Q.number n))
+  | other -> error "expected count, tier, opponent level and weights".

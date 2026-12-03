@@ -1,0 +1,15 @@
+# Q19 weights, with activations kept in Q16 between layers. Skip zero inputs.
+W = use "turnweights".
+L = use "std/list".
+weight row i =
+  n=4*i;
+  (((charAt row n - 48)*64 + charAt row (n+1) - 48)*64 + charAt row (n+2) - 48)*64 + charAt row (n+3) - 48 - 8388608.
+nonzero xs = L.filter (fn pair -> (_,v)=pair; v!=0) (L.indexed xs).
+dot row active scale =
+  L.fold (fn sum pair -> (i,v)=pair; sum+v*weight row (i+1)) (scale*weight row 0) active.
+layer rows active scale = L.map (fn row -> Int.max 0 (dot row active scale / (8*scale))) rows.
+score inputs =
+  first=layer W.first (nonzero inputs) 16;
+  second=layer W.second (nonzero first) 65536;
+  q=dot (L.getWithDefault "" 0 W.last) (nonzero second) 65536 / 524288;
+  Int.min 100000 (Int.max (0 - 100000) (q*100000 / 65536)).

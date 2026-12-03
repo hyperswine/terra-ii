@@ -39,7 +39,7 @@ aiCall m p acc n k cd =
   c = freeCol p z;
   if c < 0
     then (L.reverse acc, p)
-    else aiCalls m (Bd.setSlot { p | stock = p.stock - Cd.cCost cd, hand = Pr.delAt p.hand k } z c (Bd.mkU cd 0))
+    else aiCalls m (Bd.setSlot { p | stock = p.stock - Cd.cCost cd, hand = Pr.delAt p.hand k } z c (Bd.mkExtended m.extended cd 0))
                      0 (Md.ACall 1 k z c :: acc) (n - 1).
 # index of the dearest affordable card (support preferred when nothing is in the rear)
 bestCard : (l : List _ | measure l) -> Int -> Int -> Int -> Int -> Int .

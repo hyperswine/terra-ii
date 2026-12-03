@@ -1,0 +1,56 @@
+unsafe program.
+A = use "memorymatches".
+H = use "cardmemory".
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+S = use "fullsearch".
+T = use "lookmatch".
+U = use "deckusage".
+M = use "model".
+B = use "board".
+C = use "cards".
+L = use "std/list".
+Q = use "targetprobe".
+V = use "turnvalue".
+
+Search = use "turnplans".
+Live = use "levelthree".
+Portable = use "turnnet".
+choose d w m s h k = Search.choose V.score d w m s h k.
+branch s d a p = Search.branch V.score s d a p.
+one depth worlds tier j = case U.readInts Unit of
+  [a,b,seat,x,y] -> base=M.initWithMode 2 tier a b x y;
+    (_,pair)=Sys.loop (0,(base,(H.empty,H.empty))) (A.turnWith (choose depth worlds) seat);
+    (m,h)=pair; print "{m.over} {m.tno}"
+  | bad -> error "bad tournament deal".
+checks u =
+  base=M.initAtLevel 2 0 1 4 5;
+  world={base | turn=1,title=0,me={base.me | hand=Nil,deck=Nil},en={base.en | hand=Nil,deck=Nil}};
+  p=(world,(H.empty,H.empty)); end=M.AEnd 1;
+  q=A.start 0 (A.advance 1 end p); (q0,h0)=q;
+  r=A.start 1 (A.advance 0 (M.AEnd 0) q); (r1,h1)=r;
+  t=A.start 0 (A.advance 1 end r); (t0,h2)=t;
+  win={world | me={world.me | hq=2}}; loss={world | en={world.en | hq=2}};
+  if branch 1 1 end p!=0 - V.score (A.features q0 0 h0) or branch 1 2 end p!=V.score (A.features r1 1 h1)
+    or branch 1 3 end p!=0 - V.score (A.features t0 0 h2) then error "turn horizon or perspective"
+  else if branch 1 3 end (win,(H.empty,H.empty))!=200000 or branch 1 2 end (loss,(H.empty,H.empty))!=0 - 200000
+    then error "terminal priority" else print "turn boundaries, leaf perspective and terminal priority passed".
+liveCheck tier i =
+  base=M.initWithMode 3 tier (i%4) ((i+1)%4) (i*937+17) (i*883+11);
+  opening=A.start 0 (base,(H.empty,H.empty));
+  reply=A.start 1 (A.finish 0 opening);
+  (m,h)=reply;
+  xs=A.features m 1 h;
+  if Int.abs (V.score xs - Portable.score xs)>25 then error "live value differs from checkpoint"
+  else if Live.enemyAction {m | searchMemory=h}!=choose 2 2 m 1 h 0 then error "live action differs from experimental search"
+  else Unit.
+main = case Sys.args Unit of
+  ["livecheck"] -> _=L.fold (fn u tier -> L.fold (fn v i -> Sys.arena (fn _ -> liveCheck tier i)) Unit (L.range 0 7)) Unit [0,1,2,3];
+    print "32 Level 3 decisions match the floating-point search"
+  | ["checks"] -> checks Unit
+  | ["probe"] -> print "{V.score (L.map (fn i -> i%13 - 6) (L.range 0 984))}"
+  | [count,d,w,t] -> depth=Q.number d; worlds=Q.number w;
+    if depth<1 or depth>4 or worlds<1 or worlds>8 then error "depth 1..4, samples 1..8" else
+      L.fold (fn u j -> Sys.arena (one depth worlds (Q.number t))) Unit (L.range 1 (Q.number count))
+  | bad -> error "expected games, turn depth, world samples, preset".

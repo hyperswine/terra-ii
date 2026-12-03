@@ -198,3 +198,9 @@ The [public battlefield observation pilot](public-value-v2/README.md) adds expli
 The [50,000-match card-memory study](memory-value-v3/README.md) compares a player that remembers revealed units with a matched public-board control on two Level 2 tournament schedules.
 
 The [paired move study](memory-preferences-v1/README.md) trains a selector on terminal rollouts from positions where the memory checkpoint and Level 2 disagree.
+
+The [Extended Mode training study](extended-mode-v1/README.md) compares three preset-specific challengers against Level 2 on matched deals.
+
+The [five strategic inputs study](strategic-inputs-v1/README.md) trains signed weights independently against each prior Extended Mode checkpoint.
+
+The [whole-turn search study](whole-turn-v1/README.md) uses the frozen 50,000-match card-memory network to compare plans across alternating player turns.

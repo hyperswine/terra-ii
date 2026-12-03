@@ -1,0 +1,22 @@
+unsafe program.
+T = use "strategicinputs".
+M = use "model".
+B = use "board".
+C = use "cards".
+base=M.initWithMode 2 1 0 1 47 91.
+unit id = {(B.mkExtended 1 (C.cardOf id) 0) | ready=1}.
+assert name ok = if ok then print name else error name.
+main =
+  convoy={(unit 0) | hp=1,age=1};
+  grunt={(unit 4) | atk=3};
+  vet={grunt | hp=2,vet=2};
+  enemy=B.setSlot (B.setSlot base.me 2 1 convoy) 1 3 grunt;
+  v={base | en={base.en | hand=[11],stock=2},me={enemy | hq=6}};
+  _=assert "three-turn convoy income and ENV survival" (T.production v 2 1==5 and T.production {v | env=20} 2 1==2);
+  _=assert "empty lane menaced by adjacent attacker" (T.gap v 2==1 and T.gap v 0==0 and T.gap {v | en=B.setSlot v.en 2 2 grunt} 2==0);
+  _=assert "banking enables heavy next turn" (T.heavySoon v and not (T.heavySoon {v | en={v.en | stock=3}}));
+  _=assert "injured veteran gains rear protection" (T.protect {v | en=B.setSlot v.en 1 2 vet} (M.ARetreat 1 2)>0 and T.hurtVet grunt==0);
+  attacker={v | en=B.setSlot v.en 1 0 grunt};
+  _=assert "two-turn HQ push" (T.push attacker==3 and T.push v==0);
+  _=assert "unready shooter needs another turn" (T.push {attacker | en=B.setSlot attacker.en 1 0 {grunt | ready=0}}==2);
+  print "strategic checks passed".

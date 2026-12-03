@@ -48,7 +48,7 @@ value g m (Md.AFlip s c) =
   else if u.down == 0 and covered and not (Ef.hasAura u.id or Ef.hasAbil u.id) then 5 else 0.
 value g m (Md.ARecall s c) =
   u = Bd.slotOf m.en 2 c;
-  if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv or (m.env >= Bal.softEnv and Bd.uSoft u == 1)) and List.len m.en.hand < 7
+  if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv + Bal.envDelay m.extended or (m.env >= Bal.softEnv + Bal.envDelay m.extended and Bd.uSoft u == 1)) and List.len m.en.hand < 7
     then 40 else 0.
 value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
 value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.

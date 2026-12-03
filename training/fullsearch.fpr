@@ -10,24 +10,9 @@ Pr = use "prelude".
 L = use "std/list".
 Ord = use "std/order".
 
-without id Nil = Nil.
-without id (x :: xs) = if x == id then xs else x :: without id xs.
-consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
-  p.
-sampleFrom deck p own seed =
-  exposed = fn u -> own or u.down == 0;
-  available = consume (consume deck exposed p.fwd) exposed p.rear;
-  pool = Cd.shuffle seed (if own then L.fold (fn bag id -> without id bag) available p.hand else available);
-  # Face-down calls are always combat or artillery. Assign these before hands.
-  (side,remaining) = L.fold (fn acc c -> (current,bag) = acc;
-    u = Bd.slotOf p 2 c;
-    if own or u.down != 1 then acc else
-      viable = L.filter (fn id -> Cd.cKind (Cd.cardOf id) != 1) bag;
-      case viable of
-        Nil -> error "impossible public ambush"
-        | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
-  (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
-  {side | hand=hand,deck=L.take (List.len p.deck) deck}.
+Deal = use "hiddendeal".
+without id xs = Deal.without id xs.
+sampleFrom deck p own seed = Deal.sampleFrom deck p own seed.
 sample p fac own seed = sampleFrom (Cd.facDeck fac) p own seed.
 world m seed = {m | seed=seed,en=sample m.en m.enFac True seed,
   me=sample m.me m.myFac False (Pr.rnd seed)}.
