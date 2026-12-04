@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04
 
-**Status:** Design proposal. Nothing here is implemented.
+**Status:** Design proposal, open questions decided 4 December 2026 (§10). Nothing here is implemented.
 
 **Scope:** Faction identity, the GENE mechanic and evolutions, a 30-card deck in
 the current card model, engine changes, AI and balance work, and phasing.
@@ -146,7 +146,7 @@ Notes on the numbers:
   currently lacks.
 - **Two air cards.** This is one more than the other decks, which also gets
   more air into play, as wanted for testing air interactions.
-- **World Eater** is held back as a later 17th card: a finisher whose ATK
+- **World Eater** is held back for a later expansion (§10): a finisher whose ATK
   grows with GENE spent. It is not needed to test the core loop.
 - The prototype deck's ideas that survive are Respawn (Drone Swarm), Spawn
   (Brood Matriarch), the Mutation Conduit (now the Mutator Structure), the
@@ -243,20 +243,21 @@ effects at simple transition points.
   where both Mutators are destroyed before ENV 8.
 - **Median game length** stays within the current band.
 
-## 10. Open questions
+## 10. Decisions (4 December 2026)
 
-1. **GENE per player or shared?** Per player is proposed. A shared track would
-   let opponents fight over it, but would make GENE matter to factions that
-   cannot spend it.
-2. **Evolve as an action or free?** As an action it competes with attacking,
-   which is the trade-off proposed. Free evolution would make apexes much
-   stronger.
-3. **Respawn to the deck bottom or to hand?** The bottom of the deck is
-   proposed: slower, and it interacts with deck-out damage instead of
-   inflating the hand.
-4. **Should Swarmlings add ENV when they die?** At +1 like any Soft unit, the
-   Hiveform may race ENV to 16. Swarmlings adding 0 is the fallback if the
-   simulations show runaway ENV.
-5. **Air count.** Two air cards is a deliberate test of air interactions.
-   Should the other factions get a second air card too?
-6. **World Eater** as a 17th card in H3, or a later expansion?
+The owner settled the open questions as follows. The rest of this proposal
+already assumes these answers.
+
+1. **GENE is per player.** It matters only to the Hiveform; opponents
+   interact with it by destroying its sources. Storing GENE as counters on the
+   Splicer card stays noted as an option for a physical edition.
+2. **Evolve uses the apex unit's action.** Evolving competes with attacking
+   that turn.
+3. **Respawn returns the card to the bottom of the deck.** Gating Respawn on a
+   face-up Brood Pool may be added later as a further containment lever.
+4. **Swarmlings add +1 ENV when destroyed**, like any Soft unit. If the
+   simulations in H3 show ENV racing to 16, Swarmlings adding 0 is the
+   prepared fix.
+5. **Only the Hiveform gets a second air card for now.** The other decks stay
+   at one, so the effect of more air can be measured in one faction first.
+6. **World Eater is a later expansion**, added once the GENE balance is known.
