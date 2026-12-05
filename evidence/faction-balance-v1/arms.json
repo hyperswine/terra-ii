@@ -1,0 +1,266 @@
+{
+ "base_commit": "1730abd",
+ "seed": 3651000,
+ "deals": 128,
+ "deal_rule": "design/ecology_study.deal(seed+j, a, b, swap) for j<128, all 10 pairs, both seats; mobs on, shortfall on; policy weights evidence/hive-ecology-v2/policy-level-N.json",
+ "edits": {
+  "convoy2": {
+   "file": "src/cards.fpr",
+   "find": "\"Mobile Convoy MkII\" 2 0 4 1",
+   "replace": "\"Mobile Convoy MkII\" 2 0 4 2"
+  },
+  "li3": {
+   "file": "src/cards.fpr",
+   "find": "\"Light Infantry\" 2 2 2",
+   "replace": "\"Light Infantry\" 2 3 2"
+  },
+  "conscript2": {
+   "file": "src/cards.fpr",
+   "find": "\"Republic Conscript\" 1 1 3",
+   "replace": "\"Republic Conscript\" 1 2 3"
+  },
+  "spitters_hard": {
+   "file": "src/rules.fpr",
+   "find": "acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;",
+   "replace": "acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + Pr.bi (shooter.id==86 and Bd.alive target and Bd.uSoft target==0);"
+  },
+  "acidrain_hard": {
+   "file": "src/rules.fpr",
+   "find": "unitHit hit source ts tz tc amt;",
+   "replace": "unitHit hit source ts tz tc (amt + Pr.bi (source==91 and Bd.alive (Bd.slotOf (Bd.sideOf m ts) tz tc) and Bd.uSoft (Bd.slotOf (Bd.sideOf m ts) tz tc)==0));"
+  },
+  "hard23": {
+   "file": "src/rules.fpr",
+   "find": "else if Bd.uSoft u==1 then 3 else 1;",
+   "replace": "else if Bd.uSoft u==1 then 3 else 2;"
+  },
+  "hard1": {
+   "file": "src/rules.fpr",
+   "find": "else if Bd.uSoft u==1 then 3 else 1;",
+   "replace": "else if Bd.uSoft u==1 then 3 else 3;"
+  },
+  "open2": {
+   "file": "src/balance.fpr",
+   "find": "secondOpeningSupply = 1.",
+   "replace": "secondOpeningSupply = 2."
+  },
+  "first1": {
+   "file": "src/rules.fpr",
+   "find": "  stock2 = Int.max 0 balance + bonus;",
+   "replace": "  stock2 = if s == m.firstSide and m.tno == 0 then Int.min 1 (Int.max 0 balance) else Int.max 0 balance + bonus;"
+  },
+  "first0": {
+   "file": "src/rules.fpr",
+   "find": "  stock2 = Int.max 0 balance + bonus;",
+   "replace": "  stock2 = if s == m.firstSide and m.tno == 0 then 0 else Int.max 0 balance + bonus;"
+  },
+  "drone2": {
+   "file": "src/cards.fpr",
+   "find": "\"Persistent Drone Fleet\" 1 1 2",
+   "replace": "\"Persistent Drone Fleet\" 1 2 2"
+  },
+  "squad3": {
+   "file": "src/cards.fpr",
+   "find": "\"Terminal Compliance Squad\" 2 2 2",
+   "replace": "\"Terminal Compliance Squad\" 2 3 2"
+  },
+  "mech3": {
+   "file": "src/cards.fpr",
+   "find": "\"Secondary Sequence Mechatron\" 4 4 5",
+   "replace": "\"Secondary Sequence Mechatron\" 3 4 5"
+  },
+  "node3": {
+   "file": "src/cards.fpr",
+   "find": "\"Central Consensus Node\" 4 2 5",
+   "replace": "\"Central Consensus Node\" 3 2 5"
+  },
+  "spit_heavy": {
+   "file": "src/rules.fpr",
+   "find": "acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;",
+   "replace": "acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + Pr.bi (shooter.id==86 and Bd.alive target and Cd.heavy target.id);"
+  },
+  "spit_atk3": {
+   "file": "src/rules.fpr",
+   "find": "acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;",
+   "replace": "acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + Pr.bi (shooter.id==86 and Bd.alive target and Cd.cAtk (Bd.uCard target) >= 3);"
+  },
+  "spit_mid": {
+   "file": "src/rules.fpr",
+   "find": "acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;",
+   "replace": "acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + Pr.bi (shooter.id==86 and Bd.alive target and Bd.uSoft target==0 and Cd.cCost (Bd.uCard target) >= 3 and Bd.uKind target != 1);"
+  },
+  "spit_atk3x2": {
+   "file": "src/rules.fpr",
+   "find": "acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;",
+   "replace": "acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + (if shooter.id==86 and Bd.alive target and Cd.cAtk (Bd.uCard target) >= 3 then 2 else 0);"
+  },
+  "draw2nd": {
+   "file": "src/rules.fpr",
+   "find": "  (p3, m2) = draw (Bd.setSide charged s p2) s p2;",
+   "replace": "  (p3a, m2a) = draw (Bd.setSide charged s p2) s p2;\n  (p3, m2) = if s != m.firstSide and m.tno == 1 then draw m2a s p3a else (p3a, m2a);"
+  },
+  "rain3": {
+   "file": "src/cards.fpr",
+   "find": "\"Acid Rain Cluster\" 4 3 2",
+   "replace": "\"Acid Rain Cluster\" 3 3 2"
+  },
+  "spit_hp2": {
+   "file": "src/cards.fpr",
+   "find": "\"Acid Spitters\" 2 3 1",
+   "replace": "\"Acid Spitters\" 2 3 2"
+  },
+  "adv2": {
+   "file": "src/cards.fpr",
+   "find": "\"Deterministic Advance Unit\"  3 3 3",
+   "replace": "\"Deterministic Advance Unit\"  2 3 3"
+  }
+ },
+ "arms": {
+  "base": [],
+  "convoy2": [
+   "convoy2"
+  ],
+  "r_li": [
+   "convoy2",
+   "li3"
+  ],
+  "r_con": [
+   "convoy2",
+   "conscript2"
+  ],
+  "h_spit": [
+   "spitters_hard"
+  ],
+  "h_rain": [
+   "acidrain_hard"
+  ],
+  "h_both": [
+   "spitters_hard",
+   "acidrain_hard"
+  ],
+  "h_heavy": [
+   "spit_heavy"
+  ],
+  "h_atk3": [
+   "spit_atk3"
+  ],
+  "h_atk3x2": [
+   "spit_atk3x2"
+  ],
+  "h_mid": [
+   "spit_mid"
+  ],
+  "h_rain3": [
+   "rain3"
+  ],
+  "h_hp2": [
+   "spit_hp2"
+  ],
+  "hard23": [
+   "hard23"
+  ],
+  "hard1": [
+   "hard1"
+  ],
+  "open2": [
+   "open2"
+  ],
+  "first1": [
+   "first1"
+  ],
+  "first0": [
+   "first0"
+  ],
+  "draw2nd": [
+   "draw2nd"
+  ],
+  "n_drone": [
+   "drone2"
+  ],
+  "n_squad": [
+   "squad3"
+  ],
+  "n_mech": [
+   "mech3"
+  ],
+  "n_node": [
+   "node3"
+  ],
+  "n_adv": [
+   "adv2"
+  ],
+  "n_da": [
+   "drone2",
+   "adv2"
+  ],
+  "pk_con": [
+   "convoy2",
+   "conscript2",
+   "open2",
+   "drone2"
+  ],
+  "pk_li": [
+   "convoy2",
+   "li3",
+   "open2",
+   "drone2"
+  ],
+  "pkA": [
+   "convoy2",
+   "conscript2",
+   "open2",
+   "drone2",
+   "spit_atk3"
+  ],
+  "pkB": [
+   "convoy2",
+   "conscript2",
+   "open2",
+   "drone2",
+   "spit_atk3",
+   "spit_hp2"
+  ],
+  "pkC": [
+   "convoy2",
+   "conscript2",
+   "open2",
+   "drone2",
+   "spit_atk3x2",
+   "spit_hp2"
+  ],
+  "pkD": [
+   "convoy2",
+   "li3",
+   "open2",
+   "drone2",
+   "spit_atk3",
+   "spit_hp2"
+  ],
+  "pkE": [
+   "convoy2",
+   "conscript2",
+   "draw2nd",
+   "drone2",
+   "spit_atk3",
+   "spit_hp2"
+  ],
+  "pkF": [
+   "convoy2",
+   "conscript2",
+   "open2",
+   "drone2",
+   "adv2",
+   "spit_atk3",
+   "spit_hp2"
+  ],
+  "pkG": [
+   "convoy2",
+   "conscript2",
+   "draw2nd",
+   "drone2",
+   "adv2",
+   "spit_atk3",
+   "spit_hp2"
+  ]
+ }
+}
