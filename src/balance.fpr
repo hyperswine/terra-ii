@@ -10,7 +10,8 @@ copies old new = if pass >= 1 then new else old.
 delivery id = pass >= 1 and (id == 0 or id == 20 or id == 40 or id == 60 or id == 80).
 
 # One-time grant after normal income on the second seat's first turn.
-secondOpeningSupply = 1.
+# Raised from 1 to 2 in the 5 Dec faction balance pass.
+secondOpeningSupply = 2.
 
 # Match length is independent of opponent difficulty. ENV rises with casualties.
 hqFor 1 = 30.

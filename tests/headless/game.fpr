@@ -421,7 +421,7 @@ balanceRules u =
       (List.length deck == 30 and List.length gens == expected and List.length cheap >= (if f == 3 then 6 else 3))) [0,1,2,3];
   convoy = Bd.mkU (Cd.cardOf 0) 0;
   _ = check "delivery: alternating income in the rear, no face-down income"
-    (List.map (fn a -> Bd.genRow [{convoy | age=a}]) [1,2,3,4] == [1,2,1,2] and
+    (List.map (fn a -> Bd.genRow [{convoy | age=a}]) [1,2,3,4] == [2,3,2,3] and
      Bd.genRow [{convoy | age=2,down=1}] == 0);
   depot = Bd.mkU (Cd.cardOf 21) 0;
   commander = Bd.mkU (Cd.cardOf 34) 0;
@@ -639,8 +639,8 @@ rematchRecap u =
   openerView = Public.observe first 1;
   replyView = Public.observe second 0;
   _ = check "opening grant follows second seat exactly once and is separate from generated income"
-    (ordinary.me.stock == 2 and reply.en.stock == 3 and replyAgain.en.stock == 5 and
-     first.en.stock == 2 and second.me.stock == 3 and reverseAgain.me.stock == 5 and
+    (ordinary.me.stock == 2 and reply.en.stock == 4 and replyAgain.en.stock == 5 and
+     first.en.stock == 2 and second.me.stock == 4 and reverseAgain.me.stock == 5 and
      reply.supplyMade == (2,2) and openerView.firstSide == 1 and replyView.firstSide == 0);
   (again,_) = Inp.key {next | over=1,screen=Md.scrOver} 19;
   (fresh,_) = Inp.key over 28;

@@ -88,6 +88,7 @@ passiveDesc 81 = "+1 extra GEN at the soft ENV threshold".
 passiveDesc 82 = "Shields soft units from ENV and diverts raids; ENV milestones grant GENE".
 passiveDesc 83 = "First friendly death each owner turn grants 1 GENE".
 passiveDesc 84 = "Respawn: returns to the bottom of your deck on death".
+passiveDesc 86 = "Corrosive: +1 damage to units with 3+ printed ATK".
 passiveDesc 89 = "+1 ATK per friendly loss this turn, up to +2".
 passiveDesc 93 = "Spawn: calls a Swarmlings from deck each turn if space permits. Can evolve".
 passiveDesc 94 = "Heavy apex. Can evolve".
