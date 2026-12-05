@@ -19,7 +19,8 @@ beam es from to power =
   flat = Int.max 1 (hypot dx dz);
   length = hypot flat dy;
   yaw = if dz >= 0 then Mo.atanM dx dz else 3142 - Mo.atanM dx (0-dz);
-  rot = (0 - Mo.atanM dy flat,yaw,0);
+  # The renderer rotates local +Z toward -X for positive yaw.
+  rot = (0 - Mo.atanM dy flat,0 - yaw,0);
   mid = point from to 500;
   Ent "cube" mid rot (power,power,length) (1370,1620,1500) ::
   Ent "cube" mid rot (power*3,power*3,length) (120,1350,930,420) :: es.
