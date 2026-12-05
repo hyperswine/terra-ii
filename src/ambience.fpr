@@ -16,6 +16,8 @@ signature 11 = (2,T.netIdle).
 signature 22 = (2,T.netIdle).
 signature 5 = (3,T.angels).
 signature 16 = (3,T.angels).
+signature 4 = (4,T.hiveIdle).
+signature 17 = (4,T.hiveIdle).
 signature other = (-1,Nil).
 
 listen faction u flags | not (Bd.alive u) or u.down != 0 = flags.

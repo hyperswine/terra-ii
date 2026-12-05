@@ -17,3 +17,10 @@ The scheduler checks both armies once per 800 ms and emits one layer per visible
 Republic VI has a brief field-radio carrier, Southern Empire a bellows and vent, and Automaton Network a pair of quiet relay ticks. The four faction idles have staggered slots about nine seconds apart per faction. Visible units from either side share a single phrase. The scheduler skips faction phrases during action animations or on a tick with queued effects. [Compare each new idle with its attack and ability](../../evidence/faction-idles.mp3).
 
 The Automaton Network’s Continuous Surveillance Wing plays `airShort.neomusic` when it breaks up. Three staggered noise bursts run over a square-wave arc and a descending motor tone. The cue plays once, at destruction, and only for a revealed aircraft.
+
+Hiveform uses a quiet chitin rustle on beats 4 and 17. Revealed deployments
+and attacks select a brood call by anatomy, with lower tuning for the larger
+cards. Acid spitters and artillery hiss, fliers buzz, and the two armoured
+ground beasts strike with a low crunch. Evolution, impact and destruction have
+separate cues. [Hear the NeoMusic source sampler](../../evidence/hiveform-voices.mp3)
+in this order: idle, hatch, bite, spit, wing, crush, pulse, molt, impact, rupture.

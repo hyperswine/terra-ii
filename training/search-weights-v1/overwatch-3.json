@@ -1,0 +1,26 @@
+{
+  "tier": 3,
+  "games": 384,
+  "challenger": {
+    "decisions": 47639,
+    "legal_entry": 30926,
+    "shortlisted_entry": 21,
+    "entered": 2,
+    "exited": 0,
+    "deployment_hits": 0,
+    "attack_hits": 9,
+    "games_with_entry": 2,
+    "games_with_hit": 2
+  },
+  "level3": {
+    "decisions": 46717,
+    "legal_entry": 26353,
+    "shortlisted_entry": 30,
+    "entered": 3,
+    "exited": 0,
+    "deployment_hits": 1,
+    "attack_hits": 7,
+    "games_with_entry": 3,
+    "games_with_hit": 1
+  }
+}

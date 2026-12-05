@@ -1,0 +1,8 @@
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.17
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.22
+noise: 0:1/5
+sine: pitch (9 -> -8) [8:1/3]

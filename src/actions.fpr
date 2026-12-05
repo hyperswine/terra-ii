@@ -25,6 +25,8 @@ startAct m a = case a of
     pause { m2 | dirty = Pr.bi (s == 0) } 900
   | Md.AEnd s -> pause (Ru.endTurn m s) 500
   | Md.ACall s i z c -> flyCard (Ru.callCard m s i z c) m s i z c
+  | Md.AEvolve s z c bit -> pause (Ru.evolve m s z c bit) 250
+  | Md.AClear s z c tc -> pause (Ru.clearMob m s z c tc) 250
   | Md.AOver s c -> pause (overwatch m s c) 250
   | Md.ACharge s c -> pause (charge m s c) 250
   | Md.AMove s z c tz tc -> slide m s z c tz tc

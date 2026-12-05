@@ -1,9 +1,26 @@
 # Use the acting card's faction even if a scenario mixes units from different decks.
 T = use "ambienttones".
+Hive = use "hive".
+
+# Larger bodies voice the same family call lower. All offsets and note lengths
+# remain those of the original NeoMusic performance.
+voice id tones =
+  rate = 113 - (id - 80)*2;
+  List.map (fn tone -> (wave,lo,hi,ms,vol,start)=tone;
+    (wave,lo*rate/100,hi*rate/100,ms,vol,start)) tones.
+broodCall id | id<=83 = T.hiveHatch.
+broodCall id | id==86 or id==91 = T.hiveSpit.
+broodCall id | id==92 or id==95 = T.hiveWing.
+broodCall id | id==90 or id==94 = T.hiveCrush.
+broodCall id | id==88 or id==93 = T.hivePulse.
+broodCall id = T.hiveBite.
+
+attack id | Hive.unitId id = voice id (broodCall id).
 attack id | id < 20 = T.repAttack.
 attack id | id < 40 = T.empAttack.
 attack id | id < 60 = T.netAttack.
 attack id = T.angAttack.
+ability id | Hive.unitId id = voice id T.hivePulse.
 ability id | id < 20 = T.repAbility.
 ability id | id < 40 = T.empAbility.
 ability id | id < 60 = T.netAbility.

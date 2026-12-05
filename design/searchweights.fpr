@@ -1,0 +1,111 @@
+unsafe program.
+S = use "turnplans".
+V = use "turnnet".
+G = use "actionpolicy".
+D = use "difficulty".
+T = use "strategicinputs".
+F = use "fullactions".
+H = use "cardmemory".
+M = use "model".
+L = use "std/list".
+Ord = use "std/order".
+Q = use "targetprobe".
+Str = use "std/string".
+
+# The five terms score the challenger's opening actions and its continuation
+# through End. Width one returns the greedy continuation, including End's score.
+propose g v width =
+  reserve=T.heavySoon v; pressure=T.push v; legal=F.legalActions v;
+  scored=L.map (fn a -> (G.value D.trainedWeights v a + T.value g v reserve pressure a,a)) legal;
+  end=M.AEnd 1;
+  (_,prior)=L.fold (fn best x -> (high,old)=best; (n,a)=x; if n>high then x else best)
+    (T.value g v reserve pressure end,end) scored;
+  if width==1 then [prior] else
+    ranked=L.sortBy Ord.int (fn pair -> (n,a)=pair; 0 - n) scored;
+    L.take width (L.unique ([prior]+S.short v ranked Nil+[end])).
+
+# Current opponent reply generation, two-turn horizon, samples and leaf model
+# stay identical. The original branch routine handles the entire reply turn.
+rootValue g action pair =
+  first=S.advance 1 action pair;
+  (end,h)=if S.ended action then first else Sys.loop first (fn p -> (m,mem)=p;
+    if m.over!=0 then (False,p) else
+      a=L.getWithDefault (M.AEnd 1) 0 (propose g (F.observe m 1) 1);
+      (not (S.ended a),S.advance 1 a p));
+  if end.over!=0 then S.terminal end else
+    reply=S.start 0 (end,h); (m,mem)=reply;
+    if m.over!=0 then S.terminal m else
+      L.fold (fn worst a -> Int.min worst (S.branch V.score 0 1 a reply)) 200001 (S.plans (F.observe m 0) 2).
+choose g m s h k =
+  v=F.observe m s; roots=propose g v 3;
+  case roots of [a] -> a
+  | prior :: rest ->
+    worlds=L.map (fn i -> S.sample v h s (337+m.tno*7919+k*991+s+i*6151)) [0,1];
+    (_,best)=L.fold (fn acc a -> (high,old)=acc;
+      score=L.fold (fn sum pair -> sum+Sys.arena (fn _ -> rootValue g a pair)) 0 worlds;
+      if score>high then (score,a) else acc) (0 - 400002,prior) roots;
+    best
+  | Nil -> M.AEnd 1.
+
+B = use "board".
+empty = {decisions=0,eligible=0,offered=0,entries=0,exits=0,deploymentHits=0,attackHits=0}.
+entry v (M.AOver _ c) = u=B.slotOf v.en 1 c; u.mode==0.
+entry v other = False.
+exits v (M.AOver _ c) = u=B.slotOf v.en 1 c; u.mode==1.
+exits v other = False.
+observe g seat s m a next (mine,theirs) =
+  v=F.observe m s;
+  eligible=L.any (entry v) (F.legalActions v);
+  offered=eligible and L.any (entry v) (if s==seat then propose g v 3 else S.plans v 3);
+  # After clearing only the transcript before the real action, each matching
+  # line is emitted by a watcher that actually fired in rules.watchSlots.
+  hits=List.len (L.filter (Str.contains " overwatch hits ") next.log);
+  deploy=case a of M.ACall _ _ _ _ -> hits | other -> 0;
+  own={mine | decisions=mine.decisions+1,eligible=mine.eligible+(if eligible then 1 else 0),
+    offered=mine.offered+(if offered then 1 else 0),entries=mine.entries+(if entry v a then 1 else 0),
+    exits=mine.exits+(if exits v a then 1 else 0)};
+  (own,{theirs | deploymentHits=theirs.deploymentHits+deploy,attackHits=theirs.attackHits+hits - deploy}).
+fields x = [x.decisions,x.eligible,x.offered,x.entries,x.exits,x.deploymentHits,x.attackHits].
+play audit g seat s (m,h) k counts =
+  if m.over!=0 then ((m,h),counts) else
+    a=Sys.arena (fn _ -> if seat==s then choose g m s h k else S.choose V.score 2 2 m s h k);
+    next=S.advance s a ({m | log=Nil},h);
+    (resolved,mem)=next; updated=if audit then observe g seat s m a resolved counts else counts;
+    if S.ended a then (next,updated) else play audit g seat s next (k+1) updated.
+turn audit g seat (s,pair,mine,theirs) =
+  ((end,h),(own,opp))=play audit g seat s (S.start s pair) 0 (mine,theirs);
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  (end.over==0 and (s==0 or end.tno<100),(1 - s,(clean,h),opp,own)).
+one audit g tier u = case Sys.readLine Unit of
+  Err _ -> error "missing game"
+  | Ok line -> case L.map Q.number (Str.words line) of
+    [a,b,seat,x,y] -> base=M.initWithMode 3 tier a b x y;
+      (next,pair,mine,theirs)=Sys.loop (0,(base,(H.empty,H.empty)),empty,empty) (turn audit g seat);
+      (m,h)=pair; (challenger,rival)=if next==seat then (mine,theirs) else (theirs,mine);
+      _=if audit then print "audit {fields challenger}~{fields rival}" else Unit; print "{m.over} {m.tno}"
+    | bad -> error "bad deal".
+batch audit args = case args of
+  n :: tier :: weights -> if List.len weights!=5 then error "expected five strategic weights" else
+    g=L.repeat 20 0 + L.map Q.number weights;
+    L.fold (fn u i -> Sys.arena (one audit g (Q.number tier))) Unit (L.range 1 (Q.number n))
+  | bad -> error "expected count, tier and weights".
+
+C = use "cards".
+auditCheck s =
+  base=M.initWithMode 3 0 0 1 101 103; enemy=1 - s; zero=L.repeat 25 0;
+  unit={(B.mkU (C.cardOf 4) 0) | ready=1};
+  shooter={(B.mkU (C.cardOf 11) 0) | ready=1,hp=10};
+  guard=B.setSlot (B.sideOf base s) 1 2 unit;
+  intruder=B.setSlot {(B.sideOf base enemy) | stock=8,hand=[4]} 1 1 shooter;
+  m=B.setSide (B.setSide {base | turn=s} s guard) enemy intruder;
+  on=M.AOver 1 2; watching=F.resolve m s on;
+  (mine,theirs)=observe zero s s m on watching (empty,empty);
+  ready={watching | turn=enemy,log=Nil};
+  call=M.ACall 1 0 1 3; summoned=F.resolve ready enemy call;
+  (opp,own)=observe zero s enemy ready call summoned (theirs,mine);
+  fire=M.AAttack 1 1 1 3 1; shot=F.resolve ready enemy fire;
+  (opp2,own2)=observe zero s enemy ready fire shot (opp,own);
+  if own2.entries==1 and own2.eligible==1 and own2.exits==0 and own2.deploymentHits==1 and own2.attackHits==1
+    and opp2.entries==0 and opp2.attackHits==0 then Unit else error "overwatch audit attribution".
+main = case Sys.args Unit of ["checks"] -> _=auditCheck 0; _=auditCheck 1; print "Overwatch attribution passed both seats"
+  | "audit" :: args -> batch True args | args -> batch False args.

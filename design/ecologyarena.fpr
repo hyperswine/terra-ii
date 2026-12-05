@@ -1,0 +1,108 @@
+unsafe program.
+M=use "model".
+B=use "board".
+C=use "cards".
+R=use "rules".
+G=use "actionpolicy".
+F=use "fullactions".
+D=use "difficulty".
+H=use "hive".
+S=use "turnplans".
+Mem=use "cardmemory".
+V=use "turnnet".
+Eco=use "ecologyvalue".
+L=use "std/list".
+Str=use "std/string".
+Q=use "targetprobe".
+mobs p = L.count (fn u -> B.alive u and H.wild u) p.fwd.
+units p = L.filter H.fighter (p.fwd+p.rear).
+mutators p = L.count (fn id -> id==82) (p.hand+p.deck) + L.count (fn u -> u.id==82) (units p).
+power p = L.fold (fn n u -> n+u.hp+2*u.atk) 0 (units p).
+# Public, actor-relative features for first-spawn calibration and the value residual.
+features m s =
+  a=B.sideOf m s; b=B.sideOf m (1-s);
+  [a.hq - b.hq,power a - power b,B.rate m a - B.rate m b,
+   a.stock - b.stock,a.gene - b.gene,mobs b - mobs a,H.trainedRaidFeature b - H.trainedRaidFeature a,
+   L.count (fn u -> u.evo>0) (units a) - L.count (fn u -> u.evo>0) (units b)].
+columnBit c = L.getWithDefault 0 c [1,2,4,8,16].
+clearMask actions = L.fold (fn mask c ->
+  if L.any (fn a -> case a of M.AClear _ _ _ tc -> c==tc | other -> False) actions
+  then mask+columnBit c else mask) 0 H.cols.
+crippledGen p c = u=B.slotOf p 2 c; B.alive u and u.cripple>0 and C.cGen (B.uCard u)>0.
+directSupport p z c = u=B.slotOf p z c; z!=3 and B.alive u and u.down==0 and (u.id==82 or u.id==83).
+targetsSupport p (M.AAttack _ _ _ z c) = directSupport p z c.
+targetsSupport p (M.AFire _ _ z c) = directSupport p z c.
+targetsSupport p other = False.
+raidGap m s = H.raid (B.sideOf m s) - H.raid (B.sideOf m (1 - s)).
+auditAction m s chosen =
+  legal=F.legalActions (F.observe m s);
+  p=B.sideOf m s;
+  recalls=L.any (fn a -> case a of M.ARecall _ c -> crippledGen p c | other -> False) legal;
+  overwatch=L.any (fn a -> case a of M.AOver _ c -> u=B.slotOf p 1 c; u.mode==0 | other -> False) legal;
+  clear=case chosen of M.AClear _ _ _ tc -> columnBit tc | other -> 0;
+  recalled=case chosen of M.ARecall _ c -> crippledGen p c | other -> False;
+  armed=case chosen of M.AOver _ c -> u=B.slotOf p 1 c; u.mode==0 | other -> False;
+  rival=B.sideOf m (1 - s);
+  _=print "support {if L.any (targetsSupport rival) legal then 1 else 0} {if targetsSupport rival chosen then 1 else 0}";
+  print "decision {clearMask legal} {clear} {if recalls then 1 else 0} {if recalled then 1 else 0} {if overwatch then 1 else 0} {if armed then 1 else 0}".
+mobMask p = L.fold (fn mask c -> u=B.slotOf p 1 c;
+  if B.alive u and H.wild u then mask+columnBit c else mask) 0 H.cols.
+play audit verbose level s mem m k stats =
+  if m.over!=0 then (m,mem,stats) else
+    a=Sys.arena (fn _ -> if level==3 then S.choose V.score 2 2 m s mem k else G.choose D.trainedWeights (F.observe m s));
+    (e1,e2,e4,e8,raidD,mutLost,firstEvos,leader)=stats;
+    _=if audit then auditAction m s a else Unit;
+    before=B.sideOf m s;
+    ended=S.ended a;
+    next=F.resolve m s a;
+    after=B.sideOf next s;
+    lost=mutators before - mutators after;
+    enemy=B.sideOf m (1 - s); afterEnemy=B.sideOf next (1 - s);
+    enemyLost=mutators enemy - mutators afterEnemy;
+    bit=case a of M.AEvolve _ _ _ n -> n | other -> 0;
+    newApex=case a of M.AEvolve _ z c bit -> prev=B.slotOf before z c; flag=apexFlag prev.id; if flag>0 and (firstEvos/flag)%2==0 then flag else 0 | other -> 0;
+    who=if m.env<8 and next.env>=8 then raidLeader next else leader;
+    stats2=(e1+(if bit==1 then 1 else 0),e2+(if bit==2 then 1 else 0),e4+(if bit==4 then 1 else 0),e8+(if bit==8 then 1 else 0),
+       raidD+(if ended then before.hq - after.hq else 0),mutLost+(if next.env<8 then Int.max 0 lost + Int.max 0 enemyLost else 0),firstEvos+newApex,who);
+    _=if after.earned>2 or after.gene>6 then error "GENE cap" else Unit;
+    h=if level==3 then Mem.update next mem else mem;
+    if ended or next.over!=0 then (next,h,stats2) else if k>100 then error "action limit" else play audit verbose level s h next (k+1) stats2.
+apexFlag 93 = 1.
+apexFlag 94 = 2.
+apexFlag 95 = 4.
+apexFlag other = 0.
+apexCount mask = L.count (fn bit -> (mask/bit)%2==1) [1,2,4].
+raidLeader m = a=H.raid m.me; b=H.raid m.en; if a>b then 0 else if b>a then 1 else 2.
+turn audit verbose level seat g (s,mem,m,stats) =
+  own=B.sideOf m s;
+  rates=B.rate m {own | rear=R.readyRow own.rear};
+  actual={m | broodPolicy=if s==seat or seat==2 then g else [0,0,0,0,0]};
+  start=R.startTurn actual s;
+  actor=B.sideOf start s;
+  spawned=Int.max 0 (mobs actor - mobs own);
+  (n1,n2,n3,n4,n5,n6,n7,who)=stats;
+  startStats=(n1,n2,n3,n4,n5,n6,n7,if m.env<8 and start.env>=8 then raidLeader start else who);
+  history=if level==3 then Mem.update start mem else mem;
+  predicted=if verbose and spawned>0 then Eco.score (V.score (S.features start s history)) (F.observe start s) else 0;
+  _=if audit then print "begin {s} {mobMask own} {mobMask actor}" else Unit;
+  (end,h,totals)=play audit verbose level s history start 0 startStats;
+  _=if verbose then print "turn {s} {m.tno} {m.env} {start.env} {H.raid m.me} {H.raid m.en} {spawned} {if Int.min 3 own.stock+rates<0 then 1 else 0} {predicted} {features (F.observe start s) 1}" else Unit;
+  _=if audit then print "risk {start.env} {raidGap start s} {raidGap end s}" else Unit;
+  _=if audit then print "finish {mobMask (B.sideOf end s)}" else Unit;
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  if end.tno>100 then error "round limit" else (end.over==0,(1 - s,h,clean,totals)).
+one audit verbose level g deck line =
+  case L.map Q.number (Str.words line) of
+    [a,b,x,y,seat,mobsOn,penalty] ->
+      init=M.initWithBroodDeck level 0 a b x y (if deck==Nil then M.deckFor level 4 else deck);
+      (_,_,end,stats)=Sys.loop (0,(Mem.empty,Mem.empty),{init | ecology=mobsOn==1,shortfall=penalty==1},(0,0,0,0,0,0,0,2))
+        (turn audit verbose level seat g);
+      (a1,a2,a3,a4,damage,mutators,apexMask,raid)=stats;
+      reported=(a1,a2,a3,a4,damage,mutators,apexCount apexMask,raid);
+      print "end {end.over} {end.tno} {end.me.hq} {end.en.hq} {end.lostU} {end.kills} {end.env} {reported}"
+  | bad -> error "bad row".
+main = case Sys.args Unit of
+  level :: detail :: n :: weights -> L.fold (fn done k -> case Sys.readLine Unit of
+    Ok line -> Sys.arena (fn _ -> one (detail=="behavior") (detail=="trace") (Q.number level) (L.map Q.number (L.take 5 weights)) (L.map Q.number (L.drop 5 weights)) line)
+    | Err e -> error e) Unit (L.range 1 (Q.number n))
+  | other -> error "expected level detail count weights".

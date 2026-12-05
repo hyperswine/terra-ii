@@ -1,3 +1,4 @@
+Bal = use "balance".
 Bd = use "board".
 Cd = use "cards".
 Ef = use "effects".
@@ -17,7 +18,7 @@ hand p i =
   if id < 0 then L.map (fn i -> 0) (L.range 1 8) else
     cd = Cd.cardOf id;
     [id + 1,Cd.cCost cd,Cd.cAtk cd,Cd.cDef cd,Cd.cKind cd,Cd.cGen cd,Cd.cDrain cd,Pr.bi (Ef.hasAbil id)].
-side m p = [p.hq,p.stock,Bd.rate m p,Bd.genRow p.rear,Bd.drainRow p.fwd + Bd.drainRow p.rear,
+side m p = [p.hq,p.stock,Bd.rate m p,Bd.genAt (m.env - Bal.envDelay m.extended) p.rear,Bd.drainRow p.fwd + Bd.drainRow p.rear,
             List.len p.deck,List.len p.hand].
 state m = L.concatMap unit (m.en.fwd + m.en.rear + m.me.fwd + m.me.rear)
   + L.concatMap (hand m.en) (L.range 0 7)
@@ -35,4 +36,6 @@ action (Md.ACharge _ c) = [5,0,1,c,0,0].
 action (Md.AFire _ c tz tc) = [6,0,1,c,tz,tc].
 action (Md.AOver _ c) = [7,0,1,c,0,0].
 action (Md.AAbil _ z c tz tc) = [8,0,z,c,tz,tc].
+action (Md.AEvolve _ z c bit) = [12,bit,z,c,z,c].
+action (Md.AClear _ z c tc) = [13,0,z,c,1,tc].
 action other = error "unexpected policy action".

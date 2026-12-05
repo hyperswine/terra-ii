@@ -5,6 +5,7 @@ Bases = use "headquarters".
 Wr = use "wreck".
 Mo = use "motion".
 Cd = use "cards".
+Hive = use "hive".
 Bd = use "board".
 Pl = use "palette".
 Md = use "model".
@@ -482,7 +483,7 @@ unitEnts es m s z c u =
     else unitAmbience es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d col m.ms ph;
   surface = if u.down == 0 and u.dead == 0 and u.born >= 340 and u.flash == 0
     then factionSurface es0 u.id x y zz m.ms ph else es0;
-  fittings = if u.down == 0 and u.dead == 0 and wear >= 500 and Bd.uSoft u == 0
+  fittings = if not (Hive.unitId u.id) and u.down == 0 and u.dead == 0 and wear >= 500 and Bd.uSoft u == 0
     then damagedVent surface x (y + lift) zz d m.ms ph else surface;
   ty = turretYaw m s z c x zz + lateral * 2;
   ux = x + lateral;
@@ -606,6 +607,7 @@ matCrimson c = mixCol c (870, 200, 215) 760.
 withA (r, g, b, a) a2 = (r, g, b, a * a2 / 1000).
 
 # ---- static / ambient particle effects & tinted multi-colour accents per unit ----
+unitAmbience es id kind soft x y z d col ms ph | Hive.unitId id = es.
 unitAmbience es id kind soft x y z d col ms ph |
   id == 21 or id == 23 =
     stackSmoke (emberSparks es x (y + 820) z col ms ph 0) x (y + 880) z ms ph 0.
@@ -769,6 +771,7 @@ turretYaw m s z c x zz =
 facLogoMesh 0 = "logo_rep".
 facLogoMesh 1 = "logo_emp".
 facLogoMesh 2 = "logo_net".
+facLogoMesh 4 = "logo_hive".
 facLogoMesh f = "logo_ang".
 facLogoCol 0 col = matIvory col.
 facLogoCol 1 col = matAmber col.
@@ -778,6 +781,7 @@ facLogoCol f col = matBrass col.
 isCharUnit id kind soft =
   (soft == 1 and kind == 0) or id == 14 or id == 29 or id == 34 or (id >= 46 and id <= 49) or id == 55 or (id >= 64 and id <= 69) or id == 74 or id == 75.
 
+unitLogos es id kind soft x y z d k col ty | Hive.unitId id = es.
 unitLogos es id kind soft x y z d k col ty | Cd.airWing id or id == 15 or id == 44 or id == 45 or id == 54 = es.
 unitLogos es id kind soft x y z d k col ty | isCharUnit id kind soft =
   mesh = facLogoMesh (id / 20);
@@ -1272,6 +1276,55 @@ unitModel es m s z c 75 kind soft x y z0 d k col acc ty ms ph =
   es1 = Ent "sphere" (x, y + hv + 1140 * k / 1000, z0 + d * 170) 0 (180, 180, 180) light ::
         Ent "coin" (x, y + 85, z0) 0 (1380, 1000, 1380) (matIvory col) :: crown;
   Ent "ang_archangl" (x, y + hv, z0) ty (k * 102 / 100, k * 102 / 100, k * 102 / 100) (mixCol col (885,810,870) 820) :: es1.
+# Each registered material group shares a local origin. Wings and limbs
+# articulate in mirrored pairs, keeping the attack aligned with its target.
+unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
+  u=Bd.slotOf (Bd.sideOf m s) z c;
+  Md.An act side row lane tz tc t done=m.anim;
+  acting=s==side and z==row and c==lane;
+  strike=if acting and (act==1 or act==2 or act==6) then recoilWave t 0 140 420 else 0;
+  air=Cd.airWing id;
+  slow=Mo.tri (1450+(id - 80)*43) (ms+ph);
+  step=Mo.tri (if air then 230 else if acting and act==3 then 270 else 920) (ms+ph);
+  collapse=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
+  height=y+(if air then 760+slow/9 - collapse*3/4 else if id==87 then 0 - 95+slow/9 else 0);
+  at=(x,height,z0);
+  thick=if Hive.has u 1 then 150 else 0;
+  shell=mixCol col (185,365,158) 745;
+  ivory=mixCol col (815,755,520) 790;
+  shine=if Hive.has u 2 then (980,445,145) else if Hive.has u 8 then (365,975,900)
+    else if id==81 or id==93 then (940,680+slow/8,222) else (580+slow/8,880+slow/7,215);
+  sc=if id>=93 then k*115/100 else k;
+  tilt=strike/5 + collapse/2 + (if id==87 then slow/8 else 0);
+  breath=sc+sc*slow/(if kind==1 then 12000 else 28000);
+  frame=(tilt,ty,0);
+  core=Ent "hive{id}_shell" at frame (sc+thick*k/1000,breath,sc) shell ::
+       Ent "hive{id}_bone" at (tilt - strike/9,ty,if id==83 or id==88 then slow/14 else 0)
+         (sc,breath,sc) ivory ::
+       Ent "hive{id}_light" at frame (sc,breath,sc) (mixCol col shine 890) :: es;
+  spores=if Hive.has u 4 then
+    risingMotes core x (height+sc/2) z0 (mixCol col (740,940,390) 850) ms ph 440 0 else core;
+  if kind==1 or id==87 or id==88 or id==91 then spores else
+    swing=collapse/2 + (if air then 160+step/3 else step/15+strike/6);
+    limb=if air then mixCol col (865,705,350) 805 else mixCol col (415,475,245) 735;
+    Ent "hive{id}_left" at (tilt,ty,swing) (sc,sc,sc) limb ::
+    Ent "hive{id}_right" at (tilt,ty,0 - swing) (sc,sc,sc) limb :: spores.
+# Neutral Scavengers retain the original segmented mesh. Air wings hover, rear colonies
+# grow upright, and the plated apex carries its carapace on its back.
+unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | id>=100 and id<=102 =
+  u=Bd.slotOf (Bd.sideOf m s) z c;
+  air=Cd.airWing id;
+  size=k*(100+(id - 100)*22)/100;
+  lift=if air then 850 else 0;
+  shell=mixCol col (if id==100 then (640,405,210) else if id==101 then (765,450,215) else (560,370,305)) 720;
+  glow=if Hive.has u 2 then (910,350,100) else if Hive.has u 8 then (350,890,960) else (650,920,235);
+  y1=y+lift+size/3;
+  fins=if air or Hive.has u 4 then
+    Ent "sphere" (x-size/2,y1+size/4,z0) 400 (size,size/9,size/3) (mixCol col glow 760) ::
+    Ent "sphere" (x+size/2,y1+size/4,z0) (0 - 400) (size,size/9,size/3) (mixCol col glow 760) :: es else es;
+  Ent "rock" (x,y1,z0) ty (size,size*(if kind==1 then 13 else 6)/10,size) shell ::
+  Ent "sphere" (x,y1+size/4,z0+d*size/4) ty (size/2,size/(if Hive.has u 1 then 2 else 4),size/2) (mixCol col glow 650) ::
+  Ent "sphere" (x,y1,z0+d*size/2) ty (size/2,size/3,size/2) shell :: fins.
 # Fallback for any future card id
 unitModel es m s z c id 1 soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
 unitModel es m s z c id 2 soft x y z0 d k col acc ty ms ph =
@@ -1515,7 +1568,7 @@ energyFlight es m s c tz tc t kind =
   (x,y,z) = origin;
   (fx,fz) = Mo.facing yaw;
   reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
-  from = if Cd.airWing u.id then airPos origin pos (Bd.dirOf s) (if u.id<60 then t else 0)
+  from = if Cd.airWing u.id then airPos origin pos (Bd.dirOf s) (if u.id<60 or Hive.unitId u.id then t else 0)
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
   Weapon.flight es u.id from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 

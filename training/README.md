@@ -204,3 +204,5 @@ The [Extended Mode training study](extended-mode-v1/README.md) compares three pr
 The [five strategic inputs study](strategic-inputs-v1/README.md) trains signed weights independently against each prior Extended Mode checkpoint.
 
 The [whole-turn search study](whole-turn-v1/README.md) uses the frozen 50,000-match card-memory network to compare plans across alternating player turns.
+
+The [Level 3 strategic-weight tournament and Overwatch audit](search-weights-v1/README.md) tests the five additional terms inside two-turn search against the shipping AI on all four match lengths.

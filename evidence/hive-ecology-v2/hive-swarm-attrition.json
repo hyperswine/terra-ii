@@ -1,0 +1,102 @@
+{
+  "2": {
+    "catalogue": {
+      "deaths_per_game": [
+        9.69375,
+        4.378125,
+        6.990625,
+        7.2625,
+        6.828125
+      ],
+      "hive_wins_per_80": [
+        47,
+        23,
+        37,
+        37
+      ],
+      "hive_median_rounds": 10.0
+    },
+    "mother-arrival": {
+      "deaths_per_game": [
+        9.715625,
+        4.409375,
+        7.0375,
+        7.375,
+        6.89375
+      ],
+      "hive_wins_per_80": [
+        47,
+        24,
+        38,
+        38
+      ],
+      "hive_median_rounds": 10.0
+    },
+    "pool-respawn": {
+      "deaths_per_game": [
+        9.75625,
+        4.471875,
+        7.05,
+        7.4625,
+        7.165625
+      ],
+      "hive_wins_per_80": [
+        51,
+        28,
+        40,
+        39
+      ],
+      "hive_median_rounds": 10.0
+    }
+  },
+  "3": {
+    "catalogue": {
+      "deaths_per_game": [
+        7.903125,
+        3.765625,
+        5.615625,
+        5.61875,
+        5.6125
+      ],
+      "hive_wins_per_80": [
+        45,
+        24,
+        36,
+        39
+      ],
+      "hive_median_rounds": 9.0
+    },
+    "mother-arrival": {
+      "deaths_per_game": [
+        7.953125,
+        3.765625,
+        5.615625,
+        5.596875,
+        5.734375
+      ],
+      "hive_wins_per_80": [
+        48,
+        25,
+        34,
+        41
+      ],
+      "hive_median_rounds": 9.0
+    },
+    "pool-respawn": {
+      "deaths_per_game": [
+        7.940625,
+        3.790625,
+        5.634375,
+        5.678125,
+        5.7375
+      ],
+      "hive_wins_per_80": [
+        46,
+        26,
+        40,
+        44
+      ],
+      "hive_median_rounds": 9.0
+    }
+  }
+}

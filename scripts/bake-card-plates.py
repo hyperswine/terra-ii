@@ -158,6 +158,11 @@ POSTERS = {
     70: "assault-seraph",
     71: "assault-dominion",
     72: "holy-reckoning",
+    80: "brood-pool", 81: "biomass-vat", 82: "mutator-structure",
+    83: "brood-genetic-splicer", 84: "swarmlings", 85: "roach-brood",
+    86: "acid-spitters", 87: "burrower-cluster", 88: "synaptic-cluster",
+    89: "ravager-pack", 90: "chitin-crusher", 91: "acid-rain-cluster",
+    92: "locust-wing", 93: "the-mother", 94: "roach-master", 95: "apex-dragonflier",
 }
 POSTER_INKS = (
     "85b9b4", "ffefc4", "498d94", "426467",
@@ -169,6 +174,22 @@ POSTER_INKS = (
 
 # Preserve each illustration's light and shadow colors in the 16-ink plate.
 CARD_INKS = {
+    80: "d0b98b b49d6a a78c59 8d8657 152516 8a7748 80693f 6d6a45 649749 ccef83 675e38 5c5430 534825 414024 312f1a 1c1b0e".split(),
+    81: "c8b28f af9a7d b18955 898680 152516 a76f2f 837057 6f6b61 649749 ccef83 825426 64523c 555144 504330 4a351f 2f281b".split(),
+    82: "d8d99a b9ba8e ada692 92a07d 152516 8e927c 86856f 727e63 649749 ccef83 676e55 616144 4e5a40 41462d 323e28 202615".split(),
+    83: "d7da88 b2b06a a89262 848d4e 152516 837848 7c663a 5c6440 649749 ccef83 595232 534321 3b402d 362d18 25281c 1b180f".split(),
+    84: "ddba91 bc9b79 b38d6b 958877 152516 9c795c 8b7158 776b5a 649749 ccef83 755743 655443 575142 4f4537 463429 28231c".split(),
+    85: "b8a07c 897761 82674c 66635c 152516 73533c 5f503f 52514f 649749 ccef83 4e4941 58402d 483c2f 3f372e 2f281f 201913".split(),
+    86: "b3a36a 8c7b66 906a5b 65675c 152516 7b584c 64544f 4f534e 649749 ccef83 5c443c 4d423f 403935 353936 2d2521 1d1714".split(),
+    87: "dcbd9d cfa079 d98e54 aa8c78 152516 c97940 b27247 8b6f5f 649749 ccef83 945c37 884d29 714b33 59493a 5b331c 37261c".split(),
+    88: "ab9c5a 887d4f 6a6948 5e5533 152516 4c5037 3f4f3c 3a4331 649749 ccef83 363a28 31301d 232e23 212214 171e16 10120a".split(),
+    89: "e9b28a cf977d ca8a70 a6877b 152516 ba735a 9f7164 836a5f 649749 ccef83 aa543f 9c4431 76483b 554d3d 4c3a2b 41261c".split(),
+    90: "d9c1ac b6a193 9b887d 8c7464 152516 80644d 675c52 5d4c3e 649749 ccef83 574231 484137 43382d 403125 332f26 2b231a".split(),
+    91: "b9a672 988366 836f59 7c5a33 152516 66594e 595757 524d49 649749 ccef83 58432d 48423d 3e3c3d 3e3328 323131 2a241d".split(),
+    92: "cfae89 b0917b ad815f 837d7e 152516 a06c47 7d6c63 686768 649749 ccef83 74553d 555350 64432e 4d4136 3e3c37 2a1e14".split(),
+    93: "f5d6a2 d4ac7a c09261 a68859 152516 a1794f 966c42 7c633b 649749 ccef83 6e5333 65492b 514429 4a3620 3c3120 2d2316".split(),
+    94: "dcb99b bda088 ac8e74 938474 152516 8a7663 816851 6c6154 649749 ccef83 615241 5a4836 4c4639 443c30 3a3227 261f17".split(),
+    95: "f3d89a e1bf8e d7ad89 bfa888 152516 b99b86 b18f7a 998a7e 649749 ccef83 907e77 897468 736e70 6c5e58 565a65 483e34".split(),
     36: "d5b4b6 b99ba9 a28a9e a77476 18222e 867385 747294 6e657c b38e52 ffdda1 775a63 5b5771 664144 47465a 3c3338 2b2122".split(),
     0: "ded1cd caab90 8fa8c9 a78e78 18222e 9a7c60 69819e 7d6754 b38e52 ffdda1 765639 60564e 4a5359 533e2a 383a3b 2a241f".split(),
     6: "d9c7ad 9cc0e0 c09b76 8999a3 18222e b57e54 98785a 72736e b38e52 ffdda1 8a5c35 665946 61452c 40423e 3a332b 28241f".split(),
@@ -317,6 +338,10 @@ def press_mark(image, faction):
         shape(8, (3,3),(5,3),(5,5),(9,5),(9,8),(7,8),(7,6),(3,6))
         for x, y in ((3,2),(7,7)):
             shape(9, (x,y),(x+2,y),(x+2,y+2),(x,y+2))
+    elif faction == 4:  # Hive hexagonal bio-ring
+        shape(9, (6,1),(10,3),(10,7),(6,10),(2,7),(2,3))
+        shape(4, (6,3),(8,4),(8,6),(6,8),(4,6),(4,4))
+        oval(image, 9, 79, 5, 1, 1)
     else:  # Silver Angel four-point star
         shape(9, (6,1),(7,4),(11,5),(7,6),(6,10),(5,6),(1,5),(5,4))
 
@@ -354,14 +379,15 @@ def main():
             rgb = tuple(round(v * 1000 / 255) for v in bytes.fromhex(color))
             lines.append(f"cardInk {card} {index} = {rgb}.")
     lines.append("cardInk id index = posterInk index.")
-    for faction, names in enumerate(SUBJECTS):
-        for index, subject in enumerate(names.split()):
-            card = faction*20+index
-            image = illustration(meshes, subject, card)
-            press_mark(image, faction)
-            data = encode(image)
-            chunks = [data[i:i+160].replace("\\","\\\\") for i in range(0,len(data),160)]
-            lines.append(f"plate {card} = " + '\n  + '.join('"'+s+'"' for s in chunks) + ".")
+    subjects = {faction * 20 + index: subject
+                for faction, names in enumerate(SUBJECTS)
+                for index, subject in enumerate(names.split())}
+    for card in sorted(subjects.keys() | POSTERS.keys()):
+        image = illustration(meshes, subjects.get(card), card)
+        press_mark(image, card // 20)
+        data = encode(image)
+        chunks = [data[i:i+160].replace("\\","\\\\") for i in range(0,len(data),160)]
+        lines.append(f"plate {card} = " + '\n  + '.join('"'+s+'"' for s in chunks) + ".")
     (ROOT/"src/cardplates.fpr").write_text("\n".join(lines)+'\nplate id = "".\n')
 
 

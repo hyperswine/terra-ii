@@ -2,10 +2,12 @@
 
 **Date:** 2026-12-04
 
-**Status:** Design proposal, open questions decided 4 December 2026 (§10). Nothing here is implemented.
+**Status:** Design proposal, open questions decided 4 December 2026 (§10). The first headless pilot is documented in [the H0/N0 playtest](2026-12-05-HIVEFORM-SHORTFALL-PILOT.md).
 
 **Scope:** Faction identity, the GENE mechanic and evolutions, a 30-card deck in
 the current card model, engine changes, AI and balance work, and phasing.
+
+The playable implementation covers all three difficulties. The [5 December implementation and balance report](2026-12-05-HIVEFORM-ECOLOGY-RESULTS.md) records the production acceptance results and explicitly deferred balance targets. See the [game rules](RULES.md#hiveform-and-neutral-mobs-5-december-2026) for controls and timing.
 
 ## 1. Identity
 
@@ -38,8 +40,8 @@ Cluster, Brood Genetic Splicer, The Mother, Roach Master, Apex Dragonflier).
 The proposal is written against the rules as the code plays them
 ([RULES.md](RULES.md) §2): a card is
 `Card id name cost atk def gen drain kind soft`; HQ 22; 30-card decks with 16
-distinct cards; supply carry cap 3; ENV 0–16, where a kill adds 1 for a Soft
-unit or 2 for a Hard one, Soft units take 1 at their owner's turn end from 8,
+distinct cards; supply carry cap 3; ENV 0–16, where a qualifying loss adds 1 for a Soft
+unit or ⅓ for a Hard one under the adopted 5 December rule, Soft units take 1 at their owner's turn end from 8,
 and everything takes 1 at 16.
 
 What already exists and the Hiveform reuses unchanged:
@@ -232,8 +234,7 @@ effects at simple transition points.
 
 - **Win rate** within 45–55% against each existing faction in matched,
   seat-swapped blocks at Level 2 and Level 3.
-- **No snowball:** in games where the Hiveform evolves two apex units, its
-  win rate stays below 75%, and GENE income never exceeds the per-turn cap.
+- **GENE income** never exceeds the per-turn cap. The original second-apex win-rate target was below 75%. On 5 December the owner accepted leaving the measured rate after testing. See the [paired replay results](2026-12-05-HIVEFORM-MATCHUP-TRAINING.md#containment-and-second-apex-outcomes).
 - **Identity shows up in play:** more unit deaths per game than any other
   faction, ENV reaching 8 more often in Hiveform games, and evolutions chosen
   in response to the opposing faction (Acid Glands against the Automaton

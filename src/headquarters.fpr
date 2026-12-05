@@ -13,6 +13,7 @@ draw es fac site paint stone steel lamp ms stage =
       0 -> civic es site paint stone steel lamp
     | 1 -> garrison es site paint stone steel
     | 2 -> factory es site paint steel lamp ms stage
+    | 4 -> mire es site paint ms stage
     | other -> sanctuary es site paint stone lamp ms stage.
 
 # The glass council chamber faces a colonnaded plaza between two civic wings.
@@ -110,3 +111,49 @@ factory es site paint steel lamp ms stage =
     List.fold (fn off parts -> part parts site "cube" (lx + off,490,-710) 0 (36,187,50) steel)
       glass [-215,-74,74,215])
     drones [-1450,1450].
+
+# A tapered snag forks twice. Rotations are mirrored with the HQ entrance.
+snag es site lx lz size lean =
+  (x,z,f,h) = site;
+  bark = (250,178,150);
+  limb acc dx y tilt width length col =
+    Ent "tree_trunk" (x + (lx + dx * size / 1000) * f,y * size / 1000 * h / 1000,z + lz * f)
+      (0,if f == 1 then 0 else 3142,tilt)
+      (width * size / 1000,length * size / 1000 * h / 1000,width * size / 1000) col :: acc;
+  base = limb es 0 65 (lean * 220) 1150 1040 bark;
+  crown = limb base (0 - lean * 156) 765 (0 - lean * 370) 690 820 bark;
+  fork = limb crown (0 - lean * 100) 540 (lean * 920) 560 790 bark;
+  limb fork (0 - lean * 525) 850 (lean * 230) 325 510 (370,285,220).
+
+mire es site paint ms stage =
+  # The creature's flanks rise ahead of its throat. Wounds shorten each breath.
+  period = 3900 + stage * 440;
+  swell t = Mo.easeInOut (Mo.tri period t);
+  breath = swell ms * (245 - stage * 48) / 1000;
+  throat = swell (ms + period - 330) * (155 - stage * 28) / 1000;
+  mud = part es site "sphere" (0,58,0) 0 (4280,310,2200) (153,122,108);
+  pool = part mud site "sphere" (-55,133,-45) 80 (4020,220,2080) (155,256,143);
+  bank = part pool site "sphere" (660,170,365) 340 (2270,205,1210) (247,298,161);
+  trees = snag (snag (snag bank site (-1500) 380 1150 1) site 1490 170 890 (-1))
+    site 1140 720 640 1;
+  mantle = part trees site "sphere" (-140,360 + breath / 2,95) 240
+    (2210 - breath,870 + breath * 2,1530 + breath / 2) (295,362,170);
+  lobes = List.fold (fn side acc ->
+    sac = part acc site "sphere" (-140 + side * 730,350 + breath / 3,65)
+      (side * 430) (870 + breath,530 + breath,1170) (395,280,218);
+    part sac site "sphere" (-140 + side * 735,480 + breath / 2,-165)
+      (side * 390) (495,335 + breath / 2,675) paint) mantle [-1,1];
+  head = part lobes site "sphere" (-135,380 + throat,-470) 0
+    (950,665 + throat,890) (360,388,175);
+  eyes = List.fold (fn side acc ->
+    socket = part acc site "sphere" (-135 + side * 255,457 + throat,-764) 0
+      (260,215,220) (94,107,74);
+    part socket site "sphere" (-135 + side * 255,467 + throat,-845) 0
+      (138,125,93) (970,755 - stage * 115,240)) head [-1,1];
+  # Vents at the pool margin blister in sequence, then collapse into the slime.
+  List.fold (fn vent acc ->
+    (lx,lz,offset) = vent;
+    pulse = Mo.tri 2100 (ms + offset);
+    diameter = 150 + pulse / 5;
+    part acc site "sphere" (lx,195,lz) 0 (diameter,pulse / 4 + 40,diameter)
+      (435,514,222)) eyes [(-1100,-590,0),(1040,-615,710),(1480,-315,1450)].

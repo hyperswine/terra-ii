@@ -34,6 +34,7 @@ sample v rival seed =
     u.down==1 and L.getWithDefault (0 - 1) (5+c) rival.slots>=0) F.cols;
   assigned=L.fold (fn side c -> id=L.getWithDefault 0 (5+c) rival.slots;
     B.setSlot side 2 c (B.mkU (C.cardOf id) 0)) v.me known;
-  sampled=S.sampleFrom (D.trainedDeck v.myFac) assigned False (P.rnd seed);
+  deck=fn f -> if f==4 then v.broodDeck else D.trainedDeck f;
+  sampled=S.sampleFrom (deck v.myFac) assigned False (P.rnd seed);
   enemy=L.fold (fn side c -> u=B.slotOf side 2 c; B.setSlot side 2 c {u | down=1}) sampled known;
-  {v | en=S.sampleFrom (D.trainedDeck v.enFac) v.en True seed,me=enemy}.
+  {v | en=S.sampleFrom (deck v.enFac) v.en True seed,me=enemy}.

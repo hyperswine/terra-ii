@@ -1,0 +1,29 @@
+# Public ecology observations supplement the archived 50k value model.
+B=use "board".
+H=use "hive".
+Bal=use "balance".
+L=use "std/list".
+W=use "ecologyweights".
+side m p =
+  row=p.fwd+p.rear;
+  living=L.filter H.fighter row;
+  exposure=m.env - Bal.envDelay m.extended;
+  flags=L.map (fn bit -> L.count (fn u -> H.has u bit) living) H.bits;
+  [p.hq,L.fold (fn n u -> n+u.hp+2*u.atk) 0 living,B.rate m p,p.stock,p.gene,
+   H.trainedRaidFeature p,Int.max 0 (0 - Int.min 3 p.stock - B.rate m p),p.fallen,
+   L.count (fn u -> u.cripple>0) living, if H.rearHas p 82 then 1 else 0,
+   if H.rearHas p 83 then 1 else 0,List.len p.deck,
+   if H.rearHas p 81 and exposure>=Bal.softEnv then 1 else 0] + flags +
+   L.concatMap (fn u -> if B.alive u and H.wild u then [u.id - 99,u.hp] else [0,0]) p.fwd.
+features m =
+  own=side m m.en; rival=side m m.me;
+  dif=L.map (fn pair -> (a,b)=pair; a - b) (L.zip own rival);
+  env=m.env - Bal.envDelay m.extended;
+  dif+[Int.max 0 (Bal.softEnv - env),Int.max 0 (Bal.incomeEnv - env),Int.max 0 (Bal.maxEnv - env),
+       if m.enFac==4 then 1 else 0,if m.myFac==4 then 1 else 0].
+
+score base v =
+  ws=W.coefficients;
+  offset=L.getWithDefault 0 0 ws + L.getWithDefault 0 1 ws * base / 100000;
+  value=L.fold (fn n pair -> (w,x)=pair; n+w*x) offset (L.zip (L.drop 2 ws) (features v));
+  Int.max (0 - 100000) (Int.min 100000 value).

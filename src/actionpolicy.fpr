@@ -18,18 +18,20 @@ value g m (Md.ACall s i z c) =
   cd = Cd.cardOf (L.getWithDefault 0 i m.en.hand);
   rate = Bd.rate m m.en;
   # Mobile Convoy MkII delivers one additional supply every second turn.
-  weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
+  (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
   - weight g 3 * (Ru.callCost cd z + 2 * Cd.cDrain cd)
   + weight g 4 * (2 - Int.abs (2 - c)) + weight g 5 * Ru.callDown cd z
   + 3 * Pr.bi (Bd.occ m.en (3 - z) c).
 value g m (Md.AAttack s z c tz tc) =
   atk = Ru.effAtk m 1 z c;
   if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
-  else shooter = Bd.slotOf m.en 1 c; P.score champion m shooter.id atk tz tc.
+  else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
+    P.score champion m shooter.id atk tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
 value g m (Md.AFire s c tz tc) =
   atk = Ru.effAtk m 1 1 c;
   if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
-  else shooter = Bd.slotOf m.en 1 c; P.score champion m shooter.id atk tz tc.
+  else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
+    P.score champion m shooter.id atk tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
 value g m (Md.ACharge s c) = 20 + weight g 10.
 value g m (Md.AMove s z c tz tc) =
   # Shift a ready attacker into an open HQ lane when its current lane is blocked.
@@ -48,7 +50,8 @@ value g m (Md.AFlip s c) =
   else if u.down == 0 and covered and not (Ef.hasAura u.id or Ef.hasAbil u.id) then 5 else 0.
 value g m (Md.ARecall s c) =
   u = Bd.slotOf m.en 2 c;
-  if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv + Bal.envDelay m.extended or (m.env >= Bal.softEnv + Bal.envDelay m.extended and Bd.uSoft u == 1)) and List.len m.en.hand < 7
+  if u.cripple>0 and Bd.uKind u==1 and m.en.stock>=Cd.cCost (Bd.uCard u) and List.len m.en.hand<7 then 32
+  else if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv + Bal.envDelay m.extended or (m.env >= Bal.softEnv + Bal.envDelay m.extended and Bd.uSoft u == 1)) and List.len m.en.hand < 7
     then 40 else 0.
 value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
 value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
@@ -64,6 +67,13 @@ value g m (Md.AAbil s z c tz tc) =
             12 * Int.min hit t.hp + 44 * Pr.bi (hit >= t.hp))) 0 targets;
       if benefit == 0 then 0 - 1 else benefit + weight g 7 - cost
     | other -> 0 - 1.
+value g m (Md.AClear s z c tc) =
+  mob=Bd.slotOf m.en 1 tc;
+  42 + weight m.broodPolicy 3 * mob.atk.
+value g m (Md.AEvolve s z c bit) =
+  lean=weight m.broodPolicy 2;
+  lean + (if bit==1 and m.myFac==0 or bit==2 and m.myFac==2 then lean/2 else 0) + (if bit==2 and L.any (fn u -> Bd.alive u and Bd.uSoft u==0) m.me.fwd then 55
+  else if bit==8 and m.env>=Bal.softEnv then 53 else if bit==1 then 50 else 47).
 value g m other = 0.
 
 best g m actions =

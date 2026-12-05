@@ -1,0 +1,55 @@
+unsafe program.
+Md = use "model".
+Bd = use "board".
+Cd = use "cards".
+Ru = use "rules".
+Bal = use "balance".
+G = use "actionpolicy".
+F = use "fullactions".
+D = use "difficulty".
+L = use "std/list".
+
+# Death, maximum HP, descending drain and column/row tie breaks.
+fixture =
+  m = Md.initMatch 4 0 1 2;
+  light = Bd.mkU (Cd.cardOf 11) 0;
+  heavy = {(Bd.mkU (Cd.cardOf 33) 0) | hp=1};
+  p = Bd.setSlot (Bd.setSlot (Bd.setSlot m.me 1 2 heavy) 2 0 light) 1 0 light;
+  x = Bd.setSide m 0 p;
+  hit = Ru.applyShortfall x 0 3 Nil;
+  front = Bd.slotOf hit.me 1 0; rear = Bd.slotOf hit.me 2 0;
+  start = Ru.startTurnEconomy x 0 0 True;
+  covered = Ru.startTurnEconomy (Bd.setSide x 0 {p | stock=2}) 0 0 True;
+  List.len Cd.deckHiv == 30 and List.len (Cd.facIds 4) == 16 and
+    not (Bd.occ hit.me 1 2) and hit.env == 0 and hit.envThirds == 1 and front.atk == light.atk - 1 and
+    front.hp == light.hp - 1 and Bd.uMax front == Bd.uMax light - 1 and rear == light and
+    start.me.stock == 0 and not (Bd.occ start.me 1 2) and Bd.occ covered.me 1 2 and covered.env == 0.
+
+play m s =
+  weights = if m.difficulty == 2 then D.trainedWeights else G.liveWeights;
+  case G.choose weights (F.observe m s) of
+    Md.AEnd _ -> Ru.endTurn m s
+  | act -> next = F.resolve m s act;
+    if next.over != 0 then next else play next s.
+
+turn unpaid state =
+  (s, m, turns, deficits) = state;
+  p = Bd.sideOf m s;
+  ready = {p | rear=Ru.readyRow p.rear};
+  deficit = Int.min p.stock 3 + Bd.rate m ready < 0;
+  started = Ru.startTurnEconomy m s Bal.secondOpeningSupply unpaid;
+  ended = if started.over != 0 then started else play started s;
+  next = { ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil };
+  if next.tno > 150 then error "match exceeded 150 rounds" else
+    (next.over == 0, (1 - s, next, turns + 1, deficits + (if deficit then 1 else 0))).
+run seed a b swap unpaid =
+  sa = 8675309 + seed * 1973; sb = 4242 + seed * 997;
+  m = if swap then Md.initMatch b a sb sa else Md.initMatch a b sa sb;
+  (s, end, turns, deficits) = Sys.loop (0, m, 0, 0) (turn unpaid);
+  print "{(seed,m.myFac,m.enFac,(if unpaid then 1 else 0),end.over,end.tno,turns,deficits)}".
+main = if not fixture then error "Hiveform or shortfall fixture failed" else
+  _ = L.map (fn seed -> L.map (fn a -> L.map (fn b ->
+    if a >= b then Unit else
+      _ = L.map (fn swap -> L.map (fn unpaid -> Sys.arena (fn u -> run seed a b swap unpaid)) [False,True]) [False,True];
+      Unit) [1,2,3,4]) [0,1,2,3]) (Cd.range 0 15);
+  Unit.

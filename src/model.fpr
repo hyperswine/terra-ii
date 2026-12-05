@@ -36,7 +36,7 @@ Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c |
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | AAttack s z c tz tc | AOver s c | ARetreat s c
-          | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat | AFlip s c).
+          | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat | AFlip s c | AEvolve s z c bit | AClear s z c tc).
 
 moveAction s z c tz tc =
   if tz == z then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
@@ -78,13 +78,15 @@ blankLedger = {slots=L.repeat 10 (0 - 1),seen=Nil}.
 initMatch f0 f1 s0 s1 = initAtLevel 1 f0 f1 s0 s1.
 deckFor level f = if level >= 2 then Difficulty.trainedDeck f else Cd.facDeck f.
 initAtLevel level f0 f1 s0 s1 = initWithMode level 0 f0 f1 s0 s1.
-initWithMode level tier f0 f1 s0 s1 =
-  d0 = Cd.shuffle s0 (deckFor level f0);
-  d1 = Cd.shuffle s1 (deckFor level f1);
+initWithMode level tier f0 f1 s0 s1 = initWithBroodDeck level tier f0 f1 s0 s1 (deckFor level 4).
+initWithBroodDeck level tier f0 f1 s0 s1 brood =
+  cards=fn f -> if f==4 then brood else deckFor level f;
+  d0 = Cd.shuffle s0 (cards f0);
+  d1 = Cd.shuffle s1 (cards f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { searchStep=0, searchMemory=(blankLedger,blankLedger), extended=tier, difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
-    me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier}, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0,
+  { broodDeck=brood,ecology=True,shortfall=True,broodPolicy=Difficulty.broodWeights level,searchStep=0, searchMemory=(blankLedger,blankLedger), extended=tier, difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
+    me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier}, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0,
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
     msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,
     snap = 0, auto = 0, banner = "TERRA II", bt = 100000, seed = 99, over = 0, energyHits = Nil, fx = Nil, ms = 0, log = Nil,
@@ -129,6 +131,8 @@ actionForSide s a = case a of
   | AAbil _ z c tz tc -> AAbil s z c tz tc
   | AMove _ z c tz tc -> AMove s z c tz tc
   | AAdvance _ c -> AAdvance s c
+  | AEvolve _ z c bit -> AEvolve s z c bit
+  | AClear _ z c tc -> AClear s z c tc
   | AFlip _ c -> AFlip s c
   | ARecall _ c -> ARecall s c
   | ARetreat _ c -> ARetreat s c

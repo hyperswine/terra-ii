@@ -1,0 +1,61 @@
+unsafe program.
+Md = use "model".
+Bd = use "board".
+R = use "rules".
+G = use "actionpolicy".
+F = use "fullactions".
+H = use "hive".
+C = use "cards".
+L = use "std/list".
+S = use "save".
+String = use "std/string".
+
+# The control makes all four evolution actions unavailable. Both arms have
+# identical GENE triggers, Mutator protection, neutral mobs and rewards.
+allowed (Md.AEvolve _ _ _ _) = False.
+allowed a = True.
+choose on m s =
+  v=F.observe m s;
+  if on then G.choose G.liveWeights v else G.best G.liveWeights v (L.filter allowed (F.legalActions v)).
+gain before after side =
+  a=Bd.sideOf before side; b=Bd.sideOf after side;
+  Int.max 0 (b.gene - a.gene).
+event trace m s label =
+  if trace then print "FRAME {s} {label}\n{S.gameRec m}END_FRAME" else Unit.
+evoText next s z c bit = u=Bd.slotOf (Bd.sideOf next s) z c; "{C.cName (Bd.uCard u)} evolves: {H.name bit}".
+play on trace s hive m earned evolves raids =
+  a=choose on m s;
+  case a of
+    Md.AEnd _ ->
+      p=Bd.sideOf m s;
+      mobs=L.filter (fn u -> Bd.alive u and H.wild u) p.fwd;
+      end=R.endTurn m s;
+      _=event trace end s (if List.len mobs>0 then "Scavenger phase" else "End turn");
+      (end,earned + gain m end hive,evolves,raids + List.len mobs)
+  | act ->
+      next=F.resolve m s act;
+      n=case act of Md.AEvolve _ _ _ _ -> 1 | other -> 0;
+      points=earned + gain m next hive;
+      _=event trace next s (case act of
+        Md.AEvolve _ z c bit -> evoText next s z c bit
+        | other -> L.getWithDefault "Action" 0 next.log);
+      if next.over!=0 then (next,points,evolves+n,raids) else play on trace s hive next points (evolves+n) raids.
+turn on trace hive (s,m,earned,evolves,raids) =
+  start=R.startTurn m s;
+  _=event trace start s "Turn start";
+  (end,points,n,visits)=if start.over!=0 then (start,earned + gain m start hive,evolves,raids)
+    else play on trace s hive start (earned + gain m start hive) evolves raids;
+  clean={end | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  if clean.tno>150 then error "round limit" else (clean.over==0,(1 - s,clean,points,n,visits)).
+run trace seed opponent seat on =
+  sa=8675309 + seed*1973; sb=4242 + seed*997;
+  m=if seat==0 then Md.initMatch 4 opponent sb sa else Md.initMatch opponent 4 sa sb;
+  (_,end,earned,evolves,raids)=Sys.loop (0,m,0,0,0) (turn on trace seat);
+  print "{(seed,opponent,seat,if on then 1 else 0,end.over,end.tno,earned,evolves,raids)}".
+main = case Sys.args Unit of
+  a :: b :: c :: Nil -> (case (String.toInt a,String.toInt b,String.toInt c) of
+    (Ok seed,Ok opponent,Ok seat) -> run True seed opponent seat True
+    | other -> error "expected seed opponent seat")
+  | Nil -> _=L.map (fn seed -> L.map (fn opponent -> L.map (fn seat -> L.map
+      (fn on -> Sys.arena (fn _ -> run False seed opponent seat on)) [False,True]) [0,1]) [0,1,2,3]) (C.range 0 15); Unit
+  | other -> error "expected zero or three arguments".

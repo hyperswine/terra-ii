@@ -14,7 +14,7 @@ def configure(directory, path=DEFAULT):
     lines = []
     for key, cols in [("tiers", 5), ("multipliers", 6)]:
         rows = config[key]
-        if len(rows) != 4 or any(
+        if len(rows) not in (4, 5) or len(rows) != len(config["tiers"]) or any(
             len(row) != cols or any(type(x) != int or x <= 0 for x in row)
             for row in rows
         ):

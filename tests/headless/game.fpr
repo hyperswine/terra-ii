@@ -25,9 +25,11 @@ Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
 Music = use "../../src/music".
 Amb = use "../../src/ambience".
+Voice = use "../../src/factionsound".
 Tones = use "../../src/ambienttones".
 Md = use "../../src/model".
 Wr = use "../../src/wreck".
+Hive = use "../../src/hive".
 Ru = use "../../src/rules".
 Sv = use "../../src/save".
 List = use "std/list".
@@ -480,7 +482,7 @@ ambientLayers u =
       (bed mixed == Tones.river + phrase and bed concealed == Tones.river
        and bed {mixed | anim=Md.An 1 0 1 2 1 1 0 0} == Tones.river
        and bed {mixed | sfx=[Tones.angAttack]} == Tones.river))
-    [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels)];
+    [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels),(93,4,Tones.hiveIdle)];
   hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
   (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
   check "ambience: riverbank calls on an empty field, face-down units stay quiet"
@@ -825,7 +827,174 @@ armourMatchups unused =
      and not (Ru.canFire sky 0 {gun | id=31} 1 4) and not (Ru.canFire sky 0 {gun | chg=0} 1 4)
      and plane.hp == wing.hp - 4 and not (has Tones.metalHit burst.sfx)).
 
+hivePresentation unused =
+  m=Md.initMatch 4 0 11 17;
+  calls=List.map (fn id ->
+    cd=Cd.cardOf id; zone=if Cd.cKind cd==1 then 2 else 1;
+    hand={m | me={m.me | stock=20,hand=[id]},sfx=Nil};
+    shown=Ru.callCard hand 0 0 zone 2;
+    has (Voice.attack id) shown.sfx and not (has Tones.angAttack shown.sfx)) (Cd.range 80 95);
+  _=check "all sixteen visible Hiveform deployments have brood voices" (List.all (fn ok -> ok) calls);
+  actor={ (Bd.mkU (Cd.cardOf 86) 0) | ready=1};
+  field={m | me=Bd.setSlot m.me 1 2 actor,en=Bd.setSlot m.en 1 2 (Bd.mkU (Cd.cardOf 33) 0),sfx=Nil};
+  hit=Ac.advance (Ac.attack field 0 2 1 2) 10000;
+  _=check "spitter launch and impact use organic sounds" (has (Voice.attack 86) hit.sfx and has Tones.hiveImpact hit.sfx);
+  apex={ (Bd.mkU (Cd.cardOf 94) 0) | ready=1};
+  ready={m | me=Bd.setSlot {m.me | gene=3} 1 0 apex,sfx=Nil};
+  grown=Ru.evolve ready 0 1 0 1;
+  denied=Ru.evolve {ready | me={ready.me | gene=0}} 0 1 0 1;
+  check "only a successful evolution plays the molt" (has Tones.hiveMolt grown.sfx and denied.sfx==Nil).
+
+broodTriggers unused =
+  m=Md.initMatch 4 0 11 17;
+  unit=fn id -> {(Bd.mkU (Cd.cardOf id) 0) | ready=1};
+  side=Bd.setSlot (Bd.setSlot (Bd.setSlot m.me 1 0 (unit 84)) 1 1 (unit 89)) 2 0 (unit 93);
+  field={m | me={side | deck=Nil}};
+  killed=Ru.slay field 0 1 0;
+  next=Ru.startTurn killed 0;
+  _=check "Respawn prevents next deck-out and feeds Ravager this turn"
+    (killed.me.deck==[84] and Ru.effAtk killed 0 1 1==4 and next.me.hq==m.me.hq);
+  hatched=Ru.startTurn {field | me={side | deck=[80,85,84,84]}} 0;
+  child=Bd.slotOf hatched.me 1 2;
+  _=check "Mother spawns one from the deck after draw" (child.id==84 and hatched.me.deck==[85,84]);
+  vat=unit 81; raider={ (unit 101) | atk=2};
+  camp=Bd.setSlot (Bd.setSlot m.me 2 0 vat) 1 0 raider;
+  raided=Ru.endTurn {m | me=camp} 0; cripple=Bd.slotOf raided.me 2 0;
+  _=check "Raider cripples Vat through its next upkeep and permits zero MP recall"
+    (Bd.genAt 8 [vat]==2 and Bd.genAt 8 [cripple]==0 and Bd.drain cripple==1 and cripple.mp==0 and Ru.canRecall raided.me 0);
+  cleared=Ru.endTurn {raided | me=Bd.setSlot raided.me 1 0 Bd.noU} 0;
+  free=Bd.slotOf cleared.me 2 0;
+  _=check "Cripple clears at next owner end" (free.cripple==0);
+  brute=Ru.spawnMob {m | env=16,me={m.me | stock=5}} 0;
+  mob=Bd.slotOf brute.me 1 0;
+  _=check "Maximum ENV spawns a four-HP Brute" (mob.id==102 and mob.hp==4 and mob.atk==3 and Ru.envAll [mob]==[mob]);
+  hurt={ (unit 89) | cripple=1,mp=0,atk=5};
+  crippled={m | me=Bd.setSlot m.me 1 1 hurt};
+  _=check "Cripple halves attack without disabling normal attacks, blocks movement and overwatch"
+    (Ru.effAtk crippled 0 1 1==2 and not (Ru.canOver hurt) and Ru.canAttack crippled 0 1 hurt 3 1 and not (Ru.canMove crippled.me 1 1 1 2));
+  reduced=Ru.applyShortfall {m | me=Bd.setSlot m.me 1 1 (unit 94)} 0 1 Nil;
+  recovered=Sv.loadGame m (Sv.gameRec reduced); hungry=Bd.slotOf recovered.me 1 1;
+  _=check "Permanent unpaid maximum HP persists across a save" (hungry.bonus==(0 - 1));
+  loaded=Sv.loadGame m (Sv.gameRec raided);
+  saved=Bd.slotOf loaded.me 2 0;
+  check "Raid status survives save" (saved.cripple==1).
+
+hiveRules unused =
+  m=Md.initMatch 4 1 123 456;
+  unit=fn id -> Bd.mkU (Cd.cardOf id) 0;
+  apex={(unit 94) | ready=1};
+  p=Bd.setSlot (Bd.setSlot (Bd.setSlot m.me 2 0 (unit 82)) 2 1 (unit 83)) 1 0 apex;
+  start={m | env=3,me=Bd.setSlot p 1 3 (unit 84)};
+  fallen=Ru.slay start 0 1 3;
+  evolved=Ru.evolve fallen 0 1 0 1;
+  shell=Bd.slotOf evolved.me 1 0;
+  restored=Sv.loadGame m (Sv.gameRec evolved);
+  copy=Bd.slotOf restored.me 1 0;
+  rich={start | me={p | gene=6}};
+  (picked,_)=Inp.pickFac {m | myFac=3} 0 1;
+  (higher,_)=Inp.key {picked | title=1,screen=Md.scrTitle} 3;
+  _=check "Hiveform selection persists into trained levels" (picked.myFac==4 and higher.myFac==4 and higher.difficulty==2 and List.length (Cd.facDeck 4)==30);
+  _=check "Splicer death and Mutator threshold grant two GENE and cap income" (fallen.me.gene==2 and fallen.me.earned==2 and Hive.gain fallen.me 1==fallen.me);
+  _=check "Evolution spends GENE and action, survives save, caps per unit and turn"
+    (evolved.me.gene==0 and evolved.me.evolved==1 and shell.ready==0 and Hive.has copy 1 and restored.me.earned==2
+     and not (Hive.canEvolve {rich.me | evolved=1} apex 2) and not (Hive.canEvolve rich.me {apex | evo=3} 4)
+     and not (Hive.canEvolve rich.me {apex | evo=1} 1) and not (Hive.has (unit 94) 1));
+  target=unit 11;
+  enemy=Bd.setSlot (Bd.setSlot m.en 1 1 target) 1 2 (unit 7);
+  attacker={apex | evo=6};
+  hit=Ru.landBlow {m | en=enemy,me=Bd.setSlot p 1 0 attacker} 0 0 1 1 4;
+  center=Bd.slotOf hit.en 1 1; beside=Bd.slotOf hit.en 1 2;
+  _=check "Acid and spores affect primary and adjacent targets" (not (Bd.alive center) or center.hp==target.hp - 6);
+  _=check "Spore splash deals one" (beside.hp==Cd.cDef (Cd.cardOf 7) - 1);
+  adapted={apex | evo=8};
+  immune=Ru.envAll [adapted];
+  _=check "Adapted metabolism ignores maximum ENV" (immune==[adapted]);
+  raidBase={m | env=8,me={p | stock=5}};
+  spawned=Ru.spawnMob raidBase 0;
+  mob=Bd.slotOf spawned.me 1 1;
+  # Column 0 is defended. Slot 1 has a Splicer, ahead of the empty rear slots.
+  second=Ru.spawnMob spawned 0;
+  facing={spawned | en=Bd.setSlot m.en 1 1 (unit 7)};
+  raided=Ru.raidMob spawned 0 1;
+  clear=Ru.clearMob spawned 0 1 0 1;
+  _=check "Scavenger chooses valuable exposed rear, caps at two and respects level/delay"
+    (mob.id==100 and mob.hp==2 and Ru.spawnMob second 0==second and Ru.spawnMob {raidBase | extended=1} 0=={raidBase | extended=1}
+     and Ru.spawnMob {raidBase | ecology=False} 0=={raidBase | ecology=False});
+  _=check "Neutral occupies slot without cover or moves, Mutator diverts raid"
+    (Ru.targetOk facing 1 1 2 1 and not (Ru.canMove spawned.me 1 1 1 2) and not (Ru.canAct mob)
+     and (Bd.slotOf raided.me 2 1)==(Bd.slotOf spawned.me 2 1) and Ru.envAll [mob]==[mob]);
+  _=check "Clearing Scavenger gives Hiveform GENE without raising ENV" (not (Bd.occ clear.me 1 1) and clear.env==8 and clear.me.gene==1);
+  recallBoard=Bd.setSlot evolved.me 2 2 {shell | mp=1};
+  recalled=Ac.recall {evolved | me=recallBoard} 0 2;
+  recalledHand=List.length recalled.me.hand - 1;
+  redeployed=Ru.callCard {recalled | me={recalled.me | stock=6}} 0 recalledHand 1 4;
+  fresh=Bd.slotOf redeployed.me 1 4;
+  _=check "Recall and redeployment remove apex evolution" (fresh.id==94 and fresh.evo==0);
+  plain=Md.initMatch 0 1 10 11;
+  richSide={plain.me | stock=3};
+  live=Ru.startTurn {plain | env=8,me=richSide} 0;
+  raider=Bd.slotOf live.me 1 0;
+  ended=Ru.endTurn live 0;
+  soldier={(unit 7) | ready=1};
+  defender=Bd.setSlot live.me 1 1 soldier;
+  ordered=Inp.unitAct {live | me=defender,cur=0} 1 1 45;
+  cleared=Public.resolve {live | me=defender} 0 (Md.AClear 1 1 1 0);
+  _=check "Turn-start spawn and unanswered end-turn HQ raid" (raider.id==100 and ended.me.hq==live.me.hq - 1);
+  _=check "Column key targeting and AI enumerate the same clear for a supply bounty"
+    (ordered.queue==[Md.AClear 0 1 1 0] and List.member (Md.AClear 1 1 1 0) (Public.legalActions (Public.observe {live | me=defender} 0))
+      and cleared.me.stock==defender.stock+1 and not (Bd.occ cleared.me 1 0));
+  order=Inp.unitAct rich 1 0 8;
+  _=check "Apex keyboard order and policy agree on legal evolutions"
+    (order.queue==[Md.AEvolve 0 1 0 2] and List.member (Md.AEvolve 1 1 0 2) (Public.legalActions (Public.observe {rich | turn=0} 0)));
+  Unit.
+
+loseEcologyUnit state id =
+  owner=Bd.setSlot state.me 1 2 (Bd.mkU (Cd.cardOf id) 0);
+  Ru.slay {state | me=owner} 0 1 2.
+ecologyDefaults unused =
+  m=Md.initMatch 4 0 123 456;
+  mut=Bd.mkU (Cd.cardOf 82) 0;
+  start={m | env=7,me=Bd.setSlot m.me 2 2 mut};
+  first=loseEcologyUnit start 90; second=loseEcologyUnit first 90;
+  saved=Sv.loadGame m (Sv.gameRec second); third=loseEcologyUnit saved 90; view=Public.observe saved 1;
+  _=check "Hard losses carry shared thirds across save and observation; third triggers Mutator"
+    (first.env==7 and first.envThirds==1 and saved.envThirds==2 and view.envThirds==2
+     and second.me.gene==0 and third.env==8 and third.envThirds==0 and third.me.gene==1);
+  soft=loseEcologyUnit first 84; neutral=loseEcologyUnit soft 100; cap=loseEcologyUnit {first | env=15,envThirds=2} 84;
+  _=check "Soft loss preserves carry, neutral loss adds zero, ENV saturates cleanly"
+    (soft.env==8 and soft.envThirds==1 and neutral.env==8 and neutral.envThirds==1 and cap.env==16 and cap.envThirds==0);
+  guard=Bd.setSlot m.me 1 0 (Bd.mkU (Cd.cardOf 84) 0);
+  board=fn stock -> {m | env=8,me={guard | stock=stock}};
+  neg=board 3; tie=board 4; pos=board 5; spawned=Ru.spawnMob pos 0; mob=Bd.slotOf spawned.me 1 1;
+  check "Quarter-score HUD and spawn agree on negative, tied and positive priorities"
+    (Hive.raidText neg.me=="-0.25" and Hive.raidText tie.me=="0" and Hive.raidText pos.me=="0.25"
+     and Ru.spawnMob neg 0==neg and Ru.spawnMob tie 0==tie and mob.id==100).
+
+neutralVisibility unused =
+  m=Md.initMatch 0 1 123 456;
+  cheap=Bd.mkU (Cd.cardOf 24) 1; gun=Bd.mkU (Cd.cardOf 31) 1;
+  hidden=Bd.setSlot (Bd.setSlot m.en 2 1 cheap) 2 3 gun;
+  swapped=Bd.setSlot (Bd.setSlot hidden 2 1 gun) 2 3 cheap;
+  visible=Public.observe {m | en=hidden} 0;
+  _=check "Concealed rear costs cannot change the spawn column"
+    (Hive.spawnCol hidden==1 and Hive.spawnCol swapped==1 and Hive.spawnCol visible.me==1);
+  exposed=Bd.setSlot hidden 2 3 {gun | down=0};
+  _=check "Revealing costly artillery changes the visible spawn priority" (Hive.spawnCol exposed==3);
+  mob=Bd.mkU (Cd.cardOf 100) 0; defender=Bd.mkU (Cd.cardOf 25) 0;
+  field=fn rear -> Bd.setSlot (Bd.setSlot (Bd.setSlot m.en 1 2 mob) 1 1 defender) 2 2 rear;
+  raid=fn rear -> result=Ru.raidMob {m | en=field rear} 1 2; result.en;
+  cg=raid gun; ci=raid cheap; fg=raid {gun | down=0};
+  hp=fn side z c -> u=Bd.slotOf side z c; u.hp;
+  check "Raids respect concealment and hit revealed artillery first"
+    (hp cg 1 1==defender.hp - 1 and hp ci 1 1==defender.hp - 1 and hp cg 2 2==gun.hp and
+     hp ci 2 2==cheap.hp and cg.hq==m.en.hq and hp fg 1 1==defender.hp and hp fg 2 2==gun.hp - 1).
+
 main =
+  _ = ecologyDefaults Unit;
+  _ = neutralVisibility Unit;
+  _ = hiveRules Unit;
+  _ = broodTriggers Unit;
+  _ = hivePresentation Unit;
   _ = armourMatchups Unit;
   _ = airAndArtillery Unit;
   _ = flipRules Unit;

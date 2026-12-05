@@ -10,7 +10,9 @@ consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.
   p.
 sampleFrom deck p own seed =
   exposed = fn u -> own or u.down == 0;
-  available = consume (consume deck exposed p.fwd) exposed p.rear;
+  returned=Int.min p.respawns (List.len p.deck);
+  reserved=L.fold (fn bag i -> without 84 bag) deck (L.repeat returned 0);
+  available = consume (consume reserved exposed p.fwd) exposed p.rear;
   pool = Cd.shuffle seed (if own then L.fold (fn bag id -> without id bag) available p.hand else available);
   # Face-down calls are always combat or artillery. Assign these before hands.
   (side,remaining) = L.fold (fn acc c -> (current,bag) = acc;
@@ -21,4 +23,4 @@ sampleFrom deck p own seed =
         Nil -> (current,bag)
         | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
   (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
-  {side | hand=hand,deck=L.take (List.len p.deck) deck}.
+  {side | hand=hand,deck=L.take (List.len p.deck - returned) deck + L.repeat returned 84}.

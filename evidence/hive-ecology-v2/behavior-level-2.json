@@ -1,0 +1,13 @@
+{
+  "level": 2,
+  "games": 800,
+  "spawned": 1061,
+  "reachable": 531,
+  "attacked": 177,
+  "removed": 167,
+  "recall_opportunity_turns": 37,
+  "recall_turns": 10,
+  "turns": 16266,
+  "versus_hive_watch_opportunity_turns": 2164,
+  "versus_hive_watch_turns": 0
+}

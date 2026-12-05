@@ -24,7 +24,9 @@ parts adjusted faction cd =
   logistics = p 3 (P.generation * C.cGen cd) + (if B.delivery id then p 3 P.generation / 2 else 0);
   traits = (if C.cSoft cd == 0 then p 5 P.hard else 0) + (if C.cKind cd == 2 then 10 * P.artillery else 0)
     + aura p (E.auraOf id);
-  active = ability p (E.abilOf id);
+  # Tentative prices in tenths: recurring GENE, ENV protection, and the option to evolve.
+  brood = if id==82 then 40 + p 5 2 else if id==83 or id==91 then 40 else if id>=93 and id<=95 then 30 else 0;
+  active = brood + ability p (E.abilOf id);
   drawback = 10 * P.drain * C.cDrain cd;
   # Keep a one-credit floor; report only the applied discount.
   discount = Int.min drawback (Int.max 0 (combat + logistics + traits + active - 10));

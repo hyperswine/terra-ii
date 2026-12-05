@@ -1,4 +1,6 @@
 # Public observation in actor-relative coordinates (actor = 1).
+Bal = use "balance".
+Hive = use "hive".
 P = use "policy".
 Bd = use "board".
 Md = use "model".
@@ -48,9 +50,11 @@ unitActions m (z,c) =
         [Md.ACharge 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AFire 1 c tz tc)
           (L.filter (fn pos -> (tz,tc) = pos; Ru.canFire m 1 u tz tc)
             ([(3,c)] + slots))
-      else [Md.AOver 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
+      else (if Ru.canOver u then [Md.AOver 1 c] else Nil) + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
         (L.filter (fn pos -> (tz,tc) = pos; Ru.canAttack m 1 c u tz tc) ([(3,c)] + slots));
-    options + front + abilities m u z c.
+    options + front + abilities m u z c +
+      (if m.ecology and Hive.apex u.id then L.map (fn bit -> Md.AEvolve 1 z c bit) (L.filter (Hive.canEvolve m.en u) Hive.bits) else Nil) +
+      (if m.ecology and z==1 and m.env>=Bal.softEnv then L.map (fn tc -> Md.AClear 1 z c tc) (L.filter (Hive.canClear m 1 z c) cols) else Nil).
 
 legalActions m = if m.over != 0 or m.turn != 1 then Nil else
   [Md.AEnd 1] + L.concatMap (placements m) (L.indexed m.en.hand) + L.concatMap (unitActions m) slots.

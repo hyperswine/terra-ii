@@ -1,0 +1,8 @@
+tempo 120
+tuning 12 at C4
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.1
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.16
+saw: pitch (0 -> -4) [-3:1/5]
+triangle: 9:1/16 _:1/16 7:1/16 _:1/16 4:1/8

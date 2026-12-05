@@ -1,0 +1,214 @@
+{
+  "training": [
+    {
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "wins": [
+        2,
+        8,
+        5,
+        8,
+        17
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 39,
+        "reachable": 15,
+        "attacked": 9,
+        "removed": 9,
+        "recall_opportunity_turns": 0,
+        "recall_turns": 0,
+        "turns": 713,
+        "versus_hive_watch_opportunity_turns": 261,
+        "versus_hive_watch_turns": 0
+      }
+    },
+    {
+      "weights": [
+        8,
+        0,
+        0
+      ],
+      "wins": [
+        2,
+        8,
+        5,
+        8,
+        15
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 43,
+        "reachable": 23,
+        "attacked": 11,
+        "removed": 11,
+        "recall_opportunity_turns": 0,
+        "recall_turns": 0,
+        "turns": 773,
+        "versus_hive_watch_opportunity_turns": 297,
+        "versus_hive_watch_turns": 33
+      }
+    },
+    {
+      "weights": [
+        20,
+        0,
+        0
+      ],
+      "wins": [
+        2,
+        8,
+        6,
+        7,
+        13
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 58,
+        "reachable": 26,
+        "attacked": 11,
+        "removed": 11,
+        "recall_opportunity_turns": 2,
+        "recall_turns": 0,
+        "turns": 1043,
+        "versus_hive_watch_opportunity_turns": 345,
+        "versus_hive_watch_turns": 132
+      }
+    },
+    {
+      "weights": [
+        0,
+        55,
+        14
+      ],
+      "wins": [
+        2,
+        8,
+        5,
+        8,
+        17
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 38,
+        "reachable": 16,
+        "attacked": 9,
+        "removed": 9,
+        "recall_opportunity_turns": 0,
+        "recall_turns": 0,
+        "turns": 711,
+        "versus_hive_watch_opportunity_turns": 263,
+        "versus_hive_watch_turns": 0
+      }
+    },
+    {
+      "weights": [
+        8,
+        55,
+        14
+      ],
+      "wins": [
+        2,
+        8,
+        5,
+        8,
+        15
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 43,
+        "reachable": 24,
+        "attacked": 16,
+        "removed": 16,
+        "recall_opportunity_turns": 0,
+        "recall_turns": 0,
+        "turns": 766,
+        "versus_hive_watch_opportunity_turns": 295,
+        "versus_hive_watch_turns": 32
+      }
+    },
+    {
+      "weights": [
+        20,
+        55,
+        14
+      ],
+      "wins": [
+        2,
+        8,
+        6,
+        7,
+        14
+      ],
+      "games": 80,
+      "metrics": {
+        "spawned": 56,
+        "reachable": 26,
+        "attacked": 16,
+        "removed": 16,
+        "recall_opportunity_turns": 0,
+        "recall_turns": 0,
+        "turns": 1025,
+        "versus_hive_watch_opportunity_turns": 340,
+        "versus_hive_watch_turns": 130
+      }
+    }
+  ],
+  "confirmation": [
+    {
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "wins": [
+        14,
+        17,
+        18,
+        22,
+        57
+      ],
+      "games": 256,
+      "metrics": {
+        "spawned": 171,
+        "reachable": 77,
+        "attacked": 37,
+        "removed": 35,
+        "recall_opportunity_turns": 2,
+        "recall_turns": 0,
+        "turns": 2262,
+        "versus_hive_watch_opportunity_turns": 815,
+        "versus_hive_watch_turns": 0
+      }
+    },
+    {
+      "weights": [
+        8,
+        0,
+        0
+      ],
+      "wins": [
+        13,
+        18,
+        17,
+        20,
+        57
+      ],
+      "games": 256,
+      "metrics": {
+        "spawned": 173,
+        "reachable": 91,
+        "attacked": 43,
+        "removed": 43,
+        "recall_opportunity_turns": 4,
+        "recall_turns": 1,
+        "turns": 2422,
+        "versus_hive_watch_opportunity_turns": 913,
+        "versus_hive_watch_turns": 127
+      }
+    }
+  ]
+}

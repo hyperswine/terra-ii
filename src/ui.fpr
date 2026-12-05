@@ -8,6 +8,7 @@ Mo = use "motion".
 Cd = use "cards".
 Bd = use "board".
 Pl = use "palette".
+Hive = use "hive".
 Md = use "model".
 Ru = use "rules".
 Ef = use "effects".
@@ -65,6 +66,7 @@ emptyFaces = { slots=Nil, entries=Nil, rendered=Nil, art=Nil }.
 logoMesh 0 = "logo_rep".
 logoMesh 1 = "logo_emp".
 logoMesh 2 = "logo_net".
+logoMesh 4 = "logo_hive".
 logoMesh f = "logo_ang".
 uiLogo fac px py sz z col =
   S2.Ent (logoMesh fac) ((px - uiW / 2) * S2.pxm, (uiH / 2 - py) * S2.pxm, z) 0 (sz * S2.pxm, sz * S2.pxm, 1) col.
@@ -193,7 +195,7 @@ menuItem False s = Box [Row, Pad 8, Round 8, Center] [lbl 15 Pl.inkDim s].
 cardsTree m =
   (fac, i) = m.ccur;
   cd = Cd.cardOf (L.getWithDefault 0 i (Cd.facIds fac));
-  tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac];
+  tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac,facTab 4 fac];
   card = Box [Col, W 900, Pad 14, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "up/down  faction      left/right  card      esc  back"] ::
               tabs ::
@@ -312,7 +314,7 @@ facTag f text =
 topBar m =
   Box [Row, H 46, Pad 8, Gap 14, Mid, Bga Pl.glass]
       (tag Pl.yellow Pl.paper "TURN {m.tno}" ::
-       facTag m.myFac "YOU" ::
+       facTag m.myFac (if m.myFac==4 then "YOU  GENE {m.me.gene}/6" else "YOU") ::
        hqStat m.extended m.me.hq ::
        stat "SUPPLY" (supplyCol m) "{supplyShown m}" ::
        stat "DECK" Pl.ink "{List.len m.me.deck}" ::
@@ -320,8 +322,8 @@ topBar m =
        grow ::
        hqStat m.extended m.en.hq ::
        stat "SUPPLY" Pl.ink "{m.en.stock}" ::
-       facTag m.enFac "ENEMY" ::
-       [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) "ENV {m.env}"]).
+       facTag m.enFac (if m.enFac==4 then "ENEMY  GENE {m.en.gene}/6" else "ENEMY") ::
+       [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) (if m.ecology and m.env>=Bal.softEnv + Bal.envDelay m.extended - 2 then "ENV {Bal.envText m}  RAID {Hive.raidText m.me}/{Hive.raidText m.en}" else "ENV {Bal.envText m}")]).
 
 # the supply figure: counts up or down one a tick, amber while it moves
 supplyShown m =
@@ -392,6 +394,7 @@ factionStamp 1 = Box [Col, W 14, H 12, Center, Mid]
   [Box [W 13,H 3,Bg Pl.white] Nil, Box [W 9,H 3,Bg Pl.white] Nil, Box [W 5,H 3,Bg Pl.white] Nil].
 factionStamp 2 = Box [Row, W 15, Gap 2, Mid]
   [Box [W 3,H 8,Bg Pl.white] Nil, Box [W 3,H 4,Bg Pl.white] Nil, Box [W 3,H 8,Bg Pl.white] Nil].
+factionStamp 4 = Box [Row, Pad 3, Gap 2, Round 6, Bg (Pl.facDark 4)] [lbl 14 (Pl.facLight 4) "Y"].
 factionStamp f = Box [W 13,H 13,Pad 3,Round 6,Bg Pl.white] [Box [W 7,H 7,Round 3,Bg (Pl.facDark f)] Nil].
 
 # A bevelled steel rim, dark bronze, square circuitry and rounded ivory.
@@ -530,7 +533,7 @@ panelTarget m az ac = if m.zone == 3
     else if Bd.alive (Bd.slotOf m.en m.zone m.cur) then (1, m.zone, m.cur) else (0, 1, ac).
 panelFor m s z c u =
   cd = Bd.uCard u;
-  who = if s == 0 then "YOURS" else "ENEMY";
+  who = if Hive.wild u then "NEUTRAL" else if s == 0 then "YOURS" else "ENEMY";
   mode = if u.down == 1
     then "face down"
     else if u.mode == 1 then "OVERWATCH" else (if u.chg == 1 then "CHARGED" else "attack mode");
@@ -545,7 +548,11 @@ panelFor m s z c u =
        Box [Col, Pad 4, Gap 7]
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
-            lbl 11 Pl.inkDim "MP {u.mp}/{Cd.moveAllowance u.id}   drain {Cd.cDrain cd}   call {Cd.cCost cd}{armStr}",
+            lbl 11 Pl.inkDim "MP {u.mp}/{Cd.moveAllowance u.id}   drain {Bd.drain u}   call {Cd.cCost cd}{armStr}",
+            if u.bonus<Bal.unitBonus m.extended and Hive.fighter u then tE 11 Pl.yellow 226 "UNPAID: reduced maximum HP" else spacer 1,
+            if u.cripple>0 then tE 11 Pl.yellow 226 "CRIPPLED" else spacer 1,
+            if u.evo>0 then tE 11 Pl.yellow 226 (Hive.names u) else spacer 1,
+            if u.id==84 then tE 11 Pl.yellow 226 "Respawn queue: {(if s==0 then m.me.respawns else m.en.respawns)}" else spacer 1,
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             if z == 2 and Bal.delivery u.id then lbl 11 Pl.yellow "Next delivery in {2 - u.age % 2} turn(s)" else spacer 1,
             if z == 1 and u.mode == 1 then tE 11 Pl.yellow 226 "Watches enemy front {Int.max 1 c}-{Int.min 5 (c + 2)}: calls and attacks on others, half ATK." else spacer 1,
@@ -559,7 +566,7 @@ panelHint m 0 z c | m.hint != "" =
       Md.SUnit sz sc -> if sz == z and sc == c then tE 11 Pl.yellow 226 m.hint else spacer 1
     | s -> spacer 1.
 panelHint m s z c = spacer 1.
-statChips m s z c cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Cd.cGen cd}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
+statChips m s z c cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Bd.genAt (m.env - Bal.envDelay m.extended) [u]}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
 statChips m s z c cd u =
   ea = Ru.effAtk m s z c;
   aStr = if ea > u.atk then "{ea} (+{ea - u.atk})" else "{ea}";
@@ -574,9 +581,11 @@ vetTag u | u.vet > 0 = "   vet {u.vet}".
 vetTag u = "".
 readyTag u | u.ready == 1 = "   ready".
 readyTag u = "   spent".
+abilKey u | Hive.apex u.id and u.down==0 = [keyLine "6 / 7" "Plating 2 / Acid 2",keyLine "8 / 9" "Spores 3 / Metabolism 1"].
 abilKey u = case Ef.abilOf u.id of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [keyLine "E" nm].
-panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire"] + abilKey u + [keyLine "G" "move / swap"]).
-panelHelp m 0 1 u = helpLines ([keyLine "A" "attack"] + abilKey u + [keyLine "O" "overwatch", keyLine "G" "move / swap"]).
+panelHelp m s z u | Hive.wild u = helpLines [keyLine "X" "clear with nearby fighter"].
+panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire",keyLine "X" "clear Scavenger"] + abilKey u + [keyLine "G" "move / swap"]).
+panelHelp m 0 1 u = helpLines ([keyLine "A" "attack",keyLine "X" "clear Scavenger"] + abilKey u + [keyLine "O" "overwatch", keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey u + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | u.down == 1 = helpLines [keyLine "B" "reveal when ready"].
 panelHelp m 0 2 u = helpLines ([keyLine "B" "set face down",keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey u + [keyLine "G" "move / swap",keyLine "esc" "back"]).

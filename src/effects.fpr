@@ -29,6 +29,7 @@ auraOf 54 = AuraAtk ScRow 1.           # ConsNode (Network)
 auraOf 62 = AuraRepair 1.              # Almoners (Angels)
 auraOf 69 = AuraArmor ScAdj 1.         # SanctGrd (Angels)
 auraOf 74 = AuraAtk ScRow 1.           # Revelatr (Angels)
+auraOf 88 = AuraAtk ScAdj 1.
 auraOf id = NoAura.
 
 # ---- card active abilities (pure lookup by card id) ------------------------------------
@@ -40,6 +41,7 @@ abilOf 51 = Abil "Pulse"  ShEnemyRow    (EfDmg 1)  1 "1 dmg enemy row (1 sup)".
 abilOf 54 = Abil "Sync"   ShAllAllies   (EfHeal 1) 1 "heal all allies +1 (1 sup)".
 abilOf 62 = Abil "Mend"   ShAlly        (EfHeal 2) 0 "heal ally +2 HP".
 abilOf 75 = Abil "Smite"  ShEnemySplash (EfDmg 2)  1 "2 dmg + splash (1 sup)".
+abilOf 91 = Abil "Acid Rain" ShEnemySplash (EfDmg 2) 1 "2 dmg + splash (1 sup)".
 abilOf id = NoAbil.
 
 # ---- pure helpers ----------------------------------------------------------------------
@@ -81,6 +83,15 @@ abilName (Abil nm sh kd co d) = nm.
 abilCost NoAbil = 0.
 abilCost (Abil nm sh kd co d) = co.
 
+passiveDesc 80 = "Delivers +1 supply every second turn".
+passiveDesc 81 = "+1 extra GEN at the soft ENV threshold".
+passiveDesc 82 = "Shields soft units from ENV and diverts raids; ENV milestones grant GENE".
+passiveDesc 83 = "First friendly death each owner turn grants 1 GENE".
+passiveDesc 84 = "Respawn: returns to the bottom of your deck on death".
+passiveDesc 89 = "+1 ATK per friendly loss this turn, up to +2".
+passiveDesc 93 = "Spawn: calls a Swarmlings from deck each turn if space permits. Can evolve".
+passiveDesc 94 = "Heavy apex. Can evolve".
+passiveDesc 95 = "Airborne apex. Can evolve".
 passiveDesc id | Cd.antiAir id = "ANTI AIR: double damage to aircraft".
 passiveDesc id | Cd.airWing id = "AIR: half damage except from ANTI AIR".
 passiveDesc id | Cd.heavy id = "HEAVY: resists light attacks".

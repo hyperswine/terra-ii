@@ -1,0 +1,8 @@
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.12
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.18
+noise: 0:1/8 _:1/8 0:1/8
+triangle: pitch (-2 -> 4) [-4:1/4] 3:1/4 10:1/3

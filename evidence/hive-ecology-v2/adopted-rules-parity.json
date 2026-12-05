@@ -1,0 +1,27 @@
+{
+  "seed": 3651000,
+  "compared_fields": [
+    "winner",
+    "rounds",
+    "env",
+    "turns",
+    "deficits",
+    "deaths_near",
+    "deaths_far",
+    "hq_damage",
+    "mob_hq_damage",
+    "spawns",
+    "eligible_spawns",
+    "leader_spawns",
+    "plating",
+    "acid",
+    "spores",
+    "metabolism",
+    "first_evolutions",
+    "first_spawn"
+  ],
+  "identical_games": {
+    "2": 800,
+    "3": 800
+  }
+}

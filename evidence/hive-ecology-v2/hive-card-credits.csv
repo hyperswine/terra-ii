@@ -1,0 +1,33 @@
+profile,faction,id,name,supply,copies,hp,atk,gen,drain,kind,soft,combat,logistics,traits,abilities,interactions,drawback,used,budget,deviation,efficiency,flag,exception
+common,Hiveform,80,Brood Pool,2,3,3,0,1,0,1,1,3.0,7.5,0.0,0.0,0.0,0.0,10.5,23.0,-12.5,0.457,True,
+efficiencies,Hiveform,80,Brood Pool,2,3,3,0,1,0,1,1,3.9,6.7,0.0,0.0,0.0,0.0,10.6,23.0,-12.4,0.461,True,
+common,Hiveform,81,Biomass Vat,3,2,3,0,1,0,1,1,3.0,5.0,0.0,0.0,0.0,0.0,8.0,30.0,-22.0,0.267,True,
+efficiencies,Hiveform,81,Biomass Vat,3,2,3,0,1,0,1,1,3.9,4.5,0.0,0.0,0.0,0.0,8.4,30.0,-21.6,0.28,True,
+common,Hiveform,82,Mutator Structure,3,2,4,0,1,0,1,1,4.0,5.0,0.0,6.0,0.0,0.0,15.0,30.0,-15.0,0.5,True,
+efficiencies,Hiveform,82,Mutator Structure,3,2,4,0,1,0,1,1,5.2,4.5,0.0,5.2,0.0,0.0,14.9,30.0,-15.1,0.497,True,
+common,Hiveform,83,Brood Genetic Splicer,2,2,2,0,0,0,1,1,2.0,0.0,0.0,4.0,0.0,0.0,6.0,23.0,-17.0,0.261,True,
+efficiencies,Hiveform,83,Brood Genetic Splicer,2,2,2,0,0,0,1,1,2.6,0.0,0.0,4.0,0.0,0.0,6.6,23.0,-16.4,0.287,True,
+common,Hiveform,84,Swarmlings,1,3,3,2,0,0,0,1,9.0,0.0,0.0,0.0,0.0,0.0,9.0,13.0,-4.0,0.692,True,Respawn depends on deck cycling
+efficiencies,Hiveform,84,Swarmlings,1,3,3,2,0,0,0,1,9.3,0.0,0.0,0.0,0.0,0.0,9.3,13.0,-3.7,0.715,True,Respawn depends on deck cycling
+common,Hiveform,85,Roach Brood,1,2,4,1,0,0,0,1,7.0,0.0,0.0,0.0,0.0,0.0,7.0,13.0,-6.0,0.538,True,
+efficiencies,Hiveform,85,Roach Brood,1,2,4,1,0,0,0,1,7.9,0.0,0.0,0.0,0.0,0.0,7.9,13.0,-5.1,0.608,True,
+common,Hiveform,86,Acid Spitters,2,2,3,3,0,0,0,1,12.0,0.0,0.0,0.0,0.0,0.0,12.0,23.0,-11.0,0.522,True,
+efficiencies,Hiveform,86,Acid Spitters,2,2,3,3,0,0,0,1,12.0,0.0,0.0,0.0,0.0,0.0,12.0,23.0,-11.0,0.522,True,
+common,Hiveform,87,Burrower Cluster,2,2,4,2,0,0,0,1,10.0,0.0,0.0,0.0,0.0,0.0,10.0,23.0,-13.0,0.435,True,
+efficiencies,Hiveform,87,Burrower Cluster,2,2,4,2,0,0,0,1,10.6,0.0,0.0,0.0,0.0,0.0,10.6,23.0,-12.4,0.461,True,
+common,Hiveform,88,Synaptic Cluster,2,2,5,1,0,0,0,1,8.0,0.0,4.0,0.0,0.0,0.0,12.0,23.0,-11.0,0.522,True,
+efficiencies,Hiveform,88,Synaptic Cluster,2,2,5,1,0,0,0,1,9.2,0.0,3.6,0.0,0.0,0.0,12.8,23.0,-10.2,0.557,True,
+common,Hiveform,89,Ravager Pack,3,2,4,3,0,0,0,1,13.0,0.0,0.0,0.0,0.0,0.0,13.0,30.0,-17.0,0.433,True,
+efficiencies,Hiveform,89,Ravager Pack,3,2,4,3,0,0,0,1,13.3,0.0,0.0,0.0,0.0,0.0,13.3,30.0,-16.7,0.443,True,
+common,Hiveform,90,Chitin Crusher,3,2,6,3,0,1,0,0,15.0,0.0,2.0,0.0,0.0,3.0,14.0,30.0,-16.0,0.467,True,
+efficiencies,Hiveform,90,Chitin Crusher,3,2,6,3,0,1,0,0,15.9,0.0,1.2,0.0,0.0,3.0,14.1,30.0,-15.9,0.47,True,
+common,Hiveform,91,Acid Rain Cluster,4,2,2,3,0,1,2,1,11.0,0.0,5.0,14.0,0.0,3.0,27.0,40.0,-13.0,0.675,True,
+efficiencies,Hiveform,91,Acid Rain Cluster,4,2,2,3,0,1,2,1,10.7,0.0,5.0,14.0,0.0,3.0,26.7,40.0,-13.3,0.667,True,
+common,Hiveform,92,Locust Wing,3,1,4,2,0,1,0,1,10.0,0.0,0.0,0.0,0.0,3.0,7.0,30.0,-23.0,0.233,True,
+efficiencies,Hiveform,92,Locust Wing,3,1,4,2,0,1,0,1,10.6,0.0,0.0,0.0,0.0,3.0,7.6,30.0,-22.4,0.253,True,
+common,Hiveform,93,The Mother,4,1,7,2,0,0,0,1,13.0,0.0,0.0,3.0,0.0,0.0,16.0,40.0,-24.0,0.4,True,Spawn depends on surviving and finding Swarmlings in deck
+efficiencies,Hiveform,93,The Mother,4,1,7,2,0,0,0,1,14.5,0.0,0.0,3.0,0.0,0.0,17.5,40.0,-22.5,0.438,True,Spawn depends on surviving and finding Swarmlings in deck
+common,Hiveform,94,Roach Master,5,1,8,4,0,2,0,0,20.0,0.0,2.0,3.0,0.0,6.0,19.0,52.0,-33.0,0.365,True,
+efficiencies,Hiveform,94,Roach Master,5,1,8,4,0,2,0,0,21.2,0.0,1.2,3.0,0.0,6.0,19.4,52.0,-32.6,0.373,True,
+common,Hiveform,95,Apex Dragonflier,5,1,6,4,0,2,0,1,18.0,0.0,0.0,3.0,0.0,6.0,15.0,52.0,-37.0,0.288,True,
+efficiencies,Hiveform,95,Apex Dragonflier,5,1,6,4,0,2,0,1,18.6,0.0,0.0,3.0,0.0,6.0,15.6,52.0,-36.4,0.3,True,

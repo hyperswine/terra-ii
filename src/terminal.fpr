@@ -84,7 +84,7 @@ ptGo s st i n acc | charAt s i == 46 = ptGo s (i + 1) (i + 1) n (substr s st (i 
 ptGo s st i n acc = ptGo s st (i + 1) n acc.
 
 # paths, read
-getP m (a :: Nil) | eq a "env" = "{m.env}".
+getP m (a :: Nil) | eq a "env" = Bal.envText m.
 getP m (a :: Nil) | eq a "tno" = "{m.tno}".
 getP m (a :: Nil) | eq a "turn" = "{m.turn}".
 getP m (a :: Nil) | eq a "seed" = "{m.seed}".
@@ -111,7 +111,7 @@ zoneNo b = 2.
 # paths, written (Ints)
 setP m (a :: Nil) v | eq a "env" =
   env = Int.max 0 (Int.min (Bal.maxEnv + Bal.envDelay m.extended) v);
-  ({m | env=env}, ["env = {env}"]).
+  ({m | env=env,envThirds=0}, ["env = {env}"]).
 setP m (a :: Nil) v | eq a "tno" = ({ m | tno = v }, "tno = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "music" =

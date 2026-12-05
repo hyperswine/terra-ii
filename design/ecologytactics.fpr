@@ -1,0 +1,16 @@
+
+# Scorer extension for the isolated tactics experiment.
+# Half attack is the reaction's base damage. Each free lane in the arc can
+# receive a call. An occupied hostile lane can trigger return fire.
+watchValue m c u =
+  reach=L.filter (fn lane -> Int.abs (lane - c)<=1) F.cols;
+  open=L.count (fn lane -> not (Bd.occ m.me 1 lane)) reach;
+  threats=L.count (fn lane -> rival=Bd.slotOf m.me 1 lane;
+    lane!=c and Bd.alive rival and rival.down==0 and rival.id<100) reach;
+  reaction=Int.max 1 (Ru.effAtk m 1 1 c / 2);
+  weight m.broodPolicy 5 * reaction * Int.min 3 (open+threats).
+clearValue m z c tc mob =
+  lethal=Ru.effAtk m 1 z c>=mob.hp;
+  rear=Bd.slotOf m.en 2 tc;
+  exposed=not (Bd.alive rear) and not (L.any (fn v -> Bd.alive v and v.down==0 and v.id==82) m.en.rear);
+  (if lethal then weight m.broodPolicy 6 else 0) + (if exposed then weight m.broodPolicy 7 * mob.atk else 0).

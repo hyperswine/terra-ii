@@ -24,6 +24,8 @@ one depth worlds tier j = case U.readInts Unit of
     (_,pair)=Sys.loop (0,(base,(H.empty,H.empty))) (A.turnWith (choose depth worlds) seat);
     (m,h)=pair; print "{m.over} {m.tno}"
   | bad -> error "bad tournament deal".
+Eco = use "ecologyvalue".
+leaf m s h = Eco.score (V.score (A.features m s h)) (F.observe m s).
 checks u =
   base=M.initAtLevel 2 0 1 4 5;
   world={base | turn=1,title=0,me={base.me | hand=Nil,deck=Nil},en={base.en | hand=Nil,deck=Nil}};
@@ -32,8 +34,8 @@ checks u =
   r=A.start 1 (A.advance 0 (M.AEnd 0) q); (r1,h1)=r;
   t=A.start 0 (A.advance 1 end r); (t0,h2)=t;
   win={world | me={world.me | hq=2}}; loss={world | en={world.en | hq=2}};
-  if branch 1 1 end p!=0 - V.score (A.features q0 0 h0) or branch 1 2 end p!=V.score (A.features r1 1 h1)
-    or branch 1 3 end p!=0 - V.score (A.features t0 0 h2) then error "turn horizon or perspective"
+  if branch 1 1 end p!=0 - leaf q0 0 h0 or branch 1 2 end p!=leaf r1 1 h1
+    or branch 1 3 end p!=0 - leaf t0 0 h2 then error "turn horizon or perspective"
   else if branch 1 3 end (win,(H.empty,H.empty))!=200000 or branch 1 2 end (loss,(H.empty,H.empty))!=0 - 200000
     then error "terminal priority" else print "turn boundaries, leaf perspective and terminal priority passed".
 liveCheck tier i =

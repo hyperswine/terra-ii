@@ -19,6 +19,8 @@ parts 52 = Payload ("net_fireplat_base","net_fireplat_turret",1050,0,False).
 parts 70 = Payload ("ang_asltsrph_hull","ang_asltsrph_turret",1040,0,False).
 parts 71 = Payload ("ang_dominion_hull","ang_dominion_turret",1020,0,False).
 parts 72 = Payload ("ang_reckonng_base","ang_reckonng_turret",1050,0,False).
+parts 92 = Plain.
+parts 95 = Plain.
 parts id | Cd.airWing id = Aircraft id.
 parts other = Plain.
 

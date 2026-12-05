@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-05
 
-**Status:** Design proposal. Nothing here is implemented. It is meant to be
+**Status:** Design proposal. The first headless pilot is documented in [the H0/N0 playtest](2026-12-05-HIVEFORM-SHORTFALL-PILOT.md). It is meant to be
 deployed together with
 [the Hiveform proposal](2026-12-04-HIVEFORM-FACTION-PROPOSAL.md) (PR #6). §8
 says how the phases line up.
@@ -14,10 +14,12 @@ says how the phases line up.
 - Interactions with the Hiveform.
 - Engine changes, AI, phasing, acceptance criteria and open questions.
 
+The playable implementation covers all three difficulties. The [5 December implementation and balance report](2026-12-05-HIVEFORM-ECOLOGY-RESULTS.md) records the production acceptance results and explicitly deferred balance targets. See the [game rules](RULES.md#hiveform-and-neutral-mobs-5-december-2026) for controls and timing.
+
 ## 1. Purpose
 
 ENV currently pressures the board through attrition alone: Soft units take 1
-at 8, every unit takes 1 at 16, and HQs gain income at 12. Mobs add a second
+at 8, every unit takes 1 at 16, and HQ income drops from 2 to 1 at 12. Mobs add a second
 kind of pressure that **punishes greed and neglect** instead of hitting
 everyone equally:
 
@@ -43,12 +45,11 @@ The rules as the code plays them ([RULES.md](RULES.md), `src/rules.fpr`):
 
 - **ENV thresholds:**
   - Soft units take 1 at their owner's turn end from `Bal.softEnv` (8);
-  - HQ income starts at `Bal.incomeEnv` (12);
+  - HQ income drops from 2 to 1 at `Bal.incomeEnv` (12);
   - all units take 1 from `Bal.maxEnv` (16);
-  - extended matches shift every threshold by `Bal.envDelay` (4 per tier).
+  - extended matches shift damage and mob tier thresholds by `Bal.envDelay` (4 per tier). HQ income drops at ENV 12 in all match lengths.
 - **Turn-start supply** in `startTurnWithOpening`:
-  `stock2 = max 0 (min stock 3 + rate) + bonus`. A negative rate that exceeds
-  the carried stock is simply floored at 0, with no other consequence.
+  `stock2 = max 0 (min stock 3 + rate) + bonus`. Before N0, an upkeep deficit simply floored stock at 0. Under N0, units also go unpaid as described in §5.
 - **End of turn** in `endTurn`: ENV damage to each row, then death
   collection.
 
@@ -78,13 +79,13 @@ effects (the Hiveform's Mother), at most one mob spawns.
 1. **Gate:** ENV is at least `softEnv` (after the extended delay).
 2. **Whose side:** compare the two players' **raid scores**:
 
-   `raid = face-up generators in the rear + banked supply − living forward units`
+   `raid = face-up generators in the rear + banked supply / 4 − living forward units`
 
    The mob spawns on the side of the active player only if that player's raid
    score is strictly higher than the opponent's. Spawning on the active
    player's turn gives them a full turn to answer before the mob acts.
 3. **Where:** the active player's empty forward slot with the most valuable
-   rear unit behind it. Value is gen, then cost; ties go to the lowest column.
+   rear unit behind it. Use visible generation, then visible cost. Concealed cards tie on both and rank above an empty rear. Ties go to the lowest column.
    If no forward slot is empty, no mob spawns.
 4. **Cap:** at most two living mobs per side.
 
@@ -97,7 +98,7 @@ once ENV reaches `softEnv − 2`.
 A mob acts at the **end of the turn of the player whose side it is on**,
 before ENV damage. It has one fixed target priority:
 
-1. **The support or artillery unit directly behind it** (the raid).
+1. **The face-up support or artillery unit directly behind it** (the raid).
 2. If that rear slot is empty, **the HQ**, dealing the mob's ATK.
 3. Otherwise, **the adjacent forward unit with the lowest HP**, with the
    lowest column breaking ties.
@@ -248,8 +249,7 @@ proposal already expects ENV to reach the mob bands more often.
 
 ## 11. Open questions
 
-1. **Raid score weights:** is banked supply worth as much as a generator, or
-   half as much?
+1. **Raid score weights:** resolved 5 December. Each banked supply counts for one quarter of a generator.
 2. **Spawn tie:** when the raid scores are equal, should nobody get a mob, or
    both players?
 3. **Unpaid units:** a fixed rule (highest drain first), or the owner's

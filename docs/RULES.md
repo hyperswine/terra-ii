@@ -33,7 +33,7 @@ Human Continuity Project is the official faction title. Silver Angels is its com
 | 3 | Human Continuity Project | Silver Angels; leader Count Gloria | 60–75 | Selectable on either side |
 | — | — | The Recreators / Junkers | — | Prototype deck only |
 | — | — | Northeastern Reconnaissance / Thieves | — | Prototype deck only |
-| — | — | Hiveform | — | Prototype deck only |
+| 4 | Hiveform | — | 80–95 | Playable on all three difficulties |
 | — | — | Wasteland Residuum / Golems | — | Prototype deck only |
 
 The default matchup is Republic VI against the Southern Empire. On the title screen, left/right selects your faction and up/down selects the enemy faction.
@@ -76,10 +76,10 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 3. **Supply.** Rate = HQ (2, or 1 at ENV 12+) + GEN of face-up support units in
    the rear, plus one delivery every second owner turn from each face-up starter convoy/relay in the rear, minus DRAIN of every unit on the board. New supply = max(0,
    min(supply, 3) + rate): at most 3 carries over, and a negative rate eats
-   into what carried over, never below 0. On their first turn only, the second player then receives one extra supply. With ordinary opening income the first player has 2 and the second has 3. The grant is separate from the recap’s generated supply.
-4. **Draw** one card. From an empty deck: the HQ takes 2 damage instead.
+   into what carried over. If upkeep exceeds that amount, the highest-drain units go unpaid and supply floors at zero. On their first turn only, the second player then receives one extra supply. With ordinary opening income the first player has 2 and the second has 3. The grant is separate from the recap’s generated supply.
+4. **Draw** one card. From an empty deck the HQ takes 2 damage instead. Resolve The Mother’s spawn, then check for a neutral spawn.
 5. **Main phase**, in any order: call cards and act with units.
-6. **End.** ENV damage (§2.6), discard down to 7 (the newest cards go), units
+6. **End.** Resolve neutral raids, then ENV damage (§2.6), discard down to 7 (the newest cards go), units
    at 0 are destroyed.
 
 ### 2.4 Calling cards
@@ -123,7 +123,7 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
 
 ### 2.6 ENV track
 
-- ENV rises from 0 to 16. Combat and ability kills add 1 for Soft units or 2 for other units. ENV casualties add zero.
+- ENV rises from 0 to 16. A qualifying Soft casualty adds 1 ENV and a Hard casualty adds ⅓. Both sides share the same remainder, including across turns and saves. Thresholds trigger on whole points. Neutral deaths and deaths from ENV add zero.
 - At 4 the battlefield shows a warning. From 8 each Soft unit takes 1 damage when its owner ends their turn.
 - At 12 each HQ generates 1 supply. At 16 all units take 1 damage at their owner's turn end.
 
@@ -254,7 +254,7 @@ Each lists what the code does now, so the question is whether to keep it.
 ### ENV and pacing
 
  1. **ENV tuning.** The current playtest uses
-    thresholds (4/8/12/16), combat death increments (+1/+2) and HQ health (22).
+    thresholds (4/8/12/16), combat death increments (+1 Soft, +⅓ Hard) and HQ health (22).
     V1's target game length: 8–12 turns.
  2. **ENV tier 2 and the orbital phase:** in, out, or later?
 
@@ -315,3 +315,38 @@ An air wing attacks from the forward row with **A** and can reach any occupied e
 **Aircraft** take half combat damage from every source except **ANTI AIR** artillery. Republic VI’s Coilgun Battery and the Automaton Network’s Distributed Fire Platform have this passive and deal **double their normal damage** to aircraft in either row. They still spend a charge to fire.
 
 These modifiers apply to attacks, ambush, overwatch and damaging abilities. Halve or double the incoming damage first, round down, then subtract armour from auras. A hit always deals at least 1 HP. ENV attrition remains 1 HP when its threshold is reached.
+
+
+## Hiveform and neutral mobs (5 December 2026)
+
+<a id="level-1-hiveform-and-scavengers-5-december-2026"></a>
+
+Choose Hiveform for either side with the title-screen faction arrows on all three difficulties.
+A face-up rear Splicer grants one GENE on the first friendly death while it is active.
+A face-up rear Mutator grants GENE at ENV 4, 8, 12 and 16 and protects its side from
+the soft-unit ENV damage band. An Acid Rain artillery kill or clearing a Scavenger
+also grants one. GENE is capped at six, with at most two earned between owner turn starts.
+
+Select a ready, face-up Mother, Roach Master or Apex Dragonflier. Keys **6** (Chitin
+Plating, 2 GENE), **7** (Acid Glands, 2), **8** (Spore Sacs, 3), and **9** (Adapted
+Metabolism, 1) buy an evolution and spend the unit's action. Each apex can hold two
+different evolutions, and only one can evolve per owner turn. Recall removes its upgrades.
+
+Once ENV reaches the soft-damage threshold, a player starting their turn with the higher
+raid score can receive a 1 ATK / 2 HP Scavenger in an empty front slot. Raid score is
+one quarter of banked supply plus face-up rear generators minus living friendly front units. The HUD shows exact scores, including negative quarters. Ties do
+not spawn. At most two neutral mobs can occupy one side. Open columns with more rear
+visible generation, then higher visible cost, then lower column number take priority. A concealed rear card counts as occupied with zero visible generation and cost. The Scavenger
+occupies space but provides no cover. At turn end it raids face-up rear support or artillery,
+hits the HQ behind an empty rear, or attacks the weakest adjacent front unit. A Mutator
+forces the adjacent-unit option. Scavengers are immune to ENV and add no ENV on death.
+
+To clear one, select a forward fighter, point at the mob's column with the arrow or
+column keys, and press **X**. Fighters reach one column either side. Charged artillery
+can clear any column. A kill pays one supply, or one GENE for Hiveform.
+
+When a Swarmlings dies it returns to the bottom of its owner's deck. A face-up Mother in either row calls one Swarmlings directly from the deck into the first empty forward slot after the owner's draw, before neutral spawning. The call can trigger overwatch. Ravager Pack gains one attack per friendly loss during the current player turn, up to two. Biomass Vat produces one additional supply at the soft ENV threshold.
+
+Raiders replace new Scavenger spawns at the income threshold (normally ENV 12). Brutes replace new Raiders at maximum ENV (normally 16). Existing mobs keep their tier. Raiders have 2 ATK and 3 HP. Brutes have 3 ATK and 4 HP. A Raider cripples an exposed generator in its column instead of damaging it. Crippled units have half attack rounded down, zero MP, no overwatch, no generation and one extra drain. A crippled rear unit can recall for zero MP. Cripple clears at its owner's next turn end, before fresh raids resolve.
+
+If carried stock plus income cannot cover upkeep, the highest-drain units go unpaid until their drain covers the shortage. Ties go to the lowest column, forward before rear. Each unpaid unit permanently loses one ATK, one current HP and one maximum HP. A unit that reaches zero HP dies normally.

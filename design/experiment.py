@@ -63,13 +63,14 @@ def build_native(work, program, parallel=False):
     )
 
 
-def catalogue(binary, *args):
+def catalogue(binary, *args, factions=FACTIONS):
     rows = []
     deck_sizes = {}
     for line in subprocess.check_output([binary, *args], text=True).splitlines():
         if line.startswith("deck "):
             _, fid, size = line.split()
-            deck_sizes[FACTIONS[int(fid)]] = int(size)
+            if int(fid) < len(factions):
+                deck_sizes[factions[int(fid)]] = int(size)
             continue
         raw, common, adjusted, name = line.split("~", 3)
         card, fac, cost, copies, limit, hp, atk, gen, drain, kind, soft = json.loads(
@@ -82,7 +83,7 @@ def catalogue(binary, *args):
             rows.append(
                 dict(
                     profile=profile,
-                    faction=FACTIONS[fac],
+                    faction=factions[fac],
                     id=card,
                     name=name,
                     supply=cost,
@@ -99,10 +100,10 @@ def catalogue(binary, *args):
                     deviation=round(used - budget, 2),
                     efficiency=round(used / budget, 3),
                     flag=abs(used - budget) >= 0.25 * budget,
-                    exception="",
+                    exception={84: "Respawn depends on deck cycling", 93: "Spawn depends on surviving and finding Swarmlings in deck"}.get(card, ""),
                 )
             )
-    for faction in FACTIONS:
+    for faction in factions:
         selected = [
             r for r in rows if r["profile"] == "common" and r["faction"] == faction
         ]
@@ -117,6 +118,7 @@ def catalogue(binary, *args):
 def audit(out, pricing=DEFAULT, profile="baseline"):
     from plots import plot_cards
 
+    factions = (FACTIONS + ["Hiveform"])[:len(json.loads(pricing.read_text())["tiers"])]
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         stage_sources(work, pricing)
@@ -126,16 +128,17 @@ def audit(out, pricing=DEFAULT, profile="baseline"):
                 r"^cardOf (\d+)\s*=\s*Card ", (work / "cards.fpr").read_text(), re.M
             )
         ]
+        card_ids = [i for i in card_ids if i // 20 < len(factions)]
         if not card_ids or len(card_ids) != len(set(card_ids)):
             raise ValueError("expected unique card definitions")
         (work / "catalogueids.fpr").write_text(f"ids = {card_ids}.\n")
         if profile != "baseline":
             overlay(work, profile)
         build_native(work, "catalogue")
-        rows = catalogue(work / "catalogue")
+        rows = catalogue(work / "catalogue", factions=factions)
     out.mkdir(exist_ok=True, parents=True)
     write_csv(out / "card-credit-audit.csv", rows)
-    plot_cards(out, rows, FACTIONS)
+    plot_cards(out, rows, factions)
 
 
 if __name__ == "__main__":

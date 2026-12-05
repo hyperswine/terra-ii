@@ -1,0 +1,32 @@
+unsafe program.
+M=use "model".
+S=use "turnplans".
+V=use "turnnet".
+E=use "ecologyvalue".
+F=use "fullactions".
+D=use "difficulty".
+G=use "actionpolicy".
+Mem=use "cardmemory".
+Q=use "targetprobe".
+R=use "rules".
+L=use "std/list".
+Str=use "std/string".
+play level s (m,h) k =
+  if m.over!=0 then (m,h) else
+    a=if level==3 then Sys.arena (fn _ -> S.chooseWithHead False V.score 2 2 m s h k)
+      else G.choose D.trainedWeights (F.observe m s);
+    next=S.advance s a (m,h);
+    if S.ended a then next else play level s next (k+1).
+turn level (s,pair) =
+  started=S.start s pair; (m,h)=started;
+  _=if m.over==0 then print "pos {s} {V.score (S.features m s h)} {E.features (F.observe m s)}" else Unit;
+  (end,mem)=play level s started 0;
+  clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};
+  if m.tno>100 then error "round limit" else (end.over==0,(1-s,(clean,mem))).
+one args =
+  case args of l :: a :: b :: x :: y :: g ->
+    m=M.initWithMode l 0 a b x y;
+    (_,pair)=Sys.loop (0,({m | ecology=True,shortfall=True,broodPolicy=g},(Mem.empty,Mem.empty))) (turn l);
+    (end,h)=pair; print "end {end.over}"
+  | other -> error "bad game".
+main = one (L.map Q.number (Sys.args Unit)).
