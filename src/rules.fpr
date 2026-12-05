@@ -306,11 +306,13 @@ landBlow m s c tz tc dmg =
 attackUnit : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 attackUnit m shooter targetSide tz tc dmg =
   target=Bd.slotOf (Bd.sideOf m targetSide) tz tc;
-  acid=if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0;
+  acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + corrosive shooter target;
   hit=unitHit m shooter.id targetSide tz tc (dmg + acid);
   if not (Hive.has shooter 4) then hit else
     L.fold (fn state k -> if k>=0 and k<5 and Hive.fighter (Bd.slotOf (Bd.sideOf state targetSide) 1 k)
       then damageUnit state targetSide 1 k 1 else state) hit [tc - 1,tc + 1].
+# Acid Spitters: +1 damage against a unit printed with 3 or more ATK.
+corrosive shooter target = Pr.bi (shooter.id==86 and Bd.alive target and Cd.cAtk (Bd.uCard target) >= 3).
 spend m s z c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
