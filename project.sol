@@ -1,6 +1,5 @@
 #!/usr/bin/env sol
 
-unsafe program.
 
 C = use "sol/lib/project".
 

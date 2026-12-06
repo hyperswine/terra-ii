@@ -1,4 +1,3 @@
-unsafe module.
 F = use "fullactions".
 H = use "cardmemory".
 G = use "actionpolicy".
@@ -23,6 +22,7 @@ key v (M.AEnd _) = (7,0,0).
 key v (M.AEvolve _ z c bit) = (12,c,bit).
 key v (M.AClear _ z c tc) = (13,c,tc).
 key v other = (8,0,0).
+short : _ -> (ranked : List _ | measure ranked) -> _ -> _ .
 short v ranked keys = case ranked of
   Nil -> Nil
   | (score,a) :: rest ->
@@ -33,6 +33,7 @@ features m s history =
   v=F.observe m s; V.state v + H.features v (H.opposing s history).
 advance s a (m,h) =
   n=F.resolve m s a; (n,H.update n h).
+start : unsafe _ -> _ -> _ .
 start s (m,h) =
   n=R.startTurn m s; (n,H.update n h).
 finish s pair =
@@ -50,7 +51,9 @@ after s pair action =
   if ended action then moved else finish s moved.
 terminal m = if m.over==2 then 200000 else 0 - 200000.
 # Start the next turn once so leaf observations match the network's training phase.
+branch : unsafe _ -> _ -> (depth : Int | depth > 0) -> _ -> _ -> Int .
 branch evaluate s depth action pair = branchWithHead True evaluate s depth action pair.
+branchWithHead : unsafe _ -> _ -> _ -> (depth : Int | depth > 0 and measure depth) -> _ -> _ -> Int .
 branchWithHead corrected evaluate s depth action pair =
   (end,h)=after s pair action;
   if end.over!=0 then terminal end else
@@ -69,7 +72,9 @@ sample v history s seed =
   fix=fn u -> if u.down==1 then B.mkExtended v.extended (C.cardOf u.id) 1 else u;
   world={w | me={w.me | rear=L.map fix w.me.rear}};
   (world,if s==1 then history else (H.opposing s history,H.opposing (1 - s) history)).
+choose : unsafe _ -> (depth : Int | depth > 0) -> _ -> _ -> _ -> _ -> _ -> _ .
 choose evaluate depth worlds m s history k = chooseWithHead True evaluate depth worlds m s history k.
+chooseWithHead : unsafe _ -> _ -> (depth : Int | depth > 0) -> _ -> _ -> _ -> _ -> _ -> _ .
 chooseWithHead corrected evaluate depth worlds m s history k =
   v=F.observe m s; options=plans v 3;
   case options of

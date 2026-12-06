@@ -14,7 +14,6 @@
 #
 # glTF is Y-up like the scene, so coordinates are kept as they are (no node
 # transforms are applied: Poly Haven props are one untransformed node).
-unsafe program.
 H = use "sol/lib/http".
 J = use "std/jsondoc".
 
@@ -75,6 +74,7 @@ triangles gltf bin =
       ps = positions gltf bin (nth (num "POSITION" (field "attributes" p)) accessors);
       is = indexList gltf bin (nth (num "indices" p) accessors);
       triples is ps) prims).
+triples : (is : List Int | measure is) -> List a -> List (a,a,a) .
 triples is ps = case is of
     a :: b :: c :: rest -> (ps ! a, ps ! b, ps ! c) :: triples rest ps
   | _ -> [].
@@ -82,12 +82,12 @@ triples is ps = case is of
 # ---- vertex clustering ----
 key cell p = (x, y, z) = p; (Num.round (x / cell), Num.round (y / cell), Num.round (z / cell)).
 # clusters: (key, sx, sy, sz, n), one per occupied cell
-addTo : List ((Int, Int, Int), F64, F64, F64, Int) -> (Int, Int, Int) -> (F64, F64, F64) -> List ((Int, Int, Int), F64, F64, F64, Int) .
+addTo : (clusters : List ((Int, Int, Int), F64, F64, F64, Int) | measure clusters) -> (Int, Int, Int) -> (F64, F64, F64) -> List ((Int, Int, Int), F64, F64, F64, Int) .
 addTo clusters k p = (x, y, z) = p; case clusters of
     [] -> [(k, x, y, z, 1)]
   | c :: rest -> (ck, sx, sy, sz, n) = c;
       if ck == k then (ck, sx + x, sy + y, sz + z, n + 1) :: rest else c :: addTo rest k p.
-meanOf : List ((Int, Int, Int), F64, F64, F64, Int) -> (Int, Int, Int) -> (F64, F64, F64) .
+meanOf : (clusters : List ((Int, Int, Int), F64, F64, F64, Int) | measure clusters) -> (Int, Int, Int) -> (F64, F64, F64) .
 meanOf clusters k = case clusters of
     [] -> error "cluster missing"
   | c :: rest -> (ck, sx, sy, sz, n) = c; if ck == k then (sx / F64.ofInt n, sy / F64.ofInt n, sz / F64.ofInt n) else meanOf rest k.
@@ -107,10 +107,15 @@ highest f ps = List.fold (fn m p -> v = f p; if v > m then v else m) (f (ps ! 0)
 px p = (x, _, _) = p; x.
 py p = (_, y, _) = p; y.
 pz p = (_, _, z) = p; z.
-chunks words = case words of
-    [] -> []
-  | _ -> ("\"" + Str.join " " (List.take 48 words) + " \"") :: chunks (List.drop 48 words).
+chunkLine row = "\"" + Str.join " " (List.rev row) + " \"".
+chunks words = chunkRows words 0 [].
+chunkRows : (words : List String | measure words) -> Int -> List String -> List String .
+chunkRows words count row = case words of
+    [] -> if count == 0 then [] else [chunkLine row]
+  | word :: rest -> if count == 47 then chunkLine (word :: row) :: chunkRows rest 0 []
+                    else chunkRows rest (count + 1) (word :: row).
 
+options : (argv : List String | measure argv) -> _ -> _ -> _ .
 options argv height cell = case argv of
     [] -> (height, cell)
   | "--height" :: v :: rest -> options rest (need (Try.parseF64 v)) cell
