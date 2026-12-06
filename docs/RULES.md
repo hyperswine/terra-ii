@@ -76,7 +76,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 3. **Supply.** Rate = HQ (2, or 1 at ENV 12+) + GEN of face-up support units in
    the rear, plus one delivery every second owner turn from each face-up starter convoy/relay in the rear, minus DRAIN of every unit on the board. New supply = max(0,
    min(supply, 3) + rate): at most 3 carries over, and a negative rate eats
-   into what carried over. If upkeep exceeds that amount, the highest-drain units go unpaid and supply floors at zero. On their first turn only, the second player then receives one extra supply. With ordinary opening income the first player has 2 and the second has 3. The grant is separate from the recap’s generated supply.
+   into what carried over. If upkeep exceeds that amount, the highest-drain units go unpaid and supply floors at zero. On their first turn only, the second player then receives two extra supply (raised from one in the 6 December balance pass). With ordinary opening income the first player has 2 and the second has 4. The grant is separate from the recap’s generated supply.
 4. **Draw** one card. From an empty deck the HQ takes 2 damage instead. Resolve The Mother’s spawn, then check for a neutral spawn.
 5. **Main phase**, in any order: call cards and act with units.
 6. **End.** Resolve neutral raids, then ENV damage (§2.6), discard down to 7 (the newest cards go), units
@@ -151,7 +151,7 @@ faction.
 
 Southern Empire’s War Industry Depot costs 4 supply and generates 2 per turn while face-up in the rear. Lt. Maximillan costs 5 supply and deploys with 4 ATK and 8 HP. His army-wide attack aura gives other allies +1 ATK. [Credit-curve results](2026-12-01-EMPIRE-CARD-CURVE.md)
 
-The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Mobile Convoy MkII, Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. The carry cap is 3. Southern Empire trades one Veteran Assault Squad copy for its Imperial Gunship. It has seventeen distinct cards. The other three factions have sixteen.
+The Human Continuity Project has four copies of The Anointing and two of The Sustaining. It trades one Strike Acolytes and one Sword Wardens for those extra generators. The other factions have three copies of their 2-cost delivery unit and six generators total. Forward Depot, Terminal Supply Relay and The Anointing each generate 1 on the first owner turn start after deployment, 2 on the next, then repeat while face-up in the rear. Mobile Convoy MkII prints GEN 2 since the 6 December balance pass, so it generates 2 then 3. The carry cap is 3. Southern Empire trades one Veteran Assault Squad copy for its Imperial Gunship. It has seventeen distinct cards. The other three factions have sixteen.
 
 The prototype pages use a different model: 48 cards split across four decks
 (Infantry/Light, Heavy/Specialist, Support/Rear, Effects/Tactics); Forward/Mid
