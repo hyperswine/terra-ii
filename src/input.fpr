@@ -4,8 +4,6 @@
 # 57 space 18 e 16 q 25 p 30 a 24 o 19 r 46 c 33 f 47 v 2..6 columns
 # THIS COULD PROBABLY BE IN ITS OWN MODULE (THE EVDEV CODES)
 
-unsafe module.
-
 Pr = use "prelude".
 L = use "std/list".
 Cd = use "cards".
@@ -66,7 +64,7 @@ key m 18 = case m.sel of
       else (Md.oops m "choose a deployed unit to use its ability", Nil)
   | s -> (Md.oops m "finish or cancel the current selection first", Nil).
 key m 1 = (Md.cue (cancel m) Sfx.cancel, Nil).
-key m 14 = key m 1.
+key m 14 = (Md.cue (cancel m) Sfx.cancel, Nil).
 key m k | k >= 2 and k <= 6 = (Md.cue (moveCur m (k - 2)) Sfx.cursor, Nil).
 key m 105 = (Md.cue (moveCur m (m.cur - 1)) Sfx.cursor, Nil).
 key m 106 = (Md.cue (moveCur m (m.cur + 1)) Sfx.cursor, Nil).
@@ -151,7 +149,7 @@ menuPick m 2 = (Md.cue (Md.show m Md.scrCards) Sfx.pick, Nil).
 menuPick m 3 = (Md.cue (Md.show m Md.scrStats) Sfx.pick, Nil).
 menuPick m 4 = (Md.cue (Md.show m Md.scrKeys) Sfx.pick, Nil).
 menuPick m 5 = toTitle m.
-menuPick m i = key m 16.
+menuPick m i = (Md.cue { m | qt = 600, msg = "bye" } Sfx.close, Nil).
 
 # the Cards screen: a cursor over the two factions' cards
 cardsKey m 105 =

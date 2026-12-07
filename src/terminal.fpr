@@ -1,6 +1,5 @@
 # ---- the terminal: the model as a data console -------------------------------------------
 
-unsafe module.
 
 Pr = use "prelude".
 L = use "std/list".
@@ -47,11 +46,14 @@ runTerm m =
   shown = ("> " + line) :: out;
   { m2 | tin = "", tout = List.take (L.reverse out + (("> " + line) :: m.tout)) 14,
          log = L.reverse (shown |> List.map (fn s -> "term: " + s)) + m2.log }.
-twords s = twGo s 0 (strlen s) Nil.
-twGo s i n acc | i >= n = L.reverse acc.
-twGo s i n acc =
-  (w, j) = Core.wordAt s i n;
-  if strlen w == 0 then twGo s j n acc else twGo s j n (w :: acc).
+twords s = twGo s 0 (strlen s) (strlen s) Nil.
+twGo : String -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
+twGo s i n rem acc =
+  if rem <= 0 then L.reverse acc
+  else if i >= n then L.reverse acc
+  else
+    (w, j) = Core.wordAt s i n;
+    if strlen w == 0 then twGo s j n (rem - 1) acc else twGo s j n (rem - 1) (w :: acc).
 eq a b = Core.strEq a b.
 tnum s = Core.parseDigits s.
 
@@ -78,10 +80,13 @@ termHelp =
    "hit me|en N (the rules' HQ damage: victory and defeat apply)"].
 sideNo s | eq s "en" = 1.
 sideNo s = 0.
-parts s = ptGo s 0 0 (strlen s) Nil.
-ptGo s st i n acc | i >= n = L.reverse (substr s st (i - st) :: acc).
-ptGo s st i n acc | charAt s i == 46 = ptGo s (i + 1) (i + 1) n (substr s st (i - st) :: acc).
-ptGo s st i n acc = ptGo s st (i + 1) n acc.
+parts s = ptGo s 0 0 (strlen s) (strlen s) Nil.
+ptGo : String -> Int -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
+ptGo s st i n rem acc =
+  if rem <= 0 then L.reverse (substr s st (i - st) :: acc)
+  else if i >= n then L.reverse (substr s st (i - st) :: acc)
+  else if charAt s i == 46 then ptGo s (i + 1) (i + 1) n (rem - 1) (substr s st (i - st) :: acc)
+  else ptGo s st (i + 1) n (rem - 1) acc.
 
 # paths, read
 getP m (a :: Nil) | eq a "env" = Bal.envText m.

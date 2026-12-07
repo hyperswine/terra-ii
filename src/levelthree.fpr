@@ -1,4 +1,3 @@
-unsafe module.
 G = use "actionpolicy".
 H = use "cardmemory".
 S = use "turnplans".

@@ -1,7 +1,6 @@
 # ---- the profile and the live game on the disk -----------------------------------------
 # An append-only record per game (std/fs over the QLOG log), folded into the model.
 
-unsafe module.
 
 Bal = use "balance".
 Pr = use "prelude".
@@ -43,12 +42,16 @@ profEnd p line i n =
         rounds = p.rounds + rounds, best = best2,
         calls = p.calls + L.getWithDefault 0 3 ws, losses = p.losses + L.getWithDefault 0 4 ws,
         recent = (Pr.bi won, rounds, L.getWithDefault 0 1 ws, L.getWithDefault 0 2 ws, L.getWithDefault 0 3 ws, L.getWithDefault 0 4 ws, L.getWithDefault 0 5 ws, L.getWithDefault 0 6 ws) :: p.recent }.
-intsFrom line i n | i >= n = Nil.
-intsFrom line i n =
-  (w, j) = Core.wordAt line i n;
-  if strlen w == 0
-    then intsFrom line j n
-    else (if charAt w 0==45 then 0 - Core.parseDigitsAt w 1 else Core.parseDigits w) :: intsFrom line j n.
+intsFrom line i n = intsFromGo line i n (n - i).
+intsFromGo : String -> Int -> Int -> (rem : Int | measure rem) -> List Int .
+intsFromGo line i n rem =
+  if rem <= 0 then Nil
+  else if i >= n then Nil
+  else
+    (w, j) = Core.wordAt line i n;
+    if strlen w == 0
+      then intsFromGo line j n (rem - 1)
+      else (if charAt w 0==45 then 0 - Core.parseDigitsAt w 1 else Core.parseDigits w) :: intsFromGo line j n (rem - 1).
 
 # a line for the disk: folded now, written by update's flush
 rec m line = { m | prof = profFold m.prof line, recs = (profUrl, line) :: m.recs }.
@@ -79,11 +82,12 @@ loadLedger ls index =
   if List.len xs<10 then Md.blankLedger else {slots=L.map (fn id -> id - 1) (L.take 10 xs),seen=L.drop 10 xs}.
 sideRec p =
   "s {p.hq} {p.stock} {p.gene} {p.earned} {p.spliced} {p.evolved} {ints (L.map (fn u -> u.evo) (p.fwd + p.rear))} {p.fallen} {ints (L.map (fn u -> u.cripple) (p.fwd+p.rear))} {ints (L.map (fn u -> u.bonus) (p.fwd+p.rear))} {p.respawns}\nd {ints p.deck}\nh {ints p.hand}\nf {units p.fwd}\nr {units p.rear}\n".
-ints Nil = "".
-ints (x :: r) = "{x} " + ints r.
-units Nil = "".
-units (u :: r) =
-  "{if u.dead==1 then 0 else u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.mp} " + units r.
+ints : (xs : List Int | measure xs) -> String .
+ints xs = case xs of Nil -> "" | x :: r -> "{x} " + ints r.
+units : (xs : List _ | measure xs) -> String .
+units xs = case xs of
+    Nil -> ""
+  | u :: r -> "{if u.dead==1 then 0 else u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.mp} " + units r.
 
 loadGame m s =
   ls = Core.lines s;
@@ -137,8 +141,8 @@ sideOfLines sl dl hl fl rl =
   { hq = L.getWithDefault Bd.hqMax 0 sv, stock = L.getWithDefault 0 1 sv, respawns=L.getWithDefault 0 37 sv,fallen=L.getWithDefault 0 16 sv, gene=L.getWithDefault 0 2 sv, earned=L.getWithDefault 0 3 sv, spliced=L.getWithDefault 0 4 sv, evolved=L.getWithDefault 0 5 sv, deck = lineInts dl, hand = lineInts hl,
     fwd = withEvos (unitsOf (lineInts fl) 5) (L.drop 6 sv) (L.drop 17 sv) (L.drop 27 sv), rear = withEvos (unitsOf (lineInts rl) 5) (L.drop 11 sv) (L.drop 22 sv) (L.drop 32 sv) }.
 withEvos row masks cripple bonuses = L.map (fn pair -> (i,u)=pair; {u | cripple=L.getWithDefault 0 i cripple,bonus=L.getWithDefault (0 - 999) i bonuses,evo=L.getWithDefault 0 i masks}) (L.indexed row).
-unitsOf ns 0 = Nil.
-unitsOf ns k = unitOf ns :: unitsOf (List.drop ns 11) (k - 1).
+unitsOf : List Int -> (k : Int | measure k) -> _ .
+unitsOf ns k = if k <= 0 then Nil else unitOf ns :: unitsOf (List.drop ns 11) (k - 1).
 unitOf ns =
   { Bd.noU | id = L.getWithDefault 0 0 ns - 1, hp = L.getWithDefault 0 1 ns, atk = L.getWithDefault 0 2 ns, mode = L.getWithDefault 0 3 ns, ready = L.getWithDefault 0 4 ns,
           down = L.getWithDefault 0 5 ns, rdy = L.getWithDefault 0 6 ns, chg = L.getWithDefault 0 7 ns, vet = L.getWithDefault 0 8 ns, age = L.getWithDefault 0 9 ns,
@@ -209,10 +213,12 @@ flush toWrote toChecked m =
       then { m1 | recs = Nil }
       else queue { m1 | recs = Nil } (L.reverse rs));
   pump toWrote toChecked m2.
-queue m Nil = m.
-queue m ((url, text) :: rest) =
-  note = if Core.strEq url gameUrl and not (Core.strEq text "none") then "game saved: turn {m.tno}" else "";
-  queue { m | seq = m.seq + 1, out = m.out + [Out (m.seq + 1) url text note 0] } rest.
+queue : _ -> (xs : List (String, String) | measure xs) -> _ .
+queue m xs = case xs of
+    Nil -> m
+  | (url, text) :: rest ->
+      note = if Core.strEq url gameUrl and not (Core.strEq text "none") then "game saved: turn {m.tno}" else "";
+      queue { m | seq = m.seq + 1, out = m.out + [Out (m.seq + 1) url text note 0] } rest.
 
 # send the head, unless one is in flight or the queue is resting
 pump toWrote toChecked m | m.busy == 1 or m.wait > 0 = (m, Nil).
@@ -255,8 +261,10 @@ reconciled toWrote toChecked m rest url text note (Ok s) =
    [Game.log "[terra2] save was not stored, kept"]).
 reconciled toWrote toChecked m rest url text note (Err why) =
   ({ m | busy = 0, wait = retryTicks }, [Game.log "[terra2] save still unconfirmed: {why}"]).
-lastLine Nil last = last.
-lastLine (l :: r) last = if strlen l == 0 then lastLine r last else lastLine r l.
+lastLine : (xs : List String | measure xs) -> String -> String .
+lastLine xs last = case xs of
+    Nil -> last
+  | l :: r -> if strlen l == 0 then lastLine r last else lastLine r l.
 # the tick counts the rest down
 rested m | m.wait > 0 = { m | wait = m.wait - 1 }.
 rested m = m.

@@ -57,8 +57,6 @@
 #: music ../models/music/names-in-glass.mp3
 #: music ../models/music/switchyard-seven.mp3
 
-unsafe program.
-
 Game = use "std/game".
 Run = use "mods/gamerun".
 Sfx = use "mods/sfx".

@@ -17,7 +17,7 @@ Sfx = use "mods/sfx".
 # startAct validates an action and picks its animation; the midpoint applies
 # the rule, and the end clears it.
 
-startAct : unsafe _ -> _ -> _ .
+
 startAct m a = case a of
     Md.ABeat -> pause m 260
   | Md.AStart s ->
@@ -65,7 +65,6 @@ recall m s c =
     focused = if s == 0 then {next | zone=0,cur=List.len p.hand,sel=Md.SNone,dealt=0} else next;
     pause (Md.cue (Md.note focused "{Md.sideName s}: {Cd.cName (Bd.uCard u)} recalled to hand") Sfx.move) 250.
 
-overwatch : unsafe _ -> _ -> _ -> _ .
 overwatch m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
@@ -73,14 +72,12 @@ overwatch m s c =
     then Bd.setSide (Md.cue { (Md.heavyUsed m s u) | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Sfx.toggle)
                     s (Bd.setSlot p 1 c { u | mode = 1 - u.mode, ready = 0 })
     else Md.oops m "that unit cannot change mode now".
-charge : unsafe _ -> _ -> _ -> _ .
 charge m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
   if Ru.canCharge u
     then Bd.setSide (Md.cue { m | msg = "charging" } Sfx.charge) s (Bd.setSlot p 1 c { u | chg = 1, ready = 0 })
     else Md.oops m "only ready artillery charges".
-slide : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 slide m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
@@ -88,7 +85,6 @@ slide m s fz fc tz tc =
   if ok
     then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Sfx.move
     else Md.oops m "cannot move that unit".
-attack : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 attack m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
   ok = Ru.canAttack m s c u tz tc;
@@ -112,21 +108,18 @@ smoke ps pos n delay =
   smoke ((x + (n * 271) % 300 - 150, y + (n * 97) % 200 - 100, z + (n * 181) % 300 - 150, 0 - delay - n * 25) :: ps) pos (n - 1) delay.
 tgtName 3 c = "the HQ".
 tgtName z c = "{Md.zoneName z} {c}".
-fire : unsafe _ -> _ -> _ -> _ -> _ -> _ .
 fire m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
   ok = Ru.canFire m s u tz tc;
   if ok
     then Md.cue (Md.note { m | anim = Md.An 2 s 1 c tz tc 0 0 } "{Md.sideName s}: artillery fires at {tgtName tz (tc + 1)}") (Voice.attack u.id)
     else Md.oops m "charge artillery and choose a highlighted target".
-castAbil : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ .
 castAbil m s fz fc tz tc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
   if Ru.abilTargetOk m s fz fc tz tc
     then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ef.abilOf u.id)}"
     else Md.oops m "cannot use that ability there".
 
-advance : unsafe _ -> _ -> _ .
 advance m dt =
   Md.An kind s fz fc tz tc t done = m.anim;
   dur = Md.animDur m kind s fz fc;
@@ -137,7 +130,6 @@ advance m dt =
   if t2 >= (if kind == 4 then 0 else dur)
     then finishAn m1 kind s fz fc tz tc
     else m1.
-midpoint : unsafe _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ .
 midpoint m 1 s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
 midpoint m 2 s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
 midpoint m 6 s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.

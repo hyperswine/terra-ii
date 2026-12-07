@@ -41,10 +41,12 @@ kindTag cd | Cd.cKind cd == 2 = "ARTILLERY".
 kindTag cd | Cd.cSoft cd == 1 = "INFANTRY".
 kindTag cd = "ARMOUR".
 
+inkBase 4 = (180,295,145).
+inkBase f = case f of 0 -> (720,835,825) | 1 -> (910,715,530) | 2 -> (580,815,820) | _ -> (895,835,720).
 ink 4 0 = (180,295,145).
 ink 4 1 = (685,955,450).
 ink 4 3 = (110,183,101).
-ink f 0 = case f of 0 -> (720,835,825) | 1 -> (910,715,530) | 2 -> (580,815,820) | _ -> (895,835,720).
+ink f 0 = inkBase f.
 ink f 1 = (990,925,710).
 ink f 2 = case f of 0 -> (530,685,645) | 1 -> (740,520,405) | 2 -> (395,620,665) | _ -> (740,635,580).
 ink f 3 = case f of 0 -> (390,515,490) | 1 -> (560,360,310) | 2 -> (285,445,520) | _ -> (565,470,470).
@@ -56,7 +58,7 @@ ink f 8 = case f of 0 -> (715,540,290) | 1 -> (760,440,230) | 2 -> (240,670,710)
 ink f 9 = (970,815,535).
 # The upper sky cools towards the top of the plate in five printed tones.
 ink f i =
-  (r,g,b) = ink f 0;
+  (r,g,b) = inkBase f;
   step = 15 - i;
   (r - step * 20, g - step * 14, b - step * 7).
 
@@ -70,8 +72,9 @@ plateInk id i = ink (id / 20) i.
 quad = "-500 -500 0 500 -500 0 500 500 0 -500 -500 0 500 500 0 -500 500 0".
 meshes = [("ink_even", quad), ("ink_odd", quad)].
 # Local geometry carries its scale and palette colour across hand movements.
-localSpans data i end w h crop id acc | i >= end = acc.
-localSpans data i end w h crop id acc =
+localSpans : _ -> Int -> (rem : Int | measure rem) -> Int -> Int -> Int -> Int -> _ -> _ .
+localSpans data i rem w h crop id acc | rem <= 0 = acc.
+localSpans data i rem w h crop id acc =
   flags = charAt data (i+4) - 48;
   sx = charAt data i - 48 + 64 * ((flags / 16) % 2);
   sy = charAt data (i+1) - 48;
@@ -85,16 +88,18 @@ localSpans data i end w h crop id acc =
   rest = if right > left and bottom > top then
       ((left+right)*S2.pxm, (top+bottom)*S2.pxm, ((right-left)*S2.pxm, (bottom-top)*S2.pxm, 1),
        S2.opaque (plateInk id (flags % 16))) :: acc else acc;
-  localSpans data (i+5) end w h crop id rest.
+  localSpans data (i+5) (rem - 1) w h crop id rest.
 
 artwork id w h =
   data = Print.plate id;
-  L.reverse (localSpans data 0 (strlen data) w h (if w < 150 then 6 else 0) id Nil).
+  L.reverse (localSpans data 0 ((strlen data + 4) / 5) w h (if w < 150 then 6 else 0) id Nil).
 
-placeArt Nil mesh ox oy acc = acc.
-placeArt ((cx,cy,scale,color) :: rest) mesh ox oy acc =
-  pos = (S2.idiv2 (ox + cx), S2.idiv2 (oy - cy), 155);
-  placeArt rest mesh ox oy (S2.Ent mesh pos 0 scale color :: acc).
+placeArt : (xs : List _ | measure xs) -> _ -> Int -> Int -> _ -> _ .
+placeArt xs mesh ox oy acc = case xs of
+    Nil -> acc
+  | (cx,cy,scale,color) :: rest ->
+      pos = (S2.idiv2 (ox + cx), S2.idiv2 (oy - cy), 155);
+      placeArt rest mesh ox oy (S2.Ent mesh pos 0 scale color :: acc).
 
 # Fine survey lines carry the landscape into the lower readout. Keep them
 # beneath the smoke tint so their intersections stay quieter than the glyphs.

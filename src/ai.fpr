@@ -14,9 +14,6 @@ Ef = use "effects".
 # unit, else the weakest forward unit in reach, else goes to overwatch;
 # artillery charges then fires at the richest rear unit (or the HQ).
 
-# unsafe: aiCalls and aiCall recurse into each other (n falls by one a
-# round trip), which a measure cannot state
-aiPlan : unsafe _ -> _ .
 aiPlan m =
   p = m.en;
   (calls, p2) = aiCalls m p 0 Nil 3;
@@ -26,21 +23,19 @@ beats : (l : List _ | measure l) -> _ .
 beats l = case l of
     Nil -> Nil
   | a :: r -> a :: Md.ABeat :: beats r.
-aiCalls : unsafe _ -> _ -> _ -> _ -> Int -> _ .
-aiCalls m p i acc n | n == 0 = (L.reverse acc, p).
+aiCalls : _ -> _ -> _ -> _ -> (n : Int | measure n) -> _ .
 aiCalls m p i acc n =
-  k = bestCard p.hand p.stock 0 (0 - 1) (0 - 1);
-  if k < 0
-    then (L.reverse acc, p)
-    else aiCall m p acc n k (Cd.cardOf (L.getWithDefault 0 k p.hand)).
-aiCall : unsafe _ -> _ -> _ -> Int -> Int -> _ -> _ .
-aiCall m p acc n k cd =
-  z = if Cd.cKind cd == 1 then 2 else 1;
-  c = freeCol p z;
-  if c < 0
-    then (L.reverse acc, p)
-    else aiCalls m (Bd.setSlot { p | stock = p.stock - Cd.cCost cd, hand = Pr.delAt p.hand k } z c (Bd.mkExtended m.extended cd 0))
-                     0 (Md.ACall 1 k z c :: acc) (n - 1).
+  if n <= 0 then (L.reverse acc, p)
+  else
+    k = bestCard p.hand p.stock 0 (0 - 1) (0 - 1);
+    if k < 0 then (L.reverse acc, p)
+    else
+      cd = Cd.cardOf (L.getWithDefault 0 k p.hand);
+      z = if Cd.cKind cd == 1 then 2 else 1;
+      c = freeCol p z;
+      if c < 0 then (L.reverse acc, p)
+      else aiCalls m (Bd.setSlot { p | stock = p.stock - Cd.cCost cd, hand = Pr.delAt p.hand k } z c (Bd.mkExtended m.extended cd 0))
+                       0 (Md.ACall 1 k z c :: acc) (n - 1).
 # index of the dearest affordable card (support preferred when nothing is in the rear)
 bestCard : (l : List _ | measure l) -> Int -> Int -> Int -> Int -> Int .
 bestCard l stock i best bcost = case l of

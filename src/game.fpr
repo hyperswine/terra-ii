@@ -34,14 +34,11 @@ Sv = use "save".
 Msg = Type (Tick | KeyIn k | Wheel dy | GotProfile r | GotGame r | Wrote id r | Checked id r | GotHint rev res).
 
 tickMs = 40.
-init : unsafe _ -> _ .
 init flags = ({ Md.initModel | soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
 
 # Tests advance a logical clock. The live runner supplies monotonic time so
 # slow frames and paused game animations do not extend an audio track.
-update : unsafe _ -> _ -> _ .
 update msg m = updateAt (m.musicClock + (case msg of Tick -> tickMs | other -> 0)) msg m.
-updateAt : unsafe _ -> _ -> _ -> _ .
 updateAt now msg m =
   (next, cs) = step msg m;
   m1=Expert.track m next;
@@ -51,7 +48,6 @@ updateAt now msg m =
   (m5, ambient) = case msg of Tick -> Amb.pulse now m4 | other -> (m4, Nil);
   (m5, Game.batch (tunes + cs + captured m m5 + saves + hints + ambient)).
 
-step : unsafe _ -> _ -> _ .
 step Tick m = tick (Sv.rested m).
 step (KeyIn k) m = Inp.keyIn m k.
 step (Wheel dy) m = (Ui.wheel m dy, Nil).
@@ -91,7 +87,6 @@ syncHint m msg m3 =
 # ---- the tick ----------------------------------------------------------------------------
 # The rules and the input handlers queue their words (m.log) and their cues
 # (m.sfx) on the model; the tick that ran them asks for them, once.
-tick : unsafe _ -> _ .
 tick m | m.qt > 0 and m.qt <= tickMs = (m, [Game.quit]).
 tick m | m.qt > 0 = ({ m | qt = m.qt - tickMs }, Nil).
 tick m | Md.frozen m =
@@ -102,12 +97,11 @@ tick m =
   Md.An kind s fz fc tz tc t done = m1.anim;
   (m2, cs) = if kind != 0 then (Ac.advance m1 tickMs, Nil) else idle m1;
   (m2, spoken m2 + cs).
-idle : unsafe _ -> _ .
 idle m = case m.queue of
     a :: r -> (Ac.startAct { m | queue = r } a, Nil)
   | Nil -> if m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == Md.scrPlay
       then (Ac.startAct (if m.difficulty==3 then {m | searchStep=m.searchStep+1} else m) (Expert.enemyAction m), Nil) else takeKey m.
-takeKey : unsafe _ -> _ .
+
 takeKey m = case m.keys of
     Nil -> (m, Nil)
   | k :: r -> Inp.key { m | keys = r } k.
@@ -134,11 +128,13 @@ tuned now m =
     next = Music.next st now;
     ({ m | soundtrack=next, mus=Nil }, cmds + [musicCmd next])
   else ({ m | soundtrack=st, mus=Nil }, cmds).
-volumes now st Nil = (st, Nil).
-volumes now st (v :: rest) =
-  changed = Music.setVolume st now v;
-  (final, cmds) = volumes now changed rest;
-  (final, musicCmd changed :: cmds).
+volumes : Int -> _ -> (vs : List Int | measure vs) -> _ .
+volumes now st vs = case vs of
+    Nil -> (st, Nil)
+  | v :: rest ->
+      changed = Music.setVolume st now v;
+      (final, cmds) = volumes now changed rest;
+      (final, musicCmd changed :: cmds).
 
 captured m m2 | m2.snap == m.snap = Nil.
 captured m m2 = [Game.capture].

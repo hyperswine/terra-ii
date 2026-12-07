@@ -94,22 +94,29 @@ spacer h = Box [H h, W 1] Nil.
 lbl em col s = Lbl [Fs em, Fg col] s.
 # Wrap at word boundaries using the same glyph advances as scene2d. Try the
 # preferred size first; each layout supplies an actual pixel width and height.
-titleLines name start i n lineWidth lastSpace limit =
-  if i == n then [substr name start (n - start)]
-  else
-    c = charAt name i;
-    next = lineWidth + Font.adv c;
-    gap = if c == 32 then i else lastSpace;
-    if next > limit and gap > start then
-      substr name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit
-    else titleLines name start (i+1) n next gap limit.
+titleLines : _ -> Int -> Int -> Int -> Int -> Int -> Int -> (fuel : Int | measure fuel) -> _ .
+titleLines name start i n lineWidth lastSpace limit fuel | fuel <= 0 = [substr name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel | i >= n = [substr name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel =
+  c = charAt name i;
+  next = lineWidth + Font.adv c;
+  gap = if c == 32 then i else lastSpace;
+  if next > limit and gap > start then
+    substr name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit (fuel - 1)
+  else titleLines name start (i+1) n next gap limit (fuel - 1).
 
 fitTitle name w h em = fittedText name w h em Pl.white.
+fittedText : _ -> Int -> Int -> (em : Int | measure em) -> _ -> _ .
+fittedText name w h em color | em <= 1 =
+  n = strlen name;
+  lines = titleLines name 0 0 n 0 0 (w * 1000) (n * 2 + 1);
+  Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines).
 fittedText name w h em color =
-  lines = titleLines name 0 0 (strlen name) 0 0 (w * 1000 / em);
+  n = strlen name;
+  lines = titleLines name 0 0 n 0 0 (w * 1000 / em) (n * 2 + 1);
   fits = L.length lines * S2.propH em <= h and
          L.all (fn line -> Font.width line * em <= w * 1000) lines;
-  if fits or em <= 1 then Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines)
+  if fits then Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines)
   else fittedText name w h (em - 1) color.
 
 # text capped at w px, cut with ".." when longer
@@ -405,26 +412,30 @@ frameFinish f = ((610,560,440), 9).
 
 # The HUD is a separate transparent pass over a continuous printed plate.
 # Its opacity tapers into the illustration on both edges of the art window.
-hudWash vp x y w h titleH artH ink row acc | row >= h = acc.
-hudWash vp x y w h titleH artH ink row acc =
+hudWash : _ -> Int -> Int -> Int -> Int -> Int -> Int -> _ -> Int -> (rem : Int | measure rem) -> _ -> _ .
+hudWash vp x y w h titleH artH ink row rem acc | rem <= 0 = acc.
+hudWash vp x y w h titleH artH ink row rem acc | row >= h = acc.
+hudWash vp x y w h titleH artH ink row rem acc =
   (r,g,b) = ink;
   upper = Pr.clampTo ((titleH + 10 - row) * 46) 790;
   lower = Pr.clampTo ((row - titleH - artH + 12) * 42) 780;
   alpha = Int.max upper lower;
   next = if alpha == 0 then acc else
     S2.exent vp x (y+row) w (Int.min 2 (h-row)) 32 (r,g,b,alpha) :: acc;
-  hudWash vp x y w h titleH artH ink (row+2) next.
+  hudWash vp x y w h titleH artH ink (row+2) (rem - 1) next.
 
 # A low-opacity reflection crosses the title glass. Adjacent strips share
 # endpoints at both card sizes, and the reflection dies out before the art.
-titleGlint phase color vp x y w h i acc | i >= 24 = acc.
-titleGlint phase color vp x y w h i acc =
+titleGlint : Int -> _ -> _ -> Int -> Int -> Int -> Int -> (rem : Int | measure rem) -> _ -> _ .
+titleGlint phase color vp x y w h rem acc | rem <= 0 = acc.
+titleGlint phase color vp x y w h rem acc =
+  i = 24 - rem;
   start = i * w / 24;
   width = (i+1) * w / 24 - start;
   alpha = Int.max 0 (135 - 15 * Int.abs (i - phase));
   (r,g,b) = color;
   next = if alpha == 0 then acc else S2.exent vp (x+start) y width h 33 (r,g,b,alpha) :: acc;
-  titleGlint phase color vp x y w h (i+1) next.
+  titleGlint phase color vp x y w h (rem - 1) next.
 
 refreshFaces slots previous | slots == previous.slots = previous.
 refreshFaces slots previous =
@@ -434,13 +445,17 @@ refreshFaces slots previous =
   rendered = flattenFaces entries Nil;
   { slots=slots, entries=entries, rendered=rendered, art=art }.
 
-flattenFaces Nil acc = acc.
-flattenFaces ((slot, face) :: rest) acc = flattenFaces rest (L.append face acc).
+flattenFaces : (xs : List _ | measure xs) -> _ -> _ .
+flattenFaces xs acc = case xs of
+    Nil -> acc
+  | (slot, face) :: rest -> flattenFaces rest (L.append face acc).
 
 artHeight large = if large then 86 else 64.
 
-lookupArt key Nil = Nil.
-lookupArt key ((k, spans) :: rest) = if key == k then spans else lookupArt key rest.
+lookupArt : _ -> (xs : List _ | measure xs) -> _ .
+lookupArt key xs = case xs of
+    Nil -> Nil
+  | (k, spans) :: rest -> if key == k then spans else lookupArt key rest.
 rememberArt (S2.Sl key x y h fg w vp fs) old acc =
   id = (key % 256) / 2;
   k = (id, w);
@@ -450,9 +465,10 @@ rememberArt (S2.Sl key x y h fg w vp fs) old acc =
     (k, local) :: acc.
 rememberArt other old acc = acc.
 
-cachedFace slot art Nil = drawFace slot art.
-cachedFace slot art ((key, face) :: rest) =
-  if key == slot then face else cachedFace slot art rest.
+cachedFace : _ -> _ -> (xs : List _ | measure xs) -> _ .
+cachedFace slot art xs = case xs of
+    Nil -> drawFace slot art
+  | (key, face) :: rest -> if key == slot then face else cachedFace slot art rest.
 
 drawFace (S2.Sl key x y h fg w vp fs) art | x >= uiW or x + w <= 0 = Nil.
 drawFace (S2.Sl key x y h fg w vp fs) art =
@@ -466,9 +482,9 @@ drawFace (S2.Sl key x y h fg w vp fs) art =
   right = Int.min uiW (x+w);
   base = Ca.portrait (lookupArt (id,w) art) id vp x y w h titleH artH;
   ink = mixC Pl.paper (Pl.facDark fac) 540;
-  wash = hudWash vp x y w h titleH artH ink 0 Nil;
+  wash = hudWash vp x y w h titleH artH ink 0 ((h + 1) / 2) Nil;
   foil = if Ca.isElite cd then Pl.goldLight else Pl.facLight fac;
-  glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 0 Nil;
+  glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 24 Nil;
   hud = faceLabels (key / 256) cd large (key % 2 == 1) (w - 6) titleH artH;
   (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
   (lr,lg,lb) = Pl.facLight fac;
@@ -491,14 +507,14 @@ faceLabels tier cd large afford inside titleH artH =
   Box [Col,W inside,Gap 2] ([header, spacer artH, signature] + rules + [inscription]).
 
 # Measured height depends on card and width. Affordability changes ink only.
-faceHeight tier (S2.Sl key x y h fg w vp fs :: rest) cd large afford inside titleH artH =
-  if key / 2 == tier * 128 + Cd.cId cd and w == inside then h
-  else faceHeight tier rest cd large afford inside titleH artH.
-faceHeight tier (other :: rest) cd large afford inside titleH artH =
-  faceHeight tier rest cd large afford inside titleH artH.
-faceHeight tier Nil cd large afford inside titleH artH =
-  (w, h) = S2.measure (faceLabels tier cd large afford (inside - 6) titleH artH);
-  h.
+faceHeight : Int -> (xs : List _ | measure xs) -> _ -> _ -> _ -> Int -> Int -> Int -> Int .
+faceHeight tier xs cd large afford inside titleH artH = case xs of
+    Nil -> (w, h) = S2.measure (faceLabels tier cd large afford (inside - 6) titleH artH); h
+  | S2.Sl key x y h fg w vp fs :: rest ->
+      if key / 2 == tier * 128 + Cd.cId cd and w == inside then h
+      else faceHeight tier rest cd large afford inside titleH artH
+  | other :: rest ->
+      faceHeight tier rest cd large afford inside titleH artH.
 
 printedCard tier slots cd large afford selected =
   id = Cd.cId cd;

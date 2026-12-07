@@ -4,8 +4,10 @@ Bd = use "board".
 F = use "fullactions".
 Cd = use "cards".
 L = use "std/list".
-without id Nil = Nil.
-without id (x :: xs) = if x == id then xs else x :: without id xs.
+without : _ -> (l : List _ | measure l) -> _ .
+without id l = case l of
+    Nil -> Nil
+  | x :: xs -> if x == id then xs else x :: without id xs.
 consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
   p.
 sampleFrom deck p own seed =
