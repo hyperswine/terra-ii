@@ -1,4 +1,3 @@
-unsafe program.
 T = use "lookmatch".
 F = use "fullactions".
 G = use "actionpolicy".

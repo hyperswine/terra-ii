@@ -1,4 +1,3 @@
-unsafe program.
 B = use "fullsearch".
 F = use "fullactions".
 X = use "fullfeatures".

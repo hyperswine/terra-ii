@@ -2,7 +2,6 @@
 # and Game.step feed keys and ticks through the game's own subscriptions, and
 # the test decides what the disk answers and when
 # (docs/2026-11-12-GAME-MVU.md, step 6).
-unsafe program.
 
 Game = use "std/game".
 AC = use "std/actor".
@@ -36,25 +35,33 @@ List = use "std/list".
 
 app = Game.app Gm.init Gm.update Gm.subs (fn m -> Game.layers 0 0).
 tick = Game.Elapsed Gm.tickMs.
-ticks 0 = Nil.
+ticks : (n : Int | measure n) -> List _ .
+ticks n | n <= 0 = Nil.
 ticks n = tick :: ticks (n - 1).
 enter = Game.Key 28.
 check label ok = print (if ok then "ok  {label}" else "FAIL {label}").
-has s Nil = False.
-has s (x :: r) = x == s or has s r.
-sounds Nil = 0.
-sounds (Game.ESound riff v :: r) =
-  (if List.take (List.length Tones.river) riff == Tones.river then 0 else 1) + sounds r.
-sounds (e :: r) = sounds r.
-tasks Nil = Nil.
-tasks (Game.ETask t f :: r) = t :: tasks r.
-tasks (e :: r) = tasks r.
-appends Nil = 0.
-appends (Game.Append name text :: r) = 1 + appends r.
-appends (t :: r) = appends r.
-replays Nil = 0.
-replays (Game.Replay name :: r) = 1 + replays r.
-replays (t :: r) = replays r.
+has s xs = List.member s xs.
+sounds : (xs : List _ | measure xs) -> Int .
+sounds xs = case xs of
+    Nil -> 0
+  | Game.ESound riff v :: r ->
+      (if List.take (List.length Tones.river) riff == Tones.river then 0 else 1) + sounds r
+  | e :: r -> sounds r.
+tasks : (xs : List _ | measure xs) -> List _ .
+tasks xs = case xs of
+    Nil -> Nil
+  | Game.ETask t f :: r -> t :: tasks r
+  | e :: r -> tasks r.
+appends : (xs : List _ | measure xs) -> Int .
+appends xs = case xs of
+    Nil -> 0
+  | Game.Append name text :: r -> 1 + appends r
+  | t :: r -> appends r.
+replays : (xs : List _ | measure xs) -> Int .
+replays xs = case xs of
+    Nil -> 0
+  | Game.Replay name :: r -> 1 + replays r
+  | t :: r -> replays r.
 
 # a disk that stores everything and holds nothing yet
 disk (Game.Append name text) = Ok "".
@@ -62,8 +69,10 @@ disk (Game.Replay name) = Ok "".
 disk (Game.ReadLatest name) = Err "no record".
 
 # feed inputs with NO disk answers: the model and every effect, tasks left pending
-go m Nil done = (m, done).
-go m (i :: r) done = case Game.step app i m of (m2, es) -> go m2 r (done + es).
+go : _ -> (xs : List _ | measure xs) -> _ -> _ .
+go m xs done = case xs of
+    Nil -> (m, done)
+  | i :: r -> case Game.step app i m of (m2, es) -> go m2 r (done + es).
 # the game after its two start-up answers: an empty profile, no saved game
 started u =
   (m0, e0) = Game.start app 0;
@@ -136,12 +145,16 @@ lateLoad u =
   (l3, x3) = Game.apply app (Gm.GotGame (Ok "terra2 1\ng 1 0 9 0 0 0 0 0\n")) l2;
   check "a late saved game does not overwrite the new one" (l3.tno == l2.tno and l3.cont == 0).
 
-latests Nil = 0.
-latests (Game.ELatest k r j f :: more) = 1 + latests more.
-latests (e :: more) = latests more.
-cancels Nil = 0.
-cancels (Game.ECancel k :: more) = 1 + cancels more.
-cancels (e :: more) = cancels more.
+latests : (xs : List _ | measure xs) -> Int .
+latests xs = case xs of
+    Nil -> 0
+  | Game.ELatest k r j f :: more -> 1 + latests more
+  | e :: more -> latests more.
+cancels : (xs : List _ | measure xs) -> Int .
+cancels xs = case xs of
+    Nil -> 0
+  | Game.ECancel k :: more -> 1 + cancels more
+  | e :: more -> cancels more.
 
 tacticalHint u =
   (m0, e0) = go (started Unit) (enter :: ticks 120) Nil;
@@ -202,11 +215,13 @@ settleReal me fs fuel m es done = case es of
       if fuel <= 0 then (m, done)
       else settleReal me fs (fuel - 1) m more (done + [e]).
 
-playReal me fs m Nil done = (m, done).
-playReal me fs m (i :: more) done =
-  (m1, es1) = Game.step app i m;
-  (m2, es2) = settleReal me fs 64 m1 es1 Nil;
-  playReal me fs m2 more (done + es2).
+playReal : _ -> _ -> _ -> (xs : List _ | measure xs) -> _ -> _ .
+playReal me fs m xs done = case xs of
+    Nil -> (m, done)
+  | i :: more ->
+      (m1, es1) = Game.step app i m;
+      (m2, es2) = settleReal me fs 64 m1 es1 Nil;
+      playReal me fs m2 more (done + es2).
 
 unsupported q = Err "block: unsupported".
 bootDisk me =
@@ -255,7 +270,8 @@ realDisk u =
   check "real disk: failed snapshot write kept with retry wait" (List.length sn2.out == 1 and sn2.busy == 0 and sn2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged snes2))).
 
 # Check the real music commands at track boundaries without waiting for audio.
-shuffleCheck m seen n | n == 0 = True.
+shuffleCheck : _ -> _ -> (n : Int | measure n) -> Bool .
+shuffleCheck m seen n | n <= 0 = True.
 shuffleCheck m seen n =
   before = m.soundtrack;
   (after, cmds) = Gm.tuned before.deadline m;

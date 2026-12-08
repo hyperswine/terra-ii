@@ -1,4 +1,3 @@
-unsafe program.
 F = use "fullactions".
 G = use "fullpolicy".
 D = use "difficulty".

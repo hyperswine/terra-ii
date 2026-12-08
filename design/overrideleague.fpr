@@ -1,4 +1,3 @@
-unsafe program.
 League = use "leagueprobe".
 Gate = use "overrideprobe".
 T = use "lookmatch".

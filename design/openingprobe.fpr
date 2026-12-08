@@ -1,4 +1,3 @@
-unsafe program.
 G = use "actionpolicy".
 F = use "fullactions".
 C = use "cards".
@@ -26,14 +25,15 @@ actor p a = case a of
   | Md.AFire _ c _ _ -> slotId p 1 c
   | other -> 0 - 1.
 X = use "fullfeatures".
-play m s =
-  v = F.observe m s; legal = F.legalActions v;
-  a = G.best G.liveWeights v legal;
-  id = case a of Md.ACall _ i _ _ -> L.getWithDefault (0 - 1) i v.en.hand | x -> actor v.en a;
-  _ = print "choice {calls v legal}~{L.unique (L.filter (price v.en) v.en.hand)}~{X.action a}~{id}";
-  case a of Md.AEnd _ -> m | other ->
-    n = F.resolve m s a;
-    if n.over != 0 then n else play n s.
+play m0 s =
+  Sys.loop m0 (fn m ->
+    v = F.observe m s; legal = F.legalActions v;
+    a = G.best G.liveWeights v legal;
+    id = case a of Md.ACall _ i _ _ -> L.getWithDefault (0 - 1) i v.en.hand | x -> actor v.en a;
+    _ = print "choice {calls v legal}~{L.unique (L.filter (price v.en) v.en.hand)}~{X.action a}~{id}";
+    case a of Md.AEnd _ -> (False, m) | other ->
+      n = F.resolve m s a;
+      (n.over == 0, n)).
 turn profile state =
   (s,m) = state; p = Bd.sideOf m s;
   opened = if L.member profile ["baseline","card","recon"] then Ru.startTurnWithOpening m s 0 else Ru.startTurn m s;

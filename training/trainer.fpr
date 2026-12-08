@@ -1,5 +1,4 @@
 # Shared training entry for Sol and the native FP-RISC CPU target.
-unsafe program.
 P = use "policy".
 Md = use "model".
 Bd = use "board".

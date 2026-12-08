@@ -1,4 +1,3 @@
-unsafe program.
 Q = use "targetprobe".
 T = use "trainingmatch".
 G = use "fullpolicy".

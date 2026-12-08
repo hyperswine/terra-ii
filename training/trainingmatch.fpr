@@ -4,12 +4,14 @@ Ru = use "rules".
 AI = use "ai".
 Ac = use "actions".
 
-play choose trained s m Nil = m.
-play choose trained s m (a :: rest) =
-  if m.over != 0 then m else
-    selected = if trained then choose m s a else a;
-    next = Ac.advance (Ac.startAct m (Md.actionForSide s selected)) 10000;
-    play choose trained s next rest.
+play : _ -> _ -> _ -> _ -> (xs : List _ | measure xs) -> _ .
+play choose trained s m xs = case xs of
+    Nil -> m
+  | a :: rest ->
+      if m.over != 0 then m else
+        selected = if trained then choose m s a else a;
+        next = Ac.advance (Ac.startAct m (Md.actionForSide s selected)) 10000;
+        play choose trained s next rest.
 
 planned both choose seat start s =
   trained = both or seat == s;

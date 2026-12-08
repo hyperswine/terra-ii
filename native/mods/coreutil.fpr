@@ -2,14 +2,12 @@
 # Domain parsers and policies stay with their owning modules; this file holds
 # only generic boolean, string-token, and list mechanics.
 
-and2 a b = case a of True -> b | False -> False.
-or2 a b = case a of True -> True | False -> b.
-not1 a = case a of True -> False | False -> True.
+and2 a b = a and b.
+or2 a b = a or b.
+not1 a = not a.
 
 strEq : String -> String -> Bool .
-strEq a b = case strlen a == strlen b of
-    True -> strEqGo a b 0 (strlen a)
-  | False -> False.
+strEq a b = if strlen a == strlen b then strEqGo a b 0 (strlen a) else False.
 strEqGo : String -> String -> Int -> (rem : Int | measure rem) -> Bool .
 strEqGo a b i rem =
   if rem <= 0 then True
@@ -28,7 +26,7 @@ linesGo s i rem acc =
       if strlen acc == 0 then linesGo s (i + 1) (rem - 1) ""
       else acc :: linesGo s (i + 1) (rem - 1) ""
     else linesGo s (i + 1) (rem - 1) (strcat acc (chr c)).
-linesEnd acc = case strlen acc == 0 of True -> Nil | False -> acc :: Nil.
+linesEnd acc = if strlen acc == 0 then Nil else acc :: Nil.
 
 # Read a space/newline-delimited token at 0-based i (n = the end, exclusive),
 # returning the next byte index.
@@ -51,7 +49,7 @@ wordGoRem s i rem acc =
   if rem <= 0 then (acc, i)
   else
     c = charAt s i;
-    if or2 (c == 32) (c == 10) then (acc, i + 1)
+    if c == 32 or c == 10 then (acc, i + 1)
     else wordGoRem s (i + 1) (rem - 1) (strcat acc (chr c)).
 
 # Strict natural-number parsing for format boundaries. Int is exact (it never
@@ -62,15 +60,13 @@ wordGoRem s i rem acc =
 # value the retired `intMax` builtin had; v1.0 removes it.)
 natMax = 4611686018427387903.
 parseNat : String -> Result Int String .
-parseNat s = case strlen s == 0 of
-    True -> Err "empty natural number"
-  | False -> parseNatGo s 0 (strlen s) 0.
+parseNat s = if strlen s == 0 then Err "empty natural number" else parseNatGo s 0 (strlen s) 0.
 parseNatGo : String -> Int -> (rem : Int | measure rem) -> Int -> Result Int String .
 parseNatGo s i rem acc =
   if rem <= 0 then Ok acc
   else
     c = charAt s i;
-    if and2 (c >= 48) (c <= 57) then
+    if c >= 48 and c <= 57 then
       if acc <= (natMax - (c - 48)) / 10 then parseNatGo s (i + 1) (rem - 1) (acc * 10 + (c - 48))
       else Err "natural number overflow"
     else Err "not a natural number".
@@ -86,13 +82,13 @@ parseDigitsGo s i rem acc =
   if rem <= 0 then acc
   else
     c = charAt s i;
-    if and2 (c >= 48) (c <= 57) then parseDigitsGo s (i + 1) (rem - 1) (acc * 10 + (c - 48))
+    if c >= 48 and c <= 57 then parseDigitsGo s (i + 1) (rem - 1) (acc * 10 + (c - 48))
     else acc.
 
-listAppend : (xs : List a | measure xs) -> List a -> List a .
-listAppend xs ys = case xs of Nil -> ys | x :: rest -> x :: listAppend rest ys.
-listLen : (xs : List a | measure xs) -> Int .
-listLen xs = case xs of Nil -> 0 | _ :: rest -> 1 + listLen rest.
+listAppend : List a -> List a -> List a .
+listAppend xs ys = xs + ys.
+listLen : List a -> Int .
+listLen xs = List.len xs.
 # Concatenate many strings in O(n log n) bytes of garbage: pairwise
 # passes instead of one growing accumulator (a per-piece `strcat acc x`
 # copies the whole prefix every time -- quadratic in the total length,

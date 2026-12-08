@@ -1,4 +1,3 @@
-unsafe program.
 G = use "fullpolicy".
 T = use "trainingmatch".
 L = use "std/list".

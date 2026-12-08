@@ -1,4 +1,3 @@
-unsafe program.
 H = use "cardmemory".
 B = use "board".
 C = use "cards".

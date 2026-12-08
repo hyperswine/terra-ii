@@ -1,3 +1,3 @@
-unsafe base.
+profile base.
 TurnValue.score : List Int -> Int .
 score xs = TurnValue.score xs.

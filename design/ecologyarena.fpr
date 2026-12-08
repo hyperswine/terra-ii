@@ -1,4 +1,3 @@
-unsafe program.
 M=use "model".
 B=use "board".
 C=use "cards".
@@ -47,26 +46,29 @@ auditAction m s chosen =
   print "decision {clearMask legal} {clear} {if recalls then 1 else 0} {if recalled then 1 else 0} {if overwatch then 1 else 0} {if armed then 1 else 0}".
 mobMask p = L.fold (fn mask c -> u=B.slotOf p 1 c;
   if B.alive u and H.wild u then mask+columnBit c else mask) 0 H.cols.
-play audit verbose level s mem m k stats =
-  if m.over!=0 then (m,mem,stats) else
-    a=Sys.arena (fn _ -> if level==3 then S.choose V.score 2 2 m s mem k else G.choose D.trainedWeights (F.observe m s));
-    (e1,e2,e4,e8,raidD,mutLost,firstEvos,leader)=stats;
-    _=if audit then auditAction m s a else Unit;
-    before=B.sideOf m s;
-    ended=S.ended a;
-    next=F.resolve m s a;
-    after=B.sideOf next s;
-    lost=mutators before - mutators after;
-    enemy=B.sideOf m (1 - s); afterEnemy=B.sideOf next (1 - s);
-    enemyLost=mutators enemy - mutators afterEnemy;
-    bit=case a of M.AEvolve _ _ _ n -> n | other -> 0;
-    newApex=case a of M.AEvolve _ z c bit -> prev=B.slotOf before z c; flag=apexFlag prev.id; if flag>0 and (firstEvos/flag)%2==0 then flag else 0 | other -> 0;
-    who=if m.env<8 and next.env>=8 then raidLeader next else leader;
-    stats2=(e1+(if bit==1 then 1 else 0),e2+(if bit==2 then 1 else 0),e4+(if bit==4 then 1 else 0),e8+(if bit==8 then 1 else 0),
-       raidD+(if ended then before.hq - after.hq else 0),mutLost+(if next.env<8 then Int.max 0 lost + Int.max 0 enemyLost else 0),firstEvos+newApex,who);
-    _=if after.earned>2 or after.gene>6 then error "GENE cap" else Unit;
-    h=if level==3 then Mem.update next mem else mem;
-    if ended or next.over!=0 then (next,h,stats2) else if k>100 then error "action limit" else play audit verbose level s h next (k+1) stats2.
+play audit verbose level s mem0 m0 k0 stats0 =
+  (mf, hf, _, sf) = Sys.loop (m0, mem0, k0, stats0) (fn st ->
+    (m, mem, k, stats) = st;
+    if m.over!=0 then (False, st) else
+      a=Sys.arena (fn _ -> if level==3 then S.choose V.score 2 2 m s mem k else G.choose D.trainedWeights (F.observe m s));
+      (e1,e2,e4,e8,raidD,mutLost,firstEvos,leader)=stats;
+      _=if audit then auditAction m s a else Unit;
+      before=B.sideOf m s;
+      ended=S.ended a;
+      next=F.resolve m s a;
+      after=B.sideOf next s;
+      lost=mutators before - mutators after;
+      enemy=B.sideOf m (1 - s); afterEnemy=B.sideOf next (1 - s);
+      enemyLost=mutators enemy - mutators afterEnemy;
+      bit=case a of M.AEvolve _ _ _ n -> n | other -> 0;
+      newApex=case a of M.AEvolve _ z c bit -> prev=B.slotOf before z c; flag=apexFlag prev.id; if flag>0 and (firstEvos/flag)%2==0 then flag else 0 | other -> 0;
+      who=if m.env<8 and next.env>=8 then raidLeader next else leader;
+      stats2=(e1+(if bit==1 then 1 else 0),e2+(if bit==2 then 1 else 0),e4+(if bit==4 then 1 else 0),e8+(if bit==8 then 1 else 0),
+         raidD+(if ended then before.hq - after.hq else 0),mutLost+(if next.env<8 then Int.max 0 lost + Int.max 0 enemyLost else 0),firstEvos+newApex,who);
+      _=if after.earned>2 or after.gene>6 then error "GENE cap" else Unit;
+      h=if level==3 then Mem.update next mem else mem;
+      if ended or next.over!=0 then (False, (next,h,k,stats2)) else if k>100 then error "action limit" else (True, (next,h,k+1,stats2)));
+  (mf, hf, sf).
 apexFlag 93 = 1.
 apexFlag 94 = 2.
 apexFlag 95 = 4.

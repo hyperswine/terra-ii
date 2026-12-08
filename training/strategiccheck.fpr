@@ -1,4 +1,3 @@
-unsafe program.
 T = use "strategicinputs".
 M = use "model".
 B = use "board".

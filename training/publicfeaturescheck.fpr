@@ -1,4 +1,3 @@
-unsafe program.
 X = use "publicfeatures".
 F = use "fullactions".
 C = use "cards".

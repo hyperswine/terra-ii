@@ -26,7 +26,7 @@ def change(path, old, new):
 
 
 def configure(work, profile):
-    shutil.copy(ROOT / "training/fullfeatures.fpr",work)
+    shutil.copy(ROOT / "src/fullfeatures.fpr",work)
     rules = work / "rules.fpr"
     effect = profile.split("_")[0]
     if profile.endswith("_aware"):

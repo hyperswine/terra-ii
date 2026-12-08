@@ -28,7 +28,6 @@ emptyRow = [noU, noU, noU, noU, noU].
 # side = { hq, stock, deck, hand, fwd, rear }
 # HQ damage remains visible after loading a match: only current HP matters.
 hqMax = Bal.hq.
-hqDamage hp = hqDamageAt 0 hp.
 hqDamageAt tier hp | hp >= Bal.hqFor tier = 0.
 hqDamageAt tier hp | hp * 3 > Bal.hqFor tier * 2 = 1.
 hqDamageAt tier hp | hp * 3 > Bal.hqFor tier = 2.

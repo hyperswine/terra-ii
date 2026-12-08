@@ -1,4 +1,3 @@
-unsafe program.
 Md = use "model".
 Bd = use "board".
 Cd = use "cards".
@@ -25,12 +24,13 @@ fixture =
     front.hp == light.hp - 1 and Bd.uMax front == Bd.uMax light - 1 and rear == light and
     start.me.stock == 0 and not (Bd.occ start.me 1 2) and Bd.occ covered.me 1 2 and covered.env == 0.
 
-play m s =
-  weights = if m.difficulty == 2 then D.trainedWeights else G.liveWeights;
-  case G.choose weights (F.observe m s) of
-    Md.AEnd _ -> Ru.endTurn m s
-  | act -> next = F.resolve m s act;
-    if next.over != 0 then next else play next s.
+play m0 s =
+  Sys.loop m0 (fn m ->
+    weights = if m.difficulty == 2 then D.trainedWeights else G.liveWeights;
+    case G.choose weights (F.observe m s) of
+      Md.AEnd _ -> (False, Ru.endTurn m s)
+    | act -> next = F.resolve m s act;
+      (next.over == 0, next)).
 
 turn unpaid state =
   (s, m, turns, deficits) = state;

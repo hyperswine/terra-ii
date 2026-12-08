@@ -80,9 +80,6 @@ abilDesc (Abil nm sh kd co d) = "{nm}: {d}".
 abilName NoAbil = "".
 abilName (Abil nm sh kd co d) = nm.
 
-abilCost NoAbil = 0.
-abilCost (Abil nm sh kd co d) = co.
-
 passiveDesc 80 = "Delivers +1 supply every second turn".
 passiveDesc 81 = "+1 extra GEN at the soft ENV threshold".
 passiveDesc 82 = "Shields soft units from ENV and diverts raids; ENV milestones grant GENE".

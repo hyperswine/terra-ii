@@ -1,4 +1,3 @@
-unsafe program.
 G = use "actionpolicy".
 F = use "fullactions".
 D = use "difficulty".
@@ -8,15 +7,17 @@ M = use "model".
 L = use "std/list".
 S = use "std/string".
 Q = use "targetprobe".
-play m s times =
-  before=Sys.timeUs Unit;
-  a=if s==1 then Expert.enemyAction m else G.choose D.trainedWeights (F.observe m s);
-  elapsed=Sys.timeUs Unit - before;
-  end=F.resolve m s a;
-  next=Expert.track m {end | searchStep=m.searchStep+(if s==1 then 1 else 0)};
-  measured=if s==1 then elapsed::times else times;
-  case a of M.AEnd _ -> (next,measured)
-  | other -> if next.over!=0 then (next,measured) else play next s measured.
+play m0 s times0 =
+  Sys.loop (m0, times0) (fn st ->
+    (m, times) = st;
+    before=Sys.timeUs Unit;
+    a=if s==1 then Expert.enemyAction m else G.choose D.trainedWeights (F.observe m s);
+    elapsed=Sys.timeUs Unit - before;
+    end=F.resolve m s a;
+    next=Expert.track m {end | searchStep=m.searchStep+(if s==1 then 1 else 0)};
+    measured=if s==1 then elapsed::times else times;
+    case a of M.AEnd _ -> (False, (next,measured))
+    | other -> (next.over==0, (next,measured))).
 turn (s,m) =
   start=Expert.track m (R.startTurn m s);
   (end,times)=if start.over!=0 then (start,Nil) else play start s Nil;

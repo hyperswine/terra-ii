@@ -1,4 +1,3 @@
-unsafe program.
 B = use "fullsearch".
 M = use "fullmcts".
 F = use "fullactions".

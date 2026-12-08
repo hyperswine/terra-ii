@@ -1,4 +1,3 @@
-unsafe program.
 Search = use "fullsearch".
 F = use "fullactions".
 P = use "policy".

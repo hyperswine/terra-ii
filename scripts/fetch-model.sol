@@ -154,7 +154,7 @@ pull asset name out height cell =
             "# {name}: Poly Haven \"{text "name" info}\" ({asset}) by {authors}, CC0 1.0",
             "# source: {gltfUrl}",
             "# {List.len tris} triangles reduced to {n} by {cells} clusters of {cell} m; {F64.str height} milli units tall",
-            "unsafe module.", ""];
+            ""];
   body = "{name} = " + Str.join "\n  + " (chunks words) + ".";
   _ = writeModuleNow out (Str.join "\n" (header + [body, "", "meshes = (\"{name}\", {name}) :: Nil.", ""]));
   print "{asset} by {authors}: {List.len tris} triangles -> {n} ({cells} clusters) -> {out}".

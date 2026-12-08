@@ -12,7 +12,7 @@ from experiment import build_native
 
 def setup(work):
     study.setup(work)
-    for source in ["design/valuematches.fpr", "training/cardmemory.fpr"]:
+    for source in ["design/valuematches.fpr", "src/cardmemory.fpr"]:
         shutil.copy(study.ROOT/source,work)
 
 

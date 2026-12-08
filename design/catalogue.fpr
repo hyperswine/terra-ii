@@ -1,4 +1,3 @@
-unsafe program.
 C = use "cards".
 Ids = use "catalogueids".
 D = use "curves".

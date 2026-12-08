@@ -1,4 +1,3 @@
-unsafe program.
 F = use "fullactions".
 G = use "actionpolicy".
 D = use "difficulty".
@@ -21,6 +20,8 @@ key v (M.AAbil _ z c _ _) = (5,c,z).
 key v (M.AAdvance _ c) = (6,c,0).
 key v (M.AEnd _) = (7,0,0).
 key v other = (8,0,0).
+short : _ -> (ranked : List _ | measure ranked) -> _ -> _ .
+short : _ -> (ranked : List _ | measure ranked) -> _ -> _ .
 short v ranked keys = case ranked of
   Nil -> Nil
   | (score,a) :: rest ->
@@ -38,8 +39,11 @@ sample v mine enemy seed =
 advance m s a =
   n = F.resolve m s a;
   if S.ended a and n.over==0 then (R.startTurn n (1 - s),1 - s) else (n,s).
+roll : _ -> _ -> (remaining : Int | measure remaining) -> _ .
+roll : _ -> _ -> (remaining : Int | measure remaining) -> _ .
+roll m s remaining | remaining <= 0 = S.utility m.
 roll m s remaining =
-  if remaining<=0 or m.over!=0 then S.utility m else
+  if m.over!=0 then S.utility m else
     a = G.choose D.trainedWeights (F.observe m s);
     (next,side)=advance m s a;
     roll next side (remaining - 1).
@@ -65,19 +69,21 @@ choose v mine enemy mode seed =
         if confirmsWin or avoidsLoss then (best,True,True) else (greedy,True,False).
 init mode = {mode=mode,dead=Nil,used=U.initial D.trainedWeights,times=Nil,searched=0,changed=0}.
 standardDecision m s v own opp = choose v own.dead opp.dead own.mode (419 + m.tno*7919 + List.len own.times*991 + s).
-playWith decide m s own opp =
-  before=Sys.timeUs Unit;
-  v=F.observe m s;
-  (a,look,changed)=Sys.arena (fn _ -> decide m s v own opp);
-  elapsed=Sys.timeUs Unit - before;
-  marked=U.trace v own.used a;
-  (end,used)=case a of M.AEnd _ -> (R.endTurn m s,{marked | fresh=L.take 7 marked.fresh})
-    | other -> (F.resolve m s a,marked);
-  next={own | used=used,dead=losses (B.sideOf m s) (B.sideOf end s) + own.dead,
-         times=elapsed :: own.times,searched=own.searched + Pr.bi look,changed=own.changed + Pr.bi changed};
-  rival={opp | dead=losses (B.sideOf m (1 - s)) (B.sideOf end (1 - s)) + opp.dead};
-  if List.len v.en.hand != List.len own.used.fresh then error "draw tracking drift"
-  else if S.ended a or end.over!=0 then (end,next,rival) else playWith decide end s next rival.
+playWith decide m0 s own0 opp0 =
+  Sys.loop (m0, own0, opp0) (fn st ->
+    (m, own, opp) = st;
+    before=Sys.timeUs Unit;
+    v=F.observe m s;
+    (a,look,changed)=Sys.arena (fn _ -> decide m s v own opp);
+    elapsed=Sys.timeUs Unit - before;
+    marked=U.trace v own.used a;
+    (end,used)=case a of M.AEnd _ -> (R.endTurn m s,{marked | fresh=L.take 7 marked.fresh})
+      | other -> (F.resolve m s a,marked);
+    next={own | used=used,dead=losses (B.sideOf m s) (B.sideOf end s) + own.dead,
+           times=elapsed :: own.times,searched=own.searched + Pr.bi look,changed=own.changed + Pr.bi changed};
+    rival={opp | dead=losses (B.sideOf m (1 - s)) (B.sideOf end (1 - s)) + opp.dead};
+    if List.len v.en.hand != List.len own.used.fresh then error "draw tracking drift"
+    else (not (S.ended a or end.over!=0), (end, next, rival))).
 turnWith decide (s,m,own,opp) =
   p=B.sideOf m s; started=R.startTurn m s; u=own.used;
   ready={own | used=if p.deck==Nil then u else {u | fresh=u.fresh+[True]}};

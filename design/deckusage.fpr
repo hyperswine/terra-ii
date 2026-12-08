@@ -1,4 +1,3 @@
-unsafe program.
 G = use "actionpolicy".
 F = use "fullactions".
 M = use "model".
@@ -24,13 +23,15 @@ trace v stats (M.ACall _ i _ _) =
            fresh=L.removeAt i stats.fresh}.
 trace v stats (M.ARecall _ _) = {stats | fresh=stats.fresh + [False]}.
 trace v stats a = {stats | heavy=stats.heavy or C.heavy (actor v a)}.
-play m s stats =
-  v = F.observe m s;
-  a = G.choose stats.genes v;
-  if List.len v.en.hand != List.len stats.fresh then error "hand tracking drift" else
-  case a of M.AEnd _ -> (R.endTurn m s,{stats | fresh=L.take 7 stats.fresh})
-  | other -> next = F.resolve m s a; marked=trace v stats a;
-    if next.over != 0 then (next,marked) else play next s marked.
+play m0 s stats0 =
+  Sys.loop (m0, stats0) (fn st ->
+    (m, stats) = st;
+    v = F.observe m s;
+    a = G.choose stats.genes v;
+    if List.len v.en.hand != List.len stats.fresh then error "hand tracking drift" else
+    case a of M.AEnd _ -> (False, (R.endTurn m s,{stats | fresh=L.take 7 stats.fresh}))
+    | other -> next = F.resolve m s a; marked=trace v stats a;
+      (next.over == 0, (next, marked))).
 turn (s,m,own,opp) =
   p = B.sideOf m s; start = R.startTurn m s;
   drawn = if p.deck == Nil then own else {own | fresh=own.fresh + [True]};

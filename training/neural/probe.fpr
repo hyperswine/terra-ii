@@ -1,4 +1,3 @@
-unsafe program.
 Q = use "targetprobe".
 T = use "trainingmatch".
 L = use "std/list".

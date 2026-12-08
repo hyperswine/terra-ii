@@ -1,4 +1,3 @@
-unsafe program.
 G = use "actionpolicy".
 F = use "fullactions".
 B = use "board".
@@ -24,11 +23,13 @@ trace m a (gen,deploy,act,convoy) = case a of
         | M.AFire _ c _ _ -> unit = B.slotOf m.en 1 c; unit.id
         | x -> 0 - 1;
       (gen,deploy,first act m.tno (C.heavy id),convoy).
-play m s stats =
-  view = F.observe m s; a = G.choose G.liveWeights view;
-  case a of M.AEnd _ -> (R.endTurn m s,stats)
-  | other -> next = F.resolve m s a; tracked = trace view a stats;
-    if next.over != 0 then (next,tracked) else play next s tracked.
+play m0 s stats0 =
+  Sys.loop (m0, stats0) (fn st ->
+    (m, stats) = st;
+    view = F.observe m s; a = G.choose G.liveWeights view;
+    case a of M.AEnd _ -> (False, (R.endTurn m s,stats))
+    | other -> next = F.resolve m s a; tracked = trace view a stats;
+      (next.over == 0, (next, tracked))).
 turn (s,m,own,opp) =
   start = R.startTurn m s;
   (end,tracked) = if start.over != 0 then (start,own) else play start s own;

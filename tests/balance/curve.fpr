@@ -1,5 +1,4 @@
 # Compare the shipped rules and AI. Turn numbers are owner turns (one per round).
-unsafe program.
 String = use "std/string".
 Bd = use "board".
 Cd = use "cards".
@@ -42,10 +41,12 @@ after t a p q stat = case a of
       ability = case a of Md.AAbil _ _ _ _ _ -> used | x -> False;
       { stat | acted=first stat.acted t (used and heavy u.id), abilities=stat.abilities + (if ability then 1 else 0) }.
 
-actions s m stat Nil = (m,stat).
-actions s m stat (a :: rest) = if m.over != 0 then (m,stat) else
-  next = Ac.advance (Ac.startAct m (Match.forSide s a)) 10000;
-  actions s next (after m.tno a (Bd.sideOf m s) (Bd.sideOf next s) stat) rest.
+actions : _ -> _ -> _ -> (xs : List _ | measure xs) -> _ .
+actions s m stat xs = case xs of
+    Nil -> (m,stat)
+  | a :: rest -> if m.over != 0 then (m,stat) else
+      next = Ac.advance (Ac.startAct m (Match.forSide s a)) 10000;
+      actions s next (after m.tno a (Bd.sideOf m s) (Bd.sideOf next s) stat) rest.
 turn state =
   (s,m,own,opponent) = state;
   started = Ru.startTurn m s;
@@ -71,7 +72,9 @@ match i =
   (a,b) = if next == 0 then (active,other) else (other,active);
   _ = print "{(i,end.over,end.tno,values a,values b)}";
   Unit.
-run i n = if i >= n then Unit else
+run : (i : Int | measure (n - i)) -> (n : Int) -> Unit .
+run i n | i >= n = Unit.
+run i n =
   _ = Sys.arena (fn u -> match i);
   run (i+1) n.
 main = case Sys.args Unit of

@@ -24,11 +24,15 @@ rollout g m s =
       (after.over == 0,(1 - side,after)));
   result last.
 
-stats path Nil = (0,0).
-stats path ((key,n,total) :: rest) = if key == path then (n,total) else stats path rest.
-record path reward Nil = [(path,1,reward)].
-record path reward ((key,n,total) :: rest) = if key == path then (key,n + 1,total + reward) :: rest
-  else (key,n,total) :: record path reward rest.
+stats : _ -> (xs : List _ | measure xs) -> _ .
+stats path xs = case xs of
+    Nil -> (0,0)
+  | (key,n,total) :: rest -> if key == path then (n,total) else stats path rest.
+record : _ -> _ -> (xs : List _ | measure xs) -> _ .
+record path reward xs = case xs of
+    Nil -> [(path,1,reward)]
+  | (key,n,total) :: rest -> if key == path then (key,n + 1,total + reward) :: rest
+      else (key,n,total) :: record path reward rest.
 
 # Progressive shortlist in policy order with a guaranteed turn-ending branch.
 shortlist g m s =
@@ -43,8 +47,11 @@ ucb table path side parent a =
     explore = case F64.toInt (1400.0 * F64.sqrt (F64.log (F64.ofInt (parent + 1)) / F64.ofInt n)) of Some e -> e | None -> 0;
     (if side == 1 then total else 0 - total) / n + explore.
 
+visit : _ -> _ -> _ -> _ -> _ -> (depth : Int | measure depth) -> _ .
+visit : _ -> _ -> _ -> _ -> _ -> (depth : Int | measure depth) -> _ .
+visit g m s table path depth | depth <= 0 = (table,rollout g m s).
 visit g m s table path depth =
-  if m.over != 0 or depth <= 0 then (table,rollout g m s) else
+  if m.over != 0 then (table,rollout g m s) else
     (parent,_) = stats path table;
     ranked = B.top 1 (L.map (fn a -> (ucb table path s parent a,a)) (shortlist g m s));
     (_,action) = L.getWithDefault (0,Md.AEnd 1) 0 ranked;

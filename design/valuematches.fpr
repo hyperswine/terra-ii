@@ -1,4 +1,3 @@
-unsafe program.
 F = use "fullactions".
 G = use "fullpolicy".
 D = use "difficulty".
@@ -19,9 +18,11 @@ finish m s =
   if played.over!=0 then played else R.startTurn (R.endTurn played s) (1 - s).
 encode rich m = if rich then V.state m else X.state m.
 # Bound each native print interpolation even when every slot is occupied.
-emit prefix xs =
-  if List.len xs <= 422 then print "{prefix}{xs}" else
-    _=print "part {L.take 422 xs}"; emit prefix (L.drop 422 xs).
+emit prefix xs0 =
+  _ = Sys.loop xs0 (fn xs ->
+    if List.len xs <= 422 then (_ = print "{prefix}{xs}"; (False, Nil))
+    else (_ = print "part {L.take 422 xs}"; (True, L.drop 422 xs)));
+  Unit.
 successor rich world a =
   next=F.resolve world 1 a;
   leaf=if S.ended a then R.startTurn next 0 else finish next 1;

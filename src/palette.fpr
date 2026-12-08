@@ -10,7 +10,6 @@ white = (1000, 1000, 1000).
 yellow = (1000, 860, 300).           # the accent (amber)
 danger = (960, 360, 300).
 sky = (460, 560, 680).
-skyTop = (240, 340, 520).
 skyHaze = (540, 480, 450).
 skyStorm = (220, 250, 330).
 ground = (310, 410, 275).
@@ -87,17 +86,6 @@ facSupCol 2 = (240, 660, 760).
 facSupCol 4 = (520,710,260).
 facSupCol f = (820, 780, 580).
 
-sideCol 0 = blue.
-sideCol s = red.
-
-sideLight 0 = blueLight.
-sideLight s = redLight.
-
-hqCol 0 = (400, 480, 660).
-hqCol s = (660, 420, 400).
-
-dark = (95, 100, 125).
-khaki = (690, 630, 430).
 shadow = (95, 110, 120).
 tileMine = (365, 415, 390).
 tileTheirs = (420, 365, 375).
@@ -124,11 +112,8 @@ bandElite = (146, 108, 36).
 # stylized card frames & stat medallions
 cardBezel = (22, 26, 38).
 cardFace = (32, 38, 54).
-cardFacePlay = (42, 50, 72).
 cardFaceLit = (56, 68, 98).
 cardRimDim = (85, 96, 122).
-cardRimPlay = (165, 205, 275).
-cardArtRim = (95, 110, 145).
 goldDim = (560, 440, 170).
 atkBg = (120, 42, 46).
 atkRim = (320, 120, 115).
@@ -136,8 +121,3 @@ defBg = (38, 62, 108).
 defRim = (125, 185, 275).
 genBg = (30, 86, 66).
 genRim = (115, 235, 175).
-drainBg = (82, 56, 26).
-drainRim = (240, 165, 65).
-
-supCol 0 = (330, 640, 520).
-supCol s = (760, 560, 300).

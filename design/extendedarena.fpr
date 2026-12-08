@@ -1,4 +1,3 @@
-unsafe program.
 G = use "actionpolicy".
 F = use "fullactions".
 M = use "model".
@@ -49,15 +48,17 @@ strategic g v memory =
     n=G.value g v act + extra g v memory act + T.value g v reserve pressure act;
     if n>hi then (n,act) else old) (T.value g v reserve pressure end,end) (F.legalActions v);
   a.
-play m s seat g mem =
-  v=F.observe m s;
-  memory=H.opposing s mem;
-  a=if List.len g==45 then (if s==seat then strategic (L.take 25 g) v memory else choose (L.drop 25 g) v memory)
-    else if s==seat and List.len g==25 then strategic g v memory
-    else if s==seat then choose g v memory else G.choose (if m.difficulty==2 then D.trainedWeights else G.liveWeights) v;
-  case a of M.AEnd _ -> end=R.endTurn m s; (end,H.update end mem)
-  | other -> next=F.resolve m s a;
-    if next.over!=0 then (next,H.update next mem) else play next s seat g (H.update next mem).
+play m0 s seat g mem0 =
+  Sys.loop (m0, mem0) (fn st ->
+    (m, mem) = st;
+    v=F.observe m s;
+    memory=H.opposing s mem;
+    a=if List.len g==45 then (if s==seat then strategic (L.take 25 g) v memory else choose (L.drop 25 g) v memory)
+      else if s==seat and List.len g==25 then strategic g v memory
+      else if s==seat then choose g v memory else G.choose (if m.difficulty==2 then D.trainedWeights else G.liveWeights) v;
+    case a of M.AEnd _ -> end=R.endTurn m s; (False, (end,H.update end mem))
+    | other -> next=F.resolve m s a;
+      (next.over==0, (next,H.update next mem))).
 turn seat g (s,m,mem) =
   start=R.startTurn m s; seen=H.update start mem;
   (end,last)=if start.over!=0 then (start,seen) else play start s seat g seen;

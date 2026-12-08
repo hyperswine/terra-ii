@@ -1,4 +1,3 @@
-unsafe program.
 S = use "turnplans".
 V = use "turnnet".
 G = use "actionpolicy".
@@ -66,12 +65,15 @@ observe g seat s m a next (mine,theirs) =
     exits=mine.exits+(if exits v a then 1 else 0)};
   (own,{theirs | deploymentHits=theirs.deploymentHits+deploy,attackHits=theirs.attackHits+hits - deploy}).
 fields x = [x.decisions,x.eligible,x.offered,x.entries,x.exits,x.deploymentHits,x.attackHits].
-play audit g seat s (m,h) k counts =
-  if m.over!=0 then ((m,h),counts) else
-    a=Sys.arena (fn _ -> if seat==s then choose g m s h k else S.choose V.score 2 2 m s h k);
-    next=S.advance s a ({m | log=Nil},h);
-    (resolved,mem)=next; updated=if audit then observe g seat s m a resolved counts else counts;
-    if S.ended a then (next,updated) else play audit g seat s next (k+1) updated.
+play audit g seat s pair0 k0 counts0 =
+  (pf, _, cf) = Sys.loop (pair0, k0, counts0) (fn st ->
+    ((m, h), k, counts) = st;
+    if m.over!=0 then (False, st) else
+      a=Sys.arena (fn _ -> if seat==s then choose g m s h k else S.choose V.score 2 2 m s h k);
+      next=S.advance s a ({m | log=Nil},h);
+      (resolved,mem)=next; updated=if audit then observe g seat s m a resolved counts else counts;
+      if S.ended a then (False, (next, k, updated)) else (True, (next, k+1, updated)));
+  (pf, cf).
 turn audit g seat (s,pair,mine,theirs) =
   ((end,h),(own,opp))=play audit g seat s (S.start s pair) 0 (mine,theirs);
   clean={end | log=Nil,queue=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil};

@@ -21,8 +21,8 @@ WIDTHS=[422,64,32,1]
 def setup(w):
     configure(w)
     shutil.copy(ROOT/"design/lookmatch.fpr",w)
-    shutil.copy(ROOT/"training/fullfeatures.fpr",w)
-    shutil.copy(ROOT/"training/publicfeatures.fpr",w)
+    shutil.copy(ROOT/"src/fullfeatures.fpr",w)
+    shutil.copy(ROOT/"src/publicfeatures.fpr",w)
 
 
 def specs(n,seed):

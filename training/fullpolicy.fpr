@@ -17,6 +17,8 @@ best g m actions = Sc.best g m actions.
 choose g m = Sc.choose g m.
 
 # A deployment-only control keeps the champion's preplanned combat phase.
+callPlan : _ -> _ -> (n : Int | measure n) -> _ .
+callPlan : _ -> _ -> (n : Int | measure n) -> _ .
 callPlan g m n | n <= 0 = (Nil,m).
 callPlan g m n =
   choices = L.concatMap (F.placements m) (L.indexed m.en.hand);

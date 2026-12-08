@@ -1,5 +1,4 @@
 # Replay the first skipped legal call of each selected card from the same state.
-unsafe program.
 F = use "fullactions".
 G = use "actionpolicy".
 Roll = use "fullpolicy".
@@ -37,20 +36,22 @@ inspect v m s chosen legal focus =
       True
     | Nil -> False.
 
-actions endOnly m s seen =
-  v = F.observe m s; legal = F.legalActions v;
-  chosen = G.best G.liveWeights v legal;
-  targets = if endOnly and chosen != Md.AEnd 1 then Nil else L.filter (fn id -> id != card v chosen and not (L.member id seen)
-    and L.member id [34,21,54,53,62,35,14]) (L.unique v.en.hand);
-  skipped = L.filter (inspect v m s chosen legal) targets;
-  recorded = skipped + seen;
-  _ = case chosen of
-    Md.ACall _ _ _ _ -> print "call {card v chosen} {m.tno}"
-    | other -> Unit;
-  case chosen of
-    Md.AEnd _ -> (m,recorded)
-    | other -> n = F.resolve m s chosen;
-      if n.over != 0 then (n,recorded) else actions endOnly n s recorded.
+actions endOnly m0 s seen0 =
+  Sys.loop (m0, seen0) (fn st ->
+    (m, seen) = st;
+    v = F.observe m s; legal = F.legalActions v;
+    chosen = G.best G.liveWeights v legal;
+    targets = if endOnly and chosen != Md.AEnd 1 then Nil else L.filter (fn id -> id != card v chosen and not (L.member id seen)
+      and L.member id [34,21,54,53,62,35,14]) (L.unique v.en.hand);
+    skipped = L.filter (inspect v m s chosen legal) targets;
+    recorded = skipped + seen;
+    _ = case chosen of
+      Md.ACall _ _ _ _ -> print "call {card v chosen} {m.tno}"
+      | other -> Unit;
+    case chosen of
+      Md.AEnd _ -> (False, (m,recorded))
+      | other -> n = F.resolve m s chosen;
+        (n.over == 0, (n,recorded))).
 
 game endOnly seed a b x y =
   _ = print "game {seed} {a} {b}";

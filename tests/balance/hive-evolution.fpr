@@ -1,4 +1,3 @@
-unsafe program.
 Md = use "model".
 Bd = use "board".
 R = use "rules".
@@ -23,23 +22,25 @@ gain before after side =
 event trace m s label =
   if trace then print "FRAME {s} {label}\n{S.gameRec m}END_FRAME" else Unit.
 evoText next s z c bit = u=Bd.slotOf (Bd.sideOf next s) z c; "{C.cName (Bd.uCard u)} evolves: {H.name bit}".
-play on trace s hive m earned evolves raids =
-  a=choose on m s;
-  case a of
-    Md.AEnd _ ->
-      p=Bd.sideOf m s;
-      mobs=L.filter (fn u -> Bd.alive u and H.wild u) p.fwd;
-      end=R.endTurn m s;
-      _=event trace end s (if List.len mobs>0 then "Scavenger phase" else "End turn");
-      (end,earned + gain m end hive,evolves,raids + List.len mobs)
-  | act ->
-      next=F.resolve m s act;
-      n=case act of Md.AEvolve _ _ _ _ -> 1 | other -> 0;
-      points=earned + gain m next hive;
-      _=event trace next s (case act of
-        Md.AEvolve _ z c bit -> evoText next s z c bit
-        | other -> L.getWithDefault "Action" 0 next.log);
-      if next.over!=0 then (next,points,evolves+n,raids) else play on trace s hive next points (evolves+n) raids.
+play on trace s hive m0 earned0 evolves0 raids0 =
+  Sys.loop (m0, earned0, evolves0, raids0) (fn st ->
+    (m, earned, evolves, raids) = st;
+    a=choose on m s;
+    case a of
+      Md.AEnd _ ->
+        p=Bd.sideOf m s;
+        mobs=L.filter (fn u -> Bd.alive u and H.wild u) p.fwd;
+        end=R.endTurn m s;
+        _=event trace end s (if List.len mobs>0 then "Scavenger phase" else "End turn");
+        (False, (end,earned + gain m end hive,evolves,raids + List.len mobs))
+    | act ->
+        next=F.resolve m s act;
+        n=case act of Md.AEvolve _ _ _ _ -> 1 | other -> 0;
+        points=earned + gain m next hive;
+        _=event trace next s (case act of
+          Md.AEvolve _ z c bit -> evoText next s z c bit
+          | other -> L.getWithDefault "Action" 0 next.log);
+        (next.over == 0, (next,points,evolves+n,raids))).
 turn on trace hive (s,m,earned,evolves,raids) =
   start=R.startTurn m s;
   _=event trace start s "Turn start";

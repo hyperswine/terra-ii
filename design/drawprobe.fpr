@@ -1,4 +1,3 @@
-unsafe program.
 C = use "cards".
 L = use "std/list".
 
