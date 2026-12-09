@@ -1,4 +1,6 @@
 # Each side's ledger contains only facts visible from across the board.
+profile extbase.
+
 B = use "board".
 C = use "cards".
 F = use "fullactions".

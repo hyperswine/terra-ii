@@ -1,5 +1,6 @@
 # ---- the profile and the live game on the disk -----------------------------------------
 # An append-only record per game (std/fs over the QLOG log), folded into the model.
+profile extbase.
 
 
 Bal = use "balance".

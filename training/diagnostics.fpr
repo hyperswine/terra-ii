@@ -1,3 +1,5 @@
+profile extbase.
+
 B = use "fullsearch".
 M = use "fullmcts".
 F = use "fullactions".

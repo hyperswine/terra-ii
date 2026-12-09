@@ -1,5 +1,7 @@
 # Root-sampled open-loop UCT. Edges are identified by observable action history;
 # candidate legality is rechecked in each sampled world. Returns are from seat 1.
+profile extbase.
+
 B = use "fullsearch".
 F = use "fullactions".
 G = use "fullpolicy".

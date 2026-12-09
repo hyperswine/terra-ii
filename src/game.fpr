@@ -10,6 +10,7 @@
 # Functions marked `unsafe` below call into the unsafe modules input.fpr and
 # save.fpr, or into the actions that queue mods/sfx cues; everything else
 # here is checked safe.
+profile extbase.
 
 Game = use "std/game".
 O = use "std/option".

@@ -2,6 +2,7 @@
 
 # Functions marked `unsafe` below queue a sound cue from mods/sfx, an unsafe
 # module, or call one that does; everything else here is checked safe.
+profile extbase.
 
 Pr = use "prelude".
 Bd = use "board".

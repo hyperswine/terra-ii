@@ -1,4 +1,6 @@
 # v2 takes an actor-relative, redacted fullactions.observe result.
+profile extbase.
+
 B = use "board".
 C = use "cards".
 E = use "effects".

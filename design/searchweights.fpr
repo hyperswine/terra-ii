@@ -1,3 +1,5 @@
+profile extbase.
+
 S = use "turnplans".
 V = use "turnnet".
 G = use "actionpolicy".
