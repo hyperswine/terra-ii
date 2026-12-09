@@ -57,7 +57,10 @@ start id =
   log = "{root}/evidence/game.log";
   _ = C.need (Unix.removeIfExists log);
   # `qos run` creates the fresh disk, checks the image against its SDK and execs the host.
-  stage = P.inDir scratch (P.withEnv "FPR_ASSETS" root (P.withEnv "FPR_EVDEV" fifo (P.spec ["qos","run",root,"--disk","{scratch}/disk","--trace"])));
+  # It starts in the project, so the qos launcher picks the SDK qos.toml names: from the
+  # scratch directory it picked the machine's default, which refuses an image another
+  # SDK ABI built.
+  stage = P.inDir root (P.withEnv "FPR_ASSETS" root (P.withEnv "FPR_EVDEV" fifo (P.spec ["qos","run",root,"--disk","{scratch}/disk","--trace"])));
   job = C.need (P.startLoggedWithFifo log fifo (P.withTimeout 120000 stage));
   _ = waitReady log 600;
   (job,fifo,scratch).
