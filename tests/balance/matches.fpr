@@ -32,9 +32,9 @@ match seed =
   (seed,end.over,end.tno,end.me.hq,end.en.hq).
 runSeed seed = Sys.arena (fn u -> match seed).
 runMatches mode n =
-  seeds = Vec.iota n;
-  rows = if mode == "serial" then Vec.map runSeed seeds else V.parMap runSeed seeds;
-  _ = L.map (fn row -> print "{row}") (Vec.toList rows);
+  seeds = Vector.Lin.iota n;
+  rows = if mode == "serial" then Vector.Lin.map runSeed seeds else V.parMap runSeed seeds;
+  _ = L.map (fn row -> print "{row}") (Vector.Lin.toList rows);
   Unit.
 main = case Sys.args Unit of
     mode :: count :: Nil -> (case String.toInt count of Ok n -> runMatches mode n | Err e -> error "invalid count")

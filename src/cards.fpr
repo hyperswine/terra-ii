@@ -158,20 +158,20 @@ deckAng = reps 60 (Bal.copies 3 4) + reps 61 2 + reps 62 2 + reps 63 2 + reps 64
 # none are left.  The cards left are a linear Vector (written in place): the
 # drawn card's place is closed up so the rest keep their order, which is what
 # keeps every seed's deck the same as before.
-shuffle seed l = shuf seed Nil (Vec.fromList l) (List.len l).
-shuf : Int -> List Int -> Vector Int -> (n : Int | measure n) -> List Int .
-shuf seed acc v n | n <= 0 = _ = Vec.free v; acc.
+shuffle seed l = shuf seed Nil (Vector.Lin.fromList l) (List.len l).
+shuf : Int -> List Int -> Vector 1 Int -> (n : Int | measure n) -> List Int .
+shuf seed acc v n | n <= 0 = _ = Vector.Lin.free v; acc.
 shuf seed acc v n =
   s2 = Pr.rnd seed;
   k = s2 % n;
-  (x, v1) = Vec.get k v;
+  (x, v1) = Vector.Lin.get k v;
   shuf s2 (x :: acc) (closeUp v1 k (n - 1)) (n - 1).
 # cards i+1 .. last move down one place
-closeUp : Vector Int -> (i : Int | measure (last - i)) -> (last : Int) -> Vector Int .
+closeUp : Vector 1 Int -> (i : Int | measure (last - i)) -> (last : Int) -> Vector 1 Int .
 closeUp v i last | i >= last = v.
 closeUp v i last =
-  (y, v1) = Vec.get (i + 1) v;
-  closeUp (Vec.set i y v1) (i + 1) last.
+  (y, v1) = Vector.Lin.get (i + 1) v;
+  closeUp (Vector.Lin.set i y v1) (i + 1) last.
 
 deckHiv = reps 80 3 + reps 81 2 + reps 82 2 + reps 83 2 + reps 84 3 + reps 85 2 + reps 86 2 + reps 87 2 + reps 88 2 + reps 89 2 + reps 90 2 + reps 91 2 + reps 92 1 + reps 93 1 + reps 94 1 + reps 95 1.
 

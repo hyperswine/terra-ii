@@ -14,10 +14,10 @@ main = case Sys.args Unit of
   "compare" :: seed :: deals :: width :: genes ->
     (left,right) = L.splitAt (integer width) (L.map integer genes);
     run = fn j -> Sys.arena (fn unused -> one 2 left 2 right (integer seed) j);
-    print "{Vec.toList (V.parMap run (Vec.iota (4 * integer deals)))}"
+    print "{Vector.Lin.toList (V.parMap run (Vector.Lin.iota (4 * integer deals)))}"
   | mode :: rival :: seed :: deals :: genes ->
     g = L.map integer genes;
     if List.len g != 8 and List.len g != 12 then error "expected eight or twelve weights" else
       run = fn j -> Sys.arena (fn unused -> one (integer mode) g (integer rival) G.initial (integer seed) j);
-      print "{Vec.toList (V.parMap run (Vec.iota (4 * integer deals)))}"
+      print "{Vector.Lin.toList (V.parMap run (Vector.Lin.iota (4 * integer deals)))}"
   | other -> error "expected modes, seed, deals, genome".

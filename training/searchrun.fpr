@@ -20,5 +20,5 @@ main = case Sys.args Unit of
     g = L.map integer genes;
     if List.len g != 8 and List.len g != 12 then error "expected eight or twelve weights" else
       run = fn j -> Sys.arena (fn unused -> one (integer mode) g (integer rival) (integer seed) j);
-      print "{Vec.toList (V.parMap run (Vec.iota (4 * integer deals)))}"
+      print "{Vector.Lin.toList (V.parMap run (Vector.Lin.iota (4 * integer deals)))}"
   | other -> error "expected modes, seed, deals, genome".

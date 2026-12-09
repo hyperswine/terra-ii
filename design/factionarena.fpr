@@ -14,5 +14,5 @@ main = case Sys.args Unit of
   first :: count :: genes ->
     (own,other) = L.splitAt 48 (L.map Q.number genes);
     if List.len own != 48 or List.len other != 48 then error "expected eight 12-weight policies" else
-      print "{Vec.toList (V.parMap (fn job -> Sys.arena (fn unused -> match own other (Q.number first) job)) (Vec.iota (4 * Q.number count)))}"
+      print "{Vector.Lin.toList (V.parMap (fn job -> Sys.arena (fn unused -> match own other (Q.number first) job)) (Vector.Lin.iota (4 * Q.number count)))}"
   | other -> error "expected seed, deals and genomes".

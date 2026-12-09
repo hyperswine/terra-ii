@@ -7,7 +7,7 @@ number s = Q.number s.
 run teacher weights first count = L.fold (fn acc i ->
   j = number first + i;
   result = Sys.arena (fn unused -> T.match (Q.choose False teacher weights) (j / 2) (j % 2));
-  print "end {j} {result}") Unit (Vec.toList (Vec.iota (number count))).
+  print "end {j} {result}") Unit (Vector.Lin.toList (Vector.Lin.iota (number count))).
 
 # Four jobs cross policy seat with the seat receiving the first seeded deck.
 # contest returns the outcome for deckSeat; report every result from policy A.
@@ -16,7 +16,7 @@ duels first count = L.fold (fn acc i ->
   deckSeat = (j / 2) % 2;
   result = Sys.arena (fn unused -> T.contest True (Q.choose True False (0,0,0,0,0)) (j / 4) deckSeat);
   outcome = if j % 2 == deckSeat then result else 0 - result;
-  print "end {j} {outcome}") Unit (Vec.toList (Vec.iota (number count))).
+  print "end {j} {outcome}") Unit (Vector.Lin.toList (Vector.Lin.iota (number count))).
 
 main = case Sys.args Unit of
   [first,count] -> run False (0,0,0,0,0) first count
