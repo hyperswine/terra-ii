@@ -3,6 +3,7 @@
 # evdev codes: 105 left 106 right 103 up 108 down 28 enter 1 esc 14 bksp
 # 57 space 18 e 16 q 25 p 30 a 24 o 19 r 46 c 33 f 47 v 2..6 columns
 # THIS COULD PROBABLY BE IN ITS OWN MODULE (THE EVDEV CODES)
+profile extbase.
 
 Pr = use "prelude".
 L = use "std/list".

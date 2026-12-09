@@ -1,3 +1,5 @@
+profile extbase.
+
 F = use "fullactions".
 G = use "actionpolicy".
 D = use "difficulty".

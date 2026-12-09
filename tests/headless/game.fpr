@@ -2,6 +2,7 @@
 # and Game.step feed keys and ticks through the game's own subscriptions, and
 # the test decides what the disk answers and when
 # (docs/2026-11-12-GAME-MVU.md, step 6).
+profile extbase.
 
 Game = use "std/game".
 AC = use "std/actor".

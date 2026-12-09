@@ -1,4 +1,5 @@
 # ---- the AI (side 1): greedy, positional ------------------------------------------------
+profile extbase.
 
 Pr = use "prelude".
 L = use "std/list".

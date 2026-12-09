@@ -1,5 +1,7 @@
 # All search starts from the actor's public view. Unassigned faction copies
 # represent unobserved discards; hypothetical hands and decks never read the deal.
+profile extbase.
+
 Bd = use "board".
 F = use "fullactions".
 Cd = use "cards".

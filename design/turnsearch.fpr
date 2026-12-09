@@ -1,3 +1,5 @@
+profile extbase.
+
 A = use "memorymatches".
 H = use "cardmemory".
 F = use "fullactions".

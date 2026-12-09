@@ -32,6 +32,7 @@
 #
 # config.sound has the QOS type (cue -> variation -> Int); `tone` below is
 # what a cue is made of here.
+profile extbase.
 
 G = use "std/game".
 H = use "../gamehost".

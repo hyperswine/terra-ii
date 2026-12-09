@@ -1,4 +1,6 @@
 # Replay the first skipped legal call of each selected card from the same state.
+profile extbase.
+
 F = use "fullactions".
 G = use "actionpolicy".
 Roll = use "fullpolicy".

@@ -1,5 +1,7 @@
 # A single idle layer per family across both armies. Only inspect the board
 # at an audio deadline. Falling behind skips old pulses instead of queuing them.
+profile extbase.
+
 Bd = use "board".
 Md = use "model".
 Game = use "std/game".

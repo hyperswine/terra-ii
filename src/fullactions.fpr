@@ -1,4 +1,6 @@
 # Public observation in actor-relative coordinates (actor = 1).
+profile extbase.
+
 Bal = use "balance".
 Hive = use "hive".
 P = use "policy".

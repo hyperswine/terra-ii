@@ -1,4 +1,6 @@
 # Inputs for a full-action scorer, evaluated on its redacted actor-relative view.
+profile extbase.
+
 B = use "board".
 C = use "cards".
 M = use "model".

@@ -1,3 +1,5 @@
+profile extbase.
+
 M=use "model".
 S=use "turnplans".
 V=use "turnnet".

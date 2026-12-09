@@ -1,5 +1,7 @@
 # v1 integer linear action scorer. Ties follow HQ, forward left-to-right,
 # then rear left-to-right. A hidden card has occupancy but no private stats.
+profile extbase.
+
 Bd = use "board".
 Cd = use "cards".
 Ru = use "rules".

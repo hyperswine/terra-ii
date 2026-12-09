@@ -1,3 +1,5 @@
+profile extbase.
+
 Md = use "model".
 Bd = use "board".
 R = use "rules".
