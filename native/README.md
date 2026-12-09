@@ -8,7 +8,7 @@ sol project.sol run native      # build, then run with FPR_ASSETS and saves set 
 sol project.sol run native --no-build  # replay the last build without compiling source edits
 ```
 
-Needs `fpr` (FP-RISC 0.17.0 or later), a C compiler and GLFW
+Needs `fpr` (FP-RISC 0.19.0 or later), a C compiler and GLFW
 (`pkg-config glfw3`). The QOS build (`sol project.sol build | run | test`)
 does not read this directory.
 

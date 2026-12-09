@@ -23,13 +23,13 @@ Each faction fields two artillery batteries and one air wing. Air wings can atta
 
 ## Install and run
 
-Requires QOS Portable SDK 0.6.5 or later in the 0.6 series for the desktop renderer fix. Tested on macOS ARM64.
+Requires QOS Portable SDK 0.7.0 or later in the 0.7 series, which carries FP-RISC 0.19.0. Tested on macOS ARM64.
 
 ```sh
 brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
 fprmeta install  # provides sol
-curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.6.5/qos-portable-0.6.5-macos-arm64.tar.gz
-qosmeta install --archive qos-portable-0.6.5-macos-arm64.tar.gz --sha256 7313231417ba06e075654256b32d055f07d5de688ec0e3709f110d9d0664498f
+curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.7.0/qos-portable-0.7.0-macos-arm64.tar.gz
+qosmeta install --archive qos-portable-0.7.0-macos-arm64.tar.gz --sha256 81a1f793ec0fd49a76dfa8a835da431aa038d5a49026cd4e75239f8d88bedc5a
 git clone https://github.com/hyperswine/terra-ii.git
 cd terra-ii
 sol project.sol run
