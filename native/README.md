@@ -18,6 +18,7 @@ does not read this directory.
 |---|---|
 | `mods/gamerun.fpr` | The native runner: `Run.run` with the QOS runner's config, as one frame loop |
 | `mods/sfx.fpr`, `mods/scene2d.fpr`, `mods/fontm.fpr`, `mods/coreutil.fpr` | The QOS modules the game uses (`sfx` plays through the host synthesizer) |
+| `mods/gameclock.fpr` | The pure parts (`silent`, `clock`) the native runner shares with the QOS runner |
 | `gamehost.fpr`, `gamehost.c` | FP-RISC entry points over the host code |
 | `hal/` | QOS Portable's host renderer, input, sound and log sources |
 | `SOURCE` | The qos revision these files came from, and where each came from |
@@ -28,8 +29,8 @@ build resolves the same names in the SDK.
 
 ## These are copies: do not edit them here
 
-The files are copied from the qos repository (branch `native-game-runner`
-until it is merged). Change them there, then refresh the copies:
+The files are copied from the qos repository (main). Change them there, then
+refresh the copies:
 
 ```sh
 sol project.sol sync-native /path/to/qos

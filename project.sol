@@ -22,7 +22,7 @@ hostFiles = ["gfx.c", "gfx_gl.inc", "gfx_mesh.inc", "gfx_scene.inc", "gfx_raw.h"
 copies = List.map (fn n -> ("hal/unix/{n}", "native/hal/{n}")) hostFiles
        + [("native/gamehost.c", "native/gamehost.c"), ("native/gamehost.fpr", "native/gamehost.fpr"),
           ("native/mods/gamerun.fpr", "native/mods/gamerun.fpr"), ("native/mods/sfx.fpr", "native/mods/sfx.fpr")]
-       + List.map (fn n -> ("programs/mods/{n}.fpr", "native/mods/{n}.fpr")) ["scene2d", "fontm", "coreutil"].
+       + List.map (fn n -> ("programs/mods/{n}.fpr", "native/mods/{n}.fpr")) ["scene2d", "fontm", "coreutil", "gameclock"].
 
 sync qos =
   _ = C.check "{qos} has no native game runner (native/mods/gamerun.fpr)" (C.command ["/bin/sh", "-c", "test -f \"$0/native/mods/gamerun.fpr\" && echo yes || echo no", qos] |> Str.trim |> (fn t -> t == "yes"));

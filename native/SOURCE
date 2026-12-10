@@ -1,4 +1,4 @@
-qos 41af5d4cf49c9ddb05a78622ac53f7350b2d9286
+qos 33bf9ad0d36d30296912e0b6e812c42c4a8692e1
 native/hal/gfx.c <- hal/unix/gfx.c
 native/hal/gfx_gl.inc <- hal/unix/gfx_gl.inc
 native/hal/gfx_mesh.inc <- hal/unix/gfx_mesh.inc
@@ -20,3 +20,4 @@ native/mods/sfx.fpr <- native/mods/sfx.fpr
 native/mods/scene2d.fpr <- programs/mods/scene2d.fpr
 native/mods/fontm.fpr <- programs/mods/fontm.fpr
 native/mods/coreutil.fpr <- programs/mods/coreutil.fpr
+native/mods/gameclock.fpr <- programs/mods/gameclock.fpr
