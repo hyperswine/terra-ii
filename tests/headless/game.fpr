@@ -96,7 +96,7 @@ withDisk u =
   _ = check "disk: the profile is reported" (has "[terra2] profile: 0 games (0 won, 0 lost, 0 abandoned)" (Game.logged ed));
   _ = check "disk: the save is announced once it is confirmed" (has "[terra2] game saved: turn 1" (Game.logged ed));
   _ = check "disk: everything was acknowledged" (List.length d.out == 0 and d.busy == 0);
-  _ = check "disk: start event then snapshot, in order" (appends (tasks ed) == 2);
+  _ = check "disk: profile, replay header, turn start and snapshot" (appends (tasks ed) == 4);
   ((d.tno, d.me.hq, d.en.hq), sounds ed).
 
 idleSounds u =
@@ -110,27 +110,32 @@ queued u = case sending Unit of (s1, e1) -> go s1 (ticks 120) Nil.
 
 inFlight u =
   (s1, e1) = sending Unit;
-  _ = check "the start event is sent, and waits" (s1.busy == 1 and List.length s1.out == 1 and appends (tasks e1) == 1);
+  _ = check "the start event is sent, and waits" (s1.busy == 1 and List.length s1.out == 3 and appends (tasks e1) == 1);
   (s2, e2) = queued Unit;
-  _ = check "a snapshot made meanwhile queues behind it, unsent" (List.length s2.out == 2 and appends (tasks e2) == 0);
+  _ = check "a snapshot made meanwhile queues behind it, unsent" (List.length s2.out == 4 and appends (tasks e2) == 0);
   (s3, e3) = Game.apply app (Gm.Wrote 999 (Ok "")) s2;
-  check "an answer for another save is ignored" (List.length s3.out == 2 and s3.busy == 1 and List.length e3 == 0).
+  check "an answer for another save is ignored" (List.length s3.out == 4 and s3.busy == 1 and List.length e3 == 0).
 
 unconfirmed u =
   (s2, e2) = queued Unit;
   first = headId s2;
   (u1, f1) = Game.apply app (Gm.Wrote first (Err "timeout")) s2;
-  _ = check "an unconfirmed profile event is not re-sent" (appends (tasks f1) == 0 and List.length u1.out == 2);
+  _ = check "an unconfirmed profile event is not re-sent" (appends (tasks f1) == 0 and List.length u1.out == 4);
   _ = check "the profile is read back instead" (replays (tasks f1) == 1);
   (u2, f2) = Game.apply app (Gm.Checked first (Ok "{headText s2}\n")) u1;
-  _ = check "found on reading back: acknowledged, never duplicated" (List.length u2.out == 1 and has "[terra2] save confirmed on reading back" (Game.logged f2));
-  _ = check "and the snapshot behind it goes out" (appends (tasks f2) == 1);
+  _ = check "found on reading back: acknowledged, never duplicated" (List.length u2.out == 3 and has "[terra2] save confirmed on reading back" (Game.logged f2));
+  _ = check "and the replay behind it goes out" (appends (tasks f2) == 1);
   (v2, g2) = Game.apply app (Gm.Checked first (Ok "")) u1;
-  check "not found: kept for later, nothing sent now" (List.length v2.out == 2 and appends (tasks g2) == 0 and v2.wait > 0).
+  check "not found: kept for later, nothing sent now" (List.length v2.out == 4 and appends (tasks g2) == 0 and v2.wait > 0).
 
+ackReplayHeaders m =
+  (a,_) = Game.apply app (Gm.Wrote (headId m) (Ok "")) m;
+  (b,_) = Game.apply app (Gm.Wrote (headId a) (Ok "")) a;
+  b.
 failed u =
   (s2, e2) = queued Unit;
-  (w1, h1) = Game.apply app (Gm.Wrote (headId s2) (Ok "")) s2;
+  (first, h1) = Game.apply app (Gm.Wrote (headId s2) (Ok "")) s2;
+  w1=ackReplayHeaders first;
   (w2, h2) = Game.apply app (Gm.Wrote (headId w1) (Err "disk full")) w1;
   _ = check "a failed snapshot is kept" (List.length w2.out == 1 and w2.busy == 0 and w2.wait > 0);
   _ = check "and not announced as saved" (not (has "[terra2] game saved: turn 1" (Game.logged h2)));
@@ -266,7 +271,8 @@ realDisk u =
   (s2, ses2) = settleReal me fs 32 s1 se1 Nil;
   _ = check "real disk: failed profile/snapshot write kept in out and waiting" (List.length s2.out > 0 and s2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged ses2)));
   # Exercise snapshot-only failure against real dead Files service
-  (sn1, sne1) = Game.apply app (Gm.Wrote (headId s1) (Ok "")) s1;
+  (first, sne1) = Game.apply app (Gm.Wrote (headId s1) (Ok "")) s1;
+  sn1=ackReplayHeaders first;
   (sn2, snes2) = settleReal me fs 32 sn1 sne1 Nil;
   check "real disk: failed snapshot write kept with retry wait" (List.length sn2.out == 1 and sn2.busy == 0 and sn2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged snes2))).
 
@@ -856,6 +862,19 @@ hivePresentation unused =
   field={m | me=Bd.setSlot m.me 1 2 actor,en=Bd.setSlot m.en 1 2 (Bd.mkU (Cd.cardOf 33) 0),sfx=Nil};
   hit=Ac.advance (Ac.attack field 0 2 1 2) 10000;
   _=check "spitter launch and impact use organic sounds" (has (Voice.attack 86) hit.sfx and has Tones.hiveImpact hit.sfx);
+  late=Ac.ageAll hit 1100;
+  moved=Ac.finishAn late 3 1 1 2 2 2;
+  coated=Bd.slotOf moved.en 2 2; vacated=Bd.slotOf moved.en 1 2;
+  dry=Ac.ageAll moved 550; cleaned=Bd.slotOf dry.en 2 2;
+  _=check "acid sticks through movement, fades without further damage"
+    (coated.acidMs==550 and vacated.acidMs==0 and List.length late.energyHits==1 and
+     cleaned.acidMs==0 and cleaned.hp==coated.hp and dry.energyHits==Nil);
+  mortar={(Bd.mkU (Cd.cardOf 91) 0) | ready=1};
+  victims=List.fold (fn side c -> Bd.setSlot side 1 c actor) m.en [1,2,3];
+  cast={m | me=Bd.setSlot {m.me | stock=4} 1 2 mortar,en=victims};
+  rain=Ac.advance (Ac.castAbil cast 0 1 2 1 2) 10000;
+  _=check "Acid Rain coats every struck slot"
+    (List.length rain.energyHits==3 and List.all (fn c -> u=Bd.slotOf rain.en 1 c; u.acidMs==1650) [1,2,3]);
   apex={ (Bd.mkU (Cd.cardOf 94) 0) | ready=1};
   ready={m | me=Bd.setSlot {m.me | gene=3} 1 0 apex,sfx=Nil};
   grown=Ru.evolve ready 0 1 0 1;

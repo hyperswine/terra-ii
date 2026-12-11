@@ -1,12 +1,18 @@
 profile extbase.
 
+M = use "model".
 G = use "actionpolicy".
 H = use "cardmemory".
 S = use "turnplans".
 V = use "turnnet".
 enemyAction m | m.difficulty==3 = Sys.arena (fn _ -> S.choose V.score 2 2 m 1 m.searchMemory m.searchStep).
 enemyAction m = G.enemyAction m.
-track old next | next.difficulty!=3 or next.title==1 = next.
+track old next | (next.difficulty!=3 and next.replayOn==0) or next.title==1 = next.
+# Outside Level 3, maintain the review ledger only at semantic boundaries.
+# Frame interpolation and UI/disk messages cannot reveal a card.
+track old next | next.difficulty!=3 and old.title==next.title and old.replayNum==next.replayNum and phase old.anim==phase next.anim = next.
 track old next =
   {next | searchMemory=H.update next next.searchMemory,
           searchStep=if old.turn!=next.turn or old.tno!=next.tno then 0 else next.searchStep}.
+
+phase (M.An k _ _ _ _ _ _ done) = (k,done).

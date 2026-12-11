@@ -70,6 +70,46 @@ sol project.sol run native --no-build  # replay the last build without compiling
 
 The same sources build without QOS through the runner and host code vendored in [native/](native/README.md) (copies from the qos repository, refreshed with `sol project.sol sync-native QOS_CHECKOUT`; a proper package is the intention). Needs `fpr`, a C compiler and GLFW. Saves go to `data/terra2-native`. Tested on macOS ARM64.
 
+## Match replays and decision review
+
+Play normally. The victory or defeat screen shows how often your moves differed
+from the reviewer. Use **Left / Right** to browse those decisions in order.
+Level 1 and 2 games use the Level 2 reviewer. Level 3 games use the two-turn
+Level 3 search with the player's own card memory. A different recommendation
+shows another line of play.
+
+With storage enabled, the game automatically appends both sides' orders, turn
+starts, the starting position and the final result to `terra2/replays-v1`.
+Continue restores the review at the saved checkpoint. New recordings begin
+with this version, including when continuing an older save. Without a disk the
+recap is available for the current session.
+
+Run these commands from the Terra II directory to inspect your recordings.
+
+```sh
+python3 training/human_replays.py list
+python3 training/human_replays.py watch 1
+python3 training/human_replays.py verify 1
+python3 training/human_replays.py export human-decisions.jsonl
+```
+
+`watch` prints the recorded moves. `verify` builds a small FP-RISC player,
+executes those orders through the game rules and compares player observations
+and the final HQs/result. Use `--file PATH` before the command for a different
+native journal or the plain text returned by QOS `Game.replay`. The native
+default is `data/terra2-native/terra2/replays-v1`.
+
+Games edited through the developer console can be replayed and are excluded
+from training exports. Export writes one JSON line per human decision from
+completed games, including choices where you agreed with the reviewer. Each row contains the public integer observation used by
+`training/fullimitation.py` (divide by 16 for that encoder), visible card
+memory, legal actions, the player's choice, the reviewer's choice/level,
+difficulty, match length setting, first seat and match result from the player's
+perspective. Actions use the six integers in `src/fullfeatures.fpr`.
+The private starting deal stays in the replay file. Group train/test splits
+by game. A win or loss labels the whole match. To compare two moves, replay
+both from the same position on matched seeds.
+
 ## Test
 
 ![Game captured by the Sol test harness](evidence/game.png)

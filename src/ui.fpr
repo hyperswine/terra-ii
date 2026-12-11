@@ -674,11 +674,20 @@ recapSide m s =
      lbl 12 Pl.inkDim "First hit on enemy HQ",lbl 17 Pl.ink (roundLabel (Md.sideValue m.firstHit s)),
      lbl 12 Pl.inkDim "Supply generated",lbl 17 Pl.ink "{Md.sideValue m.supplyMade s}",
      lbl 12 Pl.inkDim "First heavy action",lbl 17 Pl.ink (roundLabel (Md.sideValue m.firstHeavy s))].
+reviewPanel m =
+  level=if m.difficulty==3 then 3 else 2;
+  n=List.len m.reviewRows;
+  (whereAt,human,teacher)=L.getWithDefault ("","","") m.reviewPage m.reviewRows;
+  Box [Col,Gap 3] ([lbl 14 Pl.yellow "LEVEL {level} REVIEW   {n} differences / {m.reviewTotal} decisions"] +
+    (if n==0 then [lbl 12 Pl.inkDim (if m.reviewTotal==0 then "No player decisions recorded" else "All recorded choices matched")]
+     else [lbl 12 Pl.inkDim "{whereAt}    Left / Right   {n - m.reviewPage} of {n}",
+           lbl 13 Pl.ink "You: {human}",lbl 13 Pl.ink "Level {level}: {teacher}"])).
 recapTree m =
   result = if m.over == 1 then "VICTORY" else "DEFEAT";
   card = Box [Col,W 552,Pad 22,Gap 8,Bga Pl.glass,Bord Pl.yellow,Round 14]
     [centred (lbl 34 Pl.yellow result),centred (lbl 14 Pl.ink "Round {m.tno}"),
-     centred (Box [Row,Gap 12] [recapSide m 0,recapSide m 1]),spacer 4,
+     centred (Box [Row,Gap 12] [recapSide m 0,recapSide m 1]),reviewPanel m,spacer 4,
      centred (lbl 16 Pl.ink (if m.dealKnown == 1 then "R   Rematch, swap sides" else "Recap totals since resuming the older save")),
+     centred (lbl 12 Pl.inkDim (if m.fsOn==0 then "No disk: replay available this session only" else if m.busy==1 or m.out!=Nil then "Saving match replay..." else "Match replay saved")),
      centred (lbl 12 Pl.inkDim "Enter  New game      Esc  Main menu      S  Stats")];
   Box [Col,W uiW,H uiH,Center,Mid] [card].

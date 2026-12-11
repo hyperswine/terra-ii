@@ -49,6 +49,8 @@ key m k | m.title == 1 and (k >= 2 and k <= 4) =
   if level == m.difficulty then (m, Nil) else (Md.cue {m | difficulty=level,cont=0} Sfx.cursor, Nil).
 key m 18 | m.title == 1 = (Md.cue {m | extended=(m.extended + 1) % 4,cont=0} Sfx.cursor, Nil).
 key m 28 | m.title == 1 = begin m.
+key m 105 | m.screen == Md.scrOver = ({m | reviewPage=Int.min (Int.max 0 (List.len m.reviewRows - 1)) (m.reviewPage+1)},Nil).
+key m 106 | m.screen == Md.scrOver = ({m | reviewPage=Int.max 0 (m.reviewPage - 1)},Nil).
 key m 19 | m.screen == Md.scrOver and m.dealKnown == 1 = rematch m.
 key m 28 | m.over != 0 = newGame m.
 key m 1 | m.over != 0 = toTitle m.
@@ -98,7 +100,8 @@ pickFac m s d =
   (Md.cue { m | enFac = f, cont = 0 } Sfx.cursor, Nil).
 
 begin m | m.cont == 1 =
-  (Md.tune (Md.cue (Md.note { m | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) (Music.volume 1 False), Nil).
+  live = if m.replayOn==1 then m else Sv.openReplay m "resume";
+  (Md.tune (Md.cue (Md.note { live | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) (Music.volume 1 False), Nil).
 begin m =
   m2 = if m.myFac == 0 and m.enFac == 1 and m.tno == 0 and m.over == 0
     then freshMatch m m.myFac m.enFac m.dealNear m.dealFar
@@ -107,7 +110,7 @@ begin m =
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.initWithMode m.difficulty m.extended f0 f1 s0 s1;
-  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, keys = m.keys,
+  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs=m.recs, keys = m.keys,
          mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 

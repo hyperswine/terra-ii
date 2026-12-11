@@ -6,6 +6,7 @@ profile extbase.
 
 Pr = use "prelude".
 Bd = use "board".
+Hive = use "hive".
 Mo = use "motion".
 Cd = use "cards".
 Md = use "model".
@@ -149,7 +150,7 @@ ageAll m dt =
   { m1 | me = ageSide m.me dt, en = ageSide m.en dt, bt = Int.max 0 (m.bt - dt), fx = ageFx m.fx dt Nil,
          energyHits = List.fold (fn event acc ->
            (id,s,z,c,from,to,reaction,t) = event;
-           if t+dt >= 420 then acc else (id,s,z,c,from,to,reaction,t+dt) :: acc) Nil m.energyHits,
+           if t+dt >= (if Hive.acidWeapon id then Hive.acidDuration else 420) then acc else (id,s,z,c,from,to,reaction,t+dt) :: acc) Nil m.energyHits,
          marks = ageMarks m.marks dt Nil, vt = (if m.turn == 1 then Int.min 400 (m.vt + dt) else Int.max 0 (m.vt - dt)),
          gone = ageGone m.gone dt, dealt = Int.min 1000 (m.dealt + dt),
          nums = ageNums m.nums dt Nil, shake = Int.max 0 (m.shake - dt), puffs = agePuffs m.puffs dt Nil }.
@@ -214,7 +215,7 @@ ageSide p dt = { p | fwd = ageRow p.fwd dt, rear = ageRow p.rear dt }.
 ageRow row dt = row |> List.map (fn u -> ageU u dt).
 ageU u dt | u.id < 0 = u.
 ageU u dt | u.dead == 1 and u.dt + dt > 420 = Bd.noU.
-ageU u dt = { u | flash = (if u.flash < 0 then Int.min 0 (u.flash + dt) else Int.max 0 (u.flash - dt)), born = Int.min 1000 (u.born + dt), dt = u.dt + dt }.
+ageU u dt = { u | acidMs=Int.max 0 (u.acidMs - dt), flash = (if u.flash < 0 then Int.min 0 (u.flash + dt) else Int.max 0 (u.flash - dt)), born = Int.min 1000 (u.born + dt), dt = u.dt + dt }.
 ageFx : (l : List _ | measure l) -> _ -> _ -> _ .
 ageFx l dt acc = case l of
     Nil -> acc

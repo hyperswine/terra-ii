@@ -169,7 +169,11 @@ energyHit m id shooterPos s z c reaction =
   (ax,ay,az) = shooterPos;
   (tx,ty,tz) = Bd.tgtPos s z c (1-s);
   event = (id,s,z,c,(ax,ay+820,az),(tx,if z==3 then 1150 else 820,tz),reaction,0);
-  {m | energyHits = event :: List.take m.energyHits 7}.
+  painted = if Hive.acidWeapon id and z!=3 then
+      side=Bd.sideOf m s; target=Bd.slotOf side z c;
+      Bd.setSide m s (Bd.setSlot side z c {target | acidMs=Hive.acidDuration})
+    else m;
+  {painted | energyHits = event :: List.take m.energyHits 7}.
 
 unitHit m source s z c dmg =
   target = Bd.slotOf (Bd.sideOf m s) z c;
@@ -277,7 +281,7 @@ resolveShot m s c tz tc ordinary =
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
   if Bd.alive a
     then shot = spend m2 s 1 c;
-      struck = energyHit shot a.id (Bd.posOf s 1 c) (1-s) tz tc False;
+      struck = energyHit shot (Hive.weaponVisual a) (Bd.posOf s 1 c) (1-s) tz tc False;
       landBlow (if ordinary and a.id < 40 then Md.cue struck (Voice.attack a.id) else struck) s c tz tc (effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow m s c 3 tc dmg =
@@ -317,7 +321,7 @@ watchSlots m s c exempt k hi =
       then
         atk = effAtk m (1 - s) 1 k;
         if atk <= 0 then m else
-          hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) guard.id (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (Int.max 1 (atk / 2));
+          hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (Int.max 1 (atk / 2));
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
           Md.cue (Md.note {hit | fx=if guard.id>=40 then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
             "{Cd.cName (Bd.uCard guard)} overwatch hits {Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
@@ -337,7 +341,7 @@ ambush m s c tz tc =
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
   m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | down = 0, born = 0 });
-  m3 = attackUnit (energyHit (Md.cue m2 (Voice.attack u.id)) u.id (Bd.posOf (1-s) 2 tc) s 1 c True) u s 1 c (effAtk m (1-s) 2 tc);
+  m3 = attackUnit (energyHit (Md.cue m2 (Voice.attack u.id)) (Hive.weaponVisual u) (Bd.posOf (1-s) 2 tc) s 1 c True) u s 1 c (effAtk m (1-s) 2 tc);
   Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} strikes from ambush") Sfx.ambush.
 
 # ---- rules: phases --------------------------------------------------------------------

@@ -1,0 +1,30 @@
+# A short scripted game exercises accepted and refused human inputs, a review
+# disagreement, save/resume and an HQ hit whose outcome arrives at animation midpoint.
+R = use "../src/review".
+M = use "../src/model".
+S = use "../src/save".
+A = use "../src/actions".
+B = use "../src/board".
+C = use "../src/cards".
+L = use "std/list".
+check yes msg = if yes then Unit else error msg.
+game level =
+  base=M.initWithMode level 0 0 1 11 17;
+  recruit=B.mkU (C.cardOf 9) 0;
+  side=B.setSlot {base.me | stock=8,hand=[0]} 1 2 {recruit | ready=1};
+  start=S.openReplay {base | title=0,screen=M.scrPlay,turn=0,tno=2,me=side,en={base.en | hq=1},replayId=level} "new";
+  bad=R.dispatch start (M.AAttack 0 1 2 1 0);
+  _=check (bad.reviewTotal==0 and bad.replayNum==0) "recorded a refused attack";
+  call=R.dispatch start (M.ACall 0 0 2 0);
+  _=check (call.reviewTotal==1 and (level==3 or List.len call.reviewRows==1)) "expected the reviewer to prefer lethal";
+  loaded=S.loadGame M.initModel (S.savePayload call);
+  _=check (loaded.reviewRows==call.reviewRows and loaded.replayNum==call.replayNum and loaded.reviewStep==1) "lost review at checkpoint";
+  # Persist the original branch, then continue from the same saved decision.
+  write=fn unused entry -> (url,line)=entry; if url==S.journalUrl then print line else Unit;
+  _=L.fold write Unit (L.reverse call.recs);
+  resumed=S.openReplay {loaded | cont=0,title=0,screen=M.scrPlay,anim=M.noAn,sfx=Nil,recs=Nil} "resume";
+  shot=R.dispatch resumed (M.AAttack 0 1 2 3 4);
+  over=R.finished shot (A.advance shot 10000);
+  _=check (over.over==1 and over.reviewTotal==2 and over.reviewRows==call.reviewRows) "HQ action was misclassified";
+  L.fold write Unit (L.reverse over.recs).
+main = _=game 2; game 3.

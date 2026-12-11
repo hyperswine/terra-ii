@@ -16,6 +16,9 @@ name 4 = "Spore Sacs".
 name bit = "Adapted Metabolism".
 bits = [1,2,4,8].
 has u bit = (u.evo / bit) % 2 == 1.
+acidWeapon id = id==86 or id==91.
+acidDuration = 1650.
+weaponVisual u = if apex u.id and has u 2 then 86 else u.id.
 names u = L.fold (fn acc bit -> if has u bit then acc + " " + name bit else acc) "" bits.
 canEvolve p u bit = L.member bit bits and apex u.id and B.alive u and u.down == 0 and u.ready == 1
   and p.evolved == 0 and p.gene >= cost bit and not (has u bit)

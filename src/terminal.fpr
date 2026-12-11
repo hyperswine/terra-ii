@@ -10,6 +10,7 @@ Bal = use "balance".
 Md = use "model".
 Music = use "music".
 Ru = use "rules".
+Sv = use "save".
 Core = use "mods/coreutil".
 Sfx = use "mods/sfx".
 
@@ -45,7 +46,8 @@ runTerm m =
   line = m.tin;
   (m2, out) = termRun m (twords line);
   shown = ("> " + line) :: out;
-  { m2 | tin = "", tout = List.take (L.reverse out + (("> " + line) :: m.tout)) 14,
+  logged = if m.replayOn==1 and Sv.gameRec m!=Sv.gameRec m2 then Sv.journal m2 ("C "+line) else m2;
+  { logged | tin = "", tout = List.take (L.reverse out + (("> " + line) :: m.tout)) 14,
          log = L.reverse (shown |> List.map (fn s -> "term: " + s)) + m2.log }.
 twords s = twGo s 0 (strlen s) (strlen s) Nil.
 twGo : String -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .

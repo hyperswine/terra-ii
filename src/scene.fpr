@@ -469,7 +469,8 @@ unitEnts es m s z c u =
   enamel = mixCol (fade (unitCol m s u) alpha) (if s == 0 then (175, 425, 810) else (800, 255, 215)) 220;
   paint = mixCol enamel (145, 122, 116) (wear / 2);
   light = if u.flash < 0 then Int.abs u.flash else Int.max 0 (u.flash - (Md.hitRecovery - 250));
-  col = mixCol paint (if u.flash < 0 then (650, 1000, 800) else Pl.white) (light * 3);
+  stained = if u.acidMs>0 then mixCol paint (730,1040,170) (Int.min 560 (u.acidMs*2)) else paint;
+  col = mixCol stained (if u.flash < 0 then (650, 1000, 800) else Pl.white) (light * 3);
   # A damaged figure stoops. A fresh impact pushes it back before it settles.
   stance = if Bd.uSoft u == 1 then wear * 135 / 1000 else 0;
   t = Md.hitRecovery - u.flash + m.frameOffset;
@@ -495,8 +496,9 @@ unitEnts es m s z c u =
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
     else unitLogos (unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col (accent m s u) ty m.ms ph) u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col ty;
+  coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 1250 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1250 * k / 1000 else 1500 * k / 1000;
-  es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: es1;
+  es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
   (sx, sy, sz) = Bd.posOf s z c;
   es3 = unitTelegraphs es2 m s u sx sz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
@@ -1270,6 +1272,18 @@ unitModel es m s z c 75 kind soft x y z0 d k col acc ty ms ph =
   Ent "ang_archangl" (x, y + hv, z0) ty (k * 102 / 100, k * 102 / 100, k * 102 / 100) (mixCol col (885,810,870) 820) :: es1.
 # Each registered material group shares a local origin. Wings and limbs
 # articulate in mirrored pairs, keeping the attack aligned with its target.
+unitModel es m s z c 80 kind soft x y z0 d k col acc ty ms ph =
+  swell=Mo.easeInOut (Mo.tri 3900 (ms+ph));
+  at=(x,y,z0);
+  breath=(k - k*swell/24000,k+k*swell/4400,k);
+  fixed=(k,k,k);
+  Ent "hive80_mark" at ty breath (144,157,82) ::
+  Ent "hive80_eyes" at ty breath (975,695,175) ::
+  Ent "hive80_gills" at ty breath (mixCol col (708,420,115) 900) ::
+  Ent "hive80_mantle" at ty breath (mixCol col (352,458,147) 875) ::
+  Ent "hive80_wood" at ty fixed (282,208,136) ::
+  Ent "hive80_pool" at ty fixed (173,306,150) ::
+  Ent "hive80_mud" at ty fixed (151,132,98) :: es.
 unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   u=Bd.slotOf (Bd.sideOf m s) z c;
   Md.An act side row lane tz tc t done=m.anim;
@@ -1282,10 +1296,26 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   height=y+(if air then 760+slow/9 - collapse*3/4 else if id==87 then 0 - 95+slow/9 else 0);
   at=(x,height,z0);
   thick=if Hive.has u 1 then 150 else 0;
-  shell=mixCol col (185,365,158) 745;
-  ivory=mixCol col (815,755,520) 790;
+  hide=case id of
+      84 -> (173,233,128)
+    | 85 -> (455,270,154)
+    | 86 -> (181,201,129)
+    | 87 -> (218,221,180)
+    | 88 -> (171,315,170)
+    | 89 -> (110,282,185)
+    | 81 -> (270,231,134)
+    | 82 -> (190,307,140)
+    | 83 -> (277,312,152)
+    | 90 -> (164,227,196)
+    | 91 -> (322,269,142)
+    | 93 -> (174,316,173)
+    | 94 -> (123,188,160)
+    | _ -> (185,365,158);
+  shell=mixCol col hide 745;
+  ridge=if id==85 then (682,473,249) else if id==87 or id==91 then (843,638,397) else if id==93 then (954,872,690) else (815,755,520);
+  ivory=mixCol col ridge 790;
   shine=if Hive.has u 2 then (980,445,145) else if Hive.has u 8 then (365,975,900)
-    else if id==81 or id==93 then (940,680+slow/8,222) else (580+slow/8,880+slow/7,215);
+    else if id==81 or id==88 or id==93 then (940,680+slow/8,222) else (580+slow/8,880+slow/7,215);
   sc=if id>=93 then k*115/100 else k;
   tilt=strike/5 + collapse/2 + (if id==87 then slow/8 else 0);
   breath=sc+sc*slow/(if kind==1 then 12000 else 28000);
@@ -1298,9 +1328,13 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
     risingMotes core x (height+sc/2) z0 (mixCol col (740,940,390) 850) ms ph 440 0 else core;
   if kind==1 or id==87 or id==88 or id==91 then spores else
     swing=collapse/2 + (if air then 160+step/3 else step/15+strike/6);
-    limb=if air then mixCol col (865,705,350) 805 else mixCol col (415,475,245) 735;
+    limb=if id==95 then mixCol col (782,880,515) 845 else if air then mixCol col (865,705,350) 805 else mixCol col (415,475,245) 735;
+    membranes=if air then
+      Ent "hive{id}_leftVeins" at (tilt,ty,swing) (sc,sc,sc) (365,293,154) ::
+      Ent "hive{id}_rightVeins" at (tilt,ty,0 - swing) (sc,sc,sc) (365,293,154) :: spores
+      else spores;
     Ent "hive{id}_left" at (tilt,ty,swing) (sc,sc,sc) limb ::
-    Ent "hive{id}_right" at (tilt,ty,0 - swing) (sc,sc,sc) limb :: spores.
+    Ent "hive{id}_right" at (tilt,ty,0 - swing) (sc,sc,sc) limb :: membranes.
 # Neutral Scavengers retain the original segmented mesh. Air wings hover, rear colonies
 # grow upright, and the plated apex carries its carapace on its back.
 unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | id>=100 and id<=102 =
@@ -1467,12 +1501,15 @@ abilFx es m s fz fc tz tc t =
   (cx, cy, cz) = Bd.posOf s fz fc;
   (r, g, b, sh) = case Ef.abilOf u.id of
       Ef.Abil nm s2 (Ef.EfHeal amt) co d -> (280, 960, 620, s2)
-    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
+    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if u.id==91 then (825,1320,165,s2) else if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
     | a -> (900, 900, 900, Ef.ShEnemy);
   rad = if t < half then 1600 - windup else 600 + k * 1500 / 1000;
   al = 720 - k * 720 / 1000;
   es1 = Ent "coin" (cx, 95, cz) 0 (rad, 1000, rad) (r, g, b, al) :: es;
-  if t < half then es1 else
+  if t < half and u.id==91 then
+    (dx,dy,dz)=Bd.posOf (1-s) tz tc;
+    Weapon.flight es1 91 (cx,cy+735,cz) (dx,820,dz) 0 t half True
+  else if t < half then es1 else
     (tx, ty, targetZ) = Bd.posOf (1 - s) tz tc;
     shaft = if u.id == 75 then
         Ent "cube" (tx, 1600, targetZ) 0 (350 - k / 4, 3000, 350 - k / 4) (980, 1310, 1500, al) ::
@@ -1562,7 +1599,7 @@ energyFlight es m s c tz tc t kind =
   reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
   from = if Cd.airWing u.id then airPos origin pos (Bd.dirOf s) (if u.id<60 or Hive.unitId u.id then t else 0)
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
-  Weapon.flight es u.id from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
+  Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 
 flash es (x, y, z) t startMs endMs size | t >= startMs and t < endMs =
   Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.

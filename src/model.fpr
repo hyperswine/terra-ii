@@ -85,7 +85,7 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   d1 = Cd.shuffle s1 (cards f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { broodDeck=brood,ecology=True,shortfall=True,broodPolicy=Difficulty.broodWeights level,searchStep=0, searchMemory=(blankLedger,blankLedger), extended=tier, difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
+  { replayOn=0,replayNum=0,replayId=0,reviewTotal=0,reviewStep=0,reviewRows=Nil,reviewPage=0,broodDeck=brood,ecology=True,shortfall=True,broodPolicy=Difficulty.broodWeights level,searchStep=0, searchMemory=(blankLedger,blankLedger), extended=tier, difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
     me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier}, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0,
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
     msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,

@@ -27,6 +27,7 @@ Ru = use "rules".
 Ui = use "ui".
 Inp = use "input".
 Sv = use "save".
+Review = use "review".
 
 # Tick: 40 ms of game time.  KeyIn / Wheel: the player.  The rest are answers
 # from the disk: the profile and the saved game at start, and each save's
@@ -35,14 +36,14 @@ Sv = use "save".
 Msg = Type (Tick | KeyIn k | Wheel dy | GotProfile r | GotGame r | Wrote id r | Checked id r | GotHint rev res).
 
 tickMs = 40.
-init flags = ({ Md.initModel | soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
+init flags = ({ Md.initModel | fsOn=0 - 1,soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
 
 # Tests advance a logical clock. The live runner supplies monotonic time so
 # slow frames and paused game animations do not extend an audio track.
 update msg m = updateAt (m.musicClock + (case msg of Tick -> tickMs | other -> 0)) msg m.
 updateAt now msg m =
   (next, cs) = step msg m;
-  m1=Expert.track m next;
+  m1=Review.finished m (Expert.track m next);
   (m2, tunes) = tuned now { m1 | musicClock=now };
   (m3, saves) = Sv.flush Wrote Checked m2;
   (m4, hints) = syncHint m msg m3;
@@ -99,9 +100,9 @@ tick m =
   (m2, cs) = if kind != 0 then (Ac.advance m1 tickMs, Nil) else idle m1;
   (m2, spoken m2 + cs).
 idle m = case m.queue of
-    a :: r -> (Ac.startAct { m | queue = r } a, Nil)
+    a :: r -> (Review.dispatch { m | queue = r } a, Nil)
   | Nil -> if m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == Md.scrPlay
-      then (Ac.startAct (if m.difficulty==3 then {m | searchStep=m.searchStep+1} else m) (Expert.enemyAction m), Nil) else takeKey m.
+      then (Review.dispatch (if m.difficulty==3 then {m | searchStep=m.searchStep+1} else m) (Expert.enemyAction m), Nil) else takeKey m.
 
 takeKey m = case m.keys of
     Nil -> (m, Nil)

@@ -1,4 +1,5 @@
 # Hosted balance workload. The driver stages this entry beside the game modules.
+unsafe extbase.
 String = use "std/string".
 Md = use "model".
 AI = use "ai".
@@ -9,11 +10,9 @@ V = use "std/vector".
 
 forSide s a = Md.actionForSide s a.
 
-playActions : _ -> _ -> (xs : List _ | measure xs) -> _ .
-playActions s m xs = case xs of
-    Nil -> m
-  | a :: rest -> if m.over != 0 then m else
-      playActions s (Ac.advance (Ac.startAct m (forSide s a)) 10000) rest.
+playActions s m Nil = m.
+playActions s m (a :: rest) = if m.over != 0 then m else
+  playActions s (Ac.advance (Ac.startAct m (forSide s a)) 10000) rest.
 turn state =
   (s, m) = state;
   started = Ru.startTurn m s;

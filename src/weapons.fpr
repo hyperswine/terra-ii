@@ -35,9 +35,44 @@ wave es from to yaw k width =
   outer = ring es pos yaw (radius+90) (270,655,1410,430);
   ring outer pos yaw radius (750,1150,1550,910).
 
+acidDrop es from to yaw k height size col | k<0 = es.
+acidDrop es from to yaw k height size col =
+  (x,y,z)=point from to k;
+  Ent "sphere" (x,y+k*(1000 - k)/height,z) yaw (size,size,size*3/2) col :: es.
+
+# Acid clings to the struck figure through a move or swap. The ground stain
+# below stays at the original impact, including after the target dies.
+coating es (x,y,z) remaining =
+  age=Hive.acidDuration - remaining;
+  alpha=Int.min 980 (remaining*2);
+  spread=Int.min 360 (age*2);
+  List.fold (fn i acc ->
+    side=if i==1 then 0 else if i==0 then 0 - 1 else 1;
+    px=x+side*(155+spread/2); pz=z+240+i*44;
+    Ent "sphere" (px,y+180 - (age/4+i*61)%360,pz) 0 (190,285,170) (775,1350,155,alpha) :: acc)
+    es [0,1,2].
+
+acidImpact es (x,y,z) age =
+  alpha=Int.min 900 ((Hive.acidDuration - age)*2);
+  width=520+Int.min 650 (age*2);
+  stain=Ent "coin" (x,135,z) 0 (width,1000,width) (332,846,68,alpha) :: es;
+  if age>=450 then stain else
+    spray=List.fold (fn angle acc ->
+      spread=age*2+108;
+      Ent "sphere" (x+Mo.cosM angle*spread/1000,y+age*(450 - age)/95,z+Mo.sinM angle*spread/1000)
+        0 (134,174,134) (875,1410,180,950-age) :: acc) stain [175,1510,2760,4210,5300];
+    Ent "sphere" (x,y,z) 0 (width,Int.max 80 (595 - age),width) (1120,1480,260,980-age*2) :: spray.
+
 flight es id from to yaw t mid heavy =
   k = t*1000 / Int.max 1 mid;
-  if Hive.unitId id then
+  if Hive.acidWeapon id then
+    if k>1000 then es else
+      arc=if id==91 then 150 else 650;
+      r=if id==91 then 345 else 250;
+      tail=acidDrop es from to yaw (k - 145) arc (r/2) (562,945,55);
+      middle=acidDrop tail from to yaw (k - 76) arc (r*3/4) (826,1250,120);
+      acidDrop middle from to yaw k arc r (1050,1410,250)
+  else if Hive.unitId id then
     if k>1000 then es else
       (x,y,z)=point from to k;
       arc=if id==91 then k*(1000 - k)/150 else k*(1000 - k)/650;
@@ -66,7 +101,10 @@ impact es (id,s,z,c,from,to,reaction,age) =
   trail = if reaction and age<150 then
       (if Hive.unitId id then flight es id from to yaw age 150 False else if id<60 then beam es from to 60 else wave es from to yaw (age*1000/150) 470)
     else es;
-  if Hive.unitId id then
+  if Hive.acidWeapon id then
+    struck=if z==3 then coating trail to (Hive.acidDuration - age) else trail;
+    acidImpact struck to age
+  else if Hive.unitId id then
     Ent "sphere" (x,y+age,zz) 0 (r/2,r/3,r/2) (635,1060,200,alpha) ::
     Ent "coin" (x,120,zz) 0 (r,1000,r) (430,730,120,alpha/2) :: trail
   else if id < 60 then

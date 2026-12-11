@@ -56,7 +56,12 @@ intsFromGo line i n rem =
 
 # a line for the disk: folded now, written by update's flush
 rec m line = { m | prof = profFold m.prof line, recs = (profUrl, line) :: m.recs }.
-startRec m = rec m "start {m.seed}".
+Strings = use "std/string".
+replayRules = "terra-ii-9f3a362".
+journalUrl = "terra2/replays-v1".
+journal m line = {m | replayNum=m.replayNum+1,recs=(journalUrl,"{m.replayNum+1} "+line)::m.recs}.
+openReplay m kind = {m | replayOn=1,recs=(journalUrl,"B 1 {kind} {m.replayId} {m.replayNum} {replayRules} " + Strings.join "|" (Core.lines (gameRec m)))::m.recs}.
+startRec m = openReplay (rec {m | replayId=m.prof.played+1} "start {m.seed}") "new".
 endRec m won =
   w = if won then "win" else "loss";
   m2 = rec m "end {m.seed} {w} {m.tno} {Int.max 0 m.me.hq} {Int.max 0 m.en.hq} {m.called} {m.lostU} {m.kills} {m.dmg}";
@@ -90,7 +95,15 @@ units xs = case xs of
     Nil -> ""
   | u :: r -> "{if u.dead==1 then 0 else u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.mp} " + units r.
 
-loadGame m s =
+loadGame m s = case Strings.split "~review-v1~" s of
+    [board,extra] -> saved=loadBoard m board; if saved.cont==1 then loadReview saved (Core.lines extra) else saved
+  | other -> loadBoard m s.
+loadReview m (header::near::far::rows) =
+  fields=lineInts header; get=fn i -> L.getWithDefault 0 i fields;
+  history=L.concatMap (fn line -> case Strings.split "|" line of [a,b,c] -> [(a,b,c)] | other -> Nil) rows;
+  {m | searchMemory=(loadLedger [near] 0,loadLedger [far] 0),replayId=get 0,replayNum=get 1,reviewTotal=get 2,reviewStep=get 3,reviewRows=history}.
+loadReview m other = m.
+loadBoard m s =
   ls = Core.lines s;
   header = L.getWithDefault "" 0 ls;
   legacy=L.member header ["terra2 1","terra2 2","terra2 3","terra2 4","terra2 5","terra2 6","terra2 7"];
@@ -150,7 +163,11 @@ unitOf ns =
           mp = L.getWithDefault 0 10 ns, born = 1000 }.
 
 # the snapshot joins the records; it is announced when the disk confirms it
-saveGame m = { m | recs = (gameUrl, gameRec m) :: m.recs, dirty = 0 }.
+savePayload m = if m.replayOn==0 then gameRec m else
+  (near,far)=m.searchMemory; gameRec m +
+  "~review-v1~v {m.replayId} {m.replayNum} {m.reviewTotal} {m.reviewStep}\n" +
+  ledgerRec near + ledgerRec far + Strings.join "\n" (L.map (fn row -> (label,a,b)=row; "{label}|{a}|{b}") m.reviewRows).
+saveGame m = { m | recs = (gameUrl, savePayload m) :: m.recs, dirty = 0 }.
 # idle with a turn of yours to keep: the save goes out with the records
 idleNow m =
   Md.An kind s fz fc tz tc t done = m.anim;
@@ -208,7 +225,7 @@ flush toWrote toChecked m =
   m1 = if m.dirty == 1 and idleNow m
     then saveGame m
     else m;
-  m2 = case m1.recs of
+  m2 = if m1.fsOn<0 then m1 else case m1.recs of
     Nil -> m1
   | rs -> (if m1.fsOn == 0
       then { m1 | recs = Nil }
@@ -227,7 +244,7 @@ pump toWrote toChecked m = case m.out of
     Nil -> (m, Nil)
   | Out id url text note unsure :: rest ->
       (if unsure == 1
-        then ({ m | busy = 1 }, [Game.attempt (Game.replay profUrl) (toChecked id)])
+        then ({ m | busy = 1 }, [Game.attempt (if url==journalUrl then Game.readLatest url else Game.replay profUrl) (toChecked id)])
         else ({ m | busy = 1 }, [Game.attempt (Game.append url (text + "\n")) (toWrote id)])).
 
 wrote toWrote toChecked m id r = case m.out of
@@ -242,7 +259,7 @@ written toWrote toChecked m rest url text note (Err why) | Core.strEq url gameUr
   ({ m | busy = 0, wait = retryTicks }, [Game.log "[terra2] save failed, kept: {why}"]).
 written toWrote toChecked m rest url text note (Err why) =
   (m2, cs) = pump toWrote toChecked { m | out = unsureHead m.out, busy = 0 };
-  (m2, Game.log "[terra2] save unconfirmed, reading the profile back: {why}" :: cs).
+  (m2, Game.log "[terra2] save unconfirmed, reading the record back: {why}" :: cs).
 said "" = Nil.
 said note = [Game.log "[terra2] {note}"].
 unsureHead (Out id url text note unsure :: rest) = Out id url text note 1 :: rest.
@@ -253,15 +270,17 @@ checked toWrote toChecked m id r = case m.out of
         then reconciled toWrote toChecked m rest url text note r
         else (m, Nil))
   | Nil -> (m, Nil).
-reconciled toWrote toChecked m rest url text note (Ok s) | Core.strEq (lastLine (Core.lines s) "") text =
+reconciled toWrote toChecked m rest url text note (Ok s) | (if url==journalUrl then s==text+"\n" or s==text else Core.strEq (lastLine (Core.lines s) "") text) =
   (m2, cs) = pump toWrote toChecked { m | out = rest, busy = 0 };
   (m2, Game.log "[terra2] save confirmed on reading back" :: cs).
 # not there: it may be sent again, after a rest
-reconciled toWrote toChecked m rest url text note (Ok s) =
-  ({ m | out = Out (m.seq + 1) url text note 0 :: rest, seq = m.seq + 1, busy = 0, wait = retryTicks },
-   [Game.log "[terra2] save was not stored, kept"]).
+reconciled toWrote toChecked m rest url text note (Ok s) = retryMissing m rest url text note.
+reconciled toWrote toChecked m rest url text note (Err why) | url==journalUrl and why=="no such file" = retryMissing m rest url text note.
 reconciled toWrote toChecked m rest url text note (Err why) =
   ({ m | busy = 0, wait = retryTicks }, [Game.log "[terra2] save still unconfirmed: {why}"]).
+retryMissing m rest url text note =
+  ({ m | out = Out (m.seq + 1) url text note 0 :: rest, seq = m.seq + 1, busy = 0, wait = retryTicks },
+   [Game.log "[terra2] save was not stored, kept"]).
 lastLine : (xs : List String | measure xs) -> String -> String .
 lastLine xs last = case xs of
     Nil -> last

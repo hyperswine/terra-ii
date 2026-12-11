@@ -174,7 +174,7 @@ POSTER_INKS = (
 
 # Preserve each illustration's light and shadow colors in the 16-ink plate.
 CARD_INKS = {
-    80: "d0b98b b49d6a a78c59 8d8657 152516 8a7748 80693f 6d6a45 649749 ccef83 675e38 5c5430 534825 414024 312f1a 1c1b0e".split(),
+    80: "d8e4b3 b7ca9e 98aca0 84957e 152516 6c7c65 59684c 344940 649749 ccef83 9b992f e8be51 78791f 525620 373c17 1c2112".split(),
     81: "c8b28f af9a7d b18955 898680 152516 a76f2f 837057 6f6b61 649749 ccef83 825426 64523c 555144 504330 4a351f 2f281b".split(),
     82: "d8d99a b9ba8e ada692 92a07d 152516 8e927c 86856f 727e63 649749 ccef83 676e55 616144 4e5a40 41462d 323e28 202615".split(),
     83: "d7da88 b2b06a a89262 848d4e 152516 837848 7c663a 5c6440 649749 ccef83 595232 534321 3b402d 362d18 25281c 1b180f".split(),
@@ -370,7 +370,8 @@ def main():
     for index, color in enumerate(POSTER_INKS):
         rgb = tuple(round(v * 1000 / 255) for v in bytes.fromhex(color))
         lines.append(f"posterInk {index} = {rgb}.")
-    lines.append("posterInk other = posterInk 4.")
+    fallback = tuple(round(v * 1000 / 255) for v in bytes.fromhex(POSTER_INKS[4]))
+    lines.append(f"posterInk other = {fallback}.")
     for card in POSTERS:
         lines.append(f"hasPoster {card} = True.")
     lines.append("hasPoster other = False.")
