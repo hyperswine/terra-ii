@@ -1,15 +1,14 @@
 # ---- Terra II as a std/game app, minus its view ----------------------------------------
-# init, update and subs: pure functions over the model. Everything the game
-# does to the world it ASKS for, as the value update returns: the transcript
-# and the sound cues a tick produced, the music's volume, a frame capture,
-# quit, and the disk (the profile and the saved game are read by tasks whose
-# answers are messages; saves are acknowledged one at a time, save.fpr).
-# Nothing here opens or plays anything, so a test plays a match with Game.play
-# and reads back the model and the requests (tests/game.fpr).
-
-# Functions marked `unsafe` below call into the unsafe modules input.fpr and
-# save.fpr, or into the actions that queue mods/sfx cues; everything else
-# here is checked safe.
+# Owns the pure MVU core: Msg, init, updateAt, step, tick, and subs.
+# Everything the game does to the world is returned as a std/game command:
+# transcript lines, sound cues, soundtrack volume, frame capture, quit,
+# AI hint jobs, and acknowledged disk tasks (save.fpr). Nothing here opens
+# a window or touches I/O, so headless tests drive matches directly with
+# Game.play (tests/headless/game.fpr).
+#
+# Reading order: Msg and init -> updateAt (per-turn pipeline) -> step
+# (message dispatch) -> hint sync -> tick (40 ms simulation clock) ->
+# spoken/music/capture command builders -> subs.
 profile extbase.
 
 Game = use "std/game".
@@ -42,13 +41,13 @@ init flags = ({ Md.initModel | fsOn=0 - 1,soundtrack=Music.initial flags }, Sv.l
 # slow frames and paused game animations do not extend an audio track.
 update msg m = updateAt (m.musicClock + (case msg of Tick -> tickMs | other -> 0)) msg m.
 updateAt now msg m =
-  (next, cs) = step msg m;
-  m1=Review.finished m (Expert.track m next);
-  (m2, tunes) = tuned now { m1 | musicClock=now };
-  (m3, saves) = Sv.flush Wrote Checked m2;
-  (m4, hints) = syncHint m msg m3;
-  (m5, ambient) = case msg of Tick -> Amb.pulse now m4 | other -> (m4, Nil);
-  (m5, Game.batch (tunes + cs + captured m m5 + saves + hints + ambient)).
+  (afterStep, stepCmds) = step msg m;
+  afterReview = Review.finished m (Expert.track m afterStep);
+  (afterMusic, musicCmds) = tuned now { afterReview | musicClock=now };
+  (afterFlush, saveCmds) = Sv.flush Wrote Checked afterMusic;
+  (afterHint, hintCmds) = syncHint m msg afterFlush;
+  (afterAmbient, ambientCmds) = case msg of Tick -> Amb.pulse now afterHint | other -> (afterHint, Nil);
+  (afterAmbient, Game.batch (musicCmds + stepCmds + captured m afterAmbient + saveCmds + hintCmds + ambientCmds)).
 
 step Tick m = tick (Sv.rested m).
 step (KeyIn k) m = Inp.keyIn m k.

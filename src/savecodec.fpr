@@ -1,0 +1,171 @@
+# ---- savecodec.fpr -- wire formats and legacy migrations for Terra II saves ------------
+# Owns pure serialization and deserialization for:
+#   - terra2/profile (append-only "start"/"end" lines folded into Stats)
+#   - terra2/game (v1..v8 live-board snapshots, plus optional ~review-v1~ tail)
+#   - terra2/replays-v1 (replay journal headers)
+# Disk task scheduling and write-acknowledgement live in save.fpr.
+profile extbase.
+
+Bal = use "balance".
+Pr = use "prelude".
+L = use "std/list".
+Strings = use "std/string".
+Bd = use "board".
+Cd = use "cards".
+Md = use "model".
+Difficulty = use "difficulty".
+Core = use "mods/coreutil".
+
+# ---- profile log codec -----------------------------------------------------------------
+# One append-only line per event:
+#   "start <seed>"
+#   "end <seed> win|loss <rounds> <hqMe> <hqEn> <called> <lost> <destroyed> <damage>"
+# A start with no matching end counts as an abandoned game.
+profFold p line =
+  n = strlen line;
+  (w, i) = Core.wordAt line 0 n;
+  if Core.strEq w "start"
+    then { p | played = p.played + 1, gone = p.gone + 1 }
+    else (if Core.strEq w "end"
+      then profEnd p line i n
+      else p).
+
+profEnd p line i n =
+  (sd, i2) = Core.wordAt line i n;
+  (res, i3) = Core.wordAt line i2 n;
+  ws = intsFrom line i3 n;
+  won = Core.strEq res "win";
+  rounds = L.getWithDefault 0 0 ws;
+  best2 = if won and (p.best == 0 or rounds < p.best) then rounds else p.best;
+  { p | gone = Int.max 0 (p.gone - 1), won = p.won + Pr.bi won, lost = p.lost + Pr.bi (not won),
+        rounds = p.rounds + rounds, best = best2,
+        calls = p.calls + L.getWithDefault 0 3 ws, losses = p.losses + L.getWithDefault 0 4 ws,
+        recent = (Pr.bi won, rounds, L.getWithDefault 0 1 ws, L.getWithDefault 0 2 ws, L.getWithDefault 0 3 ws, L.getWithDefault 0 4 ws, L.getWithDefault 0 5 ws, L.getWithDefault 0 6 ws) :: p.recent }.
+
+profOf (Ok s) = Core.lines s |> List.fold (fn line p -> profFold p line) Md.profEmpty.
+profOf (Err e) = Md.profEmpty.
+
+# ---- live-board snapshot encoder -------------------------------------------------------
+# Only what the rules need is persisted -- sides, turn, ENV, counters, and
+# level-3 search memory -- never the animation, cursor, or action queue.
+# Units encode as 11 integers each with id shifted by +1 so empty slots are 0.
+gameRec m =
+  (h0, h1) = m.firstHit; (a0, a1) = m.firstHeavy; (g0, g1) = m.supplyMade;
+  (near, far) = m.searchMemory;
+  extendedSave = m.difficulty == 3;
+  header = if extendedSave then "terra2 8" else "terra2 7";
+  "{header}\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {m.dealNear} {m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1} {m.difficulty} {m.extended} {m.envThirds}\n" + sideRec m.me + sideRec m.en + (if extendedSave then ledgerRec near + ledgerRec far else "").
+
+savePayload m = if m.replayOn == 0 then gameRec m else
+  (near, far) = m.searchMemory;
+  gameRec m +
+  "~review-v1~v {m.replayId} {m.replayNum} {m.reviewTotal} {m.reviewStep}\n" +
+  ledgerRec near + ledgerRec far + Strings.join "\n" (L.map (fn row -> (label, a, b) = row; "{label}|{a}|{b}") m.reviewRows).
+
+ledgerRec mem = "m " + ints (L.map (fn id -> id + 1) mem.slots + mem.seen) + "\n".
+
+sideRec p =
+  "s {p.hq} {p.stock} {p.gene} {p.earned} {p.spliced} {p.evolved} {ints (L.map (fn u -> u.evo) (p.fwd + p.rear))} {p.fallen} {ints (L.map (fn u -> u.cripple) (p.fwd + p.rear))} {ints (L.map (fn u -> u.bonus) (p.fwd + p.rear))} {p.respawns}\nd {ints p.deck}\nh {ints p.hand}\nf {units p.fwd}\nr {units p.rear}\n".
+
+ints : (xs : List Int | measure xs) -> String .
+ints xs = case xs of Nil -> "" | x :: r -> "{x} " + ints r.
+
+units : (xs : List _ | measure xs) -> String .
+units xs = case xs of
+    Nil -> ""
+  | u :: r -> "{if u.dead == 1 then 0 else u.id + 1} {u.hp} {u.atk} {u.mode} {u.ready} {u.down} {u.rdy} {u.chg} {u.vet} {u.age} {u.mp} " + units r.
+
+# ---- live-board snapshot decoder & v1..v8 migrations -----------------------------------
+loadGame m s = case Strings.split "~review-v1~" s of
+    [board, extra] -> saved = loadBoard m board; if saved.cont == 1 then loadReview saved (Core.lines extra) else saved
+  | other -> loadBoard m s.
+
+loadReview m (header :: near :: far :: rows) =
+  fields = lineInts header; get = fn i -> L.getWithDefault 0 i fields;
+  history = L.concatMap (fn line -> case Strings.split "|" line of [a, b, c] -> [(a, b, c)] | other -> Nil) rows;
+  { m | searchMemory = (loadLedger [near] 0, loadLedger [far] 0), replayId = get 0, replayNum = get 1, reviewTotal = get 2, reviewStep = get 3, reviewRows = history }.
+loadReview m other = m.
+
+loadBoard m s =
+  ls = Core.lines s;
+  header = L.getWithDefault "" 0 ls;
+  legacy = L.member header ["terra2 1", "terra2 2", "terra2 3", "terra2 4", "terra2 5", "terra2 6", "terra2 7"];
+  if (header == "terra2 8" and List.len ls == 14) or (legacy and List.len ls == 12)
+    then loadGame2 m ls
+    else m.
+
+loadGame2 m ls =
+  g = lineInts (L.getWithDefault "" 1 ls);
+  p0 = sideOfLines (L.getWithDefault "" 2 ls) (L.getWithDefault "" 3 ls) (L.getWithDefault "" 4 ls) (L.getWithDefault "" 5 ls) (L.getWithDefault "" 6 ls);
+  p1 = sideOfLines (L.getWithDefault "" 7 ls) (L.getWithDefault "" 8 ls) (L.getWithDefault "" 9 ls) (L.getWithDefault "" 10 ls) (L.getWithDefault "" 11 ls);
+  version = L.getWithDefault "" 0 ls;
+  get = fn i -> L.getWithDefault 0 i g;
+  tier = if (version == "terra2 7" or version == "terra2 8") and get 21 >= 0 and get 21 <= 3 then get 21 else 0;
+  level = if version == "terra2 8" and get 20 == 3 then 3 else if (version == "terra2 6" or version == "terra2 7") and get 20 == 2 then 2 else 1;
+  { m | searchStep = 0, searchMemory = (loadLedger ls 12, loadLedger ls 13), extended = tier, difficulty = level, broodDeck = Md.deckFor level 4, broodPolicy = Difficulty.broodWeights level, dealKnown = get 10, dealNear = get 11, dealFar = get 12, firstSide = get 13,
+        firstHit = (get 14, get 15), firstHeavy = (get 16, get 17), supplyMade = (get 18, get 19),
+        me = restoreMatchSide version tier p0, en = restoreMatchSide version tier p1, seed = L.getWithDefault m.seed 0 g, turn = L.getWithDefault 0 1 g, tno = L.getWithDefault 0 2 g, env = L.getWithDefault 0 3 g, envThirds = Int.max 0 (Int.min 2 (get 22)),
+        called = L.getWithDefault 0 4 g, lostU = L.getWithDefault 0 5 g, kills = L.getWithDefault 0 6 g, dmg = L.getWithDefault 0 7 g,
+        myFac = L.getWithDefault 0 8 g, enFac = L.getWithDefault 1 9 g, cont = 1 }.
+
+# Snapshots before the balance update stored absolute HP. Preserve damage
+# taken and the remaining deck order when a player continues that match.
+restoreMatchSide version tier p | version == "terra2 7" or version == "terra2 8" =
+  bonus = fn u -> if u.id < 0 then Bd.noU else if u.bonus != (0 - 999) then u else { u | bonus = Bal.unitBonus tier };
+  { p | fwd = L.map bonus p.fwd, rear = L.map bonus p.rear }.
+restoreMatchSide version tier p = restoreSide version p.
+
+restoreSide "terra2 6" p = legacyBonus p.
+restoreSide "terra2 5" p = legacyBonus p.
+restoreSide version p =
+  legacy = version == "terra2 1";
+  clean = legacyBonus p;
+  { clean | hq = if legacy and p.hq > 0 then p.hq + Bd.hqMax - 15 else p.hq,
+            fwd = L.map (restoreUnit version) clean.fwd, rear = L.map (restoreUnit version) clean.rear }.
+
+legacyBonus p = clear = fn u -> { u | bonus = 0 }; { p | fwd = L.map clear p.fwd, rear = L.map clear p.rear }.
+
+restoreUnit version u | u.id < 0 or u.hp <= 0 = u.
+restoreUnit version u =
+  cd = Bd.uCard u;
+  healthPass = if version == "terra2 1" then Cd.cDef cd - Cd.baseDef cd else 0;
+  # The separate v3 playtest already saved Maximillan at 4 ATK plus veterancy.
+  olderCommander = version != "terra2 4" and u.id == 34 and u.atk == 3 + u.vet;
+  { u | mp = if u.ready == 1 and u.down == 0 then Cd.moveAllowance u.id else 0, hp = u.hp + healthPass + (if olderCommander then Cd.baseDef cd - 4 else 0),
+        atk = u.atk + (if olderCommander then Cd.cAtk cd - 3 else 0) }.
+
+loadLedger ls index =
+  xs = lineInts (L.getWithDefault "" index ls);
+  if List.len xs < 10 then Md.blankLedger else { slots = L.map (fn id -> id - 1) (L.take 10 xs), seen = L.drop 10 xs }.
+
+# a line's numbers after its one-letter tag
+lineInts line =
+  n = strlen line;
+  (w, i) = Core.wordAt line 0 n;
+  intsFrom line i n.
+
+intsFrom line i n = intsFromGo line i n (n - i).
+intsFromGo : String -> Int -> Int -> (rem : Int | measure rem) -> List Int .
+intsFromGo line i n rem =
+  if rem <= 0 then Nil
+  else if i >= n then Nil
+  else
+    (w, j) = Core.wordAt line i n;
+    if strlen w == 0
+      then intsFromGo line j n (rem - 1)
+      else (if charAt w 0 == 45 then 0 - Core.parseDigitsAt w 1 else Core.parseDigits w) :: intsFromGo line j n (rem - 1).
+
+sideOfLines sl dl hl fl rl =
+  sv = lineInts sl;
+  { hq = L.getWithDefault Bd.hqMax 0 sv, stock = L.getWithDefault 0 1 sv, respawns = L.getWithDefault 0 37 sv, fallen = L.getWithDefault 0 16 sv, gene = L.getWithDefault 0 2 sv, earned = L.getWithDefault 0 3 sv, spliced = L.getWithDefault 0 4 sv, evolved = L.getWithDefault 0 5 sv, deck = lineInts dl, hand = lineInts hl,
+    fwd = withEvos (unitsOf (lineInts fl) 5) (L.drop 6 sv) (L.drop 17 sv) (L.drop 27 sv), rear = withEvos (unitsOf (lineInts rl) 5) (L.drop 11 sv) (L.drop 22 sv) (L.drop 32 sv) }.
+
+withEvos row masks cripple bonuses = L.map (fn pair -> (i, u) = pair; { u | cripple = L.getWithDefault 0 i cripple, bonus = L.getWithDefault (0 - 999) i bonuses, evo = L.getWithDefault 0 i masks }) (L.indexed row).
+
+unitsOf : List Int -> (k : Int | measure k) -> _ .
+unitsOf ns k = if k <= 0 then Nil else unitOf ns :: unitsOf (List.drop ns 11) (k - 1).
+
+unitOf ns =
+  { Bd.noU | id = L.getWithDefault 0 0 ns - 1, hp = L.getWithDefault 0 1 ns, atk = L.getWithDefault 0 2 ns, mode = L.getWithDefault 0 3 ns, ready = L.getWithDefault 0 4 ns,
+             down = L.getWithDefault 0 5 ns, rdy = L.getWithDefault 0 6 ns, chg = L.getWithDefault 0 7 ns, vet = L.getWithDefault 0 8 ns, age = L.getWithDefault 0 9 ns,
+             mp = L.getWithDefault 0 10 ns, born = 1000 }.

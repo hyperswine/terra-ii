@@ -1,10 +1,15 @@
-# ---- keys: the selection state machine, and the lifecycle -------------------------------
-# (one clause group: a definition in the middle of it would split it, and the later half wins)
-# evdev codes: 105 left 106 right 103 up 108 down 28 enter 1 esc 14 bksp
-# 57 space 18 e 16 q 25 p 30 a 24 o 19 r 46 c 33 f 47 v 2..6 columns
-# THIS COULD PROBABLY BE IN ITS OWN MODULE (THE EVDEV CODES)
+# ---- input.fpr -- key buffering, screen dispatch, and board selection ------------------
+# Owns player keyboard input:
+#   - keyIn buffers raw evdev codes (ignoring negative text-char events).
+#   - key dispatches one buffered key per idle tick: global shortcuts first,
+#     then the active screen (terminal, cards, stats/keys, pause, title, over, play).
+#   - Lifecycle helpers (begin, newGame, rematch, pauseGame, toTitle) and the
+#     unit/card selection state machine (confirm, moveCur, moveZone, unitAct).
+# Called by game.fpr (step KeyIn / takeKey); legality checks live in rules.fpr
+# and hive.fpr.
 profile extbase.
 
+K = use "std/keys".
 Pr = use "prelude".
 L = use "std/list".
 Cd = use "cards".
@@ -16,80 +21,90 @@ Ef = use "effects".
 Ru = use "rules".
 Tm = use "terminal".
 Sfx = use "mods/sfx".
-
 Music = use "music".
 
-# the terminal takes every key while it is open; T opens it anywhere
+# Evdev codes not yet in std/keys.
+keyT = 20.
+keyM = 50.
+keyF1 = 59.
+
+# ---- top-level key dispatch ------------------------------------------------------------
+# Buffered; a live window also sends kind-1 chars (negative codes): ignored.
+keyIn m k | k < 0 = (m, Nil).
+keyIn m k = ({ m | keys = m.keys + [k] }, Nil).
+
+# Terminal owns every key while open; global shortcuts apply everywhere else.
 key m k | m.screen == Md.scrTerm = Tm.termKey m k.
-key m 20 = (Md.cue (Md.show { m | tin = "" } Md.scrTerm) Sfx.pick, Nil).
-key m 16 = (Md.cue { m | qt = 600, msg = "bye" } Sfx.close, Nil).
-key m 25 = ({ m | snap = m.snap + 1 }, Nil).
-key m 59 = ({ m | snap = m.snap + 1 }, Nil).
-key m 50 =
+key m k | k == keyT = (Md.cue (Md.show { m | tin = "" } Md.scrTerm) Sfx.pick, Nil).
+key m k | k == K.keyQ = (Md.cue { m | qt = 600, msg = "bye" } Sfx.close, Nil).
+key m k | k == K.keyP or k == keyF1 = ({ m | snap = m.snap + 1 }, Nil).
+key m k | k == keyM =
   on = 1 - m.music;
   (Md.tune { m | music = on, msg = (if on == 1 then "music on" else "music off") } (Music.volume on (m.screen == Md.scrPause)), Nil).
-# the Keys and Stats screens: esc, enter, K or S return
+# Overlay screens.
 key m k | m.screen == Md.scrCards = cardsKey m k.
-key m k | m.screen == Md.scrKeys or m.screen == Md.scrStats =
-  if k == 1 or k == 28 or k == 37 or k == 31
+key m k | m.screen == Md.scrKeys or m.screen == Md.scrStats = infoScreenKey m k.
+key m k | k == K.keyK and m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrKeys) Sfx.pick, Nil).
+key m k | k == K.keyS and m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrStats) Sfx.pick, Nil).
+key m k | k == K.keyC and m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrCards) Sfx.pick, Nil).
+key m k | m.screen == Md.scrPause = pauseKey m k.
+# Title, game over, and active play.
+key m k | m.title == 1 = titleKey m k.
+key m k | m.screen == Md.scrOver or m.over != 0 = overKey m k.
+key m k = playKey m k.
+
+infoScreenKey m k =
+  if k == K.keyEsc or k == K.keyEnter or k == K.keyK or k == K.keyS
     then (Md.cue (Md.goBack m) Sfx.cancel, Nil)
     else (m, Nil).
-# K, S and C from the title, the pause menu and game over
-key m 37 | m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrKeys) Sfx.pick, Nil).
-key m 31 | m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrStats) Sfx.pick, Nil).
-key m 46 | m.screen != Md.scrPlay = (Md.cue (Md.show m Md.scrCards) Sfx.pick, Nil).
-key m k | m.screen == Md.scrPause = pauseKey m k.
-key m 49 | m.title == 1 and m.cont == 1 = newGame m.
-key m 105 | m.title == 1 = pickFac m 0 (0 - 1).
-key m 106 | m.title == 1 = pickFac m 0 1.
-key m 103 | m.title == 1 = pickFac m 1 (0 - 1).
-key m 108 | m.title == 1 = pickFac m 1 1.
-key m k | m.title == 1 and (k >= 2 and k <= 4) =
+
+titleKey m k | k == K.keyN and m.cont == 1 = newGame m.
+titleKey m k | k == K.keyLeft = pickFac m 0 (0 - 1).
+titleKey m k | k == K.keyRight = pickFac m 0 1.
+titleKey m k | k == K.keyUp = pickFac m 1 (0 - 1).
+titleKey m k | k == K.keyDown = pickFac m 1 1.
+titleKey m k | k >= K.key1 and k <= K.key3 =
   level = k - 1;
-  if level == m.difficulty then (m, Nil) else (Md.cue {m | difficulty=level,cont=0} Sfx.cursor, Nil).
-key m 18 | m.title == 1 = (Md.cue {m | extended=(m.extended + 1) % 4,cont=0} Sfx.cursor, Nil).
-key m 28 | m.title == 1 = begin m.
-key m 105 | m.screen == Md.scrOver = ({m | reviewPage=Int.min (Int.max 0 (List.len m.reviewRows - 1)) (m.reviewPage+1)},Nil).
-key m 106 | m.screen == Md.scrOver = ({m | reviewPage=Int.max 0 (m.reviewPage - 1)},Nil).
-key m 19 | m.screen == Md.scrOver and m.dealKnown == 1 = rematch m.
-key m 28 | m.over != 0 = newGame m.
-key m 1 | m.over != 0 = toTitle m.
-key m k | m.title == 1 or m.over != 0 = (m, Nil).
-key m 1 | idleSel m = pauseGame m.
-key m k | m.turn != 0 = ({ m | msg = "enemy turn" }, Nil).
-key m 31 = ({ m | auto = 1 - m.auto, msg = "auto snapshots {1 - m.auto}" }, Nil).
-key m 57 = (Md.cue { m | queue = [Md.AEnd 0], sel = Md.SNone, msg = "end of turn" } Sfx.turnOver, Nil).
-key m 18 = case m.sel of
-    Md.SUnit z c -> (unitAct m z c 18, Nil)
+  if level == m.difficulty then (m, Nil) else (Md.cue { m | difficulty = level, cont = 0 } Sfx.cursor, Nil).
+titleKey m k | k == K.keyE = (Md.cue { m | extended = (m.extended + 1) % 4, cont = 0 } Sfx.cursor, Nil).
+titleKey m k | k == K.keyEnter = begin m.
+titleKey m k = (m, Nil).
+
+overKey m k | m.screen == Md.scrOver and k == K.keyLeft = ({ m | reviewPage = Int.min (Int.max 0 (List.len m.reviewRows - 1)) (m.reviewPage + 1) }, Nil).
+overKey m k | m.screen == Md.scrOver and k == K.keyRight = ({ m | reviewPage = Int.max 0 (m.reviewPage - 1) }, Nil).
+overKey m k | m.screen == Md.scrOver and k == K.keyR and m.dealKnown == 1 = rematch m.
+overKey m k | k == K.keyEnter = newGame m.
+overKey m k | k == K.keyEsc = toTitle m.
+overKey m k = (m, Nil).
+
+playKey m k | k == K.keyEsc and idleSel m = pauseGame m.
+playKey m k | m.turn != 0 = ({ m | msg = "enemy turn" }, Nil).
+playKey m k | k == K.keyS = ({ m | auto = 1 - m.auto, msg = "auto snapshots {1 - m.auto}" }, Nil).
+playKey m k | k == K.keySpace = (Md.cue { m | queue = [Md.AEnd 0], sel = Md.SNone, msg = "end of turn" } Sfx.turnOver, Nil).
+playKey m k | k == K.keyE = case m.sel of
+    Md.SUnit z c -> (unitAct m z c K.keyE, Nil)
   | Md.SAbil z c -> (m, Nil)
   | Md.SNone -> if m.zone != 0 and Bd.occ m.me m.zone m.cur
-      then (unitAct m m.zone m.cur 18, Nil)
+      then (unitAct m m.zone m.cur K.keyE, Nil)
       else (Md.oops m "choose a deployed unit to use its ability", Nil)
   | s -> (Md.oops m "finish or cancel the current selection first", Nil).
-key m 1 = (Md.cue (cancel m) Sfx.cancel, Nil).
-key m 14 = (Md.cue (cancel m) Sfx.cancel, Nil).
-key m k | k >= 2 and k <= 6 = (Md.cue (moveCur m (k - 2)) Sfx.cursor, Nil).
-key m 105 = (Md.cue (moveCur m (m.cur - 1)) Sfx.cursor, Nil).
-key m 106 = (Md.cue (moveCur m (m.cur + 1)) Sfx.cursor, Nil).
-key m 103 = (Md.cue (moveZone m 1) Sfx.cursor, Nil).
-key m 108 = (Md.cue (moveZone m (0 - 1)) Sfx.cursor, Nil).
-key m 28 = (confirm m, Nil).
-key m k | k>=7 and k<=10 = (unitKey m k, Nil).
-key m 45 = (unitKey m 45, Nil).
-key m 48 = (unitKey m 48, Nil).
-key m 34 = (unitKey m 34, Nil).
-key m 30 = (unitKey m 30, Nil).
-key m 24 = (unitKey m 24, Nil).
-key m 19 = (unitKey m 19, Nil).
-key m 46 = (unitKey m 46, Nil).
-key m 33 = (unitKey m 33, Nil).
-key m 47 = (unitKey m 47, Nil).
-key m k = (m, Nil).
+playKey m k | k == K.keyEsc or k == K.keyBackspace = (Md.cue (cancel m) Sfx.cancel, Nil).
+playKey m k | k >= K.key1 and k <= K.key5 = (Md.cue (moveCur m (k - K.key1)) Sfx.cursor, Nil).
+playKey m k | k == K.keyLeft = (Md.cue (moveCur m (m.cur - 1)) Sfx.cursor, Nil).
+playKey m k | k == K.keyRight = (Md.cue (moveCur m (m.cur + 1)) Sfx.cursor, Nil).
+playKey m k | k == K.keyUp = (Md.cue (moveZone m 1) Sfx.cursor, Nil).
+playKey m k | k == K.keyDown = (Md.cue (moveZone m (0 - 1)) Sfx.cursor, Nil).
+playKey m k | k == K.keyEnter = (confirm m, Nil).
+playKey m k | (k >= K.key6 and k <= K.key9)
+           or k == K.keyX or k == K.keyB or k == K.keyG
+           or k == K.keyA or k == K.keyO or k == K.keyR
+           or k == K.keyC or k == K.keyF or k == K.keyV = (unitKey m k, Nil).
+playKey m k = (m, Nil).
 
 idleSel m = case m.sel of Md.SNone -> True | s -> False.
 
-# ---- the lifecycle: begin, pause, restart --------------------------------------------------
-# the music's volume for the screen: half while paused
+# ---- match lifecycle: begin, pause, restart --------------------------------------------
+# Music volume for the current screen: half while paused.
 volNow m = Music.volume m.music (m.screen == Md.scrPause).
 
 pickFac m 0 d =
@@ -100,7 +115,7 @@ pickFac m s d =
   (Md.cue { m | enFac = f, cont = 0 } Sfx.cursor, Nil).
 
 begin m | m.cont == 1 =
-  live = if m.replayOn==1 then m else Sv.openReplay m "resume";
+  live = if m.replayOn == 1 then m else Sv.openReplay m "resume";
   (Md.tune (Md.cue (Md.note { live | title = 0, screen = Md.scrPlay, bt = 0, queue = Nil, music = 1, cont = 0 } "welcome back: turn {m.tno}") Sfx.open) (Music.volume 1 False), Nil).
 begin m =
   m2 = if m.myFac == 0 and m.enFac == 1 and m.tno == 0 and m.over == 0
@@ -110,12 +125,11 @@ begin m =
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.initWithMode m.difficulty m.extended f0 f1 s0 s1;
-  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs=m.recs, keys = m.keys,
+  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
          mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 
-# a fresh deal from the next seed; the profile, the settings and the
-# snapshot counter carry over
+# A fresh deal from the next seed; profile, settings, and snapshot counter carry over.
 newGame m =
   m2 = freshMatch m m.myFac m.enFac (Pr.rnd m.seed) (Pr.rnd (Pr.rnd m.seed));
   beginFresh m2 0 "restart: a new game".
@@ -123,9 +137,10 @@ rematch m =
   swapped = freshMatch m m.enFac m.myFac m.dealFar m.dealNear;
   beginFresh swapped (1 - m.firstSide) "rematch: sides swapped".
 beginFresh m first message =
-  started = {m | title=0,screen=Md.scrPlay,bt=0,firstSide=first,turn=first,
-                queue=[Md.AStart first],msg="",seed=Pr.rnd m.seed};
+  started = { m | title = 0, screen = Md.scrPlay, bt = 0, firstSide = first, turn = first,
+                  queue = [Md.AStart first], msg = "", seed = Pr.rnd m.seed };
   (Md.tune (Md.cue (Md.note (Sv.startRec started) message) Sfx.open) (volNow started), Nil).
+
 pauseGame m =
   m2 = { m | screen = Md.scrPause, menu = 0, confirm = 0 };
   (Md.tune (Md.cue (Md.note m2 "paused") Sfx.toggle) (volNow m2), Nil).
@@ -138,13 +153,14 @@ toTitle m =
              banner = "TERRA II", bt = 100000, msg = "" };
   (Md.tune (Md.cue (Md.note m2 "main menu") Sfx.cancel) (volNow m2), Nil).
 
-# the menu: Resume, Restart (asks first), Cards, Stats, Keys, Main Menu, Quit
-pauseKey m 1 | m.confirm == 1 = (Md.cue { m | confirm = 0 } Sfx.cancel, Nil).
-pauseKey m 1 = (Md.cue (resume m) Sfx.cancel, Nil).
-pauseKey m 28 | m.confirm == 1 = newGame m.
-pauseKey m 28 = menuPick m m.menu.
-pauseKey m 103 = (Md.cue { m | menu = (m.menu + 6) % 7 } Sfx.cursor, Nil).
-pauseKey m 108 = (Md.cue { m | menu = (m.menu + 1) % 7 } Sfx.cursor, Nil).
+# ---- pause and cards overlays ----------------------------------------------------------
+# Pause menu: Resume, Restart (asks first), Cards, Stats, Keys, Main Menu, Quit.
+pauseKey m k | k == K.keyEsc and m.confirm == 1 = (Md.cue { m | confirm = 0 } Sfx.cancel, Nil).
+pauseKey m k | k == K.keyEsc = (Md.cue (resume m) Sfx.cancel, Nil).
+pauseKey m k | k == K.keyEnter and m.confirm == 1 = newGame m.
+pauseKey m k | k == K.keyEnter = menuPick m m.menu.
+pauseKey m k | k == K.keyUp = (Md.cue { m | menu = (m.menu + 6) % 7 } Sfx.cursor, Nil).
+pauseKey m k | k == K.keyDown = (Md.cue { m | menu = (m.menu + 1) % 7 } Sfx.cursor, Nil).
 pauseKey m k = (m, Nil).
 
 menuPick m 0 = (Md.cue (resume m) Sfx.pick, Nil).
@@ -155,16 +171,16 @@ menuPick m 4 = (Md.cue (Md.show m Md.scrKeys) Sfx.pick, Nil).
 menuPick m 5 = toTitle m.
 menuPick m i = (Md.cue { m | qt = 600, msg = "bye" } Sfx.close, Nil).
 
-# the Cards screen: a cursor over the two factions' cards
-cardsKey m 105 =
+# Cards screen: cursor over the selectable factions' cards.
+cardsKey m k | k == K.keyLeft =
   (f, i) = m.ccur;
   (Md.cue { m | ccur = (f, Int.max 0 (i - 1)) } Sfx.cursor, Nil).
-cardsKey m 106 =
+cardsKey m k | k == K.keyRight =
   (f, i) = m.ccur;
   (Md.cue { m | ccur = (f, Int.min (List.len (Cd.facIds f) - 1) (i + 1)) } Sfx.cursor, Nil).
-cardsKey m 103 = cardsFac m (0 - 1).
-cardsKey m 108 = cardsFac m 1.
-cardsKey m k | k == 1 or k == 28 or k == 46 = (Md.cue (Md.goBack m) Sfx.cancel, Nil).
+cardsKey m k | k == K.keyUp = cardsFac m (0 - 1).
+cardsKey m k | k == K.keyDown = cardsFac m 1.
+cardsKey m k | k == K.keyEsc or k == K.keyEnter or k == K.keyC = (Md.cue (Md.goBack m) Sfx.cancel, Nil).
 cardsKey m k = (m, Nil).
 
 cardsFac m d =
@@ -172,10 +188,10 @@ cardsFac m d =
   f2 = (f + d + Cd.selectCount m.difficulty) % (Cd.selectCount m.difficulty);
   (Md.cue { m | ccur = (f2, Int.min (List.len (Cd.facIds f2) - 1) i) } Sfx.cursor, Nil).
 
-# esc: back to where the selection started -- the attacker's slot, the
-# card being placed, or just the selection cleared
+# ---- selection state machine -----------------------------------------------------------
+# Esc returns to where the selection started (attacker's slot, placed card, or none).
 cancel m = case m.sel of
-    Md.SMove z c -> {m | sel=Md.SUnit z c,zone=z,cur=c,msg=""}
+    Md.SMove z c -> { m | sel = Md.SUnit z c, zone = z, cur = c, msg = "" }
   | Md.STarget z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
   | Md.SAbil z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
   | Md.SPlace i z -> { m | sel = Md.SNone, zone = 0, cur = i, msg = "" }
@@ -187,10 +203,10 @@ curMax m = case m.sel of
   | s -> 4.
 moveCur m c = { m | cur = Int.max 0 (Int.min (curMax m) c) }.
 
-# zones stack bottom to top: hand 0, my rear 2, my forward 1; for a target:
-# enemy forward 1, enemy rear 2, enemy HQ 3
+# Zones stack bottom to top: hand 0, my rear 2, my forward 1; under STarget:
+# enemy forward 1, enemy rear 2, enemy HQ 3.
 moveZone m d = case m.sel of
-    Md.SMove z c -> {m | zone=(if d > 0 then 1 else 2)}
+    Md.SMove z c -> { m | zone = (if d > 0 then 1 else 2) }
   | Md.STarget z c -> { m | zone = Int.max 1 (Int.min 3 (m.zone + d)), cur = Int.min 4 m.cur }
   | Md.SAbil z c -> { m | zone = (if d > 0 then 1 else 2), cur = Int.min 4 m.cur }
   | Md.SPlace i z -> placeZone m i z d
@@ -214,7 +230,7 @@ confirm m = case m.sel of
   | Md.SCard i -> m
   | Md.SPlace i z -> { m | queue = [Md.ACall 0 i z m.cur], sel = Md.SNone, zone = z }
   | Md.SMove z c -> moveOrder m z c m.zone m.cur
-  | Md.SUnit z c -> unitKey m 30
+  | Md.SUnit z c -> unitKey m K.keyA
   | Md.STarget z c -> aim m z c
   | Md.SAbil z c -> if Ru.abilTargetOk m 0 z c m.zone m.cur
       then { m | queue = [Md.AAbil 0 z c m.zone m.cur], sel = Md.SNone, zone = z, cur = c }
@@ -233,7 +249,6 @@ pick m =
     then { m | sel = Md.SUnit m.zone m.cur, msg = (if u.down == 1 then "" else "G move / swap   ") + unitHelp m.zone u + (if Hive.apex u.id then "  6-9 evolve" else "") }
     else Md.oops m "empty slot".
 
-# unit help text: returns a string describing the available actions for a unit
 abilTag u = case Ef.abilOf u.id of Ef.NoAbil -> "" | Ef.Abil nm sh kd co d -> "  E {nm}".
 unitHelp 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag u}".
 unitHelp 2 u | u.down == 1 = "B reveal when ready".
@@ -243,7 +258,7 @@ unitHelp z u = "A attack  O overwatch{abilTag u}".
 
 moveOrder m z c tz tc =
   if Ru.canMove m.me z c tz tc then
-    {m | queue=[Md.moveAction 0 z c tz tc],sel=Md.SNone,zone=tz,cur=tc}
+    { m | queue = [Md.moveAction 0 z c tz tc], sel = Md.SNone, zone = tz, cur = tc }
   else
     u = Bd.slotOf m.me z c; ally = Bd.slotOf m.me tz tc;
     why = if u.down == 1 then "face-down units cannot move"
@@ -254,27 +269,26 @@ moveOrder m z c tz tc =
       else "choose an adjacent highlighted tile";
     Md.oops m why.
 
-# unit key handling: called when the player presses a key while a unit is selected
+# ---- unit action commands --------------------------------------------------------------
 unitKey m k = case m.sel of
     Md.SUnit z c -> unitAct m z c k
   | s -> Md.oops m "select one of your units first".
 
-# unit action handling: called when a specific unit is selected and a key is pressed
-unitAct m z c k | k>=7 and k<=10 =
-  bit=L.getWithDefault 1 (k - 7) Hive.bits;
-  if Hive.canEvolve m.me (Bd.slotOf m.me z c) bit then {m | queue=[Md.AEvolve 0 z c bit],sel=Md.SNone}
+unitAct m z c k | k >= K.key6 and k <= K.key9 =
+  bit = L.getWithDefault 1 (k - K.key6) Hive.bits;
+  if Hive.canEvolve m.me (Bd.slotOf m.me z c) bit then { m | queue = [Md.AEvolve 0 z c bit], sel = Md.SNone }
   else Md.oops m "Needs a ready apex, enough GENE and an unused evolution".
-unitAct m z c 45 =
-  if Hive.canClear m 0 z c m.cur then {m | queue=[Md.AClear 0 z c m.cur],sel=Md.SNone}
+unitAct m z c k | k == K.keyX =
+  if Hive.canClear m 0 z c m.cur then { m | queue = [Md.AClear 0 z c m.cur], sel = Md.SNone }
   else Md.oops m "Point at a reachable Scavenger column and press X".
-unitAct m z c 48 =
-  if Ru.canFlip m.me z c then {m | queue=[Md.AFlip 0 c],sel=Md.SNone}
+unitAct m z c k | k == K.keyB =
+  if Ru.canFlip m.me z c then { m | queue = [Md.AFlip 0 c], sel = Md.SNone }
   else Md.oops m "flip requires a ready non-support unit in the rear".
-unitAct m z c 34 =
-  if L.any (fn pos -> (tz,tc) = pos; Ru.canMove m.me z c tz tc) (Ru.neighbours z c)
-    then {m | sel=Md.SMove z c,zone=z,cur=c,msg="Move or swap: arrows, then Enter"}
+unitAct m z c k | k == K.keyG =
+  if L.any (fn pos -> (tz, tc) = pos; Ru.canMove m.me z c tz tc) (Ru.neighbours z c)
+    then { m | sel = Md.SMove z c, zone = z, cur = c, msg = "Move or swap: arrows, then Enter" }
     else Md.oops m "no legal moves remaining".
-unitAct m z c 18 =
+unitAct m z c k | k == K.keyE =
   u = Bd.slotOf m.me z c;
   case Ef.abilOf u.id of
       Ef.NoAbil -> Md.oops m "that unit has no active ability"
@@ -286,33 +300,28 @@ unitAct m z c 18 =
             else if sh == Ef.ShAllAllies
               then { m | queue = [Md.AAbil 0 z c z c], sel = Md.SNone }
               else { m | sel = Md.SAbil z c, zone = 1, cur = c, msg = "{nm}: {d} -- arrows, enter" }.
-unitAct m 1 c 30 =
+unitAct m 1 c k | k == K.keyA =
   u = Bd.slotOf m.me 1 c;
   if not (u.ready == 1 and u.down == 0 and u.mode == 0 and Bd.uKind u != 2)
     then Md.oops m "that unit cannot attack now"
     else { m | sel = Md.STarget 1 c, zone = 1, cur = c, msg = "target: arrows (up/down: forward, rear, HQ), enter" }.
-unitAct m 1 c 33 =
+unitAct m 1 c k | k == K.keyF =
   u = Bd.slotOf m.me 1 c;
   if not (u.ready == 1 and u.down == 0 and Bd.uKind u == 2 and u.chg == 1)
     then Md.oops m "artillery must be ready and charged to fire"
     else { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = (if Cd.antiAir u.id then "ANTI AIR: aim at aircraft, rear units or HQ" else "aim: arrows, enter (rear units or the HQ)") }.
-unitAct m 1 c 24 = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
-unitAct m 1 c 19 = Md.oops m "move to the rear with G before recalling".
-unitAct m 2 c 19 =
-  if Ru.canRecall m.me c then {m | queue=[Md.ARecall 0 c],sel=Md.SNone}
+unitAct m 1 c k | k == K.keyO = { m | queue = [Md.AOver 0 c], sel = Md.SNone }.
+unitAct m 1 c k | k == K.keyR = Md.oops m "move to the rear with G before recalling".
+unitAct m 2 c k | k == K.keyR =
+  if Ru.canRecall m.me c then { m | queue = [Md.ARecall 0 c], sel = Md.SNone }
   else Md.oops m "recall requires a face-up rear unit with 1 MP".
-unitAct m 1 c 46 = { m | queue = [Md.ACharge 0 c], sel = Md.SNone }.
-unitAct m 2 c 47 = moveOrder m 2 c 1 c.
+unitAct m 1 c k | k == K.keyC = { m | queue = [Md.ACharge 0 c], sel = Md.SNone }.
+unitAct m 2 c k | k == K.keyV = moveOrder m 2 c 1 c.
 unitAct m z c k = Md.oops m "not that, here".
 
-# aiming at a target: called when the player selects a target for an attack or fire action
 aim m 1 c =
   u = Bd.slotOf m.me 1 c;
   if Bd.uKind u == 2
     then { m | queue = [Md.AFire 0 c m.zone m.cur], sel = Md.SNone, zone = 1, cur = c }
     else { m | queue = [Md.AAttack 0 1 c m.zone m.cur], sel = Md.SNone, zone = 1, cur = c }.
 aim m z c = { m | sel = Md.SNone }.
-
-# buffered; a live window also sends kind-1 chars (negative codes): ignored
-keyIn m k | k < 0 = (m, Nil).
-keyIn m k = ({ m | keys = m.keys + [k] }, Nil).

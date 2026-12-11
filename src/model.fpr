@@ -1,4 +1,8 @@
-# ---- the model: screens, selection, queued actions and the animation in flight ---------
+# ---- the model: state record, screens, selection, actions, animation -------------
+# Owns the immutable game state record and its core ADTs.
+# Reading order: screens -> selection/actions/animation -> initWithBroodDeck
+# (fields grouped by owner) -> model helpers & recap counters.
+# Only the board/rules fields are persisted to disk (see save.fpr / savecodec.fpr).
 
 Pr = use "prelude".
 Music = use "music".
@@ -7,6 +11,7 @@ Bal = use "balance".
 Difficulty = use "difficulty".
 Bd = use "board".
 Sfx = use "mods/sfx".
+L = use "std/list".
 
 # ---- the screens ------------------------------------------------------------------
 # One value says what the player is looking at.  title and over stay as
@@ -27,7 +32,7 @@ frozen m = m.screen == scrPause or m.screen == scrKeys or m.screen == scrStats o
 show m scr = { m | back = m.screen, screen = scr }.
 goBack m = { m | screen = m.back }.
 
-# ---- the model --------------------------------------------------------------------
+# ---- selection, queued actions and animation ADTs ---------------------------------
 
 # sel: SNone | SCard i | SPlace i z | SUnit z c | STarget z c (the attacker)
 # zone: the cursor's zone (0 hand, 1 my fwd, 2 my rear; under STarget 1 enemy
@@ -69,11 +74,8 @@ animDur m 1 s fz fc =
   attackDur u.id.
 animDur m kind s fz fc = durOf kind.
 
-# the model: the two sides and the turn, the selection and the queue, the
-# animation and the visual clock (ms, shake, marks, floating numbers), the
-# profile and the pending disk writes, and the screens' own state.  Only the
-# rules' fields are ever loaded back from the disk (see save).
-L = use "std/list".
+# ---- model constructors (fields grouped by owner) ---------------------------------
+
 blankLedger = {slots=L.repeat 10 (0 - 1),seen=Nil}.
 initMatch f0 f1 s0 s1 = initAtLevel 1 f0 f1 s0 s1.
 deckFor level f = if level >= 2 then Difficulty.trainedDeck f else Cd.facDeck f.
@@ -85,18 +87,44 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   d1 = Cd.shuffle s1 (cards f1);
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
-  { replayOn=0,replayNum=0,replayId=0,reviewTotal=0,reviewStep=0,reviewRows=Nil,reviewPage=0,broodDeck=brood,ecology=True,shortfall=True,broodPolicy=Difficulty.broodWeights level,searchStep=0, searchMemory=(blankLedger,blankLedger), extended=tier, difficulty=level,dealNear=s0,dealFar=s1,dealKnown=1,firstSide=0,firstHit=(0,0),firstHeavy=(0,0),supplyMade=(0,0),
-    me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier}, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0,
+  { # match & rules configuration
+    extended=tier, difficulty=level, ecology=True, shortfall=True,
+    broodDeck=brood, broodPolicy=Difficulty.broodWeights level,
+    dealNear=s0, dealFar=s1, dealKnown=1, firstSide=0,
+
+    # board & economy state (persisted to disk)
+    me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier},
+    myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0, over = 0,
+
+    # match recap & telemetry counters
+    firstHit=(0,0), firstHeavy=(0,0), supplyMade=(0,0),
+    called = 0, lostU = 0, kills = 0, dmg = 0,
+
+    # selection, action queue & animation in flight
     anim = noAn, queue = Nil, sel = SNone, zone = 0, cur = 0,
-    msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin", keys = Nil,
-    snap = 0, auto = 0, banner = "TERRA II", bt = 100000, seed = 99, over = 0, energyHits = Nil, fx = Nil, ms = 0, log = Nil,
-    sfx = Nil, nums = Nil, shake = 0, title = 1, qt = 0, music = 0, soundtrack = Music.initial 0, musicClock = 0, ambientDue = 0, ambientBeat = 0, puffs = Nil,
-    frameOffset = 0, aimPose = (0, 0, 0, 0), ring = (0, 2400), hov = (0, 0), hovT = 1000, marks = Nil, supV = (0, 0), vt = 0,
-    gone = (0 - 1, 1000), dealt = 1000,
-    screen = scrTitle, back = scrTitle, menu = 0, confirm = 0, ccur = (0, 0),
-    prof = profEmpty, fsOn = 0, recs = Nil, called = 0, lostU = 0, kills = 0, dmg = 0,
-    cont = 0, dirty = 0, hs = 0, ss = 0, tin = "", tout = Nil,
-    mus = Nil, out = Nil, seq = 0, busy = 0, wait = 0,
+    snap = 0, auto = 0, seed = 99, qt = 0,
+
+    # visual clock, FX & audio queues
+    ms = 0, fx = Nil, energyHits = Nil, puffs = Nil, nums = Nil, marks = Nil, shake = 0,
+    frameOffset = 0, aimPose = (0, 0, 0, 0), ring = (0, 2400),
+    hov = (0, 0), hovT = 1000, supV = (0, 0), vt = 0, gone = (0 - 1, 1000), dealt = 1000,
+    banner = "TERRA II", bt = 100000,
+    sfx = Nil, mus = Nil, music = 0, soundtrack = Music.initial 0,
+    musicClock = 0, ambientDue = 0, ambientBeat = 0,
+
+    # UI screens, messages & terminal
+    screen = scrTitle, back = scrTitle, title = 1, menu = 0, confirm = 0, ccur = (0, 0),
+    msg = "arrows, enter, esc; space ends the turn -- press ENTER to begin",
+    log = Nil, keys = Nil, hs = 0, ss = 0, tin = "", tout = Nil,
+
+    # profile & disk persistence queue (owned by save.fpr)
+    prof = profEmpty, fsOn = 0, recs = Nil, cont = 0, dirty = 0,
+    out = Nil, seq = 0, busy = 0, wait = 0,
+
+    # AI search memory, replay/review & hint state
+    searchStep=0, searchMemory=(blankLedger,blankLedger),
+    replayOn=0, replayNum=0, replayId=0,
+    reviewTotal=0, reviewStep=0, reviewRows=Nil, reviewPage=0,
     hintRev = 0, hint = "" }.
 
 initWith s0 s1 = initMatch 0 1 s0 s1.
