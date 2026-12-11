@@ -1,5 +1,5 @@
 # Shared training entry for Sol and the native FP-RISC CPU target.
-unsafe extbase.
+profile extbase.
 P = use "policy".
 Md = use "model".
 Bd = use "board".

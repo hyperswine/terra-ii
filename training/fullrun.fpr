@@ -1,4 +1,4 @@
-unsafe extbase.
+profile extbase.
 G = use "fullpolicy".
 T = use "trainingmatch".
 L = use "std/list".

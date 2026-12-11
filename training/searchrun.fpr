@@ -1,4 +1,4 @@
-unsafe extbase.
+profile extbase.
 T = use "trainingmatch".
 G = use "fullpolicy".
 M = use "fullmcts".
