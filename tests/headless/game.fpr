@@ -132,6 +132,10 @@ ackReplayHeaders m =
   (a,_) = Game.apply app (Gm.Wrote (headId m) (Ok "")) m;
   (b,_) = Game.apply app (Gm.Wrote (headId a) (Ok "")) a;
   b.
+# the same, keeping the effects of the last acknowledgement: the write it sends next
+ackReplayHeadersWith m =
+  (a,_) = Game.apply app (Gm.Wrote (headId m) (Ok "")) m;
+  Game.apply app (Gm.Wrote (headId a) (Ok "")) a.
 failed u =
   (s2, e2) = queued Unit;
   (first, h1) = Game.apply app (Gm.Wrote (headId s2) (Ok "")) s2;
@@ -271,8 +275,8 @@ realDisk u =
   (s2, ses2) = settleReal me fs 32 s1 se1 Nil;
   _ = check "real disk: failed profile/snapshot write kept in out and waiting" (List.length s2.out > 0 and s2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged ses2)));
   # Exercise snapshot-only failure against real dead Files service
-  (first, sne1) = Game.apply app (Gm.Wrote (headId s1) (Ok "")) s1;
-  sn1=ackReplayHeaders first;
+  (first, _) = Game.apply app (Gm.Wrote (headId s1) (Ok "")) s1;
+  (sn1, sne1) = ackReplayHeadersWith first;
   (sn2, snes2) = settleReal me fs 32 sn1 sne1 Nil;
   check "real disk: failed snapshot write kept with retry wait" (List.length sn2.out == 1 and sn2.busy == 0 and sn2.wait == Sv.retryTicks and not (has "[terra2] game saved: turn 1" (Game.logged snes2))).
 
