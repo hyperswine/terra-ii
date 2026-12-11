@@ -1,7 +1,10 @@
 profile extbase.
 
 # ---- the rules: action dispatch, turn phases, combat/abilities, validation & auras ---
-# Owns all pure game rules transitions and legality checks.
+# Intent: owns all pure game rules transitions and legality checks. Passive
+# auras (auraAtkBonus, auraArmorBonus, repairBonus) are derived on read rather
+# than cached as mutable buff fields on units, avoiding stale buff state across
+# moves, swaps, deaths, and save/load restores.
 # Reading order: action dispatch -> turn phases -> combat & ability effects
 # -> validation & passive auras.
 

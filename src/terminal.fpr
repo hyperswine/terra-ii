@@ -1,6 +1,11 @@
-# ---- the terminal: the model as a data console -------------------------------------------
+# ---- terminal.fpr -- the model as a live data console ----------------------------------
+# Intent: reading characters from window char events would break scripted key
+# replays, so the terminal decodes evdev keycodes directly (one input source of
+# truth for live play and tests). Any command that mutates the board is also
+# recorded to the replay journal so debug sessions stay reproducible.
+# Reading order: public entry point (termKey) -> command execution (runTerm,
+# termRun) -> path readers/writers & board commands -> parsing/formatting helpers.
 profile extbase.
-
 
 Pr = use "prelude".
 L = use "std/list".
@@ -14,11 +19,12 @@ Sv = use "save".
 Core = use "mods/coreutil".
 Sfx = use "mods/sfx".
 
+# ---- public entry point & command dispatch ---------------------------------------------
+
 # Typed from the evdev codes (so a replayed key file types too; the
 # live window's char events are ignored, one source of truth): letters,
 # digits, space . - = , /.  Enter runs the line, backspace edits, esc
 # closes.  Every line and its answer also go to the transcript.
-
 termKey m 1 = (Md.cue (Md.goBack m) Sfx.cancel, Nil).
 termKey m 59 = ({ m | snap = m.snap + 1 }, Nil).
 termKey m 28 = (runTerm m, Nil).
@@ -28,19 +34,6 @@ termKey m k =
   if strlen ch == 0 or strlen m.tin >= 60
     then (m, Nil)
     else ({ m | tin = m.tin + ch }, Nil).
-dropLast s | strlen s == 0 = s.
-dropLast s = substr s 0 (strlen s - 1).
-keyChar k | k >= 2 and k <= 10 = chr (k + 47).
-keyChar 11 = "0".
-keyChar 57 = " ".
-keyChar 12 = "-".
-keyChar 52 = ".".
-keyChar 13 = "=".
-keyChar 51 = ",".
-keyChar 53 = "/".
-keyChar k = letterOf k "qwertyuiop" 16 (letterOf k "asdfghjkl" 30 (letterOf k "zxcvbnm" 44 "")).
-letterOf k row base dflt | k >= base and k < base + strlen row = chr (charAt row (k - base)).
-letterOf k row base dflt = dflt.
 
 runTerm m =
   line = m.tin;
@@ -49,16 +42,6 @@ runTerm m =
   logged = if m.replayOn==1 and Sv.gameRec m!=Sv.gameRec m2 then Sv.journal m2 ("C "+line) else m2;
   { logged | tin = "", tout = List.take (L.reverse out + (("> " + line) :: m.tout)) 14,
          log = L.reverse (shown |> List.map (fn s -> "term: " + s)) + m2.log }.
-twords s = twGo s 0 (strlen s) (strlen s) Nil.
-twGo : String -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
-twGo s i n rem acc =
-  if rem <= 0 then L.reverse acc
-  else if i >= n then L.reverse acc
-  else
-    (w, j) = Core.wordAt s i n;
-    if strlen w == 0 then twGo s j n (rem - 1) acc else twGo s j n (rem - 1) (w :: acc).
-eq a b = Core.strEq a b.
-tnum s = Core.parseDigits s.
 
 # commands -> (model, output lines)
 termRun m Nil = (m, termHelp).
@@ -76,20 +59,8 @@ termRun m (w :: side :: z :: c :: id :: r) | eq w "place" = placeCmd m (sideNo s
 termRun m (w :: side :: z :: c :: r) | eq w "clear" = clearCmd m (sideNo side) (tnum z) (tnum c).
 termRun m (w :: side :: n :: r) | eq w "hit" = (Ru.damageHq m (sideNo side) (tnum n), ["HQ of {side} hit for {tnum n}"]).
 termRun m (w :: r) = (m, ["unknown: {w} (help)"]).
-termHelp =
-  ["get PATH        set PATH N       ls (the paths)",
-   "hand me|en      board            deal me|en CARD",
-   "place me|en ZONE COL CARD        clear me|en ZONE COL",
-   "hit me|en N (the rules' HQ damage: victory and defeat apply)"].
-sideNo s | eq s "en" = 1.
-sideNo s = 0.
-parts s = ptGo s 0 0 (strlen s) (strlen s) Nil.
-ptGo : String -> Int -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
-ptGo s st i n rem acc =
-  if rem <= 0 then L.reverse (substr s st (i - st) :: acc)
-  else if i >= n then L.reverse (substr s st (i - st) :: acc)
-  else if charAt s i == 46 then ptGo s (i + 1) (i + 1) n (rem - 1) (substr s st (i - st) :: acc)
-  else ptGo s st (i + 1) n (rem - 1) acc.
+
+# ---- path readers/writers & board commands ---------------------------------------------
 
 # paths, read
 getP m (a :: Nil) | eq a "env" = Bal.envText m.
@@ -113,8 +84,6 @@ getP m (a :: b :: Nil) | (eq a "me" or eq a "en") and eq b "deck" = p = Bd.sideO
 getP m (a :: b :: c :: Nil) | (eq a "me" or eq a "en") and (eq b "fwd" or eq b "rear") = unitText (Bd.slotOf (Bd.sideOf m (sideNo a)) (zoneNo b) (tnum c - 1)).
 getP m (a :: b :: c :: f :: Nil) | (eq a "me" or eq a "en") and (eq b "fwd" or eq b "rear") = "{unitField (Bd.slotOf (Bd.sideOf m (sideNo a)) (zoneNo b) (tnum c - 1)) f}".
 getP m p = "? (ls lists the paths)".
-zoneNo b | eq b "fwd" = 1.
-zoneNo b = 2.
 
 # paths, written (Ints)
 setP m (a :: Nil) v | eq a "env" =
@@ -144,6 +113,73 @@ setP m (a :: b :: c :: f :: Nil) v | (eq a "me" or eq a "en") and (eq b "fwd" or
     then (Bd.setSide m s (Bd.setSlot p z col (setUnitField u f v)), ["{a}.{b}.{c}.{f} = {v}"])
     else (m, ["no unit at {a}.{b}.{c}"]).
 setP m p v = (m, ["cannot set that (ls lists the paths)"]).
+
+dealCmd m s id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
+dealCmd m s id =
+  p = Bd.sideOf m s;
+  (Bd.setSide m s { p | hand = p.hand + [id] }, ["dealt {Cd.cName (Cd.cardOf id)} to {Md.sideName s}"]).
+
+placeCmd m s z c id | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["place me|en ZONE(1 fwd, 2 rear) COL(1-5) CARD"]).
+placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
+placeCmd m s z c id =
+  p = Bd.sideOf m s;
+  u = Bd.mkExtended m.extended (Cd.cardOf id) 0;
+  (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
+
+clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).
+clearCmd m s z c =
+  p = Bd.sideOf m s;
+  (Bd.setSide m s (Bd.setSlot p z (c - 1) Bd.noU), ["cleared {Md.sideName s} {Md.zoneName z} {c}"]).
+
+# ---- helpers ---------------------------------------------------------------------------
+
+termHelp =
+  ["get PATH        set PATH N       ls (the paths)",
+   "hand me|en      board            deal me|en CARD",
+   "place me|en ZONE COL CARD        clear me|en ZONE COL",
+   "hit me|en N (the rules' HQ damage: victory and defeat apply)"].
+
+dropLast s | strlen s == 0 = s.
+dropLast s = substr s 0 (strlen s - 1).
+
+keyChar k | k >= 2 and k <= 10 = chr (k + 47).
+keyChar 11 = "0".
+keyChar 57 = " ".
+keyChar 12 = "-".
+keyChar 52 = ".".
+keyChar 13 = "=".
+keyChar 51 = ",".
+keyChar 53 = "/".
+keyChar k = letterOf k "qwertyuiop" 16 (letterOf k "asdfghjkl" 30 (letterOf k "zxcvbnm" 44 "")).
+letterOf k row base dflt | k >= base and k < base + strlen row = chr (charAt row (k - base)).
+letterOf k row base dflt = dflt.
+
+twords s = twGo s 0 (strlen s) (strlen s) Nil.
+twGo : String -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
+twGo s i n rem acc =
+  if rem <= 0 then L.reverse acc
+  else if i >= n then L.reverse acc
+  else
+    (w, j) = Core.wordAt s i n;
+    if strlen w == 0 then twGo s j n (rem - 1) acc else twGo s j n (rem - 1) (w :: acc).
+
+parts s = ptGo s 0 0 (strlen s) (strlen s) Nil.
+ptGo : String -> Int -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
+ptGo s st i n rem acc =
+  if rem <= 0 then L.reverse (substr s st (i - st) :: acc)
+  else if i >= n then L.reverse (substr s st (i - st) :: acc)
+  else if charAt s i == 46 then ptGo s (i + 1) (i + 1) n (rem - 1) (substr s st (i - st) :: acc)
+  else ptGo s st (i + 1) n (rem - 1) acc.
+
+eq a b = Core.strEq a b.
+tnum s = Core.parseDigits s.
+
+sideNo s | eq s "en" = 1.
+sideNo s = 0.
+
+zoneNo b | eq b "fwd" = 1.
+zoneNo b = 2.
+
 unitField u f | eq f "hp" = u.hp.
 unitField u f | eq f "atk" = u.atk.
 unitField u f | eq f "ready" = u.ready.
@@ -152,6 +188,7 @@ unitField u f | eq f "down" = u.down.
 unitField u f | eq f "chg" = u.chg.
 unitField u f | eq f "vet" = u.vet.
 unitField u f = 0 - 1.
+
 setUnitField u f v | eq f "hp" = { u | hp = v }.
 setUnitField u f v | eq f "atk" = { u | atk = v }.
 setUnitField u f v | eq f "ready" = { u | ready = v }.
@@ -160,27 +197,16 @@ setUnitField u f v | eq f "down" = { u | down = v }.
 setUnitField u f v | eq f "chg" = { u | chg = v }.
 setUnitField u f v | eq f "vet" = { u | vet = v }.
 setUnitField u f v = u.
+
 unitText u | Bd.alive u = "{Cd.cName (Bd.uCard u)} {u.atk}/{u.hp} ready {u.ready} mode {u.mode} down {u.down} chg {u.chg} vet {u.vet} MP {u.mp}".
 unitText u = "empty".
+
 handText m s =
   p = Bd.sideOf m s;
   Core.joinWith " " (p.hand |> List.map (fn k -> "{k}:{Cd.cName (Cd.cardOf k)}")).
+
 rowText m s z =
   p = Bd.sideOf m s;
   who = if s == 0 then "me" else "en";
   who + "." + (if z == 1 then "fwd" else "rear") + ": " +
   Core.joinWith "  " (Bd.rowOf p z |> List.map (fn u -> if Bd.alive u then "{Cd.cName (Bd.uCard u)} {u.atk}/{u.hp}" else "-")).
-dealCmd m s id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
-dealCmd m s id =
-  p = Bd.sideOf m s;
-  (Bd.setSide m s { p | hand = p.hand + [id] }, ["dealt {Cd.cName (Cd.cardOf id)} to {Md.sideName s}"]).
-placeCmd m s z c id | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["place me|en ZONE(1 fwd, 2 rear) COL(1-5) CARD"]).
-placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
-placeCmd m s z c id =
-  p = Bd.sideOf m s;
-  u = Bd.mkExtended m.extended (Cd.cardOf id) 0;
-  (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
-clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).
-clearCmd m s z c =
-  p = Bd.sideOf m s;
-  (Bd.setSide m s (Bd.setSlot p z (c - 1) Bd.noU), ["cleared {Md.sideName s} {Md.zoneName z} {c}"]).

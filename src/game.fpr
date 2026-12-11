@@ -1,10 +1,10 @@
 # ---- Terra II as a std/game app, minus its view ----------------------------------------
-# Owns the pure MVU core: Msg, init, updateAt, step, tick, and subs.
-# Everything the game does to the world is returned as a std/game command:
-# transcript lines, sound cues, soundtrack volume, frame capture, quit,
-# AI hint jobs, and acknowledged disk tasks (save.fpr). Nothing here opens
-# a window or touches I/O, so headless tests drive matches directly with
-# Game.play (tests/headless/game.fpr).
+# Intent: calling audio, disk, or capture I/O directly from game rules would
+# tie match logic to the desktop window and break deterministic testing. By
+# returning transcript lines, sound cues, soundtrack volume, frame capture,
+# quit, AI hint jobs, and acknowledged disk tasks (save.fpr) as pure std/game
+# commands, headless tests drive full matches directly via Game.play
+# (tests/headless/game.fpr).
 #
 # Reading order: Msg and init -> updateAt (per-turn pipeline) -> step
 # (message dispatch) -> hint sync -> tick (40 ms simulation clock) ->

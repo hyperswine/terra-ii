@@ -1,17 +1,18 @@
-# All search starts from the actor's public view. Unassigned faction copies
-# represent unobserved discards; hypothetical hands and decks never read the deal.
+# ---- hiddendeal.fpr -- determinizing hidden hands and decks for search -----------------
+# Intent: search must never read the real deal, because peeking at hidden decks,
+# hands, or face-down cards would make the AI cheat. Instead, sampleFrom builds
+# a consistent hypothetical hand and deck solely from the actor's public view and
+# unassigned faction copies (treating leftovers as unobserved discards), assigning
+# face-down combat/artillery calls before hands.
 profile extbase.
 
 Bd = use "board".
 F = use "fullactions".
 Cd = use "cards".
 L = use "std/list".
-without : _ -> (l : List _ | measure l) -> _ .
-without id l = case l of
-    Nil -> Nil
-  | x :: xs -> if x == id then xs else x :: without id xs.
-consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
-  p.
+
+# ---- public entry point ----------------------------------------------------------------
+
 sampleFrom deck p own seed =
   exposed = fn u -> own or u.down == 0;
   returned=Int.min p.respawns (List.len p.deck);
@@ -28,3 +29,13 @@ sampleFrom deck p own seed =
         | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
   (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
   {side | hand=hand,deck=L.take (List.len p.deck - returned) deck + L.repeat returned 84}.
+
+# ---- helpers ---------------------------------------------------------------------------
+
+consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
+  p.
+
+without : _ -> (l : List _ | measure l) -> _ .
+without id l = case l of
+    Nil -> Nil
+  | x :: xs -> if x == id then xs else x :: without id xs.

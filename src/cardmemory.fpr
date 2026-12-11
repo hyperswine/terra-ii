@@ -1,4 +1,9 @@
-# Each side's ledger contains only facts visible from across the board.
+# ---- cardmemory.fpr -- public board memory for imperfect-information search ------------
+# Intent: the AI should remember cards already revealed across the board without
+# reading private model state. Each side's ledger records only publicly visible
+# slot identities and seen faction copies, reconciled after every resolved action
+# before a vacated slot can be refilled. When sampling a world, known concealed
+# cards are reserved by identity only (never copying private HP or readiness).
 profile extbase.
 
 B = use "board".
@@ -9,20 +14,16 @@ P = use "prelude".
 D = use "difficulty".
 L = use "std/list".
 S = use "hiddendeal".
-
 M = use "model".
+
+# ---- public entry points ---------------------------------------------------------------
+
 empty = M.blankLedger.
-# A concealed unit cannot move or swap. Reconcile after every resolved action,
-# before a vacated slot can be filled by a new card.
-refresh p old =
-  slots=L.map (fn item -> (i,pos)=item; (z,c)=pos; u=B.slotOf p z c;
-    if not (B.alive u) then 0 - 1 else if u.down==0 then u.id
-    else L.getWithDefault (0 - 1) i old.slots) (L.indexed F.slots);
-  seen=L.fold (fn ids id -> if id<0 or L.member id ids then ids else id::ids) old.seen slots;
-  {slots=slots,seen=seen}.
+
 update m (near,far) = (refresh (Policy.publicSide m.me) near,refresh (Policy.publicSide m.en) far).
+
 opposing s (near,far) = if s==1 then near else far.
-bits fac ids = L.map (fn offset -> P.bi (L.member (20*fac+offset) ids)) (L.range 0 19).
+
 features v rival =
   L.map (fn item -> (i,pos)=item; (z,c)=pos; u=B.slotOf v.me z c;
     if B.alive u and u.down==1 then 1+L.getWithDefault (0 - 1) i rival.slots else 0)
@@ -40,3 +41,16 @@ sample v rival seed =
   sampled=S.sampleFrom (deck v.myFac) assigned False (P.rnd seed);
   enemy=L.fold (fn side c -> u=B.slotOf side 2 c; B.setSlot side 2 c {u | down=1}) sampled known;
   {v | en=S.sampleFrom (deck v.enFac) v.en True seed,me=enemy}.
+
+# ---- helpers ---------------------------------------------------------------------------
+
+# A concealed unit cannot move or swap. Reconcile after every resolved action,
+# before a vacated slot can be filled by a new card.
+refresh p old =
+  slots=L.map (fn item -> (i,pos)=item; (z,c)=pos; u=B.slotOf p z c;
+    if not (B.alive u) then 0 - 1 else if u.down==0 then u.id
+    else L.getWithDefault (0 - 1) i old.slots) (L.indexed F.slots);
+  seen=L.fold (fn ids id -> if id<0 or L.member id ids then ids else id::ids) old.seen slots;
+  {slots=slots,seen=seen}.
+
+bits fac ids = L.map (fn offset -> P.bi (L.member (20*fac+offset) ids)) (L.range 0 19).

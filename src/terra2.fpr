@@ -1,51 +1,30 @@
 # ============================================================================
-# terra2.fpr -- Terra II, the card game (docs/2026-09-04-TERRA2.md), in FP-RISC on QOS.
+# terra2.fpr -- Terra II, the positional card game, in FP-RISC on QOS.
 #
-# The V1 rules cut down to what proves the POSITIONAL economy on a screen:
-# two zones x five slots a side, supply earned from rear units and drained
-# by heavies, CALL / RETREAT / ADVANCE, attack within +-1 column, cover
-# (a rear unit behind a friendly forward unit cannot be hit), lanes (both
-# slots of a column empty expose the HQ), Overwatch (half ATK against front-row calls and shots
-# at other targets in watched lanes), face-down ambush in the rear (full ATK to the first
-# attacker in its column), artillery (charge, then fire past cover), the
-# ENV track, veterancy, HQ at 0 = the game.  Tactics cards, card texts and
-# the Unsupplied rule are out (noted at the bottom).
+# Intent: keep the desktop entrypoint thin. All pure simulation, rules, AI,
+# and acknowledged storage live in game.fpr and its modules so headless tests
+# can run identical matches without a window; this file only loads the CoScad
+# unit/terrain meshes, samples monotonic frame time for fractional pose
+# interpolation (Ac.visualAt), caches the 2D HUD layout when the UI tree is
+# unchanged, and hands the app to QOS mods/gamerun.
 #
-# THE SHAPE.  MVU.game -- the elm four over one model record -- against
-# the GLES scene walker as the render service (mods/glsvc.fpr).  view
-# builds the whole board as a Scene every frame: the table, tiles, HQs,
-# units as simple solids (infantry = block + head, heavy = hull + turret,
-# artillery = carriage + barrel, support = tower, ambush = a face-down
-# slab), unit labels as the walker's text entities standing over them;
-# the hand, the status bar, the unit panel and the banner are a 2D layer
-# (mods/scene2d) drawn over the board in a second pass.  The camera is
-# Hearthstone's: behind and above your hand, looking down the board.
+# THE GAME.  Two zones x five slots a side across five factions (Republic,
+# Empire, Network, Angels, Hiveform) with active abilities, passive auras,
+# Overwatch, face-down rear ambushes, artillery, shortfall/unpaid rules,
+# ecology raids, and three AI difficulty tiers (greedy, trained policy, and
+# determinized multi-turn search).
 #
-# TIME.  A 40 ms STick drives everything that moves.  Player and AI both
-# ENQUEUE actions; the tick pops one at a time, plays its animation
-# (summon pop, attack lunge, artillery/ambush shot, retreat slide, turn
-# banner) and applies the rule at the animation's midpoint, so what you
-# see is when it happens.  Keys are buffered and taken one per idle tick,
-# so a replayed key file (FPR_EVDEV) drives an identical game.
-#
-# THE FILES.  This file is the elm four and the tick, and nothing else.
-# Everything it leans on lives beside it: prelude (list and integer
-# helpers), motion (easing, trig, waves), cards (the two factions),
-# board (units, sides, supply, geometry), palette (the colours), model
-# (screens, selection, queued actions, the animation in flight), rules
-# (validation, effects, the phases of a turn), actions (a queued action's
-# animation, and the clock that plays it), ai (side 1), save (the profile
-# and the live game on the disk), scene (the 3D board), ui (the 2D layer),
-# input (keys and the lifecycle) and terminal (the model as a console).
+# TIME.  A 40 ms logical tick drives all rules and animations. Player and AI
+# enqueue actions; animations play on the clock and apply rules at the
+# midpoint so visuals and state stay aligned. Keys are buffered and consumed
+# one per idle tick so replayed key files drive identical matches.
 #
 # KEYS  arrows: cursor (left/right column or card, up/down zone)
 #       enter: pick card / pick unit / confirm target      esc: cancel
-#       on a selected unit: A attack  O overwatch  R recall from rear  V advance
+#       on a selected unit: A attack  E ability  O overwatch  B flip rear
+#                           R recall  G move/swap  V advance  X clear raid
 #                           C charge (artillery)  F fire (artillery)
-#       1-5: jump to a column   E: unit ability   space: end turn   P: screenshot  Q: quit
-#
-#   sol project.sol run
-#   sol project.sol test   (Sol drives scripted input and frame captures)
+#       1-5: jump to a column   space: end turn   P: screenshot  Q: quit
 # ============================================================================
 
 #: host gl
@@ -127,8 +106,3 @@ transition now stamp msg w =
 main = Run.run { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
                  flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }
                (Game.app liveInit liveUpdate liveSubs view).
-
-# ---- not in this cut --------------------------------------------------------------------------
-# Tactics cards, every card text (Rally, Last Stand, Breakthrough, Hammer
-# Strike, ...), the Unsupplied rule (negative rate clamps to 0 here),
-# redraw / requisition, the mulligan, and Turn 1's skipped Act phase.

@@ -1,5 +1,8 @@
-# Observe only actions dispatched by the interactive game. Search simulations
-# use actions.startAct directly and never write to this journal.
+# ---- review.fpr -- interactive replay journal and post-game decision review ------------
+# Intent: match replays and decision review must record only real interactive
+# dispatches. Putting journaling inside actions.startAct would pollute the log
+# during AI search rollouts; wrapping startAct here keeps simulated branches
+# silent while comparing each human choice against the Level 2/3 teacher.
 M = use "model".
 F = use "fullactions".
 X = use "fullfeatures".
@@ -17,32 +20,14 @@ Sv = use "save".
 Ac = use "actions".
 Sfx = use "mods/sfx".
 
-numbers xs = "[" + S.join "," (L.map (fn n -> "{n}") xs) + "]".
-encoded a = numbers (X.action a).
-slot 3 c = "HQ".
-slot z c = (if z==1 then "front " else "rear ") + "{c+1}".
-describe v (M.AEnd _) = "End turn".
-describe v (M.ACall _ i z c) = "Deploy {C.cName (C.cardOf (L.getWithDefault 0 i v.en.hand))} to {slot z c}".
-describe v a =
-  fields=X.action a; at=fn i -> L.getWithDefault 0 i fields;
-  verb=L.getWithDefault "Act" (at 0) ["End","Deploy","Advance","Retreat","Attack","Charge","Fire","Toggle overwatch","Ability","Move","Recall","Flip","Evolve","Clear raid"];
-  origin=slot (at 2) (at 3);
-  if at 0==12 then "{verb} {origin} (trait {at 1})"
-  else if L.member (at 0) [5,7,10,11] then "{verb} {origin}"
-  else "{verb} {origin} to {slot (at 4) (at 5)}".
-
-# The UI permits a click anywhere in an affected row or on any tile for a
-# team-wide effect. The policy enumerates one representative per effect.
-canonical v (M.AAbil _ z c tz tc) = u=B.slotOf v.en z c; case E.abilOf u.id of
-    E.Abil _ E.ShAllAllies _ _ _ -> M.AAbil 1 z c z c
-  | E.Abil _ E.ShEnemyRow _ _ _ -> M.AAbil 1 z c tz 0
-  | other -> M.AAbil 1 z c tz tc.
-canonical v (M.AAttack _ z c 3 tc) = M.AAttack 1 z c 3 c.
-canonical v (M.AFire _ c 3 tc) = M.AFire 1 c 3 c.
-canonical v (M.AEnd _) = M.AEnd 1.
-canonical v a = M.actionForSide 1 a.
+# ---- public entry points ---------------------------------------------------------------
 
 dispatch m a = record m a (Ac.startAct m a).
+
+finished old next = if old.replayOn==1 and old.over==0 and next.over!=0 then
+  Sv.journal {next | replayOn=0,reviewPage=Int.max 0 (List.len next.reviewRows - 1)} "E {next.over} {next.tno} {next.me.hq} {next.en.hq}"
+  else next.
+
 record m a next | m.replayOn==0 = next.
 record m M.ABeat next = next.
 record m (M.AStart side) next = Sv.journal {next | reviewStep=0} "T {side}".
@@ -60,6 +45,30 @@ record m a next =
   line="D {m.tno} {count} {level} " + encoded a + " " + encoded human + " " + encoded teacher + " " + choices + " " + numbers (X.state view) + " " + numbers (H.features view (H.opposing 0 m.searchMemory));
   Sv.journal updated line.
 
-finished old next = if old.replayOn==1 and old.over==0 and next.over!=0 then
-  Sv.journal {next | replayOn=0,reviewPage=Int.max 0 (List.len next.reviewRows - 1)} "E {next.over} {next.tno} {next.me.hq} {next.en.hq}"
-  else next.
+# ---- helpers ---------------------------------------------------------------------------
+
+# The UI permits a click anywhere in an affected row or on any tile for a
+# team-wide effect. The policy enumerates one representative per effect.
+canonical v (M.AAbil _ z c tz tc) = u=B.slotOf v.en z c; case E.abilOf u.id of
+    E.Abil _ E.ShAllAllies _ _ _ -> M.AAbil 1 z c z c
+  | E.Abil _ E.ShEnemyRow _ _ _ -> M.AAbil 1 z c tz 0
+  | other -> M.AAbil 1 z c tz tc.
+canonical v (M.AAttack _ z c 3 tc) = M.AAttack 1 z c 3 c.
+canonical v (M.AFire _ c 3 tc) = M.AFire 1 c 3 c.
+canonical v (M.AEnd _) = M.AEnd 1.
+canonical v a = M.actionForSide 1 a.
+
+describe v (M.AEnd _) = "End turn".
+describe v (M.ACall _ i z c) = "Deploy {C.cName (C.cardOf (L.getWithDefault 0 i v.en.hand))} to {slot z c}".
+describe v a =
+  fields=X.action a; at=fn i -> L.getWithDefault 0 i fields;
+  verb=L.getWithDefault "Act" (at 0) ["End","Deploy","Advance","Retreat","Attack","Charge","Fire","Toggle overwatch","Ability","Move","Recall","Flip","Evolve","Clear raid"];
+  origin=slot (at 2) (at 3);
+  if at 0==12 then "{verb} {origin} (trait {at 1})"
+  else if L.member (at 0) [5,7,10,11] then "{verb} {origin}"
+  else "{verb} {origin} to {slot (at 4) (at 5)}".
+
+encoded a = numbers (X.action a).
+numbers xs = "[" + S.join "," (L.map (fn n -> "{n}") xs) + "]".
+slot 3 c = "HQ".
+slot z c = (if z==1 then "front " else "rear ") + "{c+1}".

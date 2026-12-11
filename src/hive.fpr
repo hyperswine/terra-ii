@@ -1,49 +1,72 @@
+# ---- hive.fpr -- Hiveform traits, gene economy, and ecology raid helpers ---------------
+# Intent: Hiveform mutation bitmasks, gene caps, acid weapon ids, and ecology
+# raid-priority arithmetic are shared across rules.fpr, input.fpr, scene.fpr,
+# ui.fpr, and weapons.fpr. Centralizing them here (with raid priority stored in
+# quarters for exact integer comparisons) keeps rules and presentation in sync.
 B = use "board".
 C = use "cards".
 L = use "std/list".
+
+# ---- unit classification & mutation traits ---------------------------------------------
 
 unitId id = id >= 80 and id <= 95.
 wild u = u.id>=100 and u.id<=102.
 fighter u = B.alive u and not (wild u).
 apex id = id >= 93 and id <= 95.
+
+bits = [1,2,4,8].
+cols = [0,1,2,3,4].
+acidDuration = 1650.
+
 cost 1 = 2.
 cost 2 = 2.
 cost 4 = 3.
 cost bit = 1.
+
 name 1 = "Chitin Plating".
 name 2 = "Acid Glands".
 name 4 = "Spore Sacs".
 name bit = "Adapted Metabolism".
-bits = [1,2,4,8].
+
 has u bit = (u.evo / bit) % 2 == 1.
 acidWeapon id = id==86 or id==91.
-acidDuration = 1650.
 weaponVisual u = if apex u.id and has u 2 then 86 else u.id.
 names u = L.fold (fn acc bit -> if has u bit then acc + " " + name bit else acc) "" bits.
+
 canEvolve p u bit = L.member bit bits and apex u.id and B.alive u and u.down == 0 and u.ready == 1
   and p.evolved == 0 and p.gene >= cost bit and not (has u bit)
   and List.len (L.filter (fn b -> has u b) bits) < 2.
+
+# ---- gene economy, raids & clearing ----------------------------------------------------
+
 rearHas p id = L.any (fn u -> B.alive u and u.down == 0 and u.id == id) p.rear.
+
 gain p amount =
   n = Int.min (6 - p.gene) (Int.min (2 - p.earned) amount);
   {p | gene=p.gene+n, earned=p.earned+n}.
-raidBoard p = List.len (L.filter (fn u -> fighter u and u.down == 0 and C.cGen (B.uCard u)>0) p.rear)
-  - List.len (L.filter fighter p.fwd).
+
 # Store priorities in quarters to compare odd and negative scores exactly.
 raid p = 4 * raidBoard p + p.stock.
 # The archived value checkpoint was fitted with full-weight supply.
 trainedRaidFeature p = raidBoard p + p.stock.
+
 raidText p =
   q=raid p; n=Int.abs q;
   suffix=case n % 4 of 0 -> "" | 1 -> ".25" | 2 -> ".5" | _ -> ".75";
   (if q<0 then "-" else "") + "{n / 4}" + suffix.
-cols = [0,1,2,3,4].
+
 spawnCol p =
   (_,col) = L.fold (fn best c -> (hi,old)=best; rear=B.slotOf p 2 c;
     value=if not (B.alive rear) then 0 else if rear.down==1 then 1 else 1 + C.cGen (B.uCard rear)*100 + C.cCost (B.uCard rear);
     if not (B.occ p 1 c) and value>hi then (value,c) else best) (0 - 1,0 - 1) cols;
   col.
+
 canClear m s z c tc =
   p=B.sideOf m s; u=B.slotOf p z c; target=B.slotOf p 1 tc;
   z==1 and fighter u and u.ready==1 and u.down==0 and B.alive target and wild target and
     (if B.uKind u==2 then u.chg==1 else u.mode==0 and Int.abs (c - tc)<=1).
+
+# ---- helpers ---------------------------------------------------------------------------
+
+raidBoard p = List.len (L.filter (fn u -> fighter u and u.down == 0 and C.cGen (B.uCard u)>0) p.rear)
+  - List.len (L.filter fighter p.fwd).

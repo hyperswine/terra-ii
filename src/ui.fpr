@@ -1,8 +1,11 @@
 profile extbase.
 
 # ---- the 2D layer: scene2d over the board ---------------------------------------------
-# Owns the 960 x 600 virtual screen: HUD status bar, unit/card inspection panel,
-# hand bar, printed card face cache, scroll state, and full-screen overlays.
+# Intent: draws a fixed 960 x 600 scene2d layout over the 3D board with depth
+# cleared so HUD elements and overlays have exact 2D layout boxes without 3D
+# raycasting. Rendered card faces and artwork spans are cached by (card, width)
+# in refreshFaces/faceHeight so scrolling and affordability changes reuse
+# cached art instead of re-rasterizing every frame.
 # Reading order: entry points (layout, uiTree, wheel, followCard) -> HUD & inspection
 # panel -> printed card faces & cache -> hand bar -> overlay screens (title, pause,
 # cards, terminal, keys, stats, recap) -> shared layout primitives.

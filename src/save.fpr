@@ -1,8 +1,11 @@
 # ---- save.fpr -- acknowledged disk persistence for Terra II ----------------------------
-# Owns the pure std/game storage protocol: boot reads, single-in-flight write
-# queueing, write acknowledgements, and read-back reconciliation after an
-# unconfirmed profile or replay append. Wire formats and v1..v8 migrations live
-# in savecodec.fpr.
+# Intent: board snapshots can safely overwrite on retry, so a naive retry loop
+# works for them, but append-only profile and replay logs cannot be blindly
+# re-sent after an ambiguous Err without double-counting stats or duplicating
+# replay entries. Instead, save.fpr keeps a single write in flight (`busy`),
+# marks unconfirmed appends `unsure`, and reads the log back (`Checked`) to
+# reconcile before retrying. Wire formats and v1..v8 migrations live in
+# savecodec.fpr.
 #
 # Durability contract:
 #   - Nothing here touches the disk directly; every read/write is returned as a

@@ -1,67 +1,17 @@
-# Weapon presentation. The shooter's card supplies the faction in mixed decks.
+# ---- weapons.fpr -- faction-keyed weapon VFX and impact reactions ----------------------
+# Intent: mixed decks can field units from any faction, so weapon effects cannot
+# be keyed off the owning player's faction; they read the shooter's card id
+# instead. Separating beam, wave, and acid geometry here keeps scene.fpr focused
+# on board assembly while letting reaction fire share the same flight visuals.
+# Reading order: public entry points (flight, impact, shove, coating) ->
+# internal geometry and particle helpers.
+
 Hive = use "hive".
 Mo = use "motion".
 Tr = use "terrain".
 Ent = Tr.Ent.
 
-point (x,y,z) (tx,ty,tz) k = (x+(tx-x)*k/1000,y+(ty-y)*k/1000,z+(tz-z)*k/1000).
-
-# Derive the diagonal from its longest axis and the fixed-point angle.
-hypot a b =
-  hi = Int.max (Int.abs a) (Int.abs b);
-  lo = Int.min (Int.abs a) (Int.abs b);
-  hi*1000 / Int.max 1 (Mo.cosM (Mo.atanM lo hi)).
-
-beam es from to power =
-  (x,y,z) = from;
-  (tx,ty,tz) = to;
-  dx = tx-x; dz = tz-z; dy = ty-y;
-  flat = Int.max 1 (hypot dx dz);
-  length = hypot flat dy;
-  yaw = if dz >= 0 then Mo.atanM dx dz else 3142 - Mo.atanM dx (0-dz);
-  # The renderer rotates local +Z toward -X for positive yaw.
-  rot = (0 - Mo.atanM dy flat,0 - yaw,0);
-  mid = point from to 500;
-  Ent "cube" mid rot (power,power,length) (1370,1620,1500) ::
-  Ent "cube" mid rot (power*3,power*3,length) (120,1350,930,420) :: es.
-
-ring es pos yaw radius col =
-  List.fold (fn roll acc -> Ent "arc" pos (0,yaw,roll) (radius,radius,1) col :: acc) es [0,1571,3142,4712].
-
-wave es from to yaw k width | k < 0 or k > 1000 = es.
-wave es from to yaw k width =
-  pos = point from to k;
-  radius = width + k * 7 / 10;
-  outer = ring es pos yaw (radius+90) (270,655,1410,430);
-  ring outer pos yaw radius (750,1150,1550,910).
-
-acidDrop es from to yaw k height size col | k<0 = es.
-acidDrop es from to yaw k height size col =
-  (x,y,z)=point from to k;
-  Ent "sphere" (x,y+k*(1000 - k)/height,z) yaw (size,size,size*3/2) col :: es.
-
-# Acid clings to the struck figure through a move or swap. The ground stain
-# below stays at the original impact, including after the target dies.
-coating es (x,y,z) remaining =
-  age=Hive.acidDuration - remaining;
-  alpha=Int.min 980 (remaining*2);
-  spread=Int.min 360 (age*2);
-  List.fold (fn i acc ->
-    side=if i==1 then 0 else if i==0 then 0 - 1 else 1;
-    px=x+side*(155+spread/2); pz=z+240+i*44;
-    Ent "sphere" (px,y+180 - (age/4+i*61)%360,pz) 0 (190,285,170) (775,1350,155,alpha) :: acc)
-    es [0,1,2].
-
-acidImpact es (x,y,z) age =
-  alpha=Int.min 900 ((Hive.acidDuration - age)*2);
-  width=520+Int.min 650 (age*2);
-  stain=Ent "coin" (x,135,z) 0 (width,1000,width) (332,846,68,alpha) :: es;
-  if age>=450 then stain else
-    spray=List.fold (fn angle acc ->
-      spread=age*2+108;
-      Ent "sphere" (x+Mo.cosM angle*spread/1000,y+age*(450 - age)/95,z+Mo.sinM angle*spread/1000)
-        0 (134,174,134) (875,1410,180,950-age) :: acc) stain [175,1510,2760,4210,5300];
-    Ent "sphere" (x,y,z) 0 (width,Int.max 80 (595 - age),width) (1120,1480,260,980-age*2) :: spray.
+# ---- public entry points ---------------------------------------------------------------
 
 flight es id from to yaw t mid heavy =
   k = t*1000 / Int.max 1 mid;
@@ -120,3 +70,64 @@ shove hits s z c =
     if id>=60 and id<80 and s==side and z==row and c==col then
       Int.max push (if age<95 then age*7 else Int.max 0 (665 - (age - 95)*2))
     else push) 0 hits.
+
+# Acid clings to the struck figure through a move or swap. The ground stain
+# below stays at the original impact, including after the target dies.
+coating es (x,y,z) remaining =
+  age=Hive.acidDuration - remaining;
+  alpha=Int.min 980 (remaining*2);
+  spread=Int.min 360 (age*2);
+  List.fold (fn i acc ->
+    side=if i==1 then 0 else if i==0 then 0 - 1 else 1;
+    px=x+side*(155+spread/2); pz=z+240+i*44;
+    Ent "sphere" (px,y+180 - (age/4+i*61)%360,pz) 0 (190,285,170) (775,1350,155,alpha) :: acc)
+    es [0,1,2].
+
+# ---- helpers ---------------------------------------------------------------------------
+
+acidImpact es (x,y,z) age =
+  alpha=Int.min 900 ((Hive.acidDuration - age)*2);
+  width=520+Int.min 650 (age*2);
+  stain=Ent "coin" (x,135,z) 0 (width,1000,width) (332,846,68,alpha) :: es;
+  if age>=450 then stain else
+    spray=List.fold (fn angle acc ->
+      spread=age*2+108;
+      Ent "sphere" (x+Mo.cosM angle*spread/1000,y+age*(450 - age)/95,z+Mo.sinM angle*spread/1000)
+        0 (134,174,134) (875,1410,180,950-age) :: acc) stain [175,1510,2760,4210,5300];
+    Ent "sphere" (x,y,z) 0 (width,Int.max 80 (595 - age),width) (1120,1480,260,980-age*2) :: spray.
+
+acidDrop es from to yaw k height size col | k<0 = es.
+acidDrop es from to yaw k height size col =
+  (x,y,z)=point from to k;
+  Ent "sphere" (x,y+k*(1000 - k)/height,z) yaw (size,size,size*3/2) col :: es.
+
+beam es from to power =
+  (x,y,z) = from;
+  (tx,ty,tz) = to;
+  dx = tx-x; dz = tz-z; dy = ty-y;
+  flat = Int.max 1 (hypot dx dz);
+  length = hypot flat dy;
+  yaw = if dz >= 0 then Mo.atanM dx dz else 3142 - Mo.atanM dx (0-dz);
+  # The renderer rotates local +Z toward -X for positive yaw.
+  rot = (0 - Mo.atanM dy flat,0 - yaw,0);
+  mid = point from to 500;
+  Ent "cube" mid rot (power,power,length) (1370,1620,1500) ::
+  Ent "cube" mid rot (power*3,power*3,length) (120,1350,930,420) :: es.
+
+wave es from to yaw k width | k < 0 or k > 1000 = es.
+wave es from to yaw k width =
+  pos = point from to k;
+  radius = width + k * 7 / 10;
+  outer = ring es pos yaw (radius+90) (270,655,1410,430);
+  ring outer pos yaw radius (750,1150,1550,910).
+
+ring es pos yaw radius col =
+  List.fold (fn roll acc -> Ent "arc" pos (0,yaw,roll) (radius,radius,1) col :: acc) es [0,1571,3142,4712].
+
+point (x,y,z) (tx,ty,tz) k = (x+(tx-x)*k/1000,y+(ty-y)*k/1000,z+(tz-z)*k/1000).
+
+# Derive the diagonal from its longest axis and the fixed-point angle.
+hypot a b =
+  hi = Int.max (Int.abs a) (Int.abs b);
+  lo = Int.min (Int.abs a) (Int.abs b);
+  hi*1000 / Int.max 1 (Mo.cosM (Mo.atanM lo hi)).
