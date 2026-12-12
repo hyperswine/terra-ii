@@ -1,0 +1,173 @@
+# NER miniatures. Mesh names and waist pivots match scripts/bake-ner-models.py.
+# The shared scene supplies deployment, movement, hit and death transforms.
+Md = use "model".
+Cd = use "cards".
+Bd = use "board".
+Ru = use "rules".
+Mo = use "motion".
+Um = use "unitmodels".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+custom id = Cd.ner id.
+
+draw es m side row column id x y z d k col ty ph =
+  Md.An kind s fz fc tz tc t done=m.anim;
+  acting=s==side and fz==row and fc==column;
+  clock=m.ms+ph;
+  scan=if acting and kind==6 then Um.recoilWave t 0 205 460 else 0;
+  fire=if acting and kind==1 then Um.recoilWave t 66 133 420 else 0;
+  pulse=Mo.sinM (clock*5)/7+scan/2;
+  team=if side==0 then (155,830,1040) else (1140,332,195);
+  if id==115 then
+    if acting and kind==1 then
+      # The scene already translates the aircraft along its strike run.
+      attitude=Um.airRot (Bd.posOf side row column) (Bd.tgtPos (1-side) tz tc side) side d t;
+      courier es (x,y,z) attitude k col team clock pulse
+    else
+      (hover,yaw,bank)=Um.wingRest m side row (Um.baseYaw d) clock;
+      courier es (x,y+(hover+76)*k/1000,z) (scan/7,yaw,bank) k col team clock pulse
+  else if id>=116 and id<=118 then
+    yaw=Um.baseYaw d;
+    base=platform es id (x,y,z) yaw k col team;
+    if id==116 then
+      sweep=if acting and kind==6 then
+        0 - Bd.aimAt yaw side (Bd.posOf side row column) (Bd.tgtPos (1-side) tz tc side)
+        else yaw+Mo.sweep 7400 clock*9/10;
+      intercept base (x,y,z) sweep k col pulse
+    else if id==117 then cache base (x,y,z) yaw k col clock
+    else mast base (x,y,z) yaw k col clock
+  else if id==111 then dummy es (x,y,z) (Um.baseYaw d) k col team clock
+  else if id==113 then
+    unit=Bd.slotOf (Bd.sideOf m side) row column;
+    kick=if acting and kind==2 then Um.recoilWave t 0 140 420 else 0;
+    battery es (x,y,z) (Um.baseYaw d) ty k col team unit.chg pulse kick
+  else if id==110 then relay es (x,y,z) (Um.baseYaw d) k col team clock pulse
+  else if id==104 then
+    (hover,yaw,bank)=Um.wingRest m side row (Um.baseYaw d) clock;
+    fly=Ru.flightTurn m side row;
+    pos=(x,y+(hover+154+scan/9)*k/1000,z);
+    rot=(scan/6,yaw+(if fly then Mo.sweep 3700 clock / 6 else 0),bank+scan/10);
+    paint es id pos rot k col team pulse
+  else
+    hip=if id==112 then 402 else if id==114 then 421 else if id==103 then 430 else if id==105 or id==108 then 415 else 665;
+    breath=Mo.sinM (clock*3);
+    watch=if id==103 then Mo.sweep 4900 clock * (1000 - scan - fire)/4200 else 0;
+    bearing=if acting and kind==6 and id != 108
+      then 0 - Bd.aimAt (Um.baseYaw d) side (Bd.posOf side row column) (Bd.tgtPos (1-side) tz tc side)
+      else ty+watch;
+    planted=Ent "ner{id}_legs" (x,y,z) ty (k,k,k) (Um.mixCol col (123,115,163) 905) ::
+      Ent "ner{id}_shins" (x,y,z) ty (k,k,k) (Um.mixCol col (355,340,435) 900) :: es;
+    pos=(x,y+(hip+breath/61+scan/25)*k/1000,z - d*fire*k/12000);
+    rot=(breath/50+fire/7 - scan/12,bearing,breath/80);
+    ground=if id==108 then
+      Ent "ner108_case" (x,y,z) ty (k,k,k) (Um.mixCol col (240,245,310) 930) ::
+      Ent "ner108_lining" (x,y,z) ty (k,k,k) (Um.mixCol col (109,90,188) 930) ::
+      Ent "ner108_clamp" (x,y,z) ty (k,k,k) (Um.mixCol col (990,620,260) 930) :: planted
+      else planted;
+    body=paint ground id pos rot k col team pulse;
+    if id==107 and scan>0 then
+      # Anchor the expanding pulse to the extended palm in local space.
+      sn=Mo.sinM bearing;
+      cs=Mo.cosM bearing;
+      reach=870+t;
+      origin=(x+(426*cs - reach*sn)*k/1000000,y+(1180 - scan/30)*k/1000,z - (reach*cs+426*sn)*k/1000000);
+      radius=k*(170+t*3)/1000;
+      Ent "ner107_wave" origin (0,bearing,0) (radius,radius,radius) (650,1350,1590,scan) :: body
+    else body.
+
+paint es id pos rot k col team pulse =
+  size=(k,k,k);
+  layer=fn out name tint -> Ent "ner{id}_{name}" pos rot size (Um.mixCol col tint 930) :: out;
+  a=layer es "boots" (96,89,134);
+  b=layer a "ink" (178,158,241);
+  c=layer b "pads" (359,344,475);
+  e=layer c "violet" (534,280,850);
+  f=layer e "team" team;
+  g=layer f "cyan" (85,1160+pulse,1380+pulse);
+  h=if id==104 or id==112 or id==114 then g else layer g "skin" (if id==107 then (510,279,201) else (849,527,350));
+  i=if id==105 or id==114 then h else layer h "amber" (1360,760+pulse,165);
+  j=if id==105 or id==106 then layer (layer i "snow" (998,966,1140)) "silver" (658,659,832) else i;
+  if id==106 then
+    Ent "ner106_map" pos rot (k,k+pulse*k/3500,k) (112,1290+pulse,1460,720) :: j
+  else if id==104 then layer j "map" (767,1520,1630) else if id>=107 and id<=109 then
+    hair=if id==107 then (139,110,161) else if id==108 then (910,390,151) else (765,753,924);
+    head=layer j "hair" hair;
+    if id==109 then layer head "signal" (832+pulse,388+pulse,1350+pulse) else head
+  else j.
+
+relay es pos yaw k col team clock pulse =
+  size=(k,k,k);
+  sweep=yaw+Mo.sweep 5600 clock * 7/10;
+  layer=fn out name angle tint -> Ent "ner110_{name}" pos angle size (Um.mixCol col tint 930) :: out;
+  base=layer (layer es "stone" yaw (449,446,493)) "moss" yaw (389,504,243);
+  roof=layer (layer base "ink" yaw (178,158,241)) "pads" yaw (359,344,475);
+  panels=layer (layer roof "violet" yaw (534,280,850)) "glass" yaw (314,280,604);
+  walls=layer (layer panels "amber" yaw (1310,797+pulse,211)) "team" yaw team;
+  beacon=layer walls "cyan" yaw (85,1160+pulse,1380+pulse);
+  dish=layer (layer beacon "dish" sweep (361,384,496)) "rim" sweep (725,612,1120);
+  layer dish "lamp" sweep (144,1370+pulse,1570+pulse).
+
+# Shared stationary materials for NER installations.
+platform es id pos yaw k col team =
+  layer=fn out name tint -> Ent "ner{id}_{name}" pos yaw (k,k,k) (Um.mixCol col tint 930) :: out;
+  base=layer (layer es "boots" (96,89,134)) "ink" (178,158,241);
+  frame=layer (layer base "pads" (359,344,475)) "violet" (534,280,850);
+  layer (layer frame "amber" (1360,760,165)) "team" team.
+
+dummy es pos yaw k col team clock =
+  stand=platform es 111 pos yaw k col team;
+  (x,y,z)=pos;
+  flicker=Mo.sinM (clock*17)/6+Mo.sinM (clock*7)/7;
+  (r,g,b,a)=col;
+  pixels=(x,y+Mo.sweep 1170 clock*k/10000,z);
+  Ent "ner111_bits" pixels yaw (k,k,k) (184,1180,1550,a*(680+flicker)/1000) ::
+    Ent "ner111_holo" pos yaw (k,k,k) (389,1340,1570,a*(620 - flicker)/1000) :: stand.
+
+battery es pos base yaw k col team charged pulse kick =
+  stand=platform es 113 pos base k col team;
+  glow=if charged==1 then 750+pulse else 0;
+  ring=Ent "ner113_charge" pos base (k,k,k) (Um.mixCol col (114,440+glow,675+glow) 950) :: stand;
+  (x,y,z)=pos;
+  (dx,dz)=Mo.facing yaw;
+  recoil=(x - dx*k*kick/8000000,y - kick*k/16000,z - dz*k*kick/8000000);
+  layer=fn out name tint -> Ent "ner113_{name}" recoil yaw (k,k,k) (Um.mixCol col tint 930) :: out;
+  housing=layer (layer ring "turret" (395,359,475)) "rail" (166,143,216);
+  trim=layer (layer housing "trim" (539,282,855)) "indicator" (1350,746,145);
+  layer trim "arc" (110+kick,705+glow+kick/2,1050+glow).
+
+courier es pos rot k col team clock pulse =
+  layer=fn out name tint -> Ent "ner115_{name}" pos rot (k,k,k) (Um.mixCol col tint 932) :: out;
+  hull=layer (layer es "ink" (177,162,231)) "pads" (405,386,508);
+  pods=layer (layer hull "boots" (99,95,143)) "team" team;
+  canopy=layer (layer pods "glass" (628,342,140)) "amber" (1320,710,175);
+  wings=layer (layer canopy "violet" (533,284,851)) "cyan" (114,1110+pulse,1310+pulse);
+  phase=clock/44%3;
+  layer wings "fan{phase}" (316,668+pulse,805+pulse).
+
+intercept es pos yaw k col pulse =
+  layer=fn out name tint -> Ent "ner116_{name}" pos yaw (k,k,k) (Um.mixCol col tint 938) :: out;
+  dish=layer (layer es "pivot" (207,189,279)) "bowl" (329,285,407);
+  layer (layer dish "rim" (533,469,635)) "lamp" (314+pulse,1180+pulse,1460).
+
+cache es pos yaw k col clock =
+  (x,y,z)=pos;
+  glow=Mo.sinM (clock*4);
+  layer=fn out name tint -> Ent "ner117_{name}" pos yaw (k,k,k) (Um.mixCol col tint 945) :: out;
+  slab=layer (layer es "rock" (350,315,297)) "moss" (335,412,164);
+  ferns=layer slab "leaf" (513,579,280);
+  stack=(x,y+(32+glow/36)*k/1000,z);
+  Ent "ner117_edge" stack yaw (k,k,k) (Um.mixCol col (189,1240+glow/4,1450) 960) ::
+    Ent "ner117_data" stack yaw (k,k,k) (Um.mixCol col (124,510,571) 948) :: ferns.
+
+mast es pos yaw k col clock =
+  (x,y,z)=pos;
+  (r,g,b,a)=col;
+  tower=Ent "ner118_cyan" pos yaw (k,k,k) (Um.mixCol col (164,1180,1410) 952) :: es;
+  # Three overlapping waves climb the spire, fading at both ends.
+  ring=fn out offset ->
+    age=(clock+offset)%2400;
+    size=k*(1240 - age/3)/1000;
+    alpha=a*Mo.tri 2400 age/1100;
+    Ent "ner118_halo" (x,y+(826+age/2)*k/1000,z) yaw (size,k,size) (340,1350,1570,alpha) :: out;
+  ring (ring (ring tower 0) 800) 1600.

@@ -11,7 +11,12 @@ Aura = Type (NoAura | AuraAtk scope bonus | AuraArmor scope bonus | AuraRepair b
 Shape = Type (ShAlly | ShEnemy | ShEnemySplash | ShEnemyRow | ShAllAllies).
 
 # Effect payload applied to every resolved target slot
-EffKind = Type (EfHeal amt | EfDmg amt).
+Denial = Type (Cripple | EMP | Jam | Sabotage).
+EffKind = Type (EfMark | EfStrike | EfHeal amt | EfDmg amt | EfDeny status).
+denialName Cripple = "CRIPPLED".
+denialName EMP = "EMP".
+denialName Jam = "JAMMED".
+denialName Sabotage = "SABOTAGED".
 
 # Active ability: name, targeting shape, effect payload, supply cost, short description
 Ability = Type (NoAbil | Abil name shape kind cost desc).
@@ -42,6 +47,14 @@ abilOf 54 = Abil "Sync"   ShAllAllies   (EfHeal 1) 1 "heal all allies +1 (1 sup)
 abilOf 62 = Abil "Mend"   ShAlly        (EfHeal 2) 0 "heal ally +2 HP".
 abilOf 75 = Abil "Smite"  ShEnemySplash (EfDmg 2)  1 "2 dmg + splash (1 sup)".
 abilOf 91 = Abil "Acid Rain" ShEnemySplash (EfDmg 2) 1 "2 dmg + splash (1 sup)".
+abilOf 103 = Abil "Spot" ShEnemy EfMark 0 "mark nearby unit or HQ".
+abilOf 104 = Abil "Scan" ShEnemy EfMark 0 "airborne: expose + mark".
+abilOf 106 = Abil "Decapitation" ShEnemy EfStrike 4 "mark: kill HP<=5 or cripple".
+abilOf 107 = Abil "Disable" ShEnemy (EfDeny Cripple) 1 "cripple a unit".
+abilOf 108 = Abil "Cut supply" ShEnemy (EfDeny Sabotage) 0 "stop production".
+abilOf 109 = Abil "Jam" ShEnemy (EfDeny Jam) 1 "skip next activation".
+abilOf 115 = Abil "Pulse" ShEnemy (EfDeny EMP) 0 "cancel charge + watch".
+abilOf 116 = Abil "Intercept" ShEnemy EfMark 1 "reveal column (1 supply)".
 abilOf id = NoAbil.
 
 # ---- pure helpers ----------------------------------------------------------------------
@@ -80,6 +93,13 @@ abilDesc (Abil nm sh kd co d) = "{nm}: {d}".
 abilName NoAbil = "".
 abilName (Abil nm sh kd co d) = nm.
 
+passiveDesc 105 = "LOCK: double hit. HQ needs own lane".
+passiveDesc 114 = "LOCK: double hit once per turn".
+passiveDesc 110 = "Hidden +1 / visible +2 supply".
+passiveDesc 111 = "Absorbs a column attack while hidden".
+passiveDesc 112 = "Starts hidden in front until next turn".
+passiveDesc 117 = "Draw per recon reveal".
+passiveDesc 118 = "Nearby air ignores watch".
 passiveDesc 80 = "Delivers +1 supply every second turn".
 passiveDesc 81 = "+1 extra GEN at the soft ENV threshold".
 passiveDesc 82 = "Shields soft units from ENV and diverts raids; ENV milestones grant GENE".
@@ -90,8 +110,8 @@ passiveDesc 89 = "+1 ATK per friendly loss this turn, up to +2".
 passiveDesc 93 = "Spawn: calls a Swarmlings from deck each turn if space permits. Can evolve".
 passiveDesc 94 = "Heavy apex. Can evolve".
 passiveDesc 95 = "Airborne apex. Can evolve".
-passiveDesc id | Cd.antiAir id = "ANTI AIR: double damage to aircraft".
-passiveDesc id | Cd.airWing id = "AIR: half damage except from ANTI AIR".
+passiveDesc id | Cd.antiAir id = "ANTI AIR: targets forward aircraft".
+passiveDesc id | Cd.airWing id = "AIR: lands at turn end".
 passiveDesc id | Cd.heavy id = "HEAVY: resists light attacks".
 passiveDesc id = auraDesc (auraOf id).
 

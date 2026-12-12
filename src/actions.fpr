@@ -20,6 +20,7 @@ Ef = use "effects".
 Voice = use "factionsound".
 Ui = use "ui".
 Sfx = use "mods/sfx".
+Table = use "fieldtable".
 
 # ---- public entry points ---------------------------------------------------------------
 
@@ -58,7 +59,11 @@ advance m dt =
 
 ageAll m dt =
   m1 = chase m dt;
-  { m1 | me = ageSide m.me dt, en = ageSide m.en dt, bt = Int.max 0 (m.bt - dt), fx = ageFx m.fx dt Nil,
+  { m1 | me = ageSide m.me dt, en = ageSide m.en dt, bt = Int.max 0 (m.bt - dt),
+         raidStrikes = List.fold (fn event acc ->
+           (s,c,dx,t)=event;
+           if t+dt>=500 then acc else (s,c,dx,t+dt)::acc) Nil m.raidStrikes,
+         raidMs = Int.max 0 (m.raidMs - dt), fx = ageFx m.fx dt Nil,
          energyHits = List.fold (fn event acc ->
            (id,s,z,c,from,to,reaction,t) = event;
            if t+dt >= (if Hive.acidWeapon id then Hive.acidDuration else 420) then acc else (id,s,z,c,from,to,reaction,t+dt) :: acc) Nil m.energyHits,
@@ -95,23 +100,23 @@ flipRear m s c =
     flipped = {u | down=1 - u.down,ready=0,rdy=0,mode=0,chg=0};
     next = Bd.setSide m s (Bd.setSlot p 2 c flipped);
     message = if flipped.down == 1 then "sets a unit face down" else "reveals {Cd.cName (Bd.uCard u)}";
-    pause (Md.cue (Md.note next "{Md.sideName s} {message} in rear {c + 1}") Sfx.toggle) 250.
+    pause (Md.cue (Md.note next "{Md.sideName s} {message} in rear {c + 1}") Table.toggle) 250.
 
 recall m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 2 c;
   if not (Ru.canRecall p c) then Md.oops m "recall requires a face-up rear unit with 1 MP"
   else
-    side = Bd.setSlot {p | hand=p.hand + [u.id]} 2 c Bd.noU;
-    next = Bd.setSide (Md.heavyUsed m s u) s side;
+    side = Bd.setSlot {p | spentHide=if u.hide==0 then p.spentHide else List.len p.hand :: p.spentHide,hand=p.hand + [u.id]} 2 c Bd.noU;
+    next = Bd.setSide (Md.heavyUsed (Ru.loseEyes m s u) s u) s side;
     focused = if s == 0 then {next | zone=0,cur=List.len p.hand,sel=Md.SNone,dealt=0} else next;
-    pause (Md.cue (Md.note focused "{Md.sideName s}: {Cd.cName (Bd.uCard u)} recalled to hand") Sfx.move) 250.
+    pause (Md.cue (Md.note focused "{Md.sideName s}: {Cd.cName (Bd.uCard u)} recalled to hand") Table.move) 250.
 
 overwatch m s c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p 1 c;
   if Ru.canOver u
-    then Bd.setSide (Md.cue { (Md.heavyUsed m s u) | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Sfx.toggle)
+    then Bd.setSide (Md.cue { (Md.heavyUsed m s u) | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Table.toggle)
                     s (Bd.setSlot p 1 c { u | mode = 1 - u.mode, ready = 0 })
     else Md.oops m "that unit cannot change mode now".
 
@@ -127,7 +132,7 @@ slide m s fz fc tz tc =
   u = Bd.slotOf p fz fc;
   ok = Ru.canMove p fz fc tz tc;
   if ok
-    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Sfx.move
+    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Table.move
     else Md.oops m "cannot move that unit".
 
 attack m s c tz tc =

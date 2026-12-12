@@ -15,6 +15,7 @@ IO = use "std/blockio".
 FS = use "std/fs".
 Bd = use "../../src/board".
 Cd = use "../../src/cards".
+Ef = use "../../src/effects".
 Gm = use "../../src/game".
 Inp = use "../../src/input".
 Policy = use "../../src/actionpolicy".
@@ -23,6 +24,7 @@ Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
+Rotation = use "../../src/rotation".
 Music = use "../../src/music".
 Amb = use "../../src/ambience".
 Voice = use "../../src/factionsound".
@@ -293,6 +295,53 @@ shuffleCheck m seen n =
          st.deadline == before.deadline + duration and
          (case Game.effects (Game.batch cmds) of [Game.EMusic file vol] -> file == path and vol == 450 | _ -> False);
   good and shuffleCheck after (st.track :: prior) (n - 1).
+hudLayouts u =
+  base = started Unit;
+  (left,_) = Inp.key base 35;
+  _ = check "HUD: default split, title H records only a preference"
+    (not base.prof.leftHud and left.prof.leftHud and left.recs == [(Sv.profUrl,"hud left")]
+     and left.prof.played == 0 and left.cont == base.cont);
+  (play,_) = Inp.begin left;
+  (paused,_) = Inp.pauseGame play;
+  (last,_) = Inp.key paused 103;
+  (first,_) = Inp.key last 108;
+  (split,_) = Inp.key { paused | menu=5 } 28;
+  _ = check "HUD: pause menu wraps, toggles and stays paused"
+    (play.prof.leftHud and last.menu == 7 and first.menu == 0 and not split.prof.leftHud
+      and split.screen == Md.scrPause and split.menu == 5 and Sv.gameRec split == Sv.gameRec play);
+  (again,_) = Inp.key play 35;
+  (swapped,_) = Inp.rematch play;
+  _ = check "HUD: live toggle preserves play and rematch keeps preference"
+    (not again.prof.leftHud and Sv.gameRec again == Sv.gameRec play and swapped.prof.leftHud);
+  (old,_) = Sv.gotProfile base (Ok "start 1\n");
+  (restored,_) = Sv.gotProfile base (Ok "hud split\nstart 1\nhud left\n");
+  (reset,_) = Sv.gotProfile base (Ok "hud left\nhud split\n");
+  saved = Sv.loadGame restored (Sv.gameRec play);
+  check "HUD: profile wins across saves, legacy profiles use split"
+    (not old.prof.leftHud and saved.prof.leftHud and not reset.prof.leftHud
+     and saved.prof.played == old.prof.played and saved.prof.gone == old.prof.gone).
+
+landscapes u =
+  base = started Unit;
+  (a,_) = Inp.begin base;
+  (b,_) = Inp.rematch a;
+  (c,_) = Inp.newGame b;
+  (d,_) = Inp.newGame c;
+  ids = [a.landscape.id, b.landscape.id, c.landscape.id];
+  _ = check "terrain: title preview, complete bag and no boundary repeat"
+    (Rotation.visible base.landscape == a.landscape.id and List.member 0 ids and List.member 1 ids
+      and List.member 2 ids and c.landscape.id != d.landscape.id);
+  (other,_) = Inp.begin { base | landscape = Rotation.initial 991 };
+  _ = check "terrain: independent of deal and music"
+    (other.me.deck == a.me.deck and other.en.hand == a.en.hand and other.seed == a.seed and other.soundtrack == a.soundtrack);
+  loaded = Sv.loadGame base (Sv.savePayload b);
+  (continued,_) = Inp.begin loaded;
+  (next,_) = Inp.newGame continued;
+  _ = check "terrain: reload preserves current and next map"
+    (continued.landscape == b.landscape and next.landscape == c.landscape);
+  (legacy,_) = Inp.begin (Sv.loadGame base (Sv.gameRec { a | landscape = base.landscape }));
+  check "terrain: old saves acquire a valid map" (List.member legacy.landscape.id Rotation.maps).
+
 playlist u =
   m = started Unit;
   (on, first) = Gm.tuned 1000 (Md.tune m 450);
@@ -301,7 +350,7 @@ playlist u =
   (silent, none) = Gm.tuned 200000 off;
   (again, _) = Gm.tuned 201000 (Md.tune silent 450);
   (path, duration) = Music.entry on.soundtrack.track;
-  _ = check "playlist: two shuffled cycles without repeats" (shuffleCheck on [on.soundtrack.track] 12);
+  _ = check "playlist: four shuffled cycles without repeats" (Music.allTracks == [0,1,2] and shuffleCheck on [on.soundtrack.track] 12);
   check "playlist: pause keeps position, mute waits, unmute restarts the track"
     (quiet.soundtrack.deadline == on.soundtrack.deadline and quiet.soundtrack.volume == 225 and
      none == Nil and again.soundtrack.track == on.soundtrack.track and again.soundtrack.deadline == 201000 + duration).
@@ -508,8 +557,10 @@ ambientLayers u =
     check "idle {id}: once for both armies, silent when concealed or fighting"
       (bed mixed == Tones.river + phrase and bed concealed == Tones.river
        and bed {mixed | anim=Md.An 1 0 1 2 1 1 0 0} == Tones.river
+       and bed {mixed | raidStrikes=[(0,1,0,100)]} == Tones.river
        and bed {mixed | sfx=[Tones.angAttack]} == Tones.river))
-    [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels),(93,4,Tones.hiveIdle)];
+    [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels),(93,4,Tones.hiveIdle),
+     (100,1,Tones.scavIdle),(101,6,Tones.raiderIdle),(102,9,Tones.bruteIdle)];
   hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
   (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
   check "ambience: riverbank calls on an empty field, face-down units stay quiet"
@@ -817,6 +868,157 @@ airAndArtillery u =
   ground = {base | me=Bd.setSlot base.me 1 0 victim,en=target};
   check "ordinary armour retains its column limit" (not (Ru.targetOk ground 0 0 1 4)).
 
+nerRules unused =
+  base=Md.initMatch 5 1 113 617;
+  unit=fn id -> Ru.rdyOne (Bd.mkU (Cd.cardOf id) 0);
+  (picked,_)=Inp.pickFac {base | myFac=4} 0 1;
+  (other,_)=Inp.pickFac {base | enFac=4} 1 1;
+  _=check "NER selectable on either side with one 30-card deck at all levels"
+    (picked.myFac==5 and other.enFac==5 and List.length (Cd.facDeck 5)==30 and Md.deckFor 3 5==Cd.facDeck 5);
+  enemy=Bd.setSlot base.en 2 1 (Bd.mkU (Cd.cardOf 7) 1);
+  home=Bd.setSlot (Bd.setSlot (Bd.setSlot {base.me | stock=7} 1 2 (unit 103)) 1 0 (unit 105)) 1 1 (unit 106);
+  m={base | me=home,en=enemy,turn=0};
+  marked=Public.step m 0 (Md.AAbil 1 1 2 2 1);
+  t=Bd.slotOf marked.en 2 1; eye=Bd.slotOf marked.me 1 2;
+  _=check "Spot reveals an adjacent hidden unit, spends readiness and telegraphs"
+    (t.down==0 and t.mark>0 and eye.ready==0 and not (Ru.armed marked 0 2 1));
+  loaded=Sv.loadGame base (Sv.gameRec marked);
+  lost=Ru.slay loaded 0 1 2;
+  _=check "Spotter death drops its mark across save" (Ru.markAt loaded.en 2 1==t.mark and Ru.markAt lost.en 2 1==0);
+  next=Ru.endTurn loaded 0;
+  strike=Ru.resolveAbility next 0 1 1 2 1;
+  _=check "Decapitation spends four supply and one payoff" (not (Bd.occ strike.en 2 1) and strike.me.stock==3 and strike.me.paid==1);
+  expired=Ru.endTurn next 0;
+  _=check "Marks expire on second owner end" (Ru.armed next 0 2 1 and Ru.markAt expired.en 2 1==0);
+  tagged=Public.step m 0 (Md.AAbil 1 1 2 3 2);
+  locked=Ru.endTurn tagged 0;
+  shot=Ru.resolveAttack locked 0 0 3 0;
+  again=Sv.loadGame base (Sv.gameRec shot);
+  _=check "HQ lock doubles sniper shot once and preserves paid state" (locked.en.hq - shot.en.hq==6 and again.me.paid==1 and not (Ru.armed again 0 3 0));
+  drone={m | me=Bd.setSlot home 1 4 (unit 104)};
+  scan=Public.step drone 0 (Md.AAbil 1 1 4 2 1);
+  _=check "Drone scan crosses lanes from the air" (Ru.markAt scan.en 2 1>0);
+  p=Bd.setSlot {base.me | hand=[111],stock=0} 1 2 (unit 7);
+  foes=Bd.setSlot base.en 1 2 (unit 25);
+  trap=Ru.callCard {base | me=p,en=foes} 0 0 2 2;
+  blocked=Ru.resolveAttack trap 1 2 1 2;
+  attacker=Bd.slotOf blocked.en 1 2;
+  _=check "Decoy absorbs an attack immediately with no damage or supply gain"
+    (trap.me.stock==0 and Bd.occ trap.me 2 2 and not (Bd.occ blocked.me 2 2) and blocked.me.fwd==p.fwd and attacker.ready==0 and attacker.hp==Bd.uMax attacker);
+  amb=Ru.rdyOne (Bd.mkU (Cd.cardOf 112) 1);
+  wait=Gm.advanceLive {base | replayOn=1,turn=1,me=Bd.setSlot p 2 2 amb,en=foes,anim=Md.An 1 1 1 2 1 2 (Md.animDur {base | en=foes} 1 1 1 2 / 2 - Gm.tickMs) 0};
+  held=Gm.advanceLive {wait | keys=[1]};
+  fired=Gm.advanceLive {wait | keys=[28]};
+  hidden=Bd.slotOf held.me 2 2; revealed=Bd.slotOf fired.me 2 2;
+  _=check "Interactive ambush pauses, Escape holds and Enter fires"
+    (wait.ambushChoice==3 and hidden.down==1 and held.me.fwd!=p.fwd and revealed.down==0 and fired.en.fwd!=held.en.fwd);
+  concealed=Ru.endTurn fired 0;
+  back=Bd.slotOf concealed.me 2 2;
+  second=Ru.endTurn (Ru.ambush {concealed | en=foes,ambushChoice=1} 1 2 1 2) 0;
+  spent=Bd.slotOf second.me 2 2;
+  _=check "Survivor automatically re-hides only once" (back.down==1 and back.rdy==1 and spent.down==0);
+  relay=Ru.callCard {base | me={base.me | hand=[110],stock=2}} 0 0 2 1;
+  ready=Ru.startTurn relay 0;
+  visible=Ac.flipRear ready 0 1;
+  _=check "Covert Relay supplies half while hidden" (Bd.genRow relay.me.rear==1 and Bd.genRow visible.me.rear==2);
+  taps=Bd.setSlot (Bd.setSlot {base.me | stock=3} 2 1 (unit 116)) 2 2 (unit 117);
+  pair=Bd.setSlot enemy 1 1 (Bd.mkU (Cd.cardOf 112) 1);
+  intel=Public.step {base | me=taps,en=pair,turn=0} 0 (Md.AAbil 1 2 1 1 1);
+  _=check "Signals Intercept marks two hidden units and Dead Drop draws per reveal"
+    (Ru.markAt intel.en 1 1>0 and Ru.markAt intel.en 2 1>0 and List.length intel.me.hand==List.length taps.hand+2 and intel.me.stock==2);
+  severed=Ru.slay intel 0 2 1;
+  _=check "Two marks share one source and both disappear" (Ru.markAt severed.en 1 1==0 and Ru.markAt severed.en 2 1==0);
+  mast=Bd.setSlot (Bd.setSlot base.me 2 0 (unit 118)) 1 1 (unit 115);
+  guard=Bd.setSlot base.en 1 2 {(unit 25) | mode=1};
+  sortie={base | me=mast,en=guard,turn=0,queue=Nil};
+  safe=Ru.watchFront sortie 0 1 (0 - 1);
+  _=check "ECM Mast protects adjacent airborne allies" (Ru.airRisk sortie 0 1==0 and safe.me.fwd==mast.fwd);
+  _=check "Sixteen playable designs in NER" (List.length (List.unique (Cd.facDeck 5))==16);
+  ongoing=Ru.endTurn (Ru.resolveAbility marked 0 1 2 3 2) 0;
+  _=check "Spent spotters cannot use a second ability" (ongoing.en.hqMark==0);
+  ai={base | en=Bd.setSlot {base.en | hand=Nil} 1 1 (unit 103),turn=1,enFac=5};
+  check "Live policy can choose a legal NER HQ mark" (Policy.enemyAction ai==Md.AAbil 1 1 1 3 1).
+
+airRework unused =
+  base=Md.initMatch 0 1 33 67;
+  unit=fn id -> Ru.rdyOne (Bd.mkU (Cd.cardOf id) 0);
+  plane=unit 13; rifle=unit 7;
+  home=Bd.setSlot base.me 2 2 plane;
+  away=Bd.setSlot base.en 1 4 (unit 33);
+  m={base | turn=0,me=home,en=away};
+  launch=Public.step m 0 (Md.AAdvance 1 2);
+  wing=Bd.slotOf launch.me 1 2;
+  shot=Public.step launch 0 (Md.AAttack 1 1 2 1 4);
+  hurt=Bd.slotOf shot.en 1 4;
+  back=Public.step shot 0 (Md.ARetreat 1 2);
+  hangar=Bd.slotOf back.me 2 2;
+  _=check "Sortie spends two MP, reaches across the front and returns spent"
+    (wing.mp==1 and Ru.airborne launch 0 1 wing and hurt.hp< Bd.uMax hurt
+     and hangar.id==13 and hangar.mp==0 and hangar.ready==0 and not (Bd.occ back.me 1 2)
+     and Ru.airLabel back 0 2 hangar=="BASED");
+  patrol={launch | en=Bd.setSlot base.en 1 2 rifle};
+  ended=Ru.endTurn patrol 0;
+  landed=Public.step patrol 0 (Md.AEnd 1);
+  again=Ru.startTurn landed 0;
+  _=check "Aircraft land at end, stay exposed on the opponent turn and take off at owner start"
+    (not (Ru.targetOk patrol 1 2 1 2) and Ru.targetOk ended 1 2 1 2
+     and Ru.targetOk landed 1 2 1 2 and not (Ru.targetOk again 1 2 1 2)
+     and Ru.airLabel landed 0 1 wing=="LANDED" and Ru.targetOk {patrol | en=Bd.setSlot base.en 1 4 plane} 1 4 1 2);
+  _=check "Hangars retain rear cover, artillery access and concealment"
+    (Ru.targetOk m 1 2 2 2 and Ru.fireOk m 1 (unit 31) 2 2 and Ru.canFlip home 2 2
+      and not (Ru.targetOk {m | me=Bd.setSlot home 1 2 rifle} 1 2 2 2));
+  trap={(unit 7) | down=1,rdy=1};
+  defender={rifle | mode=1,atk=4,hp=12};
+  watched={patrol | en=Bd.setSlot (Bd.setSlot away 1 2 defender) 2 2 trap};
+  clash=Ru.resolveAttack watched 0 2 1 2;
+  survived=Bd.slotOf clash.me 1 2;
+  hidden=Bd.slotOf clash.en 2 2;
+  _=check "Directly targeted overwatch tags a sortie once at half ATK, ground ambush stays hidden"
+    (Ru.airRisk watched 0 2==2 and survived.hp==wing.hp - 2 and hidden.down==1);
+  aaTrap={trap | id=52,atk=2};
+  airAmbush=Ru.ambush {watched | en=Bd.setSlot away 2 2 aaTrap} 0 2 1 2;
+  caught=Bd.slotOf airAmbush.me 1 2;
+  _=check "Anti-air ambush strikes at printed strength" (caught.hp==wing.hp - 2);
+  two=Bd.setSlot (Bd.setSlot (Bd.setSlot home 1 0 plane) 1 1 plane) 1 2 rifle;
+  full={m | me={two | stock=9,hand=[13]}};
+  _=check "Air cap checks deployment and swaps in either direction while allowing a one-for-one relief"
+    (not (Ru.canPlace full.me (Cd.cardOf 13) 1 3) and Ru.canPlace full.me (Cd.cardOf 13) 2 3
+     and not (Ru.canMove two 2 2 1 2) and not (Ru.canMove two 1 2 2 2)
+     and Ru.canMove (Bd.setSlot two 2 0 plane) 2 0 1 0
+     and not (has (Md.ACall 1 0 1 3) (Public.legalActions (Public.observe full 0))));
+  blocked={patrol | en=Bd.setSlot (Bd.setSlot patrol.en 2 1 rifle) 2 3 rifle};
+  _=check "Air cannot bypass a closed HQ lane" (not (Ru.targetOk blocked 0 2 3 2));
+  _=check "Ground splash cannot reach airborne targets" (Ru.effectSlots launch 1 27 1 2 Ef.ShEnemySplash (Ef.EfDmg 2)==Nil);
+  view=Public.observe shot 0;
+  check "Spent wing return is scored and legal for the AI"
+    (has (Md.ARetreat 1 2) (Public.legalActions view) and Policy.value Policy.liveWeights view (Md.ARetreat 1 2)>0).
+
+denialRules unused =
+  base=Md.initMatch 0 1 1 99;
+  gun={(Ru.rdyOne (Bd.mkU (Cd.cardOf 12) 0)) | chg=1,mode=1};
+  depot=Bd.mkU (Cd.cardOf 1) 0;
+  p=Bd.setSlot (Bd.setSlot base.me 1 2 gun) 2 1 depot;
+  m={base | turn=1,me=p};
+  emp=Ru.applyEffList m 0 (Ef.EfDeny Ef.EMP) [(0,1,2)];
+  off=Bd.slotOf emp.me 1 2;
+  _=check "EMP immediately clears charge and watch without removing readiness"
+    (off.chg==0 and off.mode==0 and off.ready==1);
+  denied=Ru.deny (Ru.deny (Ru.deny m 0 1 2 Ef.Cripple) 0 1 2 Ef.Jam) 0 2 1 Ef.Sabotage;
+  saved=Sv.loadGame base (Sv.gameRec denied);
+  start=Ru.startTurn saved 0;
+  jammed=Bd.slotOf start.me 1 2;
+  _=check "Jam stacks with Cripple across save and refresh, Sabotage denies one income"
+    (jammed.mp==0 and jammed.mode==0 and jammed.cripple==1 and jammed.jam==1
+     and not (Ru.canCharge jammed) and Bd.genRow start.me.rear==0 and Bd.drain jammed==Bd.drain gun+1);
+  cleared=Ru.endTurn start 0;
+  next=Ru.startTurn cleared 0;
+  free=Bd.slotOf next.me 1 2;
+  _=check "Denials expire after the affected turn" (free.cripple==0 and free.jam==0 and Ru.canCharge free and Bd.genRow next.me.rear==2);
+  crip=Ru.deny m 0 2 1 Ef.Cripple;
+  recall=Ac.recall crip 0 1;
+  check "Crippled rear units recall at zero MP and leave status behind"
+    (Ru.canRecall crip.me 1 and not (Bd.occ recall.me 2 1) and recall.me.hand==p.hand+[1]).
+
 armourMatchups unused =
   base = Md.initMatch 0 1 11 17;
   tank = Bd.mkU (Cd.cardOf 33) 0;
@@ -830,15 +1032,15 @@ armourMatchups unused =
   _ = check "heavy and artillery penetrate ground armour, aircraft and light units do not"
     (Ru.matchupDamage 32 33 4 == 4 and Ru.matchupDamage 31 33 4 == 4 and
      Ru.matchupDamage 36 33 4 == 2 and Ru.matchupDamage 46 33 4 == 2 and Ru.matchupDamage 26 46 4 == 4);
-  _ = check "air defence multiplier replaces resistance only on anti-air hits"
-    (Ru.matchupDamage 12 36 4 == 8 and Ru.matchupDamage 52 13 4 == 8 and
-     Ru.matchupDamage 31 36 4 == 2 and Ru.matchupDamage 33 36 4 == 2 and Ru.matchupDamage 36 13 4 == 2);
+  _ = check "aircraft receive normal damage without resistance or AA multipliers"
+    (Ru.matchupDamage 12 36 4 == 4 and Ru.matchupDamage 52 13 4 == 4 and
+     Ru.matchupDamage 31 36 4 == 4 and Ru.matchupDamage 33 36 4 == 4 and Ru.matchupDamage 36 13 4 == 4);
   grenadier = {rifle | id=27};
   splash = Ru.resolveAbility {board | me=Bd.setSlot {base.me | stock=2} 1 0 grenadier,en=Bd.setSlot board.en 1 1 wing} 0 1 0 1 0;
   groundHit = Bd.slotOf splash.en 1 0;
   airHit = Bd.slotOf splash.en 1 1;
   _ = check "splash resolves each protected target with its own impact sound"
-    (groundHit.hp == tank.hp - 1 and airHit.hp == wing.hp - 1 and has Tones.metalHit splash.sfx);
+    (groundHit.hp == tank.hp - 1 and airHit.hp == wing.hp - 2 and has Tones.metalHit splash.sfx);
   watcher = {rifle | mode=1,atk=8};
   intercept = Ru.watchFront {board | me=Bd.setSlot base.me 1 0 watcher} 1 0 (0 - 1);
   intercepted = Bd.slotOf intercept.en 1 0;
@@ -849,10 +1051,10 @@ armourMatchups unused =
   opts = Public.legalActions (Public.observe sky 0);
   burst = Public.step sky 0 (Md.AFire 1 0 1 4);
   plane = Bd.slotOf burst.en 1 4;
-  check "charged AA can fire across front at aircraft only and applies double damage"
+  check "charged AA can fire across front at aircraft only and applies normal damage"
     (has (Md.AFire 1 0 1 4) opts and not (has (Md.AFire 1 0 1 1) opts)
      and not (Ru.canFire sky 0 {gun | id=31} 1 4) and not (Ru.canFire sky 0 {gun | chg=0} 1 4)
-     and plane.hp == wing.hp - 4 and not (has Tones.metalHit burst.sfx)).
+     and plane.hp == wing.hp - 2 and not (has Tones.metalHit burst.sfx)).
 
 hivePresentation unused =
   m=Md.initMatch 4 0 11 17;
@@ -951,6 +1153,13 @@ hiveRules unused =
   _=check "Adapted metabolism ignores maximum ENV" (immune==[adapted]);
   raidBase={m | env=8,me={p | stock=5}};
   spawned=Ru.spawnMob raidBase 0;
+  midRaid=Ru.spawnMob {raidBase | env=12} 0;
+  highRaid=Ru.spawnMob {raidBase | env=16} 0;
+  brief=Ac.ageAll spawned 2599;
+  gone=Ac.ageAll brief 2; stillHere=Bd.slotOf gone.me 1 1;
+  _=check "Raid card identifies tier, side and lane and expires independently"
+    (spawned.raidNotice==(100,0,1) and midRaid.raidNotice==(101,0,1) and highRaid.raidNotice==(102,0,1)
+     and brief.raidMs==1 and gone.raidMs==0 and stillHere.id==100);
   mob=Bd.slotOf spawned.me 1 1;
   # Column 0 is defended. Slot 1 has a Splicer, ahead of the empty rear slots.
   second=Ru.spawnMob spawned 0;
@@ -979,7 +1188,7 @@ hiveRules unused =
   defender=Bd.setSlot live.me 1 1 soldier;
   ordered=Inp.unitAct {live | me=defender,cur=0} 1 1 45;
   cleared=Public.resolve {live | me=defender} 0 (Md.AClear 1 1 1 0);
-  _=check "Turn-start spawn and unanswered end-turn HQ raid" (raider.id==100 and ended.me.hq==live.me.hq - 1);
+  _=check "Turn-start spawn and unanswered end-turn HQ raid" (raider.id==100 and ended.me.hq==live.me.hq - 1 and ended.raidStrikes==[(0,0,0,0)]);
   _=check "Column key targeting and AI enumerate the same clear for a supply bounty"
     (ordered.queue==[Md.AClear 0 1 1 0] and List.member (Md.AClear 1 1 1 0) (Public.legalActions (Public.observe {live | me=defender} 0))
       and cleared.me.stock==defender.stock+1 and not (Bd.occ cleared.me 1 0));
@@ -1010,6 +1219,22 @@ ecologyDefaults unused =
     (Hive.raidText neg.me=="-0.25" and Hive.raidText tie.me=="0" and Hive.raidText pos.me=="0.25"
      and Ru.spawnMob neg 0==neg and Ru.spawnMob tie 0==tie and mob.id==100).
 
+neutralVoices unused =
+  m=Md.initMatch 0 1 123 456;
+  _=List.map (fn sample ->
+    (env,arrival,attack,death)=sample;
+    first=Ru.spawnMob {m | me={m.me | stock=6},env=env} 0;
+    pair=Ru.spawnMob first 0;
+    strike=Ru.raidMob (Ru.raidMob {pair | sfx=Nil} 0 0) 0 1;
+    killed=Ru.damageUnit {first | sfx=Nil} 0 1 0 20;
+    check "Neutral ENV {env}: spawn, one shared raid cue and lethal hit"
+      (first.sfx==[arrival] and List.filter (fn cue -> cue==attack) strike.sfx==[attack]
+       and has death killed.sfx))
+    [(8,Tones.scavSpawn,Tones.scavAttack,Tones.scavDeath),
+     (12,Tones.raiderSpawn,Tones.raiderAttack,Tones.raiderDeath),
+     (16,Tones.bruteSpawn,Tones.bruteAttack,Tones.bruteDeath)];
+  Unit.
+
 neutralVisibility unused =
   m=Md.initMatch 0 1 123 456;
   cheap=Bd.mkU (Cd.cardOf 24) 1; gun=Bd.mkU (Cd.cardOf 31) 1;
@@ -1023,6 +1248,14 @@ neutralVisibility unused =
   mob=Bd.mkU (Cd.cardOf 100) 0; defender=Bd.mkU (Cd.cardOf 25) 0;
   field=fn rear -> Bd.setSlot (Bd.setSlot (Bd.setSlot m.en 1 2 mob) 1 1 defender) 2 2 rear;
   raid=fn rear -> result=Ru.raidMob {m | en=field rear} 1 2; result.en;
+  sideHit=Ru.raidMob {m | en=field gun} 1 2;
+  rearHit=Ru.raidMob {m | en=field {gun | down=0}} 1 2;
+  noHit=Ru.raidMob {m | en=Bd.setSlot (field gun) 1 1 Bd.noU} 1 2;
+  early=Ac.ageAll sideHit 499;
+  late=Ac.ageAll early 1;
+  _=check "Raid motion tracks the actual lane, skips blocked hits and expires"
+    (sideHit.raidStrikes==[(1,2,0 - 1,0)] and rearHit.raidStrikes==[(1,2,0,0)]
+     and noHit.raidStrikes==Nil and noHit.sfx==Nil and has Tones.scavAttack sideHit.sfx and early.raidStrikes==[(1,2,0 - 1,499)] and late.raidStrikes==Nil);
   cg=raid gun; ci=raid cheap; fg=raid {gun | down=0};
   hp=fn side z c -> u=Bd.slotOf side z c; u.hp;
   check "Raids respect concealment and hit revealed artillery first"
@@ -1032,11 +1265,15 @@ neutralVisibility unused =
 main =
   _ = ecologyDefaults Unit;
   _ = neutralVisibility Unit;
+  _ = neutralVoices Unit;
   _ = hiveRules Unit;
   _ = broodTriggers Unit;
   _ = hivePresentation Unit;
   _ = armourMatchups Unit;
   _ = airAndArtillery Unit;
+  _ = nerRules Unit;
+  _ = airRework Unit;
+  _ = denialRules Unit;
   _ = flipRules Unit;
   _ = recallRules Unit;
   _ = movement Unit;
@@ -1053,6 +1290,8 @@ main =
   _ = visualTiming Unit;
   _ = cardFaceCache Unit;
   _ = smiteInput Unit;
+  _ = hudLayouts Unit;
+  _ = landscapes Unit;
   _ = playlist Unit;
   a = noDisk Unit;
   (b, heard) = withDisk Unit;

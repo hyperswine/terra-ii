@@ -1,0 +1,31 @@
+# Matched NER smoke games with the live policy in both seats.
+profile extbase.
+M = use "model".
+G = use "actionpolicy".
+R = use "rules".
+F = use "fullactions".
+C = use "cards".
+L = use "std/list".
+D = use "difficulty".
+
+step level pair =
+  (m,n,marks,traps)=pair;
+  s=m.turn;
+  v=F.observe m s;
+  a=G.choose (if level==1 then G.liveWeights else D.trainedWeights) v;
+  marked=case a of M.AAbil _ z c tz tc -> u=B.slotOf v.en z c; u.id==103 or u.id==104 or u.id==116 | other -> False;
+  decoy=case a of M.ACall _ i z c -> L.getWithDefault 0 i v.en.hand==111 | other -> False;
+  next=F.step m s a;
+  if n>600 then error "nonterminating NER game" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil},n+1,marks+(if marked then 1 else 0),traps+(if decoy then 1 else 0))).
+B = use "board".
+match level seed rival swap =
+  a=8675309+seed*1973; b=4242+seed*997;
+  m=if swap then M.initAtLevel level rival 5 b a else M.initAtLevel level 5 rival a b;
+  (end,n,marks,traps)=Sys.loop (R.startTurn m 0,0,0,0) (step level);
+  print "{level},{seed},{rival},{if swap then 2 else 1},{end.over},{end.tno},{n},{marks},{traps}".
+main =
+  _=print "level,seed,rival,ner_seat,winner,round,actions,recon,decoys";
+  _=L.map (fn level -> L.map (fn seed -> L.map (fn rival -> L.map (fn swap ->
+    Sys.arena (fn u -> match level seed rival swap)) [False,True]) [0,1,2,3,4]) (C.range 0 3)) [1,2];
+  Unit.

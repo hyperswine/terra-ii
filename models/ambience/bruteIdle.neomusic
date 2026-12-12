@@ -1,0 +1,12 @@
+-- A low exhalation with a chest resonance.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.069
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.028
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.022
+triangle: pitch (2 -> -3) [-18:4/5]
+saw: _:1/8 pitch (2 -> -4) [-11:1/2]
+noise: _:1/5 0:1/2

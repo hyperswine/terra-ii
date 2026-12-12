@@ -1,0 +1,31 @@
+# A private shuffle bag for each presentation stream. IDs are contiguous
+# from zero. On refill exclude the last pick for just the first draw.
+L = use "std/list".
+Pr = use "prelude".
+
+draw ids rng last bag =
+  fresh = bag == Nil;
+  pool = if fresh then ids else bag;
+  exclude = fresh and last >= 0;
+  next = Pr.rnd rng;
+  count = L.length pool - (if exclude then 1 else 0);
+  pick = (next / 256) % count;
+  index = if exclude and pick >= last then pick + 1 else pick;
+  (next, L.getWithDefault 0 index pool, L.removeAt index pool).
+
+# 0 Blackpine, 1 Rustfall, 2 Slate Gorge. The title previews the first draw.
+maps = [0,1,2].
+initial flags = { rng=Pr.rnd (flags + 7919), id=0 - 1, bag=Nil }.
+advance state =
+  (rng, id, bag) = draw maps state.rng state.id state.bag;
+  { rng=rng, id=id, bag=bag }.
+visible state = if state.id < 0 then preview = advance state; preview.id else state.id.
+
+# Old snapshots have no landscape. Invalid optional data also gets a fresh draw.
+restore base fields = case fields of
+    rng :: id :: bag ->
+      valid = fn i -> L.member i maps and i != id;
+      ok = case bag of Nil -> True | [a] -> valid a | [a,b] -> a != b and valid a and valid b | other -> False;
+      if rng >= 0 and rng < 2147483648 and L.member id maps and ok
+        then { rng=rng, id=id, bag=bag } else base
+  | other -> base.

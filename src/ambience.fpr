@@ -3,6 +3,7 @@
 profile extbase.
 
 Bd = use "board".
+Hive = use "hive".
 Md = use "model".
 Game = use "std/game".
 T = use "ambienttones".
@@ -20,21 +21,28 @@ signature 5 = (3,T.angels).
 signature 16 = (3,T.angels).
 signature 4 = (4,T.hiveIdle).
 signature 17 = (4,T.hiveIdle).
+# Reserved quiet beats for individual species, outside the bird and water accents.
+signature 1 = (100,T.scavIdle).
+signature 12 = (100,T.scavIdle).
+signature 6 = (101,T.raiderIdle).
+signature 19 = (101,T.raiderIdle).
+signature 9 = (102,T.bruteIdle).
+signature 21 = (102,T.bruteIdle).
 signature other = (-1,Nil).
 
-listen faction u flags | not (Bd.alive u) or u.down != 0 = flags.
-listen faction u (cab,tracks,present) =
-  (cab or truck u.id, tracks or tank u.id, present or u.id / 20 == faction).
-army faction p flags = List.fold (listen faction) (List.fold (listen faction) flags p.fwd) p.rear.
+listen family u flags | not (Bd.alive u) or u.down != 0 = flags.
+listen family u (cab,tracks,present) =
+  (cab or truck u.id, tracks or tank u.id, present or (if Hive.wild u then u.id else u.id / 20) == family).
+army family p flags = List.fold (listen family) (List.fold (listen family) flags p.fwd) p.rear.
 
 pulse now m | m.title != 0 or m.over != 0 or m.qt > 0 or m.screen != Md.scrPlay = (m, Nil).
 pulse now m | now < m.ambientDue = (m, Nil).
 pulse now m =
   beat = m.ambientBeat;
-  (faction,phrase) = signature beat;
-  (cab,tracks,present) = army faction m.me (army faction m.en (False,False,False));
+  (family,phrase) = signature beat;
+  (cab,tracks,present) = army family m.me (army family m.en (False,False,False));
   calls = if beat == 2 or beat == 13 then T.reeds else Nil;
   water = if beat == 0 or beat == 7 or beat == 18 then T.ripples else Nil;
-  chime = if present and m.anim == Md.noAn and m.sfx == Nil then phrase else Nil;
+  chime = if present and m.anim == Md.noAn and m.raidStrikes == Nil and m.sfx == Nil then phrase else Nil;
   bed = T.river + (if cab then T.truck else Nil) + (if tracks then T.tank else Nil) + water + calls + chime;
   ({m | ambientDue=now+800, ambientBeat=(beat+1) % 23}, [Game.sound bed beat]).

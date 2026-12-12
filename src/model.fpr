@@ -4,13 +4,14 @@
 # (fields grouped by owner) -> model helpers & recap counters.
 # Only the board/rules fields are persisted to disk (see save.fpr / savecodec.fpr).
 
+Rotation = use "rotation".
 Pr = use "prelude".
 Music = use "music".
 Cd = use "cards".
 Bal = use "balance".
 Difficulty = use "difficulty".
 Bd = use "board".
-Sfx = use "mods/sfx".
+Table = use "fieldtable".
 L = use "std/list".
 
 # ---- the screens ------------------------------------------------------------------
@@ -94,7 +95,7 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
 
     # board & economy state (persisted to disk)
     me = {(Bd.mkSide r0 h0) | hq=Bal.hqFor tier}, en = {(Bd.mkSide r1 h1) | hq=Bal.hqFor tier},
-    myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0, over = 0,
+    ambushChoice=0, myFac = f0, enFac = f1, turn = 0, tno = 0, env = 0, envThirds=0, over = 0,
 
     # match recap & telemetry counters
     firstHit=(0,0), firstHeavy=(0,0), supplyMade=(0,0),
@@ -109,7 +110,8 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
     frameOffset = 0, aimPose = (0, 0, 0, 0), ring = (0, 2400),
     hov = (0, 0), hovT = 1000, supV = (0, 0), vt = 0, gone = (0 - 1, 1000), dealt = 1000,
     banner = "TERRA II", bt = 100000,
-    sfx = Nil, mus = Nil, music = 0, soundtrack = Music.initial 0,
+    raidNotice = (100,0,0), raidMs = 0, raidStrikes = Nil,
+    sfx = Nil, mus = Nil, music = 0, soundtrack = Music.initial 0, landscape = Rotation.initial 0,
     musicClock = 0, ambientDue = 0, ambientBeat = 0,
 
     # UI screens, messages & terminal
@@ -132,14 +134,17 @@ initWith s0 s1 = initMatch 0 1 s0 s1.
 initModel = initWith 8675309 4242.
 
 # what the Stats screen starts from before the disk is read
-profEmpty = { played = 0, won = 0, lost = 0, gone = 0, rounds = 0, best = 0, calls = 0, losses = 0, recent = Nil }.
+# HUD preference lives in the profile so continuing an old match never resets it.
+hudName m = if m.prof.leftHud then "Left rail" else "Split corners".
+pauseEntries m = ["Resume", "Restart", "Cards", "Stats", "Keys", "HUD   {hudName m}   (H)", "Main Menu", "Quit"].
+profEmpty = { leftHud = False, played = 0, won = 0, lost = 0, gone = 0, rounds = 0, best = 0, calls = 0, losses = 0, recent = Nil }.
 note m s = { m | msg = s, log = s :: m.log }.
 
 # a sound cue: queued on the model, asked for by the transition (like the log)
 cue m r = { m | sfx = r :: m.sfx }.
 # the music's volume from now on: queued the same way, newest first
 tune m v = { m | mus = v :: m.mus }.
-oops m s = cue (note m s) Sfx.refuse.
+oops m s = cue (note m s) Table.refuse.
 
 # a floating number over a spot on the table
 number m pos s = (x, y, z) = pos; { m | nums = (x, z, s, 0) :: m.nums }.

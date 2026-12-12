@@ -15,11 +15,26 @@ broodCall id | id==90 or id==94 = T.hiveCrush.
 broodCall id | id==88 or id==93 = T.hivePulse.
 broodCall id = T.hiveBite.
 
+# Wild voices follow the creature on either side of the board.
+arrival 100 = T.scavSpawn.
+arrival 101 = T.raiderSpawn.
+arrival 102 = T.bruteSpawn.
+arrival other = Nil.
+collapse 100 = T.scavDeath.
+collapse 101 = T.raiderDeath.
+collapse 102 = T.bruteDeath.
+collapse other = Nil.
+
+attack 100 = T.scavAttack.
+attack 101 = T.raiderAttack.
+attack 102 = T.bruteAttack.
+attack id | id>=103 = T.repAttack.
 attack id | Hive.unitId id = voice id (broodCall id).
 attack id | id < 20 = T.repAttack.
 attack id | id < 40 = T.empAttack.
 attack id | id < 60 = T.netAttack.
 attack id = T.angAttack.
+ability id | id>=103 = T.netAbility.
 ability id | Hive.unitId id = voice id T.hivePulse.
 ability id | id < 20 = T.repAbility.
 ability id | id < 40 = T.empAbility.

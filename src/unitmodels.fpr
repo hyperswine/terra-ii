@@ -6,12 +6,14 @@ profile extbase.
 # Reading order: unitModel dispatch -> shared model builders -> materials
 # -> recoil & air-flight kinematics.
 
+Ru = use "rules".
 Mo = use "motion".
 Cd = use "cards".
 Hive = use "hive".
 Bd = use "board".
 Md = use "model".
 Tr = use "terrain".
+Pl = use "palette".
 
 Ent = Tr.Ent.
 
@@ -414,7 +416,7 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   slow=Mo.tri (1450+(id - 80)*43) (ms+ph);
   step=Mo.tri (if air then 230 else if acting and act==3 then 270 else 920) (ms+ph);
   collapse=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
-  height=y+(if air then 760+slow/9 - collapse*3/4 else if id==87 then 0 - 95+slow/9 else 0);
+  height=y+(if air then (if Ru.flightTurn m s z then 760+slow/9 else 115) - collapse/9 else if id==87 then 0 - 95+slow/9 else 0);
   at=(x,height,z0);
   thick=if Hive.has u 1 then 150 else 0;
   hide=case id of
@@ -448,7 +450,7 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   spores=if Hive.has u 4 then
     risingMotes core x (height+sc/2) z0 (mixCol col (740,940,390) 850) ms ph 440 0 else core;
   if kind==1 or id==87 or id==88 or id==91 then spores else
-    swing=collapse/2 + (if air then 160+step/3 else step/15+strike/6);
+    swing=collapse/2 + (if air then (if Ru.flightTurn m s z then 160+step/3 else 55) else step/15+strike/6);
     limb=if id==95 then mixCol col (782,880,515) 845 else if air then mixCol col (865,705,350) 805 else mixCol col (415,475,245) 735;
     membranes=if air then
       Ent "hive{id}_leftVeins" at (tilt,ty,swing) (sc,sc,sc) (365,293,154) ::
@@ -456,21 +458,14 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
       else spores;
     Ent "hive{id}_left" at (tilt,ty,swing) (sc,sc,sc) limb ::
     Ent "hive{id}_right" at (tilt,ty,0 - swing) (sc,sc,sc) limb :: membranes.
-# Neutral Scavengers (100-102) retain the original segmented mesh.
-unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | id>=100 and id<=102 =
+# Wild creatures face the rear they raid. Body, neck, shoulders and tail
+# share one root transform. All local sockets are in millitiles.
+unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Cd.neutral id =
   u=Bd.slotOf (Bd.sideOf m s) z c;
-  air=Cd.airWing id;
-  size=k*(100+(id - 100)*22)/100;
-  lift=if air then 850 else 0;
-  shell=mixCol col (if id==100 then (640,405,210) else if id==101 then (765,450,215) else (560,370,305)) 720;
-  glow=if Hive.has u 2 then (910,350,100) else if Hive.has u 8 then (350,890,960) else (650,920,235);
-  y1=y+lift+size/3;
-  fins=if air or Hive.has u 4 then
-    Ent "sphere" (x-size/2,y1+size/4,z0) 400 (size,size/9,size/3) (mixCol col glow 760) ::
-    Ent "sphere" (x+size/2,y1+size/4,z0) (0 - 400) (size,size/9,size/3) (mixCol col glow 760) :: es else es;
-  Ent "rock" (x,y1,z0) ty (size,size*(if kind==1 then 13 else 6)/10,size) shell ::
-  Ent "sphere" (x,y1+size/4,z0+d*size/4) ty (size/2,size/(if Hive.has u 1 then 2 else 4),size/2) (mixCol col glow 650) ::
-  Ent "sphere" (x,y1,z0+d*size/2) ty (size/2,size/3,size/2) shell :: fins.
+  (dx,t)=List.fold (fn event prev ->
+    (team,lane,offset,age)=event;
+    if team==s and lane==c then (offset,age) else prev) (0,600) m.raidStrikes;
+  wildPose es u (x,y,z0) d k col (ms+ph) dx t.
 # Fallback for any future card id
 unitModel es m s z c id 1 soft x y z0 d k col acc ty ms ph = truckModel es x y z0 d k col ms ph.
 unitModel es m s z c id 2 soft x y z0 d k col acc ty ms ph =
@@ -583,6 +578,11 @@ sentryModel es socket x y z yaw sc mesh col glass =
   Ent "coin" (x, y + 72, z) 0 (980, 1000, 980) (tintDark col) ::
   Ent mesh (x, y, z) yaw (sc, sc, sc) col :: fitted.
 
+wingRest m s z hy clock =
+  if Ru.flightTurn m s z then
+    (680 + Mo.tri 1600 clock * 140 / 1000,hy + Mo.sweep 2900 clock * 90 / 1000,Mo.tri 2200 clock * 110 / 1000)
+  else (105,hy,0).
+
 soloAirModel es m s z c mesh x y z0 d k col ms ph =
   Md.An kind as fz fc tz tc t done = m.anim;
   hy = if d < 0 then 0 else 3142;
@@ -595,9 +595,7 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (if mesh=="ang_celwing" then (440,710,1470,480) else if mesh=="net_survwing" then (140,900,780,480) else (1200,680,220,480)) :: es;
       wingSkin es1 mesh x y z0 (pitch,yaw,roll) sc col
     else
-      hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
-      bankYaw = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
-      bankRoll = Mo.tri 2200 (ms + ph) * 110 / 1000;
+      (hover,bankYaw,bankRoll) = wingRest m s z hy (ms+ph);
       es1 = Ent "sphere" (x, y + hover + 160, z0 + d * 260) 0 (190, 120, 240) (matAmber col) :: es;
       wingSkin es1 mesh x (y + hover) z0 (0,bankYaw,bankRoll) sc col.
 
@@ -628,9 +626,7 @@ airWingModel es m s z c x y z0 d k col ms ph =
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
       dualMesh es1 "rep_airwing" "rep_airwing_trim" x y z0 (pitch, yaw, roll) (pitch, yaw, roll) sc bodyCol trimCol
     else
-      hover = 680 + Mo.tri 1600 (ms + ph) * 140 / 1000;
-      bankYaw = hy + Mo.sweep 2900 (ms + ph) * 90 / 1000;
-      bankRoll = Mo.tri 2200 (ms + ph) * 110 / 1000;
+      (hover,bankYaw,bankRoll) = wingRest m s z hy (ms+ph);
       dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z0 (0, bankYaw, bankRoll) (0, bankYaw, bankRoll) sc bodyCol trimCol.
 
 baseYaw d = if d < 0 then 0 else 3142.
@@ -790,3 +786,64 @@ airRot (x0, y0, z0) (tx, ty, tz) s d t =
 poseWeight m s z c =
   (az, ac, yaw, weight) = m.aimPose;
   if s == 0 and az == z and ac == c then weight else 0.
+
+wildPose es u (x,y,z) d k col clock dx t =
+  id=u.id;
+  bird=id==101;
+  bull=id==102;
+  h=if bird then 635 else if bull then 549 else 425;
+  w=if bird then 199 else if bull then 480 else 245;
+  breath=Mo.sinM ((clock % 12000)*(if bird then 5 else if bull then 3 else 4));
+  sniff=Mo.sinM (clock*8);
+  hit=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 90 380 else 0;
+  fall=if u.dead==1 then Mo.clampK (u.dt*1000/360) else 0;
+  land=recoilWave u.born 190 326 540;
+  wind=recoilWave t 0 95 205;
+  strike=recoilWave t 100 (if bull then 252 else 191) 490;
+  face=if d==1 then 0 else 3142;
+  turn=recoilWave t 0 113 500;
+  yaw=face - d*dx*1571*turn/1000 + (if dx==0 then 270 else 0)*(1000 - turn)/1000;
+  sn=Mo.sinM yaw;
+  cs=Mo.cosM yaw;
+  reach=strike*(if bird then 9 else if bull then 7 else 8)/10 - wind/7;
+  hop=if bird then strike/4 else if bull then strike/19 else strike/7;
+  rootX=x - sn*reach/1000;
+  rootZ=z - cs*reach/1000;
+  rootY=y+hop;
+  bob=breath/32 - land/10 - fall/4;
+  at=(rootX,rootY,rootZ);
+  socket=fn a b f -> (rootX+(a*cs+f*sn)*k/1000000,rootY+(b+bob)*k/1000,rootZ+(f*cs - a*sn)*k/1000000);
+  size=(k,k,k);
+  body=(k,k+k*bob/800,k);
+  pitch=wind/8 - strike/8 + hit/5;
+  frame=(pitch,yaw,fall/2);
+  fur=mixCol col (if bird then (545,325,230) else if bull then (310,190,155) else (515,377,242)) 890;
+  dark=mixCol col (205,140,125) 900;
+  plate=mixCol col (if bull then (412,273,218) else (282,202,169)) 900;
+  copper=mixCol col (if bird then (862,347,152) else (765,417,182)) 900;
+  ivory=mixCol col (962,791,488) 960;
+  neck=socket 0 (h+60) (0 - 341);
+  bite=if bull then strike/2 - wind/4 else wind/3 - strike/4;
+  look=(bite+sniff/13+hit/3 - fall/2,yaw+breath/6,fall/3);
+  gape=(bite - 110 - sniff/10 - wind/3 - strike/4 - fall/2,yaw+breath/6,fall/3);
+  shadow=Ent "sphere" (rootX,60,rootZ) yaw
+    ((if bull then 1690 else 1250)*k/1000,30,(1610 - hop)*k/1000) Pl.shadow;
+  core=Ent "wild{id}_pelt" at frame body fur ::
+    Ent "wild{id}_scale" at frame body plate ::
+    Ent "wild{id}_rust" at frame body copper ::
+    Ent "wild{id}_legs" at frame body dark ::
+    Ent "wild{id}_head" neck look size (if bull then plate else fur) ::
+    Ent "wild{id}_muzzle" neck look size dark ::
+    Ent "wild{id}_jaw" neck gape size dark ::
+    Ent "wild{id}_bone" neck look size ivory ::
+    Ent "wild{id}_eye" neck look size (1490,980+sniff/5,138) :: shadow :: es;
+  base=if bull then core else Ent "wild{id}_tail" (socket 0 h 362)
+    (breath/5,yaw+sniff/3+strike/2,0) size plate :: core;
+  arm=fn out side name ->
+    shoulder=socket (side*w*4/5) (h+68) (0 - 210);
+    sweep=if bird then recoilWave t (if side==1 then 63 else 147) (if side==1 then 173 else 264) 485 else strike;
+    flex=if bird then side*sniff/6+wind/2 - sweep/2 else breath/24+wind/5+sweep/3;
+    rot=(flex - fall/2,yaw - side*sweep/(if bird then 2 else 8),side*(fall/2+hit/6));
+    Ent "wild{id}_{name}" shoulder rot size (if bird then copper else fur) ::
+    Ent "wild{id}_{name}Ivory" shoulder rot size ivory :: out;
+  arm (arm base (0 - 1) "left") 1 "right".

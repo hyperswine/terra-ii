@@ -34,7 +34,7 @@ abilities m u z c = case Ef.abilOf u.id of
     targets = case shape of
         Ef.ShAllAllies -> [(z,c)]
       | Ef.ShEnemyRow -> [(1,0),(2,0)]
-      | other -> slots;
+      | other -> if u.id==103 then slots+[(3,c)] else slots;
     L.map (fn pos -> (tz,tc) = pos; Md.AAbil 1 z c tz tc)
       (L.filter (fn pos -> (tz,tc) = pos; Ru.abilTargetOk m 1 z c tz tc) targets).
 

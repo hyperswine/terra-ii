@@ -67,8 +67,8 @@ sample v history s seed =
   rival=H.opposing s history; w=H.sample v rival seed;
   # Sampler creates hypothetical card records at base stats. Apply the public
   # preset to newly reconstructed concealed units, retaining their sampled IDs.
-  fix=fn u -> if u.down==1 then B.mkExtended v.extended (C.cardOf u.id) 1 else u;
-  world={w | me={w.me | rear=L.map fix w.me.rear}};
+  fix=fn u -> if u.down==1 then {(B.mkExtended v.extended (C.cardOf u.id) 1) | mark=u.mark} else u;
+  world={w | me={w.me | fwd=L.map fix w.me.fwd,rear=L.map fix w.me.rear}};
   (world,if s==1 then history else (H.opposing s history,H.opposing (1 - s) history)).
 
 after s pair action =

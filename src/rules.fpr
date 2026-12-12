@@ -21,6 +21,7 @@ Md = use "model".
 Sv = use "save".
 Ef = use "effects".
 Sfx = use "mods/sfx".
+Table = use "fieldtable".
 
 # ---- action dispatch (player, AI & ecology actions) -----------------------------------
 
@@ -32,12 +33,14 @@ callCard m s i z c =
   cost = callCost cd z;
   if k >= 0 and canPlace p cd z c
     then called m s p i z c cd (Bd.mkExtended m.extended cd down) cost
+    else if z==1 and Cd.airWing k and not (roomForWing p) then Md.oops m "Two aircraft forward. Use a rear hangar."
     else Md.oops m "cannot call {Cd.cName cd} there".
 called m s p i z c cd u cost =
-  p2 = Bd.setSlot { p | stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | born = 0 - 380 };
+  p2 = Bd.setSlot { p | spentHide=L.map (fn n -> if n>i then n - 1 else n) (L.filter (fn n -> n!=i) p.spentHide), stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | hide=if L.member i p.spentHide then 2 else 0,born = 0 - 380 };
   m2 = if s == 0 then Bd.setSide { m | gone = (i, 0), called = m.called + 1 } s p2 else Bd.setSide m s p2;
   heard = if u.id >= 60 and u.id <= 75 and u.down == 0 then Md.cue m2 Tones.angels else m2;
-  deployed = Md.cue (Md.note heard "{Md.sideName s}: {Cd.cName cd} called to {Md.zoneName z} {c + 1}") (if Hive.unitId u.id and u.down==0 then Voice.attack u.id else Sfx.call);
+  label=if s==1 and u.down==1 then "hidden card" else Cd.cName cd;
+  deployed = Md.cue (Md.note heard "{Md.sideName s}: {label} called to {Md.zoneName z} {c + 1}") (if Hive.unitId u.id and u.down==0 then Voice.attack u.id else if Cd.heavy u.id then Table.heavyCall else Table.call);
   if z == 1 then watchFront deployed s c (0 - 1) else deployed.
 
 evolve m s z c bit =
@@ -63,21 +66,28 @@ spawnMob m s =
       exposure=m.env - Bal.envDelay m.extended;
       id=if exposure>=Bal.maxEnv then 102 else if exposure>=Bal.incomeEnv then 101 else 100;
       cd=Cd.cardOf id; mob={(Bd.mkU cd 0) | hp=Cd.cDef cd,bonus=0,mp=0};
-      Md.note (Bd.setSide m s (Bd.setSlot p 1 c mob)) "{Cd.cName cd} raid {Md.sideName s}, column {c+1}".
+      placed=Md.cue (Bd.setSide m s (Bd.setSlot p 1 c mob)) (Voice.arrival id);
+      Md.note {placed | raidNotice=(id,s,c), raidMs=2600} "{Cd.cName cd} raid {Md.sideName s}, column {c+1}".
+# Only committed raids animate. dx is zero for the rear/HQ and +/-1 for neighbours.
+raidStrike m s c dx id =
+  sound=Voice.attack id;
+  striking={m | raidStrikes=(s,c,dx,0)::m.raidStrikes};
+  # Two of the same species can raid on the same tick. Avoid doubling their gain.
+  if L.member sound m.sfx then striking else Md.cue striking sound.
 raidMob m s c =
   p=Bd.sideOf m s; mob=Bd.slotOf p 1 c; rear=Bd.slotOf p 2 c;
   if m.over!=0 or not (Bd.alive mob and Hive.wild mob) then m else
     protected=Hive.rearHas p 82;
-    if not protected and not (Bd.alive rear) then damageHq m s mob.atk
+    if not protected and not (Bd.alive rear) then damageHq (raidStrike m s c 0 mob.id) s mob.atk
     else if not protected and mob.id==101 and Cd.cGen (Bd.uCard rear)>0 and rear.down==0 then
-      Md.note (Bd.setSide m s (Bd.setSlot p 2 c {rear | cripple=1,mp=0,mode=0})) "Raiders cripple {Cd.cName (Bd.uCard rear)}"
-    else if not protected and rear.down==0 and Bd.uKind rear!=0 then damageUnit m s 2 c mob.atk
+      Md.note (deny (raidStrike m s c 0 mob.id) s 2 c Ef.Cripple) "Raiders cripple {Cd.cName (Bd.uCard rear)}"
+    else if not protected and rear.down==0 and Bd.uKind rear!=0 then damageUnit (raidStrike m s c 0 mob.id) s 2 c mob.atk
     else raidAdjacent m s c p.
 frontHp p k = u=Bd.slotOf p 1 k; u.hp.
 raidAdjacent m s c p =
       cs=L.filter (fn k -> k>=0 and k<5 and Hive.fighter (Bd.slotOf p 1 k)) [c - 1,c+1];
       col=L.fold (fn best k -> if best<0 or frontHp p k < frontHp p best then k else best) (0 - 1) cs;
-      mob=Bd.slotOf p 1 c; if col<0 then m else damageUnit m s 1 col mob.atk.
+      mob=Bd.slotOf p 1 c; if col<0 then m else damageUnit (raidStrike m s c (col - c) mob.id) s 1 col mob.atk.
 
 # ---- turn phases ----------------------------------------------------------------------
 
@@ -88,7 +98,7 @@ startTurnEconomy m s openingSupply shortfallOn =
   p = Bd.sideOf m s;
   eng = repairBonus p;
   enemy=Bd.sideOf m (1 - s);
-  p1 = { p | fallen=0,earned=0,spliced=0,evolved=0,fwd = readyRow p.fwd, rear = repairRow (readyRow p.rear) (1 + eng) };
+  p1 = { p | paid=0,fallen=0,earned=0,spliced=0,evolved=0,fwd = L.map (fn u -> if u.id==112 then {u | down=0,rdy=0} else u) (readyRow p.fwd), rear = repairRow (readyRow p.rear) (1 + eng) };
   m1 = Bd.setSide (Bd.setSide m (1 - s) {enemy | fallen=0}) s p1;
   r = Bd.rate m1 p1;
   bonus = if s != m.firstSide and m.tno == 1 then openingSupply else 0;
@@ -102,15 +112,15 @@ startTurnEconomy m s openingSupply shortfallOn =
               supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.genAt (m.env - Bal.envDelay m.extended) p1.rear),
               banner = (if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
               sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r}){grantText}")
-           (if s == 0 then Sfx.yourTurn else Sfx.enemyTurn);
+           (if s == 0 then Table.yourTurn else Table.enemyTurn);
   spawnMob (broodSpawn m3 s) s.
 
 readyRow row = row |> List.map rdyOne.
 rdyOne u | Hive.fighter u =
   age2 = u.age + 1;
   vet2 = if age2 % 3 == 0 and Bd.uKind u != 1 then 1 else 0;
-  { u | ready = 1, mp = if u.cripple>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
-        rdy = u.down }.
+  { u | ready = Pr.bi (u.jam==0), mp = if u.cripple>0 or u.jam>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
+        rdy = if u.jam>0 then 0 else u.down }.
 rdyOne u = u.
 # repair: combat units in the rear recover 1 (2 with Engineering Corps)
 repairRow row amt = row |> List.map (fn u -> repairOne u amt).
@@ -158,15 +168,17 @@ drawn m s p = (p, Bd.setSide m s p).
 
 endTurn m s =
   p=Bd.sideOf m s;
-  clear=fn u -> {u | cripple=0};
-  recovered=Bd.setSide m s {p | fwd=L.map clear p.fwd,rear=L.map clear p.rear};
-  raided=if m.ecology then L.fold (fn state c -> raidMob state s c) recovered Hive.cols else recovered;
+  clear=fn u -> {u | cripple=0,jam=0,sabotage=0};
+  conceal=fn u -> if u.hide==1 and Bd.alive u then {(clear u) | hide=2,down=1,rdy=1,mode=0,chg=0}
+    else clear u;
+  recovered=Bd.setSide (updateMarks m s 0) s {p | fwd=L.map (fn u -> if u.hide==1 then {(clear u) | hide=2} else clear u) p.fwd,rear=L.map conceal p.rear};
+  raided=if m.ecology then L.fold (fn state c -> raidMob state s c) {recovered | raidStrikes=Nil} Hive.cols else recovered;
   if raided.over!=0 then raided else endEnvironment raided s.
 endEnvironment m s =
   p = Bd.sideOf m s;
   raw=m.env - Bal.envDelay m.extended;
   exposure=if raw<Bal.maxEnv and Hive.rearHas p 82 then 0 else raw;
-  p1 = { p | fwd = envRow p.fwd exposure, rear = envRow p.rear exposure, hand = trim p.hand 7 };
+  p1 = { p | fwd = envRow p.fwd exposure, rear = envRow p.rear exposure, spentHide=L.filter (fn n -> n<7) p.spentHide,hand = trim p.hand 7 };
   hits = envHits p.fwd exposure + envHits p.rear exposure;
   fx1 = if hits > 0 then envFlash m.fx (m.tno * 17 + s * 7 + m.env) 28 else m.fx;
   m1 = Bd.setSide { m | fx = fx1 } s p1;
@@ -204,19 +216,35 @@ collect m s z c =
 # the first n (a longer hand loses its newest cards)
 trim l n = List.take l n.
 
+# Shared denial payloads. A new raid lands after the owner's status cleanup.
+denied u Ef.Cripple = {u | cripple=1,mp=0,mode=0}.
+denied u Ef.EMP = {u | mode=0,chg=0}.
+denied u Ef.Jam = {u | jam=1,mp=0,ready=0,rdy=0,mode=0}.
+denied u Ef.Sabotage = {u | sabotage=1}.
+deny m s z c status =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p z c;
+  if not (boardTile z c) or not (Hive.fighter u) or (status==Ef.Sabotage and Bd.uKind u!=1) then m
+  else Bd.setSide m s (Bd.setSlot p z c (denied u status)).
+
 # ---- combat & ability effects ---------------------------------------------------------
 
 # Overwatch fires on the shooter's lane before impact. Ordinary attacks
 # also wake a ready ambush if the attacker survived reaction fire.
-resolveAttack m s c tz tc = resolveShot m s c tz tc True.
+resolveAttack m s c tz tc = if targetOk m s c tz tc then resolveShot m s c tz tc True else m.
 resolveShot m s c tz tc ordinary =
-  watched = watchFront m s c (if tz == 1 then tc else 0 - 1);
+  flyer=airborne m s 1 (Bd.slotOf (Bd.sideOf m s) 1 c);
+  watched = watchFront m s c (if tz == 1 and not flyer then tc else 0 - 1);
+  trap=Bd.slotOf (Bd.sideOf watched (1-s)) 2 tc;
+  intercept=ordinary and ambushReady watched s c tz tc and Cd.decoy trap.id;
   m2 = if ordinary and Bd.occ (Bd.sideOf watched s) 1 c then ambush watched s c tz tc else watched;
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
-  if Bd.alive a
-    then shot = spend m2 s 1 c;
+  boost=ordinary and Cd.precision a.id and armed m2 s tz tc;
+  if intercept then Md.note (spend m2 s 1 c) "DECOY - attack absorbed"
+  else if Bd.alive a
+    then shot = spend (if boost then pay m2 s else m2) s 1 c;
       struck = energyHit shot (Hive.weaponVisual a) (Bd.posOf s 1 c) (1-s) tz tc False;
-      landBlow (if ordinary and a.id < 40 then Md.cue struck (Voice.attack a.id) else struck) s c tz tc (effAtk m2 s 1 c)
+      landBlow (if ordinary and a.id < 40 then Md.cue struck (Voice.attack a.id) else struck) s c tz tc ((if boost then 2 else 1) * effAtk m2 s 1 c)
     else Md.note m2 "the attacker fell before striking".
 landBlow m s c 3 tc dmg =
   shooter = Bd.slotOf (Bd.sideOf m s) 1 c;
@@ -233,7 +261,7 @@ attackUnit m shooter targetSide tz tc dmg =
   acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + corrosive shooter target;
   hit=unitHit m shooter.id targetSide tz tc (dmg + acid);
   if not (Hive.has shooter 4) then hit else
-    L.fold (fn state k -> if k>=0 and k<5 and Hive.fighter (Bd.slotOf (Bd.sideOf state targetSide) 1 k)
+    L.fold (fn state k -> if k>=0 and k<5 and Hive.fighter (Bd.slotOf (Bd.sideOf state targetSide) 1 k) and canReach state shooter.id targetSide 1 (Bd.slotOf (Bd.sideOf state targetSide) 1 k)
       then damageUnit state targetSide 1 k 1 else state) hit [tc - 1,tc + 1].
 # Acid Spitters: +1 damage against a unit printed with 3 or more ATK.
 corrosive shooter target = Pr.bi (shooter.id==86 and Bd.alive target and Cd.cAtk (Bd.uCard target) >= 3).
@@ -244,39 +272,102 @@ spend m s z c =
 
 # Each face-up watcher in reach reacts once to this event. Incoming fire
 # aimed at that watcher is exempt. Stop as soon as the intruder is destroyed.
-watchFront m s c exempt = watchSlots m s c exempt (Int.max 0 (c - 1)) (Int.min 4 (c + 1)).
+watching u = Hive.fighter u and u.down==0 and u.mode==1 and u.cripple==0 and u.jam==0.
+# Public reaction coverage. A directly targeted watcher still reacts to a sortie.
+airCover p c = L.any (fn k -> u=Bd.slotOf p 2 k;
+  k>=0 and k<5 and Bd.alive u and u.down==0 and u.id==118 and u.jam==0) [c - 1,c,c+1].
+airRisk m s c | airCover (Bd.sideOf m s) c = 0.
+airRisk m s c =
+  L.fold (fn sum k -> if k<0 or k>4 then sum else guard=Bd.slotOf (Bd.sideOf m (1-s)) 1 k;
+    if not (watching guard) then sum else
+      atk=effAtk m (1-s) 1 k;
+      if atk>0 then sum+Int.max 1 (atk/2) else sum) 0 [c - 1,c,c+1].
+watchFront m s c exempt =
+  p=Bd.sideOf m s; u=Bd.slotOf p 1 c;
+  if airborne m s 1 u and airCover p c then m else watchSlots m s c exempt (Int.max 0 (c - 1)) (Int.min 4 (c + 1)).
 watchSlots : _ -> _ -> _ -> _ -> (k : Int | measure (hi - k)) -> (hi : Int) -> _ .
 watchSlots m s c exempt k hi | k > hi = m.
 watchSlots m s c exempt k hi =
   intruder = Bd.slotOf (Bd.sideOf m s) 1 c;
   guard = Bd.slotOf (Bd.sideOf m (1 - s)) 1 k;
   if not (Bd.alive intruder) then m else
-    next = if k != exempt and Bd.alive guard and guard.down == 0 and guard.mode == 1
+    next = if k != exempt and watching guard
       then
         atk = effAtk m (1 - s) 1 k;
         if atk <= 0 then m else
           hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (Int.max 1 (atk / 2));
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
           Md.cue (Md.note {hit | fx=if guard.id>=40 then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
-            "{Cd.cName (Bd.uCard guard)} overwatch hits {Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
+            "{Cd.cName (Bd.uCard guard)} overwatch hits {if intruder.down==1 then "hidden card" else Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
       else m;
     watchSlots next s c exempt (k + 1) hi.
 
 # ambush: attacking the forward unit in a column, or the face-down card
 # itself, wakes a READY face-down rear card: full ATK to the attacker, then
 # it stands face-up in the rear
-ambush m s c tz tc | tz == 3 = m.
+ambushReady m s c tz tc =
+  u=Bd.slotOf (Bd.sideOf m (1-s)) 2 tc;
+  intruder=Bd.slotOf (Bd.sideOf m s) 1 c;
+  tz!=3 and Bd.alive intruder and Bd.alive u and u.down==1 and u.jam==0 and
+    (Cd.decoy u.id or (u.rdy==1 and u.id!=104 and Bd.uKind u!=1 and canReach m u.id s 1 intruder)).
+optionalTrap m s c tz tc =
+  u=Bd.slotOf (Bd.sideOf m (1-s)) 2 tc;
+  Cd.ner u.id and not (Cd.decoy u.id) and ambushReady m s c tz tc.
 ambush m s c tz tc =
-  o = Bd.sideOf m (1 - s);
-  u = Bd.slotOf o 2 tc;
-  if Bd.alive u and u.down == 1 and u.rdy == 1
-    then reveal m s c tc u
-    else m.
+  u=Bd.slotOf (Bd.sideOf m (1-s)) 2 tc;
+  a=Bd.slotOf (Bd.sideOf m s) 1 c;
+  fire=m.ambushChoice==1 or (m.ambushChoice==0 and (tz==2 or a.atk>=2 or a.hp<=u.atk));
+  if not (ambushReady m s c tz tc) then m
+  else if Cd.decoy u.id then Md.cue (slay m (1-s) 2 tc) Sfx.ambush
+  else if not (Cd.ner u.id) or fire then reveal m s c tc u else m.
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
-  m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | down = 0, born = 0 });
+  m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | hide=if Cd.ner u.id and u.hide==0 then 1 else u.hide, down = 0,rdy=0,born = 0 });
   m3 = attackUnit (energyHit (Md.cue m2 (Voice.attack u.id)) (Hive.weaponVisual u) (Bd.posOf (1-s) 2 tc) s 1 c True) u s 1 c (effAtk m (1-s) 2 tc);
   Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} strikes from ambush") Sfx.ambush.
+
+# Mark = 3 * source identity + remaining owner turn ends (2 fresh, 1 armed).
+# Eyes travel with a unit. Only ten friendly slots can be occupied.
+updateMarks m s eye =
+  o=Bd.sideOf m (1-s);
+  tick=fn n -> if eye==0 then (if n%3==2 then n - 1 else 0) else if n/3==eye then 0 else n;
+  change=fn u -> if u.mark==0 then u else {u | mark=tick u.mark};
+  Bd.setSide m (1-s) {o | hqMark=tick o.hqMark,fwd=L.map change o.fwd,rear=L.map change o.rear}.
+loseEyes m s u = if u.eye==0 then m else updateMarks m s u.eye.
+markAt o 3 tc = o.hqMark.
+markAt o tz tc = t=Bd.slotOf o tz tc; t.mark.
+armed m s tz tc = p=Bd.sideOf m s; p.paid==0 and markAt (Bd.sideOf m (1-s)) tz tc % 3==1.
+pay m s = p=Bd.sideOf m s; Bd.setSide m s {p | paid=1}.
+expose m s z c tz tc =
+  o=Bd.sideOf m (1-s); t=Bd.slotOf o tz tc;
+  if not (Hive.fighter t and t.down==1) then m else
+    spot m s z c tz tc.
+recon m s z c tz tc =
+  u=Bd.slotOf (Bd.sideOf m s) z c;
+  if u.id==116 then L.fold (fn state row -> expose state s z c row tc) m [1,2]
+  else spot m s z c tz tc.
+spot m s z c tz tc =
+  p=Bd.sideOf m s; o=Bd.sideOf m (1-s); u=Bd.slotOf p z c;
+  used=L.map (fn v -> v.eye) (p.fwd+p.rear);
+  eye=if u.eye>0 then u.eye else L.getWithDefault 1 0 (L.filter (fn n -> not (L.member n used)) [1,2,3,4,5,6,7,8,9,10]);
+  next=Bd.setSide m s (Bd.setSlot p z c {u | eye=eye});
+  token=eye*3+2;
+  target=if tz==3 then {o | hqMark=token} else t=Bd.slotOf o tz tc;
+    Bd.setSlot o tz tc {t | mark=token,down=0,rdy=0};
+  marked=Md.note (Bd.setSide next (1-s) target) "MARKED - precision ready next turn";
+  original=Bd.slotOf o tz tc;
+  if tz!=3 and original.down==1 and Hive.rearHas p 117 and p.deck!=Nil
+    then (more,drawn)=draw marked s (Bd.sideOf marked s); drawn else marked.
+strike m s tz tc =
+  t=Bd.slotOf (Bd.sideOf m (1-s)) tz tc;
+  if t.hp<=5 then slay (pay m s) (1-s) tz tc else deny (pay m s) (1-s) tz tc Ef.Cripple.
+reconOk m s u z c tz tc =
+  o=Bd.sideOf m (1-s);
+  t=Bd.slotOf o tz tc;
+  if u.id==116 then boardTile tz tc and Hive.fighter t and t.down==1
+  else if u.id==104 then airborne m s z u and boardTile tz tc and Hive.fighter t and t.down==1
+  else (if tz==3 then tc==c else boardTile tz tc and Hive.fighter t and Int.abs (tc-c)<=1)
+    and markAt o tz tc==0.
 
 resolveAbility m s fz fc tz tc =
   p = Bd.sideOf m s;
@@ -284,29 +375,35 @@ resolveAbility m s fz fc tz tc =
   case Ef.abilOf u.id of
       Ef.NoAbil -> m
     | Ef.Abil nm sh kd co d ->
-        if not (canAct u and p.stock >= co)
+        if not (abilTargetOk m s fz fc tz tc)
           then m
           else
-            slots = abilSlots m s tz tc sh;
+            slots = effectSlots m s u.id tz tc sh kd;
             m1 = Bd.setSide m s { p | stock = p.stock - co };
             m2 = spend m1 s fz fc;
             m3 = Md.note m2 "{Md.sideName s}: {Cd.cName (Bd.uCard u)} uses {nm}";
-            applyEffList (Md.cue m3 (Voice.ability u.id)) u.id kd slots.
+            voiced=Md.cue m3 (Voice.ability u.id);
+            case kd of
+                Ef.EfMark -> recon voiced s fz fc tz tc
+              | Ef.EfStrike -> strike voiced s tz tc
+              | other -> applyEffList voiced u.id kd slots.
 
 applyEffList : _ -> _ -> _ -> (l : List _ | measure l) -> _ .
 applyEffList m source kd l = case l of
     Nil -> m
   | (ts, tz, tc) :: r ->
       m2 = case kd of
-          Ef.EfHeal amt -> healUnit m ts tz tc amt
+          Ef.EfMark -> m
+        | Ef.EfStrike -> m
+        | Ef.EfHeal amt -> healUnit m ts tz tc amt
+        | Ef.EfDeny status -> deny m ts tz tc status
         | Ef.EfDmg amt -> Md.An kind side row col tz0 tc0 t done = m.anim;
               hit = if source >= 40 then energyHit m source (Bd.posOf side row col) ts tz tc False else {m | fx=sparks m.fx (Bd.posOf ts tz tc) 4};
               unitHit hit source ts tz tc amt;
       applyEffList m2 source kd r.
 
 matchupDamage source target dmg =
-  if Cd.airWing target then (if Cd.antiAir source then 2 * dmg else dmg / 2)
-  else if Cd.heavy target and not (Cd.heavy source or Cd.artillery source) then dmg / 2
+  if Cd.heavy target and not (Cd.heavy source or Cd.artillery source) then dmg / 2
   else dmg.
 
 energyHit m id shooterPos s z c reaction | id < 40 = m.
@@ -320,9 +417,10 @@ energyHit m id shooterPos s z c reaction =
     else m;
   {painted | energyHits = event :: List.take m.energyHits 7}.
 
+unitHit m source s z c dmg | dmg<=0 = m.
 unitHit m source s z c dmg =
   target = Bd.slotOf (Bd.sideOf m s) z c;
-  impact = if Hive.unitId source then Tones.hiveImpact else if source >= 60 then Tones.gravityHit else if source >= 40 then Tones.laserHit else if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
+  impact = if Hive.unitId source then Tones.hiveImpact else if Cd.ner source then Tones.laserHit else if source >= 60 then Tones.gravityHit else if source >= 40 then Tones.laserHit else if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
   applyDamage m s z c (matchupDamage source target.id dmg) impact.
 
 damageUnit m s z c dmg = applyDamage m s z c dmg Sfx.hit.
@@ -349,7 +447,7 @@ healUnit m s z c amt =
     healed = hp2 - u.hp;
     u2 = { u | hp = hp2, flash = 0 - 180 };
     m1 = Bd.setSide m s (Bd.setSlot p z c u2);
-    Md.cue (Md.number (Md.note m1 "{Cd.cName (Bd.uCard u)} healed +{healed}") (Bd.posOf s z c) "+{healed}") Sfx.pick.
+    Md.cue (Md.number (Md.note m1 "{Cd.cName (Bd.uCard u)} healed +{healed}") (Bd.posOf s z c) "+{healed}") Table.pick.
 
 slay m s z c = death m s z c True.
 death m s z c raiseEnv =
@@ -358,7 +456,7 @@ death m s z c raiseEnv =
   spliced = if not (Hive.wild u) and p.spliced==0 and Hive.rearHas p 83 then {(Hive.gain p 1) | spliced=1} else p;
   loss=if Hive.wild u then spliced else {spliced | fallen=Int.min 2 (spliced.fallen+1),
     respawns=spliced.respawns+Pr.bi (u.id==84),deck=if u.id==84 then spliced.deck + [84] else spliced.deck};
-  fallen = Bd.setSide m s (Bd.setSlot loss z c { u | dead = 1, dt = 0, hp = 0 });
+  fallen = Bd.setSide (loseEyes m s u) s (Bd.setSlot loss z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
   cap=Bal.maxEnv + Bal.envDelay m.extended;
   gain=if not raiseEnv or Hive.wild u then 0 else if Bd.uSoft u==1 then 3 else 1;
@@ -368,9 +466,12 @@ death m s z c raiseEnv =
   m2=L.fold (fn state side -> owner=Bd.sideOf state side;
     if crossed>0 and Hive.rearHas owner 82 then Bd.setSide state side (Hive.gain owner crossed) else state) fallen [0,1];
   wreck = if u.down == 0 then Wr.parts u.id else Wr.Plain;
+  sound = if Hive.wild u and u.down==0 then Voice.collapse u.id
+    else if Hive.unitId u.id and u.down==0 then Tones.hiveRupture
+    else if wreck == Wr.Aircraft 53 then Tones.airShort else Sfx.kill;
   Md.cue (Md.note { m2 | envThirds=total % 3, env = env,
                    fx = sparks m2.fx (Bd.posOf s z c) (case wreck of Wr.Plain -> 6 | other -> 2), shake = 160, marks = (mx, mz, 0, wreck) :: m2.marks,
-                   lostU = m2.lostU + Pr.bi (s == 0 and not (Hive.wild u)), kills = m2.kills + Pr.bi (s == 1 and not (Hive.wild u)) } "{Cd.cName (Bd.uCard u)} destroyed") (if Hive.unitId u.id and u.down==0 then Tones.hiveRupture else if wreck == Wr.Aircraft 53 then Tones.airShort else Sfx.kill).
+                   lostU = m2.lostU + Pr.bi (s == 0 and not (Hive.wild u)), kills = m2.kills + Pr.bi (s == 1 and not (Hive.wild u)) } "{Cd.cName (Bd.uCard u)} destroyed") sound.
 
 damageHq m s dmg = hqImpact m s dmg 0.
 hqImpact m s dmg source =
@@ -380,12 +481,12 @@ hqImpact m s dmg source =
   (hx, hy, hz) = Bd.hqPos s;
   m3 = Md.cue (Md.number (Md.note { m2 | fx = if source>=40 then m2.fx else sparks m2.fx (Bd.hqPos s) 8, shake = 320,
                                marks = (hx + (p.hq * 1237) % 2400 - 1200, hz - Bd.dirOf s * ((p.hq * 811) % 900 + 300), 0, Wr.Plain) :: m2.marks }
-                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") (if Hive.unitId source then Tones.hiveImpact else if source>=60 then Tones.gravityHit else if source>=40 then Tones.laserHit else Sfx.hqHit);
+                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") (if Hive.unitId source then Tones.hiveImpact else if Cd.ner source then Tones.laserHit else if source>=60 then Tones.gravityHit else if source>=40 then Tones.laserHit else Sfx.hqHit);
   if hq2 <= 0
     then Md.cue (Md.note (Sv.endRec { m3 | over = 1 + (1 - s), screen = Md.scrOver, banner = (if s == 1 then "VICTORY" else "DEFEAT"), bt = 100000, queue = Nil,
                                      msg = "ENTER  new game      ESC  main menu      S  stats      Q  quit" } (s == 1))
                       (if s == 1 then "VICTORY" else "DEFEAT"))
-                (if s == 1 then Sfx.victory else Sfx.defeat)
+                (if s == 1 then Table.victory else Table.defeat)
     else m3.
 
 sparks : _ -> _ -> (n : Int | measure n) -> _ .
@@ -396,19 +497,33 @@ sparks fx pos n =
 
 # ---- validation & passive auras -------------------------------------------------------
 
+# Air state is a function of row and turn. The queued handoff is already landed.
+flightTurn m s z = z==1 and m.turn==s and (case m.queue of
+    Md.AStart other :: rest -> other==s
+  | other -> True).
+airborne m s z u = Bd.alive u and u.down==0 and Cd.airWing u.id and flightTurn m s z.
+airLabel m s z u = if not (Cd.airWing u.id) then "" else if z==2 then "BASED"
+  else if airborne m s z u then "AIR" else "LANDED".
+canReach m source s z target = not (airborne m s z target) or Cd.antiAir source or Cd.airWing source.
+frontWing u = Bd.alive u and Cd.airWing u.id.
+roomForWing p = List.len (L.filter frontWing p.fwd) < 2.
+# Only an increase in forward aircraft requires a spare slot, including reverse swaps.
+airTransfer p front rear = not (frontWing rear) or frontWing front or roomForWing p.
+
 # a forward unit at column c on side s may hit (tz, tc) on the other side
 targetOk m s c 3 tc =
   o = Bd.sideOf m (1 - s);
-  lane o (c - 1) or lane o c or lane o (c + 1).
+  a=Bd.slotOf (Bd.sideOf m s) 1 c;
+  lane o c or (a.id!=105 and (lane o (c - 1) or lane o (c + 1))).
 targetOk m s c 1 tc =
   attacker = Bd.slotOf (Bd.sideOf m s) 1 c;
-  (Cd.airWing attacker.id or Int.abs (c - tc) <= 1) and Hive.fighter (Bd.slotOf (Bd.sideOf m (1 - s)) 1 tc).
+  target=Bd.slotOf (Bd.sideOf m (1-s)) 1 tc;
+  (Cd.airWing attacker.id or Int.abs (c - tc) <= 1) and Hive.fighter target and canReach m attacker.id (1-s) 1 target.
 targetOk m s c tz tc =
   o = Bd.sideOf m (1 - s);
   if Int.abs (c - tc) <= 1
     then targetOk2 o tz tc
     else False.
-targetOk2 o 1 tc = Hive.fighter (Bd.slotOf o 1 tc).
 targetOk2 o 2 tc = Bd.occ o 2 tc and not (Hive.fighter (Bd.slotOf o 1 tc)).       # cover
 targetOk2 o z tc = False.
 lane o c | c < 0 or c > 4 = False.
@@ -423,29 +538,31 @@ fireOk m s u tz tc =
     then True
     else tz == 2 and Bd.occ o 2 tc.
 
-canAct u = Hive.fighter u and u.ready == 1 and u.down == 0.
+canAct u = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.ready == 1 and u.down == 0.
 
-canOver u = u.cripple==0 and canAct u and Bd.uKind u != 2.
+canOver u = u.id!=104 and u.cripple==0 and canAct u and Bd.uKind u != 2.
 canCharge u = canAct u and Bd.uKind u == 2.
-canEnter u z = Hive.fighter u and u.down == 0 and u.mp > 0 and (z == 2 or Bd.uKind u != 1).
+canEnter u z = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.cripple==0 and u.down == 0 and u.mp > 0 and (z == 2 or Bd.uKind u != 1).
 canFlip p z c =
   u = Bd.slotOf p z c;
-  z == 2 and c >= 0 and c < 5 and Bd.alive u and Bd.uKind u != 1 and u.ready == 1.
-canRecall p c = u=Bd.slotOf p 2 c; c >= 0 and c < 5 and (canEnter (Bd.slotOf p 2 c) 2 or (Hive.fighter (Bd.slotOf p 2 c) and u.cripple>0)).
+  z == 2 and c >= 0 and c < 5 and (Bd.uKind u != 1 or Cd.ner u.id) and not (Cd.decoy u.id) and u.hide!=1 and Hive.fighter u and u.jam==0 and u.ready == 1.
+canRecall p c = u=Bd.slotOf p 2 c; not (Cd.decoy u.id) and c >= 0 and c < 5 and Hive.fighter u and u.down==0 and u.jam==0 and (u.mp>0 or u.cripple>0).
 boardTile z c = (z == 1 or z == 2) and c >= 0 and c < 5.
 canMove p z c tz tc =
   other = Bd.slotOf p tz tc;
   boardTile z c and boardTile tz tc and Int.abs (z - tz) + Int.abs (c - tc) == 1
     and canEnter (Bd.slotOf p z c) tz
-    and (not (Bd.alive other) or canEnter other z).
+    and (not (Bd.alive other) or canEnter other z)
+    and (z==tz or (if z==1 then airTransfer p (Bd.slotOf p z c) other else airTransfer p other (Bd.slotOf p z c))).
 neighbours z c = [(3 - z,c),(z,c - 1),(z,c + 1)].
-canAttack m s c u tz tc = canAct u and Bd.uKind u!=2 and u.mode == 0 and targetOk m s c tz tc.
+canAttack m s c u tz tc = canAct u and u.id!=104 and Bd.uKind u!=2 and u.mode == 0 and targetOk m s c tz tc.
 canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s u tz tc.
 
-callDown cd z = Pr.bi (z == 2 and Cd.cKind cd != 1).
-callCost cd z = Cd.cCost cd - callDown cd z.
+callDown cd z = Pr.bi ((z == 2 and (Cd.cKind cd != 1 or Cd.ner (Cd.cId cd))) or (z==1 and Cd.cId cd==112)).
+callCost cd z = Int.max 0 (Cd.cCost cd - (if z==2 and Cd.cKind cd!=1 then callDown cd z else 0)).
 canPlace p cd z c = c >= 0 and c < 5 and (z == 2 or (z == 1 and Cd.cKind cd != 1))
-  and p.stock >= callCost cd z and not (Bd.occ p z c).
+  and (z==2 or not (Cd.decoy (Cd.cId cd))) and p.stock >= callCost cd z and not (Bd.occ p z c)
+  and (z!=1 or not (Cd.airWing (Cd.cId cd)) or roomForWing p).
 
 # pure passive auras (derived on read, zero stale buff state)
 
@@ -502,7 +619,20 @@ abilTargetOk m s fz fc tz tc =
   else case Ef.abilOf u.id of
       Ef.NoAbil -> False
     | Ef.Abil nm sh kd co d ->
-        p.stock >= co and shapeTargetOk m s tz tc sh.
+        if p.stock<co then False
+        else if kd==Ef.EfMark then reconOk m s u fz fc tz tc
+        else if kd==Ef.EfStrike then boardTile tz tc and Hive.fighter (Bd.slotOf (Bd.sideOf m (1-s)) tz tc) and armed m s tz tc
+        else shapeTargetOk m s tz tc sh and
+          (Ef.isAllyShape sh or ((sh==Ef.ShEnemyRow or canReach m u.id (1-s) tz (Bd.slotOf (Bd.sideOf m (1-s)) tz tc))
+           and effectSlots m s u.id tz tc sh kd != Nil)).
+
+effectSlots m s source tz tc sh kd =
+  slots=abilSlots m s tz tc sh;
+  if Ef.isAllyShape sh then slots else
+    L.filter (fn pos -> (side,z,c)=pos; target=Bd.slotOf (Bd.sideOf m side) z c;
+      canReach m source side z target and (case kd of
+          Ef.EfDeny status -> target.down==0 and (status!=Ef.Sabotage or Bd.uKind target==1)
+        | other -> True)) slots.
 
 shapeTargetOk m s tz tc Ef.ShAlly = (tz == 1 or tz == 2) and Hive.fighter (Bd.slotOf (Bd.sideOf m s) tz tc).
 shapeTargetOk m s tz tc Ef.ShAllAllies =

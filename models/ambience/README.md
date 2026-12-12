@@ -1,6 +1,6 @@
 # Battlefield ambience
 
-Nine ambient scores and eight combat scores supply short NeoMusic phrases for the QOS synthesizer. The game mixes these voices alongside the selected music track. M toggles the soundtrack so you can hear the battlefield alone.
+The NeoMusic scores here supply short phrases for the QOS synthesizer. The game mixes these voices alongside the selected music track. M toggles the soundtrack so you can hear the battlefield alone.
 
 Truck idle has a 49 Hz engine note and a 98 Hz cab rattle. Tank idle has a 41 Hz fundamental with rougher upper harmonics. The Human Continuity Project (Silver Angels) uses an open fifth with two struck metal partials. The river combines overlapping noise washes, occasional pitched ripples and answering reed birds.
 
@@ -24,3 +24,22 @@ cards. Acid spitters and artillery hiss, fliers buzz, and the two armoured
 ground beasts strike with a low crunch. Evolution, impact and destruction have
 separate cues. [Hear the NeoMusic source sampler](../../evidence/hiveform-voices.mp3)
 in this order: idle, hatch, bite, spit, wing, crush, pulse, molt, impact, rupture.
+
+
+## Neutral wildlife
+
+[Listen to all twelve cues through the game synthesizer](../../evidence/neutral-voices.mp3).
+Each four-second group plays spawn, idle, attack and death in order.
+
+| Start | Creature | Voice |
+| --- | --- | --- |
+| 0 s | Scavengers | Quill rattle, double sniff and snapping teeth |
+| 4 s | Raiders | Rising call, quiet chirrup and paired claw sweeps |
+| 8 s | Brutes | Low horn, chest rumble and a delayed impact |
+
+Successful spawns and lethal hits select a voice by creature ID. The attack
+cue follows the same event as the lunge, including a Raider disabling a
+generator. Simultaneous attacks by the same species share one sound.
+Each species has two quiet slots in the 23-beat ambience loop. Both sides
+share these slots. Concealed or dead creatures are silent, and an animation,
+active raid or queued sound suppresses a competing idle call.

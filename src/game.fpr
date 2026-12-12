@@ -11,6 +11,8 @@
 # spoken/music/capture command builders -> subs.
 profile extbase.
 
+K = use "std/keys".
+Rotation = use "rotation".
 Game = use "std/game".
 O = use "std/option".
 Pr = use "prelude".
@@ -35,7 +37,7 @@ Review = use "review".
 Msg = Type (Tick | KeyIn k | Wheel dy | GotProfile r | GotGame r | Wrote id r | Checked id r | GotHint rev res).
 
 tickMs = 40.
-init flags = ({ Md.initModel | fsOn=0 - 1,soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
+init flags = ({ Md.initModel | fsOn=0 - 1, landscape=Rotation.initial flags, soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
 
 # Tests advance a logical clock. The live runner supplies monotonic time so
 # slow frames and paused game animations do not extend an audio track.
@@ -96,8 +98,23 @@ tick m | Md.frozen m =
 tick m =
   m1 = Ac.ageAll { m | ms = m.ms + tickMs, log = Nil, sfx = Nil } tickMs;
   Md.An kind s fz fc tz tc t done = m1.anim;
-  (m2, cs) = if kind != 0 then (Ac.advance m1 tickMs, Nil) else idle m1;
+  (m2, cs) = if kind != 0 then (advanceLive m1, Nil) else idle m1;
   (m2, spoken m2 + cs).
+# Only the interactive clock waits. Search and headless steps use the automatic decision.
+advanceLive m =
+  Md.An kind s z c tz tc t done=m.anim;
+  if m.ambushChoice==3 then (case m.keys of
+      Nil -> m
+    | key :: rest -> if key!=K.keyEnter and key!=K.keyEsc then {m | keys=rest}
+      else choice=if key==K.keyEnter then 1 else 2;
+        decided={m | ambushChoice=choice,keys=Nil,msg=if choice==1 then "Ambush!" else "Holding fire"};
+        after=Ac.advance (Sv.journal decided "AMBUSH {choice}") tickMs;
+        {after | ambushChoice=0})
+  else if kind==1 and s==1 and done==0 and m.replayOn==1 and t+tickMs>=Md.animDur m kind s z c / 2
+    and Ru.optionalTrap m s c tz tc
+    then {m | ambushChoice=3,keys=Nil,msg="AMBUSH   column {tc+1}    ENTER fire    ESC hold"}
+  else Ac.advance m tickMs.
+
 idle m = case m.queue of
     a :: r -> (Review.dispatch { m | queue = r } a, Nil)
   | Nil -> if m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == Md.scrPlay

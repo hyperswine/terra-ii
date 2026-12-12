@@ -13,10 +13,10 @@ Mo = use "motion".
 # mp is movement remaining this turn.  flash/born/dead/dt are purely
 # visual (ms). Positive flash marks damage, negative marks healing.
 
-noU = { cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
+noU = { mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
         chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 900, dead = 0, dt = 0 }.
 mkU c down = mkExtended 0 c down.
-mkExtended tier c down = { cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
+mkExtended tier c down = { mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
                chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 0, dead = 0, dt = 0 }.
 alive u = u.id >= 0 and u.dead == 0.
 uCard u = Cd.cardOf u.id.
@@ -33,7 +33,7 @@ hqDamageAt tier hp | hp * 3 > Bal.hqFor tier * 2 = 1.
 hqDamageAt tier hp | hp * 3 > Bal.hqFor tier = 2.
 hqDamageAt tier hp = 3.
 
-mkSide deck hand = { hq = hqMax, stock = 0, respawns=0,fallen=0, gene=0, earned=0, spliced=0, evolved=0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
+mkSide deck hand = { spentHide=Nil,hqMark=0,paid=0,hq = hqMax, stock = 0, respawns=0,fallen=0, gene=0, earned=0, spliced=0, evolved=0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
 rowOf p 1 = p.fwd.
 rowOf p z = p.rear.
 setRow p 1 row = { p | fwd = row }.
@@ -49,8 +49,8 @@ setSide m s p = { m | en = p }.
 
 # supply rate: HQ income + GEN and scheduled deliveries from face-up rear support - DRAIN of everything
 genRow row = genAt 0 row.
-genAt exposure row = row |> List.fold (fn u total -> if alive u and u.cripple==0 and u.down == 0 and uKind u == 1
-    then Cd.cGen (uCard u) + Pr.bi (u.id==81 and exposure>=Bal.softEnv) + total + Pr.bi (Bal.delivery u.id and u.age > 0 and u.age % 2 == 0)
+genAt exposure row = row |> List.fold (fn u total -> if alive u and u.cripple==0 and u.sabotage==0 and (u.down == 0 or Cd.ner u.id) and uKind u == 1
+    then Cd.cGen (uCard u) / (1+u.down) + Pr.bi (u.id==81 and exposure>=Bal.softEnv) + total + Pr.bi (Bal.delivery u.id and u.age > 0 and u.age % 2 == 0)
     else total) 0.
 drain u = Cd.cDrain (uCard u) + Pr.bi (u.cripple>0).
 drainRow row = row |> List.fold (fn u total -> if alive u

@@ -1,0 +1,12 @@
+-- Broken yelp and a dry quill scatter.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.19
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.078
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.084
+triangle: _:1/10 pitch (7 -> -10) [3:1/2]
+saw: _:1/9 pitch (6 -> -13) [-8:1/2]
+noise: _:1/2 0:1/15 _:1/9 0:1/8

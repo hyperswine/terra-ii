@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terra II • Valley studies</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#10151b;color:#e5eaf2;font:16px system-ui;max-width:1600px;padding:2vw}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:22px}button,a{font:inherit;color:inherit;border:1px solid #49515b;padding:8px 14px;border-radius:5px;background:none;cursor:pointer;text-decoration:none}
+[aria-pressed=true]{background:#b5e2c6;color:#10151b}figure{position:relative;margin:14px 0;overflow:hidden;touch-action:pan-y;cursor:ew-resize;--cut:45%}
+img{display:block;width:100%;pointer-events:none;user-select:none}#variant{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+figure:after{content:"";position:absolute;inset:0 auto 0 var(--cut);width:2px;background:#fff;box-shadow:0 0 4px #000}
+input{width:100%;accent-color:#b5e2c6}p{color:#bfcada}
+</style>
+<header><h1>Terra II / Valley studies</h1><nav><button data-id="fir" aria-pressed="true">Blackpine</button><button data-id="rust">Rustfall</button><button data-id="gorge">Slate gorge</button><a href="comparison.png">All four</a></nav></header>
+<nav aria-label="Music previews">
+<label>Soundtrack <select style="font:inherit;padding:6px">
+<option value="deep-current">Deep Current</option>
+<option value="ember-watch">Ember Watch</option>
+<option value="after-the-snow">After the Snow</option>
+</select></label>
+<audio src="../../models/music/deep-current.mp3" controls loop preload="metadata"></audio>
+</nav>
+<figure><img src="current.png" alt="Original valley"><img id="variant" src="fir.png" alt="Blackpine"></figure>
+<input type="range" min="0" max="100" value="45" aria-label="Amount of original valley visible">
+<p>Drag to compare the original valley on the left with <strong>Blackpine</strong> on the right. All captures use the same turn and camera.</p>
+<script>
+const tracks=document.querySelector('select'),music=document.querySelector('audio')
+tracks.onchange=()=>{
+ const playing=!music.paused
+ music.src='../../models/music/'+tracks.value+'.mp3'
+ if(playing)music.play()
+}
+const stage=document.querySelector('figure'),slider=document.querySelector('input'),pic=document.querySelector('#variant')
+function move(){stage.style.setProperty('--cut',slider.value+'%')}
+slider.oninput=move
+function drag(e){const box=stage.getBoundingClientRect();slider.value=(e.clientX-box.left)/box.width*100;move()}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)}
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false')
+ b.setAttribute('aria-pressed','true');pic.src=b.dataset.id+'.png';pic.alt=document.querySelector('strong').textContent=b.textContent
+}
+</script>
+</html>

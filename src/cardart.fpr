@@ -33,6 +33,7 @@ bandOf cd | Cd.cKind cd == 2 = Pl.bandArt.
 bandOf cd | Cd.cSoft cd == 1 = Pl.bandInf.
 bandOf cd = Pl.bandArm.
 
+kindTag cd | Cd.neutral (Cd.cId cd) = "NEUTRAL MOB".
 kindTag cd | Cd.airWing (Cd.cId cd) = "AIR WING".
 kindTag cd | Cd.cId cd == 14 or Cd.cId cd == 34 or Cd.cId cd == 54 or Cd.cId cd == 74 = "COMMANDER".
 kindTag cd | Cd.cId cd == 55 or Cd.cId cd == 75 = "SUPERUNIT".

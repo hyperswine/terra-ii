@@ -1,3 +1,5 @@
+Bi = use "biomes".
+Rotation = use "rotation".
 Bal = use "balance".
 # ---- battlefield terrain: valley floor, river, bridges, trees, grass, ridges & clouds ---
 # Opaque scenery lives in `statics` (uploaded once to GPU VBOs via gfx.c's
@@ -12,7 +14,7 @@ Gfx = Type (Scene statics dynamics lights camera | Ent mesh pos yaw scale color)
 # ---- ENV-responsive lighting & sky -------------------------------------------------------
 lightsOf m | m.env >= Bal.incomeEnv = [((2000, 11000, 8000), Pl.sunStorm), (Pl.skyStorm, Pl.ambientStorm)].
 lightsOf m | m.env >= 4 = [((5500, 11500, 8500), Pl.sunHaze), (Pl.skyHaze, Pl.ambientHaze)].
-lightsOf m = [((4000, 14500, 9500), Pl.sun), (Pl.sky, Pl.ambient)].
+lightsOf m = p = profileFor m; [((4000, 14500, 9500), p.sun), (p.sky, p.ambient)].
 
 cloudColOf m | m.env >= Bal.incomeEnv = Pl.cloudStorm.
 cloudColOf m | m.env >= 4 = Pl.cloudDusk.
@@ -25,192 +27,203 @@ riverZ x = Mo.sinM (x / 18) * 320 / 1000 + x / 28.
 riverYaw x = 0 - (Mo.cosM (x / 18) * 18 / 1000 + 36).
 
 # ---- static opaque world (compiled once on the GPU) -------------------------------------
-statics =
-  groundBase
-    + meadowPatches
-    + supplyRoads
-    + riverChannel 0 31 Nil
-    + bridges
-    + mountainRidges
-    + forestTrees
-    + riverRocks
-    + grassTufts.
+# Retain each immutable list so normal frames reuse the native static VBOs.
+blackpine = buildMap Bi.blackpine.
+rustfall = buildMap Bi.rustfall.
+gorge = buildMap Bi.gorge.
+statics 1 = rustfall.
+statics 2 = gorge.
+statics id = blackpine.
 
-groundBase =
-  [Ent "plane" (0, 0, 0) 0 (70000, 1000, 70000) Pl.groundEdge,
-   Ent "cube" (0, 4, 0) 0 (30000, 10, 26000) Pl.ground].
+profileFor m = Bi.profileOf (Rotation.visible m.landscape).
+
+buildMap p =
+  groundBase p
+    + meadowPatches p
+    + supplyRoads p
+    + riverChannel p 0 31 Nil
+    + bridges p
+    + mountainRidges p
+    + forestTrees p
+    + riverRocks p
+    + grassTufts p + growth p p.count Nil + shore p 320 Nil.
+
+groundBase p =
+  [Ent "plane" (0, 0, 0) 0 (70000, 1000, 70000) p.groundEdge,
+   Ent "cube" (0, 4, 0) 0 (30000, 10, 26000) p.ground].
 
 # Soft meadow tone patches so the valley floor feels organic rather than flat
-meadowPatches =
-  [Ent "coin" (0 - 9500, 8, 3500) 0 (7800, 1000, 5600) Pl.meadowLight,
-   Ent "coin" (9800, 8, 0 - 3800) 0 (8200, 1000, 6200) Pl.meadowLight,
-   Ent "coin" (0 - 11500, 8, 0 - 6500) 0 (9000, 1000, 7000) Pl.meadowDark,
-   Ent "coin" (11200, 8, 5200) 0 (8400, 1000, 6400) Pl.meadowDark,
-   Ent "coin" (0, 8, 0 - 11800) 0 (11000, 1000, 5200) Pl.meadowLight,
-   Ent "coin" (0 - 4200, 8, 9200) 0 (6800, 1000, 4200) Pl.meadowLight,
-   Ent "coin" (5000, 8, 8600) 0 (6200, 1000, 3800) Pl.meadowDark].
+meadowPatches p =
+  [Ent "coin" (0 - 9500, 8, 3500) 0 (7800, 1000, 5600) p.meadowLight,
+   Ent "coin" (9800, 8, 0 - 3800) 0 (8200, 1000, 6200) p.meadowLight,
+   Ent "coin" (0 - 11500, 8, 0 - 6500) 0 (9000, 1000, 7000) p.meadowDark,
+   Ent "coin" (11200, 8, 5200) 0 (8400, 1000, 6400) p.meadowDark,
+   Ent "coin" (0, 8, 0 - 11800) 0 (11000, 1000, 5200) p.meadowLight,
+   Ent "coin" (0 - 4200, 8, 9200) 0 (6800, 1000, 4200) p.meadowLight,
+   Ent "coin" (5000, 8, 8600) 0 (6200, 1000, 3800) p.meadowDark].
 
 # Packed-earth supply tracks connecting HQs to the forward approaches
-supplyRoads =
-  [Ent "cube" (0, 11, 6150) 0 (11200, 12, 950) Pl.dirt,
-   Ent "cube" (0, 11, 0 - 6300) 0 (11200, 12, 950) Pl.dirt,
-   Ent "cube" (0, 12, 3700) 0 (900, 12, 5200) Pl.dirtDark,
-   Ent "cube" (0, 12, 0 - 3750) 0 (900, 12, 5400) Pl.dirtDark,
-   Ent "cube" (0 - 4800, 11, 3650) 0 (750, 12, 4800) Pl.dirtDark,
-   Ent "cube" (4800, 11, 3650) 0 (750, 12, 4800) Pl.dirtDark,
-   Ent "cube" (0 - 4800, 11, 0 - 3700) 0 (750, 12, 5000) Pl.dirtDark,
-   Ent "cube" (4800, 11, 0 - 3700) 0 (750, 12, 5000) Pl.dirtDark].
+supplyRoads p =
+  [Ent "cube" (0, 11, 6150) 0 (11200, 12, 950) p.dirt,
+   Ent "cube" (0, 11, 0 - 6300) 0 (11200, 12, 950) p.dirt,
+   Ent "cube" (0, 12, 3700) 0 (900, 12, 5200) p.dirtDark,
+   Ent "cube" (0, 12, 0 - 3750) 0 (900, 12, 5400) p.dirtDark,
+   Ent "cube" (0 - 4800, 11, 3650) 0 (750, 12, 4800) p.dirtDark,
+   Ent "cube" (4800, 11, 3650) 0 (750, 12, 4800) p.dirtDark,
+   Ent "cube" (0 - 4800, 11, 0 - 3700) 0 (750, 12, 5000) p.dirtDark,
+   Ent "cube" (4800, 11, 0 - 3700) 0 (750, 12, 5000) p.dirtDark].
 
 # Riverbanks + recessed riverbed along the S-curve (31 segments from -24000 to +24000)
-riverChannel : (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
-riverChannel i n acc | i >= n = acc.
-riverChannel i n acc =
+riverChannel : _ -> (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
+riverChannel p i n acc | i >= n = acc.
+riverChannel p i n acc =
   x = (0 - 24000) + i * 1600;
   z = riverZ x;
   yaw = riverYaw x;
   acc2 =
-    Ent "cube" (x, 12, z) yaw (2120, 16, 2050) Pl.riverBank ::
-    Ent "cube" (x, 16, z) yaw (2120, 16, 1480) Pl.riverBed :: acc;
-  riverChannel (i + 1) n acc2.
+    Ent "cube" (x, 12, z) yaw (2120, 16, 2050) p.riverBank ::
+    Ent "cube" (x, 16, z) yaw (2120, 16, 1480) p.riverBed :: acc;
+  riverChannel p (i + 1) n acc2.
 
 # Three timber-and-stone bridges crossing the river at columns 0, 2, 4
-bridges = bridgeAt (0 - 4800) + bridgeAt 0 + bridgeAt 4800.
-bridgeAt bx =
+bridges p = bridgeAt p (0 - 4800) + bridgeAt p 0 + bridgeAt p 4800.
+bridgeAt p bx =
   bz = riverZ bx;
-  [Ent "cube" (bx, 42, bz) 0 (1380, 46, 2150) Pl.wood,
-   Ent "cube" (bx, 48, bz - 980) 0 (1540, 64, 240) Pl.stone,
-   Ent "cube" (bx, 48, bz + 980) 0 (1540, 64, 240) Pl.stone,
-   Ent "cube" (bx - 640, 96, bz) 0 (90, 90, 1960) Pl.woodDark,
-   Ent "cube" (bx + 640, 96, bz) 0 (90, 90, 1960) Pl.woodDark,
-   Ent "cube" (bx - 640, 130, bz - 860) 0 (130, 160, 130) Pl.stone,
-   Ent "cube" (bx + 640, 130, bz - 860) 0 (130, 160, 130) Pl.stone,
-   Ent "cube" (bx - 640, 130, bz + 860) 0 (130, 160, 130) Pl.stone,
-   Ent "cube" (bx + 640, 130, bz + 860) 0 (130, 160, 130) Pl.stone].
+  planks p 12 bx Nil +
+  [Ent "cube" (bx, 42, bz) 0 (1380, 46, 2150) p.wood,
+   Ent "cube" (bx, 48, bz - 980) 0 (1540, 64, 240) p.stone,
+   Ent "cube" (bx, 48, bz + 980) 0 (1540, 64, 240) p.stone,
+   Ent "cube" (bx - 640, 96, bz) 0 (90, 90, 1960) p.woodDark,
+   Ent "cube" (bx + 640, 96, bz) 0 (90, 90, 1960) p.woodDark,
+   Ent "cube" (bx - 640, 130, bz - 860) 0 (130, 160, 130) p.stone,
+   Ent "cube" (bx + 640, 130, bz - 860) 0 (130, 160, 130) p.stone,
+   Ent "cube" (bx - 640, 130, bz + 860) 0 (130, 160, 130) p.stone,
+   Ent "cube" (bx + 640, 130, bz + 860) 0 (130, 160, 130) p.stone].
 
 # Distant mountain / hill ridges framing the horizon (dissolving into fog)
-mountainRidges =
-  [Ent "rock" (0 - 22000, 0, 0 - 21000) 400 (11000, 7800, 8500) Pl.ridgeFar,
-   Ent "rock" (0 - 11500, 0, 0 - 23000) 1400 (12500, 8600, 9000) Pl.ridgeFar,
-   Ent "rock" (0, 0, 0 - 24500) 2400 (14000, 7400, 9500) Pl.ridgeFar,
-   Ent "rock" (12000, 0, 0 - 22500) 900 (13000, 8800, 9000) Pl.ridgeFar,
-   Ent "rock" (22500, 0, 0 - 20500) 2900 (11500, 7600, 8500) Pl.ridgeFar,
+mountainRidges p =
+  [Ent "rock" (0 - 22000, 0, 0 - 21000) 400 (11000, 7800, 8500) p.ridgeFar,
+   Ent "rock" (0 - 11500, 0, 0 - 23000) 1400 (12500, 8600, 9000) p.ridgeFar,
+   Ent "rock" (0, 0, 0 - 24500) 2400 (14000, 7400, 9500) p.ridgeFar,
+   Ent "rock" (12000, 0, 0 - 22500) 900 (13000, 8800, 9000) p.ridgeFar,
+   Ent "rock" (22500, 0, 0 - 20500) 2900 (11500, 7600, 8500) p.ridgeFar,
    # Closer foothills flanking the valley
-   Ent "rock" (0 - 19500, 0, 0 - 13500) 1200 (7200, 3600, 6200) Pl.ridgeMid,
-   Ent "rock" (0 - 17500, 0, 0 - 6500) 2100 (5800, 2600, 5400) Pl.ridgeMid,
-   Ent "rock" (19500, 0, 0 - 13000) 500 (7400, 3800, 6400) Pl.ridgeMid,
-   Ent "rock" (17800, 0, 0 - 5800) 2800 (5600, 2500, 5200) Pl.ridgeMid].
+   Ent "rock" (0 - 19500, 0, 0 - 13500) 1200 (7200, 3600, 6200) p.ridgeMid,
+   Ent "rock" (0 - 17500, 0, 0 - 6500) 2100 (5800, 2600, 5400) p.ridgeMid,
+   Ent "rock" (19500, 0, 0 - 13000) 500 (7400, 3800, 6400) p.ridgeMid,
+   Ent "rock" (17800, 0, 0 - 5800) 2800 (5600, 2500, 5200) p.ridgeMid].
 
 # Tree helper: kind 0 = pine, kind 1 = oak
-pineTree x z sc yaw col es =
-  Ent "tree_trunk" (x, 0, z) yaw (sc, sc, sc) Pl.trunk ::
+pineTree p x z sc yaw col es =
+  Ent "tree_trunk" (x, 0, z) yaw (sc, sc, sc) p.trunk ::
   Ent "pine_canopy" (x, 0, z) yaw (sc, sc, sc) col :: es.
-oakTree x z sc yaw col es =
-  Ent "tree_trunk" (x, 0, z) yaw (sc, sc, sc) Pl.trunk ::
+oakTree p x z sc yaw col es =
+  Ent "tree_trunk" (x, 0, z) yaw (sc, sc, sc) p.trunk ::
   Ent "oak_canopy" (x, 0, z) yaw (sc, sc, sc) col :: es.
 
 # Groves flanking both sides of the board and behind the enemy flanks
 # (center behind enemy HQ stays open so HQ 15 reads clearly against the ridge)
-treeSpecs =
+treeSpecs p =
   [# Left flank: forward & rear groves
-   (0, 0 - 7600, 4400, 1180, 300, Pl.pineDark),
-   (1, 0 - 8900, 5600, 1080, 1200, Pl.oakLight),
-   (0, 0 - 10200, 3600, 1420, 2100, Pl.pineMid),
-   (0, 0 - 8200, 2200, 1020, 700, Pl.pineMid),
-   (1, 0 - 11400, 5200, 1250, 2800, Pl.oakMid),
-   (0, 0 - 12600, 2400, 1500, 400, Pl.pineDark),
-   (1, 0 - 7400, 7400, 1120, 1600, Pl.oakMid),
-   (0, 0 - 9400, 7800, 1340, 2500, Pl.pineDark),
+   (0, 0 - 7600, 4400, 1180, 300, p.pineDark),
+   (1, 0 - 8900, 5600, 1080, 1200, p.oakLight),
+   (0, 0 - 10200, 3600, 1420, 2100, p.pineMid),
+   (0, 0 - 8200, 2200, 1020, 700, p.pineMid),
+   (1, 0 - 11400, 5200, 1250, 2800, p.oakMid),
+   (0, 0 - 12600, 2400, 1500, 400, p.pineDark),
+   (1, 0 - 7400, 7400, 1120, 1600, p.oakMid),
+   (0, 0 - 9400, 7800, 1340, 2500, p.pineDark),
    # Left flank: north of the river
-   (0, 0 - 7800, 0 - 2600, 1260, 900, Pl.pineMid),
-   (1, 0 - 9300, 0 - 3800, 1140, 1900, Pl.oakLight),
-   (0, 0 - 8400, 0 - 5800, 1380, 200, Pl.pineDark),
-   (0, 0 - 10800, 0 - 5200, 1520, 1500, Pl.pineMid),
-   (1, 0 - 12400, 0 - 2800, 1280, 2600, Pl.oakMid),
-   (0, 0 - 13400, 0 - 7400, 1600, 800, Pl.pineDark),
+   (0, 0 - 7800, 0 - 2600, 1260, 900, p.pineMid),
+   (1, 0 - 9300, 0 - 3800, 1140, 1900, p.oakLight),
+   (0, 0 - 8400, 0 - 5800, 1380, 200, p.pineDark),
+   (0, 0 - 10800, 0 - 5200, 1520, 1500, p.pineMid),
+   (1, 0 - 12400, 0 - 2800, 1280, 2600, p.oakMid),
+   (0, 0 - 13400, 0 - 7400, 1600, 800, p.pineDark),
    # Far-left treeline behind enemy flank
-   (0, 0 - 6800, 0 - 9400, 1320, 1100, Pl.pineDark),
-   (1, 0 - 8800, 0 - 10400, 1220, 2200, Pl.oakMid),
-   (0, 0 - 5000, 0 - 11200, 1400, 500, Pl.pineMid),
-   (0, 0 - 10800, 0 - 11600, 1550, 1800, Pl.pineDark),
+   (0, 0 - 6800, 0 - 9400, 1320, 1100, p.pineDark),
+   (1, 0 - 8800, 0 - 10400, 1220, 2200, p.oakMid),
+   (0, 0 - 5000, 0 - 11200, 1400, 500, p.pineMid),
+   (0, 0 - 10800, 0 - 11600, 1550, 1800, p.pineDark),
    # Right flank: south of the river
-   (1, 7800, 4200, 1100, 1400, Pl.oakLight),
-   (0, 9200, 5500, 1320, 600, Pl.pineDark),
-   (0, 10600, 3400, 1440, 2300, Pl.pineMid),
-   (1, 8600, 2400, 980, 2900, Pl.oakMid),
-   (0, 12000, 4800, 1480, 1100, Pl.pineDark),
-   (1, 7600, 7400, 1160, 400, Pl.oakMid),
-   (0, 9600, 7800, 1360, 1700, Pl.pineMid),
+   (1, 7800, 4200, 1100, 1400, p.oakLight),
+   (0, 9200, 5500, 1320, 600, p.pineDark),
+   (0, 10600, 3400, 1440, 2300, p.pineMid),
+   (1, 8600, 2400, 980, 2900, p.oakMid),
+   (0, 12000, 4800, 1480, 1100, p.pineDark),
+   (1, 7600, 7400, 1160, 400, p.oakMid),
+   (0, 9600, 7800, 1360, 1700, p.pineMid),
    # Right flank: north of the river
-   (0, 7900, 0 - 2500, 1220, 2000, Pl.pineMid),
-   (1, 9400, 0 - 3900, 1160, 300, Pl.oakLight),
-   (0, 8500, 0 - 5900, 1360, 1300, Pl.pineDark),
-   (0, 11000, 0 - 5100, 1500, 2600, Pl.pineMid),
-   (1, 12600, 0 - 2600, 1240, 800, Pl.oakMid),
-   (0, 13600, 0 - 7200, 1580, 1900, Pl.pineDark),
+   (0, 7900, 0 - 2500, 1220, 2000, p.pineMid),
+   (1, 9400, 0 - 3900, 1160, 300, p.oakLight),
+   (0, 8500, 0 - 5900, 1360, 1300, p.pineDark),
+   (0, 11000, 0 - 5100, 1500, 2600, p.pineMid),
+   (1, 12600, 0 - 2600, 1240, 800, p.oakMid),
+   (0, 13600, 0 - 7200, 1580, 1900, p.pineDark),
    # Far-right treeline behind enemy flank
-   (0, 6900, 0 - 9300, 1300, 700, Pl.pineDark),
-   (1, 8900, 0 - 10500, 1200, 2400, Pl.oakMid),
-   (0, 5100, 0 - 11100, 1380, 1500, Pl.pineMid),
-   (0, 11000, 0 - 11500, 1540, 300, Pl.pineDark)].
+   (0, 6900, 0 - 9300, 1300, 700, p.pineDark),
+   (1, 8900, 0 - 10500, 1200, 2400, p.oakMid),
+   (0, 5100, 0 - 11100, 1380, 1500, p.pineMid),
+   (0, 11000, 0 - 11500, 1540, 300, p.pineDark)].
 
-buildTrees : (l : List _ | measure l) -> _ -> _ .
-buildTrees l es = case l of
+buildTrees : _ -> (l : List _ | measure l) -> _ -> _ .
+buildTrees p l es = case l of
     Nil -> es
   | (k, x, z, sc, yaw, col) :: r ->
-      es2 = if k == 0 then pineTree x z sc yaw col es else oakTree x z sc yaw col es;
-      buildTrees r es2.
+      es2 = if k == 0 then pineTree p x z sc yaw col es else oakTree p x z sc yaw col es;
+      buildTrees p r es2.
 
-forestTrees = buildTrees treeSpecs Nil.
+forestTrees p = buildTrees p (treeSpecs p) Nil.
 
 # Riverbank boulders and tactical rocky outcrops
-riverRocks =
-  [Ent "rock" (0 - 6900, 0, riverZ (0 - 6900) - 960) 400 (780, 560, 700) Pl.rockCol,
-   Ent "rock" (0 - 7400, 0, riverZ (0 - 7400) + 1020) 1700 (640, 440, 620) Pl.rockDark,
-   Ent "rock" (0 - 2600, 0, riverZ (0 - 2600) - 940) 900 (520, 360, 480) Pl.rockCol,
-   Ent "rock" (0 - 2200, 0, riverZ (0 - 2200) + 920) 2400 (480, 320, 460) Pl.rockDark,
-   Ent "rock" (2300, 0, riverZ 2300 - 920) 1300 (560, 380, 520) Pl.rockCol,
-   Ent "rock" (2700, 0, riverZ 2700 + 960) 2900 (460, 320, 440) Pl.rockDark,
-   Ent "rock" (6900, 0, riverZ 6900 - 980) 600 (820, 600, 740) Pl.rockCol,
-   Ent "rock" (7600, 0, riverZ 7600 + 1040) 2100 (680, 460, 640) Pl.rockDark,
-   Ent "rock" (0 - 10400, 0, 0 - 800) 1100 (960, 680, 880) Pl.rockDark,
-   Ent "rock" (10800, 0, 1200) 2500 (920, 640, 840) Pl.rockCol,
-   Ent "rock" (0 - 5400, 0, 0 - 8900) 800 (860, 580, 760) Pl.rockCol,
-   Ent "rock" (5600, 0, 0 - 8800) 1900 (820, 540, 740) Pl.rockDark].
+riverRocks p =
+  [Ent "rock" (0 - 6900, 0, riverZ (0 - 6900) - 960) 400 (780, 560, 700) p.rockCol,
+   Ent "rock" (0 - 7400, 0, riverZ (0 - 7400) + 1020) 1700 (640, 440, 620) p.rockDark,
+   Ent "rock" (0 - 2600, 0, riverZ (0 - 2600) - 940) 900 (520, 360, 480) p.rockCol,
+   Ent "rock" (0 - 2200, 0, riverZ (0 - 2200) + 920) 2400 (480, 320, 460) p.rockDark,
+   Ent "rock" (2300, 0, riverZ 2300 - 920) 1300 (560, 380, 520) p.rockCol,
+   Ent "rock" (2700, 0, riverZ 2700 + 960) 2900 (460, 320, 440) p.rockDark,
+   Ent "rock" (6900, 0, riverZ 6900 - 980) 600 (820, 600, 740) p.rockCol,
+   Ent "rock" (7600, 0, riverZ 7600 + 1040) 2100 (680, 460, 640) p.rockDark,
+   Ent "rock" (0 - 10400, 0, 0 - 800) 1100 (960, 680, 880) p.rockDark,
+   Ent "rock" (10800, 0, 1200) 2500 (920, 640, 840) p.rockCol,
+   Ent "rock" (0 - 5400, 0, 0 - 8900) 800 (860, 580, 760) p.rockCol,
+   Ent "rock" (5600, 0, 0 - 8800) 1900 (820, 540, 740) p.rockDark].
 
 # Grass tufts dotting riverbanks, clearings, and board edges
-tuftSpecs =
-  [(0 - 6500, 2900, 950, 200, Pl.grassBright),
-   (0 - 6800, 4700, 880, 1100, Pl.grassDeep),
-   (0 - 6600, 1300, 920, 2100, Pl.grassBright),
-   (0 - 6700, 0 - 1500, 900, 600, Pl.grassDeep),
-   (0 - 6600, 0 - 3800, 980, 1600, Pl.grassBright),
-   (0 - 6900, 0 - 6100, 940, 2700, Pl.grassDeep),
-   (0 - 8200, 3400, 1100, 400, Pl.grassBright),
-   (0 - 8500, 6200, 1020, 1800, Pl.grassDeep),
-   (0 - 8600, 0 - 4400, 1080, 900, Pl.grassBright),
-   (0 - 10000, 1800, 1150, 2400, Pl.grassDeep),
-   (6500, 2800, 940, 800, Pl.grassBright),
-   (6800, 4800, 900, 1900, Pl.grassDeep),
-   (6600, 1400, 960, 300, Pl.grassBright),
-   (6700, 0 - 1400, 920, 1400, Pl.grassDeep),
-   (6600, 0 - 3900, 980, 2500, Pl.grassBright),
-   (6900, 0 - 6000, 920, 500, Pl.grassDeep),
-   (8300, 3600, 1080, 1700, Pl.grassBright),
-   (8600, 6100, 1040, 2800, Pl.grassDeep),
-   (8700, 0 - 4500, 1100, 1000, Pl.grassBright),
-   (10100, 2000, 1120, 2200, Pl.grassDeep),
+tuftSpecs p =
+  [(0 - 6500, 2900, 950, 200, p.grassBright),
+   (0 - 6800, 4700, 880, 1100, p.grassDeep),
+   (0 - 6600, 1300, 920, 2100, p.grassBright),
+   (0 - 6700, 0 - 1500, 900, 600, p.grassDeep),
+   (0 - 6600, 0 - 3800, 980, 1600, p.grassBright),
+   (0 - 6900, 0 - 6100, 940, 2700, p.grassDeep),
+   (0 - 8200, 3400, 1100, 400, p.grassBright),
+   (0 - 8500, 6200, 1020, 1800, p.grassDeep),
+   (0 - 8600, 0 - 4400, 1080, 900, p.grassBright),
+   (0 - 10000, 1800, 1150, 2400, p.grassDeep),
+   (6500, 2800, 940, 800, p.grassBright),
+   (6800, 4800, 900, 1900, p.grassDeep),
+   (6600, 1400, 960, 300, p.grassBright),
+   (6700, 0 - 1400, 920, 1400, p.grassDeep),
+   (6600, 0 - 3900, 980, 2500, p.grassBright),
+   (6900, 0 - 6000, 920, 500, p.grassDeep),
+   (8300, 3600, 1080, 1700, p.grassBright),
+   (8600, 6100, 1040, 2800, p.grassDeep),
+   (8700, 0 - 4500, 1100, 1000, p.grassBright),
+   (10100, 2000, 1120, 2200, p.grassDeep),
    # Riverbank reeds
-   (0 - 3400, riverZ (0 - 3400) - 960, 880, 400, Pl.grassBright),
-   (0 - 3100, riverZ (0 - 3100) + 960, 860, 1500, Pl.grassDeep),
-   (0 - 1300, riverZ (0 - 1300) - 940, 840, 2600, Pl.grassBright),
-   (1400, riverZ 1400 + 940, 860, 700, Pl.grassDeep),
-   (3300, riverZ 3300 - 960, 880, 1800, Pl.grassBright),
-   (3600, riverZ 3600 + 960, 840, 2900, Pl.grassDeep),
+   (0 - 3400, riverZ (0 - 3400) - 960, 880, 400, p.grassBright),
+   (0 - 3100, riverZ (0 - 3100) + 960, 860, 1500, p.grassDeep),
+   (0 - 1300, riverZ (0 - 1300) - 940, 840, 2600, p.grassBright),
+   (1400, riverZ 1400 + 940, 860, 700, p.grassDeep),
+   (3300, riverZ 3300 - 960, 880, 1800, p.grassBright),
+   (3600, riverZ 3600 + 960, 840, 2900, p.grassDeep),
    # Around HQs
-   (0 - 3600, 7200, 960, 500, Pl.grassBright),
-   (3600, 7300, 940, 1600, Pl.grassDeep),
-   (0 - 3800, 0 - 7700, 980, 2200, Pl.grassBright),
-   (3800, 0 - 7600, 920, 900, Pl.grassDeep)].
+   (0 - 3600, 7200, 960, 500, p.grassBright),
+   (3600, 7300, 940, 1600, p.grassDeep),
+   (0 - 3800, 0 - 7700, 980, 2200, p.grassBright),
+   (3800, 0 - 7600, 920, 900, p.grassDeep)].
 
 buildTufts : (l : List _ | measure l) -> _ -> _ .
 buildTufts l es = case l of
@@ -218,28 +231,29 @@ buildTufts l es = case l of
   | (x, z, sc, yaw, col) :: r ->
       buildTufts r (Ent "grass_tuft" (x, 0, z) yaw (sc, sc, sc) col :: es).
 
-grassTufts = buildTufts tuftSpecs Nil.
+grassTufts p = buildTufts (tuftSpecs p) Nil.
 
 # ---- dynamic translucent world (water, shimmer, clouds, soft shadows) -------------------
 dynamics m es =
-  es1 = waterSurface 0 31 es;
-  es2 = riverShimmer m.ms 0 14 es1;
-  es3 = treeShadows treeSpecs es2;
+  p = profileFor m;
+  es1 = waterSurface p 0 31 es;
+  es2 = riverShimmer p m.ms 0 14 es1;
+  es3 = treeShadows (treeSpecs p) es2;
   es4 = cloudShadows m es3;
   clouds m es4.
 
-waterSurface : (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
-waterSurface i n acc | i >= n = acc.
-waterSurface i n acc =
+waterSurface : _ -> (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
+waterSurface p i n acc | i >= n = acc.
+waterSurface p i n acc =
   x = (0 - 24000) + i * 1600;
   z = riverZ x;
   yaw = riverYaw x;
-  waterSurface (i + 1) n (Ent "cube" (x, 22, z) yaw (2080, 10, 1380) Pl.water :: acc).
+  waterSurface p (i + 1) n (Ent "cube" (x, 22, z) yaw (2080, 10, 1380) p.water :: acc).
 
 # Animated foam/current streaks drifting downstream (+x) along the river
-riverShimmer : Int -> (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
-riverShimmer ms i n es | i >= n = es.
-riverShimmer ms i n es =
+riverShimmer : _ -> Int -> (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
+riverShimmer p ms i n es | i >= n = es.
+riverShimmer p ms i n es =
   span = 36000;
   off = (ms * 2 / 3 + i * (span / n)) % span;
   x = off - 18000;
@@ -247,7 +261,7 @@ riverShimmer ms i n es =
   z = riverZ x + lane;
   yaw = riverYaw x;
   len = 480 + (i % 3) * 180;
-  riverShimmer ms (i + 1) n (Ent "cube" (x, 30, z) yaw (len, 6, 75) Pl.foam :: es).
+  riverShimmer p ms (i + 1) n (Ent "cube" (x, 30, z) yaw (len, 6, 75) p.foam :: es).
 
 # Soft dark ground shadows under each tree
 treeShadows : (l : List _ | measure l) -> _ -> _ .
@@ -287,3 +301,48 @@ cloudPuff x y z sc col es =
   Ent "sphere" (x - sc * 13 / 10, y - sc * 15 / 100, z + sc * 2 / 10) 0 (sc * 22 / 10, sc * 9 / 10, sc * 14 / 10) col ::
   Ent "sphere" (x + sc * 14 / 10, y - sc * 10 / 100, z - sc * 1 / 10) 0 (sc * 24 / 10, sc * 95 / 100, sc * 14 / 10) col ::
   Ent "sphere" (x + sc * 3 / 10, y + sc * 42 / 100, z) 0 (sc * 20 / 10, sc * 9 / 10, sc * 13 / 10) col :: es.
+# Added to the static terrain only. Keep the central lanes and HQ clear.
+growth : _ -> (i : Int | measure i) -> _ -> _ .
+growth p i es | i <= 0 = es.
+growth p i es =
+  h = (i * i * 367 + i * 877 + 493) % 9973;
+  k = (h * 257 + i * 1237) % 9929;
+  side = if i % 2 == 0 then 1 else 0 - 1;
+  far = i % 4 >= 2;
+  x = side * (if far then 1650 + h * 15 / 10 else 6380 + h);
+  z = if far then 8900 + k else 1420 + k * 8 / 10;
+  zz = if far or i % 8 < 4 then 0 - z else z;
+  yaw = h % 6200;
+  sc = 460 + k % 880;
+  width = 500 + h % 760;
+  shade = if i % 3 == 0 then p.meadowDark else p.meadowLight;
+  leaf = if i % 5 < 2 then p.pineDark else if i % 5 == 2 then p.pineMid else if i % 5 == 3 then p.oakMid else p.oakLight;
+  base = Ent "rock" (x, 4, zz) yaw (width * 2, 55 + k % 130, width) shade ::
+         Ent "grass_tuft" (x - 330, 20, zz + 360) yaw (820, 440 + k % 580, 920) p.grassBright :: es;
+  plant = if k % 10 < p.rocks then
+      Ent "rock" (x, 0, zz) yaw (width * 2, sc * p.height / 10, width * 2) (if h % 2 == 0 then p.rockCol else p.rockDark) :: base
+    else if h % 10 < p.broad then
+      Ent "oak_canopy" (x, 0, zz) yaw (width, sc, width) leaf ::
+      Ent "oak_canopy" (x + width / 3, sc / 4, zz + 120) (yaw + 400) (width, sc, width) (if i % 3 == 0 then p.oakLight else p.oakMid) ::
+      Ent "tree_trunk" (x, 0, zz) yaw (sc, sc, sc) p.trunk :: base
+    else
+      Ent "pine_canopy" (x, 0, zz) yaw (width, sc, width) leaf ::
+      Ent "tree_trunk" (x, 0, zz) yaw (sc, sc, sc) p.trunk :: base;
+  growth p (i - 1) (Ent "coin" (x - 175, 14, zz - 110) yaw (width * 2, 1000, width * 14 / 10) p.groundEdge :: plant).
+
+shore : _ -> (i : Int | measure i) -> _ -> _ .
+shore p i es | i <= 0 = es.
+shore p i es =
+  h = (i * 617 + i * i * 239) % 9967;
+  x = (i * 127 % 320 - 160) * 100;
+  z = riverZ x + (if i % 3 == 0 then 1 else 0 - 1) * (750 + h % 340);
+  r = 85 + h % 315;
+  bank = Ent "rock" (x, 14, z) h (r * 2, r, r) (if i % 3 == 0 then p.rockCol else p.rockDark) ::
+         Ent "grass_tuft" (x - 90, 20, z) h (520, r * 2, 480) (if h % 2 == 0 then p.grassDeep else p.grassBright) :: es;
+  shore p (i - 1) (if Int.abs x < 810 or Int.abs (Int.abs x - 4800) < 830 then es else bank).
+
+planks : _ -> (i : Int | measure i) -> _ -> _ -> _ .
+planks p i x es | i <= 0 = es.
+planks p i x es =
+  z = riverZ x + i * 150 - 975;
+  planks p (i - 1) x (Ent "cube" (x, 75, z) 0 (1180, 14, 132) (if i % 3 == 0 then p.woodDark else p.wood) :: es).

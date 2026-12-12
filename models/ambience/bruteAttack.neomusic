@@ -1,0 +1,15 @@
+-- Short charging grunt and the weight of the horns at 250 ms.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.184
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.101
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.156
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.263
+triangle: pitch (-4 -> 6) [-16:2/5]
+saw: pitch (-4 -> 4) [-9:2/5]
+noise: _:1/2 0:1/6
+sine: _:1/2 pitch (7 -> -6) [-19:9/20]

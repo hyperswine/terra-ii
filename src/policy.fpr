@@ -11,9 +11,9 @@ L = use "std/list".
 mask u | not (Bd.alive u) = Bd.noU.
 mask u | u.down == 1 =
   hidden = Bd.mkU (Cd.cardOf 4) 1;
-  {hidden | bonus=u.bonus,hp=hidden.hp + u.bonus}.
+  {hidden | mark=u.mark,bonus=u.bonus,hp=hidden.hp + u.bonus}.
 mask u = u.
-publicSide p = {p | hand=Nil,deck=Nil,fwd=L.map mask p.fwd,rear=L.map mask p.rear}.
+publicSide p = {p | spentHide=Nil,hand=Nil,deck=Nil,fwd=L.map mask p.fwd,rear=L.map mask p.rear}.
 # Supply a fixed shell because the shared rules and planner accept the full
 # game record. Actual seeds, pending actions, animations and logs stay private.
 shell = Md.initMatch 0 1 0 0.

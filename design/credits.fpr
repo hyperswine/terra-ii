@@ -15,7 +15,11 @@ ability p E.NoAbil = 0.
 ability p (E.Abil name shape kind cost desc) =
   # One readiness use. Area effects have a two-target expectation.
   targets = if E.isAoeShape shape then 2 else 1;
-  gross = case kind of E.EfHeal n -> p 4 (P.heal * n * targets) | E.EfDmg n -> 10 * P.damage * n * targets;
+  # Provisional one-turn denial price, pending NER calibration.
+  gross = case kind of E.EfHeal n -> p 4 (P.heal * n * targets) | E.EfDmg n -> 10 * P.damage * n * targets
+    | E.EfMark -> 10 * P.denial
+    | E.EfStrike -> 50 * P.damage
+    | E.EfDeny status -> 10 * P.denial * targets;
   Int.max 0 (gross - 10 * P.activation * cost).
 parts adjusted faction cd =
   p = D.price adjusted faction;
@@ -23,6 +27,7 @@ parts adjusted faction cd =
   combat = p 1 (P.hp * C.cDef cd) + p 0 (P.attack * C.cAtk cd);
   logistics = p 3 (P.generation * C.cGen cd) + (if B.delivery id then p 3 P.generation / 2 else 0);
   traits = (if C.cSoft cd == 0 then p 5 P.hard else 0) + (if C.cKind cd == 2 then 10 * P.artillery else 0)
+    + (if C.airWing id then 10 * P.airWing else 0) + (if C.antiAir id then 10 * P.antiAir else 0)
     + aura p (E.auraOf id);
   # Tentative prices in tenths: recurring GENE, ENV protection, and the option to evolve.
   brood = if id==82 then 40 + p 5 2 else if id==83 or id==91 then 40 else if id>=93 and id<=95 then 30 else 0;

@@ -22,11 +22,13 @@ value g m (Md.ACall s i z c) =
   # Mobile Convoy MkII delivers one additional supply every second turn.
   (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
   - weight g 3 * (Ru.callCost cd z + 2 * Cd.cDrain cd)
-  + weight g 4 * (2 - Int.abs (2 - c)) + weight g 5 * Ru.callDown cd z
+  + weight g 4 * (2 - Int.abs (2 - c)) + (if Cd.ner (Cd.cId cd) then (if Cd.decoy (Cd.cId cd) and Bd.occ m.en 1 c then 21 else if z==2 and Cd.cKind cd==0 then 0 - 8 else 0) else weight g 5) * Ru.callDown cd z
   + 3 * Pr.bi (Bd.occ m.en (3 - z) c).
 value g m (Md.AAttack s z c tz tc) =
-  atk = Ru.effAtk m 1 z c;
-  if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
+  wing=Bd.slotOf m.en z c;
+  atk = Ru.effAtk m 1 z c * (if Cd.precision wing.id and Ru.armed m 1 tz tc then 2 else 1);
+  if Cd.airWing wing.id and Ru.airRisk m 1 c>=wing.hp then 0 - 1
+  else if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
   else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
     P.score champion m shooter.id atk tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
 value g m (Md.AFire s c tz tc) =
@@ -43,28 +45,38 @@ value g m (Md.AMove s z c tz tc) =
     and not (Ru.targetOk m 1 c 3 c) and Ru.targetOk m 1 tc 3 tc then 32 else 0.
 value g m (Md.AAdvance s c) =
   front = Bd.slotOf m.en 1 c; rear = Bd.slotOf m.en 2 c;
-  if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
+  if Cd.airWing rear.id and (not (Ru.canAct rear) or Ru.airRisk m 1 c>=rear.hp) then 0
+  else if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
     then 0 else 30 + weight g 8.
 value g m (Md.AFlip s c) =
   u = Bd.slotOf m.en 2 c;
   covered = Bd.occ m.en 1 c;
-  if u.down == 1 and (not covered or Ef.hasAura u.id) then 12
+  if Cd.ner u.id and u.down==1 and (Ef.hasAbil u.id or Bd.uKind u==1) then 24
+  else if Cd.airWing u.id then (if u.down==1 then 18 else 0)
+  else if u.down == 1 and (not covered or Ef.hasAura u.id) then 12
   else if u.down == 0 and covered and not (Ef.hasAura u.id or Ef.hasAbil u.id) then 5 else 0.
 value g m (Md.ARecall s c) =
   u = Bd.slotOf m.en 2 c;
   if u.cripple>0 and Bd.uKind u==1 and m.en.stock>=Cd.cCost (Bd.uCard u) and List.len m.en.hand<7 then 32
   else if u.hp == 1 and Bd.uKind u == 0 and (m.env >= Bal.maxEnv + Bal.envDelay m.extended or (m.env >= Bal.softEnv + Bal.envDelay m.extended and Bd.uSoft u == 1)) and List.len m.en.hand < 7
     then 40 else 0.
-value g m (Md.ARetreat s c) = u = Bd.slotOf m.en 1 c; (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
+value g m (Md.ARetreat s c) =
+  u = Bd.slotOf m.en 1 c;
+  if Cd.airWing u.id and (u.ready==0 or Ru.airRisk m 1 c>=u.hp) and not (Bd.occ m.en 2 c) then 30
+  else (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
 value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
 value g m (Md.AAbil s z c tz tc) =
   u = Bd.slotOf m.en z c;
   case Ef.abilOf u.id of
     Ef.Abil name shape effect cost desc ->
-      targets = Ru.abilSlots m 1 tz tc shape;
+      if effect==Ef.EfMark then (if tz==3 then 28 else target=Bd.slotOf m.me tz tc; 31+target.atk+target.down*6)
+      else if effect==Ef.EfStrike then 96 else
+      targets = Ru.effectSlots m 1 u.id tz tc shape effect;
       benefit = L.fold (fn total pos -> (side,row,col) = pos; t = Bd.slotOf (Bd.sideOf m side) row col;
         total + (case effect of
-          Ef.EfHeal amt -> 8 * Int.min amt (Bd.uMax t - t.hp)
+          Ef.EfMark -> 0 | Ef.EfStrike -> 0
+          | Ef.EfHeal amt -> 8 * Int.min amt (Bd.uMax t - t.hp)
+          | Ef.EfDeny status -> if Ru.denied t status==t then 0 else 12
           | Ef.EfDmg amt -> hit = Int.max 1 (Ru.matchupDamage u.id t.id amt - Ru.effArmor m side row col);
             12 * Int.min hit t.hp + 44 * Pr.bi (hit >= t.hp))) 0 targets;
       if benefit == 0 then 0 - 1 else benefit + weight g 7 - cost

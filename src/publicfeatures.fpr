@@ -27,6 +27,12 @@ shape E.ShEnemyRow = 4.
 shape E.ShAllAllies = 5.
 payload (E.EfHeal n) = [1,n].
 payload (E.EfDmg n) = [2,n].
+payload E.EfMark = [4,0].
+payload E.EfStrike = [5,0].
+payload (E.EfDeny E.Cripple) = [3,1].
+payload (E.EfDeny E.EMP) = [3,2].
+payload (E.EfDeny E.Jam) = [3,3].
+payload (E.EfDeny E.Sabotage) = [3,4].
 ability E.NoAbil = [0,0,0,0].
 ability (E.Abil name sh eff cost desc) = [shape sh,cost] + payload eff.
 card id = cardAt 0 id.
@@ -54,3 +60,13 @@ state m =
   + X.side m m.en + X.side m m.me
   + [m.enFac,m.myFac,m.env,m.tno,m.firstSide,m.turn,m.over,B.hqGen m,
      Bal.softEnv+Bal.envDelay m.extended,Bal.incomeEnv,Bal.maxEnv+Bal.envDelay m.extended,R.repairBonus m.en,R.repairBonus m.me] + actionCounts m.
+
+# Opt-in tail for future training. state remains compatible with existing checkpoints.
+tacticalSlot m s (z,c) =
+  u=B.slotOf (B.sideOf m s) z c;
+  if not (B.alive u) or (s==0 and u.down==1) then zeros 6 else
+    [P.bi (R.airborne m s z u),P.bi (C.airWing u.id and z==1 and not (R.airborne m s z u)),
+     R.airRisk m s c,u.cripple,u.jam,u.sabotage].
+tacticalState m = state m + L.concatMap (tacticalSlot m 1) F.slots + L.concatMap (tacticalSlot m 0) F.slots.
+reconState m = tacticalState m + [m.en.hqMark%3,m.me.hqMark%3,m.en.paid,m.me.paid]
+  + L.map (fn u -> u.mark%3) (m.en.fwd+m.en.rear+m.me.fwd+m.me.rear).

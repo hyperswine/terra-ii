@@ -106,22 +106,44 @@ cardOf 95 = Card 95 "Apex Dragonflier" 5 4 4 0 2 0 1.
 cardOf 101 = Card 101 "Raiders" 0 2 3 0 0 0 1.
 cardOf 102 = Card 102 "Brutes" 0 3 4 0 0 0 0.
 cardOf 100 = Card 100 "Scavengers" 0 1 2 0 0 0 1.
+cardOf 103 = Card 103 "Spotter Team" 1 1 2 0 0 0 1.
+cardOf 104 = Card 104 "Recon Drone" 1 0 2 0 0 0 0.
+cardOf 105 = Card 105 "Ghost Sniper" 4 3 2 0 0 0 1.
+cardOf 106 = Card 106 "Analyst Jack" 4 2 4 0 0 0 1.
+cardOf 107 = Card 107 "EMP Lancers" 3 2 3 0 0 0 1.
+cardOf 108 = Card 108 "Saboteur" 2 2 2 0 0 0 1.
+cardOf 109 = Card 109 "Signal Jammer" 2 1 2 0 0 0 1.
+cardOf 110 = Card 110 "Covert Relay" 2 0 3 2 0 1 0.
+cardOf 111 = Card 111 "Dummy Emplacement" 0 0 2 0 0 0 0.
+cardOf 112 = Card 112 "Shade Operatives" 2 3 1 0 0 0 1.
+cardOf 113 = Card 113 "Pulse Battery" 3 3 3 0 1 2 0.
+cardOf 114 = Card 114 "Ghost Marksmen" 4 4 2 0 1 0 1.
+cardOf 115 = Card 115 "Courier Wing" 3 2 3 0 0 0 0.
+cardOf 116 = Card 116 "Signals Intercept" 3 0 2 0 0 1 0.
+cardOf 117 = Card 117 "Dead Drop" 2 0 2 0 0 1 0.
+cardOf 118 = Card 118 "ECM Mast" 3 0 3 0 0 1 0.
 cardOf k = Card k "?" 99 0 1 0 0 0 0.
 
 cName (Card i n co a d g dr k s) = n.
 # Trucks, mechanised hulls, mobile drones and aircraft.
-airWing id = id == 13 or id == 36 or id == 53 or id == 73 or id == 92 or id == 95.
+airWing id = id == 13 or id == 36 or id == 53 or id == 73 or id == 92 or id == 95 or id==104 or id==115.
 # Ground armour is a combat role. Hard also includes structures and drones.
 heavy id = L.member id [11,30,32,33,50,51,55,70,71,75,90,94].
 artillery id = cKind (cardOf id) == 2.
-antiAir id = id == 12 or id == 52.
-infantry id = L.member id [4,5,6,7,8,9,10,14,24,25,26,27,28,29,34,35,46,47,48,49,64,65,66,67,68,69,74,84,85,86,87,88,89].
-moveAllowance id | id>=100 and id<=102 = 0.
+antiAir id = id == 12 or id == 52 or id==113.
+infantry id = L.member id [4,5,6,7,8,9,10,14,24,25,26,27,28,29,34,35,46,47,48,49,64,65,66,67,68,69,74,84,85,86,87,88,89,103,105,106,107,108,109,112,114].
+ner id = id>=103 and id<=118.
+precision id = id==105 or id==114.
+decoy id = id==111.
+# Provisional shared silhouettes for the Scouts.
+visual id = if ner id then L.getWithDefault 9 (id - 103) [9,53,7,14,8,22,29,40,15,26,12,35,36,42,3,43] else id.
+neutral id = id>=100 and id<=102.
+moveAllowance id | neutral id = 0.
 moveAllowance id = if airWing id or L.member id [0,2,9,10,11,22,30,32,33,41,44,45,50,51,62,68,70,71,87] then 2 else 1.
 cCost (Card i n co a d g dr k s) = co.
 cAtk (Card i n co a d g dr k s) = a.
 baseDef (Card i n co a d g dr k s) = d.
-cDef (Card id n co a d g dr k s) | id>=100 and id<=102 = d.
+cDef (Card id n co a d g dr k s) | neutral id = d.
 cDef (Card i n co a d g dr k s) = Bal.health k d.
 cGen (Card i n co a d g dr k s) = g.
 cDrain (Card i n co a d g dr k s) = dr.
@@ -175,32 +197,36 @@ closeUp v i last =
 
 deckHiv = reps 80 3 + reps 81 2 + reps 82 2 + reps 83 2 + reps 84 3 + reps 85 2 + reps 86 2 + reps 87 2 + reps 88 2 + reps 89 2 + reps 90 2 + reps 91 2 + reps 92 1 + reps 93 1 + reps 94 1 + reps 95 1.
 
-# Hiveform is available to the standard policy. Trained levels keep four factions.
-numFactions = 5.
+deckNer = [103, 103, 103, 104, 104, 105, 105, 106, 107, 107, 108, 108, 109, 109, 110, 110, 110, 110, 111, 111, 111, 112, 112, 113, 113, 114, 115, 116, 117, 118].
+numFactions = 6.
 selectCount level = numFactions.
 
 facName 0 = "Republic VI".
 facName 1 = "Southern Empire".
 facName 2 = "Automaton Network".
 facName 4 = "Hiveform".
+facName 5 = "Northeastern Reconnaissance".
 facName f = "Human Continuity Project".
 
 facShort 0 = "REPUBLIC VI".
 facShort 1 = "SOUTHERN EMPIRE".
 facShort 2 = "AUTOMATON NETWORK".
 facShort 4 = "HIVEFORM".
+facShort 5 = "NER".
 facShort f = "HUMAN CONTINUITY PROJECT".
 
 facDeck 0 = deckRep.
 facDeck 1 = deckSou.
 facDeck 2 = deckNet.
 facDeck 4 = deckHiv.
+facDeck 5 = deckNer.
 facDeck f = deckAng.
 
 facIds 0 = range 0 15.
 facIds 1 = range 20 36.
 facIds 2 = range 40 55.
 facIds 4 = range 80 95.
+facIds 5 = range 103 118.
 facIds f = range 60 75.
 range : (a : Int | measure (b - a)) -> (b : Int) -> List Int .
 range a b | a > b = Nil.

@@ -31,7 +31,7 @@ Codec = use "savecodec".
 profUrl = "terra2/profile".
 gameUrl = "terra2/game".
 journalUrl = "terra2/replays-v1".
-replayRules = "terra-ii-9f3a362".
+replayRules = "terra-ii-ner-v1".
 
 Out = Type (Out id url text note unsure).
 retryTicks = 250.

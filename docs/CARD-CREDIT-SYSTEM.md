@@ -23,3 +23,13 @@ sol design/audit.sol --pricing evidence/faction-design-v1/calibrated-pricing.jso
 ```
 
 The original scatter plots label every point by card ID. Within-tier horizontal offsets separate overlapping observations. The dashed line connects current tier means, with each distinct card weighted equally. The solid line is the intended budget. [Republic VI](../evidence/faction-design-v1/republic-vi.png) · [Southern Empire](../evidence/faction-design-v1/southern-empire.png) · [Automaton Network](../evidence/faction-design-v1/automaton-network.png) · [Human Continuity Project](../evidence/faction-design-v1/human-continuity-project.png)
+
+## Sortie audit, 2026-12-12
+
+The [optional five-faction profile](../design/pricing-air-v1.json) adds three design credits for aircraft reach and the ability to return to a hangar, and two for ANTI AIR access to forward wings. The smaller AA premium reflects its narrower target pool and charge requirement. A future denial payload starts at three credits per expected target before activation costs. The catalogue has no activated denial cards yet.
+
+These are provisional estimates. They have no effect on gameplay, supply costs or older pricing profiles. [Five-faction audit CSV](../evidence/air-v1/card-credit-audit.csv)
+
+```sh
+python3 design/experiment.py audit --pricing design/pricing-air-v1.json --out build/air-v1
+```

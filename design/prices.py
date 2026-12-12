@@ -20,8 +20,9 @@ def configure(directory, path=DEFAULT):
         ):
             raise ValueError(f"invalid {key}")
         lines.append(f"{key} = {rows}.")
-    for key in PRICES:
-        val = config[key]
+    # Historical audits predate the sortie rules and paid no separate air premium.
+    for key in PRICES + ["airWing", "antiAir", "denial"]:
+        val = config[key] if key in PRICES else config.get(key, 0)
         if type(val) != int or val < 0:
             raise ValueError(f"invalid price for {key}")
         lines.append(f"{key} = {val}.")

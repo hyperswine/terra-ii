@@ -1,0 +1,15 @@
+-- A long collapsing bellow with two plates settling.
+tempo 120
+tuning 12 at C4
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.115
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.214
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.126
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.187
+saw: _:1/10 pitch (5 -> -10) [-11:1]
+triangle: _:1/10 pitch (4 -> -10) [-18:1]
+noise: _:2/3 0:1/6 _:1/6 0:1/5
+sine: _:2/3 pitch (2 -> -6) [-21:1/2]

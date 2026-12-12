@@ -1,0 +1,9 @@
+-- A pair of quiet nasal sniffs.
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.032
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.048
+noise: 0:1/10 _:1/6 0:1/7
+triangle: _:1/4 pitch (1 -> -5) [-4:1/5]

@@ -1,23 +1,21 @@
 # Terra II soundtrack
 
-The game shuffles these six NeoMusic recordings. Each plays once per shuffle,
-and the final track of one shuffle cannot open the next. Music continues at
-half volume on pause. M toggles playback; unmuting restarts the current track.
+The active playlist shuffles three NeoMusic recordings independently of
+battlefield selection and card draws. Each plays once per shuffle, and the
+last track cannot open the next shuffle. Pause halves the volume. M toggles
+playback and unmuting restarts the current track.
 
 | Track | Loop length |
 | --- | ---: |
-| Front Line | 1:56 |
-| Skyward, Little World | 1:35 |
-| Last Convoy | 1:20 |
-| Lantern Ferry | 1:05 |
-| Names in Glass | 1:00 |
-| Switchyard Seven | 1:05 |
+| Deep Current | 64.000 s |
+| Ember Watch | 65.455 s |
+| After the Snow | 80.000 s |
 
-The scores are in the sibling NeoMusic repository. The four convoy pieces
-use the `examples/neomusic/terra-*.neomusic` scores and MP3 loop exports.
-The game uses a separate random seed for music, independent of the card draw.
+[Scores and rendering instructions](../../design/terrain-studies/README.md)
+use NeoMusic and VSCO 2 CE samples. The six previous recordings remain in
+this directory for reference. They are excluded from the playlist and QOS
+music declarations.
 
-Run `qos run` from the Terra II project root. To launch from another
-directory, set `FPR_ASSETS` to the absolute Terra II project root so QOS can
-resolve the six `models/music/` paths. For a standalone build, place that
-directory alongside the .qa file.
+Run `qos run` from the Terra II project root. From elsewhere, set
+`FPR_ASSETS` to the absolute project root. For a standalone build, put the
+three active MP3s in `models/music/` alongside the .qa file.

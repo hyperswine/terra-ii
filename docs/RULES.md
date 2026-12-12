@@ -32,8 +32,8 @@ Human Continuity Project is the official faction title. Silver Angels is its com
 | 2 | Automaton Network | Robos | 40–55 | Selectable on either side |
 | 3 | Human Continuity Project | Silver Angels; leader Count Gloria | 60–75 | Selectable on either side |
 | — | — | The Recreators / Junkers | — | Prototype deck only |
-| — | — | Northeastern Reconnaissance / Thieves | — | Prototype deck only |
 | 4 | Hiveform | — | 80–95 | Playable on all three difficulties |
+| 5 | Northeastern Reconnaissance | NER, Scouts, Thieves | 103–118 | Both sides at all three levels. See [NER](#northeastern-reconnaissance) |
 | — | — | Wasteland Residuum / Golems | — | Prototype deck only |
 
 The default matchup is Republic VI against the Southern Empire. On the title screen, left/right selects your faction and up/down selects the enemy faction.
@@ -86,7 +86,7 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 
 - Pay the cost and place the card in an empty slot. A called unit cannot act
   until your next turn.
-- **Support** units go in the rear, face-up (the input refuses the forward row).
+- **Support** units go in the rear, face-up except for NER support.
 - **Combat and artillery** units go forward face-up, or in the rear **face-down
   for 1 less** (no minimum: a cost-1 card is free face-down).
 
@@ -98,21 +98,18 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
   the attacker:
   - an enemy forward unit. An air wing can strike an occupied forward tile in any column;
   - an enemy rear unit whose column has no forward unit (**cover**);
-  - the enemy HQ, if a column next to or equal to the chosen one has both
-    enemy slots empty (a **lane**). The rules check (`targetOk`) accepts a
-    chosen column ±1 from the attacker, so a lane up to 2 columns away can
-    count, depending on which column the input passes.
+  - the enemy HQ if the attacker's own column or either adjacent column has an open lane. A lane needs an empty rear and no opposing fighter in front. Aircraft use the same lane rule.
 
   Before the blow lands:
-  1. **Overwatch:** each opposing watcher within one column of the **attacker** fires at it, except the watcher being targeted directly. Resolve from column 1 to 5 until the attacker falls.
+  1. **Overwatch:** each opposing watcher within one column of the **attacker** fires at it, except a directly targeted watcher facing a ground attacker. A watcher targeted by an airborne aircraft still reacts. Resolve from column 1 to 5 until the attacker falls.
   2. **Ambush:** if the target isn't the HQ and the enemy rear slot in the
      target column holds a face-down card that is ready, it flips face-up
-     automatically and deals its full ATK to the attacker.
+     automatically (NER may hold fire) and deals its full ATK to the attacker. Against an airborne attacker only aircraft or ANTI AIR may spring this ambush. Other cards stay concealed.
 
   If the attacker survives both, it deals its ATK. The defender never strikes
   back otherwise.
 - **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
-  overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
+  overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ, and any airborne attack from them. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
 - **Move or swap.** Select a friendly unit, press **G**, aim at a highlighted tile with the arrow keys, then press **Enter**. Each step goes one tile left, right, forward or back on your own side. An empty destination costs the mover 1 MP. An occupied destination swaps both friendly units and costs each 1 MP. Both must be eligible to enter their new tiles. Support units move along the rear row. Face-down ambushes stay in place until revealed.
 - Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** advances a rear unit to the front in the same column.
 - **Recall (R).** A face-up rear unit with at least 1 MP can spend 1 MP to return its card to the end of its owner’s hand. From the front, use **G** to move back first. Moving back and recalling costs 2 MP total. Recall costs no supply. Calling the card again costs its normal deployment cost and starts a fresh unit with its printed stats and zero MP. The usual end-of-turn hand limit applies.
@@ -233,7 +230,7 @@ Each lists what the code does now, so the question is whether to keep it.
    Rear. V1 says Mid only earns its place with MP movement.
 2. **AP/MP.** Units have combat readiness and a separate movement allowance. The current rules give mobile vehicles two steps and other units one.
 3. **Face-down rules.** Any combat unit at −1 cost with no minimum (code), or
-   V1's minimum of 1? Support units can't go face-down (code); V1 allowed any
+   V1's minimum of 1? Only NER support can go face-down; V1 allowed any
    unit.
 4. **Ambush:** automatic (code) or optional, which allows bluffing (V1)?
 5. **HQ lane reach:** the rules check can accept a lane up to 2 columns
@@ -312,9 +309,15 @@ An air wing attacks from the forward row with **A** and can reach any occupied e
 
 **Heavy ground units** take full combat damage from other heavies and artillery. All other attackers deal half damage. The heavy roster is Combined Arms Battalion, Assault Gun, Iron Column, Heavy Armour Division, Secondary Sequence Mechatron, Calibrated Response Automaton, The Remainder, Assault Seraph, Assault Dominion and Eternal Archangel. Infantry hits on these units produce a short metallic ping.
 
-**Aircraft** take half combat damage from every source except **ANTI AIR** artillery. Republic VI’s Coilgun Battery and the Automaton Network’s Distributed Fire Platform have this passive and deal **double their normal damage** to aircraft in either row. They still spend a charge to fire.
+**Flight states** apply to all six wings, including Hiveform’s Locust Wing and Apex Dragonflier.
 
-These modifiers apply to attacks, ambush, overwatch and damaging abilities. Halve or double the incoming damage first, round down, then subtract armour from auras. A hit always deals at least 1 HP. ENV attrition remains 1 HP when its threshold is reached.
+- **Based** in the rear. Normal cover, artillery targeting and face-down rules apply. As with other combat units, a rear call begins face-down at a discount. Reveal with **B** on a ready turn. The flip spends that action.
+- **Airborne** in front on the owner's turn. Only aircraft, ANTI AIR and Overwatch can strike an airborne wing. Ground ambushes stay hidden. A watcher reacts at half effective ATK, including when targeted directly. Moving forward by itself does not trigger a reaction.
+- **Landed** in front from the owner's turn end until their next turn starts. Ground attacks and damaging abilities can hit normally. Consequently, opposing ground units can usually target a forward wing during their regular turn. The airborne restriction matters principally during reactions.
+- **Sortie** with a ready, face-up wing. Use **V** to launch for 1 MP, **A** to attack and **G** to move back for 1 MP. A side can have at most two forward aircraft, including calls, moves and swaps. Swapping two wings preserves the count.
+- **ANTI AIR** allows Republic VI’s Coilgun Battery and the Automaton Network’s Distributed Fire Platform to fire at a visible forward wing in any column. They still require a charge. Aircraft take normal damage from legal hits. There is no aircraft resistance or AA multiplier.
+
+Heavy reduction still applies to attacks, ambush, overwatch and damaging abilities. Round down before armour, with a minimum of 1 for positive incoming damage. ENV attrition remains 1 HP when its threshold is reached.
 
 
 ## Hiveform and neutral mobs (5 December 2026)
@@ -350,3 +353,118 @@ When a Swarmlings dies it returns to the bottom of its owner's deck. A face-up M
 Raiders replace new Scavenger spawns at the income threshold (normally ENV 12). Brutes replace new Raiders at maximum ENV (normally 16). Existing mobs keep their tier. Raiders have 2 ATK and 3 HP. Brutes have 3 ATK and 4 HP. A Raider cripples an exposed generator in its column instead of damaging it. Crippled units have half attack rounded down, zero MP, no overwatch, no generation and one extra drain. A crippled rear unit can recall for zero MP. Cripple clears at its owner's next turn end, before fresh raids resolve.
 
 If carried stock plus income cannot cover upkeep, the highest-drain units go unpaid until their drain covers the shortage. Ties go to the lowest column, forward before rear. Each unpaid unit permanently loses one ATK, one current HP and one maximum HP. A unit that reaches zero HP dies normally.
+
+
+### Denial effects
+
+Raider attacks use the shared Cripple effect. EMP, Jam and Sabotage are available to scenario authors and future cards. No existing faction gains a new ability.
+
+| Effect | Result |
+|---|---|
+| Cripple | Halve effective ATK, rounded down. Cancel and prevent Overwatch. Set MP and generation to zero. Add one drain. A face-up rear unit may recall at zero MP. |
+| EMP | Immediately clear charge and Overwatch. The unit can rebuild either normally. |
+| Jam | Disable actions, reactions, movement and recall through the affected turn. Clear Overwatch and suppress the ambush trigger. |
+| Sabotage | Stop a support unit's generation, including scheduled deliveries, through its next upkeep. |
+
+Repeated applications refresh the same flag. Different flags coexist. Jam blocks Cripple’s recall exception while both apply. Owner turn end clears these flags before new raids, so a fresh Raider hit survives the next upkeep. A recall discards the unit’s status. Saves preserve pending effects.
+
+For a scenario, open **T** and enter `status en 1 3 cripple` to cripple the enemy forward unit in column 3. Substitute `emp`, `jam` or `sabotage`. Use `me` for your own side and row 2 for the rear.
+
+## Northeastern Reconnaissance
+
+On the title screen, **Left** from Republic VI picks NER. **Up/Down** changes
+the opponent. Analyst Jack leads a 30-card deck. It uses the regular supply,
+shuffle, draw and ENV rules. All difficulties use the same provisional roster.
+
+### Recon and precision
+
+Select a ready face-up Spotter Team, press **E**, aim and press **Enter**.
+Choose either row within one column of the spotter, or press **Up** twice
+from the forward row to mark the HQ. The Spotter spends its action.
+Recon reveals hidden targets to both sides. The public **MARK** follows
+the unit through moves and swaps. Killing or recalling its source drops
+all of that source's marks. Recalling the target also removes its mark.
+
+At the end of the marking turn, **MARK** becomes **LOCK**. The opponent
+gets a turn to respond. On your next turn take one payoff across all locks.
+
+- Ghost Sniper or Ghost Marksmen automatically doubles ordinary attack
+  power before resistance and armour. A sniper needs its own lane open to hit HQ.
+- Alternatively use Analyst Jack's **E** for four supply. Decapitation
+  destroys a locked unit at 5 HP or less and cripples a healthier unit.
+  It cannot target HQ.
+
+Locks expire at the end of that turn. Fresh marks have their own timer.
+
+### Concealment
+
+A ready hidden NER ambusher in the attacked column offers **Enter** to
+fire or **Esc** to hold. Holding leaves the original attack intact. Firing
+reveals the unit. If it survives in the rear through your next turn, it
+automatically hides and arms again once per card. The optional decision
+is journalled after the attack declaration. Automated defenders fire
+against direct attacks, attackers with at least 2 ATK or apparent kills.
+Other factions retain automatic ambush. Artillery fire and HQ attacks bypass it.
+
+Dummy Emplacement costs zero, deploys hidden in the rear and works
+immediately. The first ordinary attack at either unit in that column
+consumes the dummy and the attack. Recon can expose the dummy first to
+disable it. It cannot fight, flip manually, move or recall.
+
+NER supports enter the rear hidden at full cost. Press **B** on a ready
+support to flip it. Hidden supply is halved, rounded down. Other support
+effects require a visible unit. Shade Operatives may deploy forward
+hidden at full cost and reveal at the start of their next turn.
+
+| ID | Card | Copies | Supply | Role |
+|---|---|---:|---:|---|
+|103|Spotter Team|3|1|Local mark or HQ|
+|104|Recon Drone|2|1|Airborne reveal and mark anywhere|
+|105|Ghost Sniper|2|4|Precision|
+|106|Analyst Jack|1|4|Decapitation|
+|107|EMP Lancers|2|3|Cripple for 1|
+|108|Saboteur|2|2|Stop visible support production|
+|109|Signal Jammer|2|2|Jam for 1|
+|110|Covert Relay|4|2|1 hidden supply or 2 visible|
+|111|Dummy Emplacement|3|0|Intercept an attack|
+|112|Shade Operatives|2|2|Forward infiltration|
+|113|Pulse Battery|2|3|Anti-air artillery|
+|114|Ghost Marksmen|1|4|Precision|
+|115|Courier Wing|1|3|EMP cancels charge and overwatch|
+|116|Signals Intercept|1|3|Choose a hidden card and expose its column for 1|
+|117|Dead Drop|1|2|Draw per recon reveal while cards remain|
+|118|ECM Mast|1|3|Protect nearby airborne allies from overwatch|
+
+The deck has [16 original card illustrations](../evidence/ner-card-art.jpg)
+and a dedicated reticle insignia. All 16 cards have custom battlefield models.
+See the artwork, front and rear views and in-game comparisons for
+[103–106](../evidence/ner-models-01.jpg), [107–110](../evidence/ner-models-02.jpg),
+[111–114](../evidence/ner-models-03.jpg) and [115–118](../evidence/ner-models-04.jpg).
+The owner sees the Dummy Emplacement hologram while the opponent sees a face-down card.
+
+Existing trained weights have no NER-specific training.
+`publicfeatures.reconState` adds mark timers and payoff use without changing
+the older networks' input widths. The seeded smoke driver is
+`tests/balance/ner.fpr`. Build it with
+`FPR_PATH="$PWD/src:$PWD/native" fpr build tests/balance/ner.fpr -o /tmp/ner-smoke`
+and run `/tmp/ner-smoke` to produce CSV.
+
+### First AI smoke run, 12 December 2026
+
+[80 matched games](../evidence/ner-smoke-2026-12-12.csv) used four seed pairs
+per opponent, both seats and the same seeds at each difficulty. Seat 1
+opens. The recon column counts Spot, Scan and Intercept uses, including
+HQ marks. The decoys column counts deployments, regardless of interception.
+
+| Opponent | NER wins across both levels |
+|---|---:|
+| Republic VI | 4/16 |
+| Southern Empire | 5/16 |
+| Automaton Network | 5/16 |
+| Human Continuity Project | 11/16 |
+| Hiveform | 7/16 |
+
+NER won 20/40 at Level 1 and 12/40 at Level 2. It won 21/40 going
+first and 11/40 going second. Recon appeared in 51 games and decoys
+in all 80. These small, repeated deals check playability. They leave
+considerable uncertainty about faction balance and the value of each mechanic.

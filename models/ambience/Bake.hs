@@ -42,5 +42,8 @@ main = do
                  "repIdle","empIdle","netIdle",
                  "repAttack","repAbility","empAttack","empAbility",
                  "netAttack","netAbility","angAttack","angAbility","metalHit","airShort","laserHit","gravityHit",
-                 "hiveIdle","hiveHatch","hiveBite","hiveSpit","hiveWing","hiveCrush","hivePulse","hiveMolt","hiveImpact","hiveRupture"] (bake root)
+                 "hiveIdle","hiveHatch","hiveBite","hiveSpit","hiveWing","hiveCrush","hivePulse","hiveMolt","hiveImpact","hiveRupture",
+                 "scavSpawn","scavIdle","scavAttack","scavDeath",
+                 "raiderSpawn","raiderIdle","raiderAttack","raiderDeath",
+                 "bruteSpawn","bruteIdle","bruteAttack","bruteDeath"] (bake root)
   writeFile (root </> "../../src/ambienttones.fpr") (unlines ("# Generated from models/ambience/*.neomusic by Bake.hs." : parts))

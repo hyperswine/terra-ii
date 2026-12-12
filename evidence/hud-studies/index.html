@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra II · Battlefield HUD</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:1.3vw;background:#0e1319;color:#e8eefa;font:15px system-ui;max-width:1960px}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:15px}h1{font-size:19px;letter-spacing:.02em}button,a{font:inherit;color:inherit;background:#19202b;border:1px solid #37424f;border-radius:5px;padding:8px 12px;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#9ed9f8;color:#14212a}img{width:100%;display:block;max-height:calc(100vh - 148px);object-fit:contain}footer{display:flex;align-items:center;justify-content:space-between;gap:15px;color:#a7b7c6;margin-top:14px}footer a{white-space:nowrap}
+</style>
+<header><h1>Terra II / Battlefield HUD</h1>
+<nav aria-label="Layout">
+<button data-key="all">All four</button>
+<button data-key="original">0 · Current</button>
+<button data-key="split">A · Split corners</button>
+<button data-key="hq">B · HQ readouts</button>
+<button data-key="left">C · Left rail</button></nav>
+<nav aria-label="Selection"><button data-view="board">Board</button><button data-view="hand">Card selected</button></nav></header>
+<img alt="Battlefield layout comparison" src="board.png">
+<footer><span>Press 0, A, B or C to switch layouts. Space toggles the card preview.</span><a id="full" href="board.png">Full resolution ↗</a></footer>
+<script>
+let key='all',view='board'
+function show(){
+ const image=document.querySelector('img')
+ image.src=view+(key==='all'?'':'-'+key)+'.png'
+ document.querySelector('#full').href=image.src
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.key===key||b.dataset.view===view)
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ key=b.dataset.key||key;view=b.dataset.view||view;show()
+}
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ const k=e.key.toLowerCase()
+ if(k===' '){e.preventDefault();view=view==='board'?'hand':'board'}
+ else key=({'0':'original',a:'split',b:'hq',c:'left'})[k]||key
+ show()
+})
+show()
+</script>
+</html>

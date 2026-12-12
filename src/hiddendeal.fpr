@@ -3,7 +3,7 @@
 # hands, or face-down cards would make the AI cheat. Instead, sampleFrom builds
 # a consistent hypothetical hand and deck solely from the actor's public view and
 # unassigned faction copies (treating leftovers as unobserved discards), assigning
-# face-down combat/artillery calls before hands.
+# legal face-down calls before hands.
 profile extbase.
 
 Bd = use "board".
@@ -19,14 +19,14 @@ sampleFrom deck p own seed =
   reserved=L.fold (fn bag i -> without 84 bag) deck (L.repeat returned 0);
   available = consume (consume reserved exposed p.fwd) exposed p.rear;
   pool = Cd.shuffle seed (if own then L.fold (fn bag id -> without id bag) available p.hand else available);
-  # Face-down calls are always combat or artillery. Assign these before hands.
-  (side,remaining) = L.fold (fn acc c -> (current,bag) = acc;
-    u = Bd.slotOf p 2 c;
+  # Assign scarce forward infiltrators before the more flexible rear calls.
+  (side,remaining) = L.fold (fn acc pos -> (current,bag) = acc; (z,c)=pos;
+    u = Bd.slotOf p z c;
     if own or u.down != 1 then acc else
-      viable = L.filter (fn id -> Cd.cKind (Cd.cardOf id) != 1) bag;
+      viable = L.filter (fn id -> if z==1 then id==112 else Cd.ner id or Cd.cKind (Cd.cardOf id) != 1) bag;
       case viable of
         Nil -> (current,bag)
-        | id :: rest -> (Bd.setSlot current 2 c (Bd.mkU (Cd.cardOf id) 1),without id bag)) (p,pool) F.cols;
+        | id :: rest -> (Bd.setSlot current z c {(Bd.mkU (Cd.cardOf id) 1) | mark=u.mark},without id bag)) (p,pool) F.slots;
   (hand,deck) = if own then (p.hand,remaining) else L.splitAt (List.len p.hand) remaining;
   {side | hand=hand,deck=L.take (List.len p.deck - returned) deck + L.repeat returned 84}.
 

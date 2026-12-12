@@ -1,0 +1,12 @@
+-- Hooked claws sweep in succession at 170 and 265 ms.
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.137
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.159
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.082
+noise: _:1/6 0:1/6 _:1/24 0:1/5
+triangle: _:1/4 pitch (9 -> -8) [9:1/7] _:1/20 pitch (8 -> -10) [6:1/5]
+saw: _:1/2 pitch (3 -> -7) [-6:1/4]

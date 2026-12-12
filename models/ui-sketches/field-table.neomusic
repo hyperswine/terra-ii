@@ -1,0 +1,20 @@
+-- Browse x3, select, deploy, end turn, enemy turn, your turn.
+tempo 60
+tuning 12 at D4
+reverb hall wet 0.14
+master peak 0.74 tail 0.95
+sound paperVoice = gain (adsr 0.026 0.085 0.12 0.038) highpass (hz 710) lowpass (hz 3700) 0.23 noise
+instrument paper = paperVoice gain 0.54 send 0.06
+sound edgeVoice = gain (adsr 0.001 0.019 0 0.012) highpass (hz 1350) lowpass (hz 6400) 0.19 noise
+instrument edge = edgeVoice gain 0.23 send 0.07
+sound keycapVoice = gain (adsr 0.001 0.046 0 0.015) (tone triangle + gain 0.32 tone sine)
+instrument keycap = keycapVoice gain 0.22 send 0.08
+sound bodyVoice = gain (adsr 0.002 0.174 0 0.051) (tone sine + gain 0.36 tone triangle)
+instrument body = bodyVoice gain 0.52 send 0.15
+sound chimeVoice = gain (adsr 0.004 0.29 0.32 0.21) (tone sine + gain 0.21 tone triangle)
+instrument chime = chimeVoice gain 0.27 send 0.46
+keycap: _:6/25 level 0.36 [5:9/250] _:107/500 level 0.36 [7:9/250] _:107/500 level 0.36 [5:9/250] _:101/250 level 0.48 [7:63/1000] _:811/1000 level 0.75 [-2:8/125] level 0.4 [-4:37/1000] _:867/1000 level 0.68 [-5:41/1000] _:11/250 level 0.68 [-5:41/1000] _:1167/500 level 0.65 [5:49/1000]
+edge: _:6/25 level 0.37 [0:17/1000] _:233/1000 level 0.37 [0:17/1000] _:233/1000 level 0.37 [0:17/1000] _:1279/1000 level 0.83 [0:9/200] _:919/1000 level 0.54 [0:11/500] _:63/1000 level 0.54 [0:11/500] _:543/1000 level 0.8 [0:13/500] _:737/500 level 0.8 [0:13/500]
+paper: _:57/50 level 0.67 [0:53/500] _:337/500 level 0.88 [0:16/125] _:221/250 level 0.52 [0:3/50] _:5829999999999997/10000000000000000 level 0.64 [0:27/200] _:13650000000000003/10000000000000000 level 0.64 [0:27/200]
+chime: _:1237/1000 level 0.34 [7:47/500] _:2319/1000 level 0.54 [-7:141/1000] _:39/1000 level 0.72 [-14:141/1000] _:1179/1000 level 0.54 [-2:141/1000] level 0.54 [5:141/1000] _:39/1000 level 0.72 [10:141/1000]
+body: _:51/25 level 0.9 [-17:77/500] _:451/500 level 0.46 [-15:93/1000] _:461/1000 level 0.83 [-19:39/200] _:261/200 level 0.83 [-14:39/200]

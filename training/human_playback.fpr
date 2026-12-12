@@ -43,9 +43,11 @@ playOrder m line =
   fields=S.lineInts line;
   side=L.getWithDefault 0 0 fields;
   turn=charAt line 0==84;
-  a=if turn then M.AStart side else order side (L.drop 1 fields);
+  choice=L.getWithDefault 0 7 fields;
+  a=if turn then M.AStart side else order side (L.take 6 (L.drop 1 fields));
   _=if not turn and side==0 then print "state {X.state (F.observe m 0)}" else Unit;
-  A.advance (A.startAct {m | queue=Nil,sfx=Nil,log=Nil,recs=Nil} a) 10000.
+  next=A.advance (A.startAct {m | ambushChoice=choice,queue=Nil,sfx=Nil,log=Nil,recs=Nil} a) 10000;
+  {next | ambushChoice=0}.
 main =
   count=Core.parseDigits (nextLine Unit);
   run count (restore (nextLine Unit)).

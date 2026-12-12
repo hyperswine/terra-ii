@@ -1,0 +1,12 @@
+-- A thin falling shriek breaks into a final breath.
+tempo 120
+tuning 12 at C4
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.132
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.12
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.078
+sine: _:1/12 pitch (8 -> -4) [10:1/3] _:1/15 pitch (-4 -> -17) [10:2/5]
+triangle: _:1/12 pitch (7 -> -15) [3:4/5]
+noise: _:3/5 0:2/5

@@ -1,0 +1,39 @@
+# Archived top bar and HQ study. A and C use the actual game layouts.
+hqStat tier hp = case Bd.hqDamageAt tier hp of
+    0 -> stat "HQ" Pl.ink "{hp}"
+  | 1 -> stat "HQ" (985, 835, 505) "{hp}  LIGHT"
+  | 2 -> stat "HQ" (1000, 620, 320) "{hp}  MODERATE"
+  | n -> stat "HQ" Pl.danger "{hp}  HEAVY".
+
+facTag f text =
+  Box [Row, Pad 5, Gap 5, Round 9, Bg (Pl.facDark f), Mid] [factionStamp f, lbl 12 (Pl.facLight f) text].
+topBar m =
+  Box [Row, H 46, Pad 8, Gap 14, Mid, Bga Pl.glass]
+      (tag Pl.yellow Pl.paper "TURN {m.tno}" ::
+       facTag m.myFac (if m.myFac==4 then "YOU  GENE {m.me.gene}/6" else "YOU") ::
+       hqStat m.extended m.me.hq ::
+       stat "SUPPLY" (supplyCol m) "{supplyShown m}" ::
+       stat "DECK" Pl.ink "{List.len m.me.deck}" ::
+       stat "HAND" Pl.ink "{List.len m.me.hand}" ::
+       grow ::
+       hqStat m.extended m.en.hq ::
+       stat "SUPPLY" Pl.ink "{m.en.stock}" ::
+       facTag m.enFac (if m.enFac==4 then "ENEMY  GENE {m.en.gene}/6" else "ENEMY") ::
+       [tag (if m.env >= 4 then Pl.yellow else Pl.chip) (if m.env >= 4 then Pl.paper else Pl.ink) (if m.ecology and m.env>=Bal.softEnv + Bal.envDelay m.extended - 2 then "ENV {Bal.envText m}  RAID {Hive.raidText m.me}/{Hive.raidText m.en}" else "ENV {Bal.envText m}")]).
+
+supplyCol m =
+  (sv, st) = m.supV;
+  if st < 400 then Pl.yellow else Pl.ink.
+middle slots m =
+  Box [Row, H (uiH - 46 - 30 - handBarH), Pad 10]
+      [Box [Col, Grow] [grow, bannerBox m, grow], panel slots m].
+# a rounded chip with a word in it
+tag bg fg s = Box [Row, Pad 5, Round 9, Bg bg, Mid] [lbl 12 fg s].
+# a small caption over a figure
+stat cap col v =
+  Box [Row, Gap 5, Mid] [lbl 10 Pl.inkDim cap, lbl 15 col v].
+onSite slots m =
+  Box [Col,W uiW,H uiH]
+    [spacer 30,Box [Row,H (uiH - handBarH - 30),Pad 10]
+       [Box [Col,Grow] [grow,bannerBox m,grow],panel slots m],handBar slots m].
+

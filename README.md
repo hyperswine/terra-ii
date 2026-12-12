@@ -21,6 +21,8 @@ The second player receives one extra supply on their first turn. After a match, 
 
 Each faction fields two artillery batteries and one air wing. Air wings can attack across the full enemy front row. Southern Empire’s Imperial Gunship costs 3 supply and has 2 MP. [Faction roster and targeting rules](docs/RULES.md#artillery-and-air-roster)
 
+[Air Rework II and Overwatch Expansion](docs/2026-12-12-AIR-REWORK-II-AND-OVERWATCH-EXPANSION-PROPOSAL.md) proposes automatic sorties from the rear row, anti-air interception and artillery counter-fire.
+
 ## Install and run
 
 Requires QOS Portable SDK 0.7.0 or later in the 0.7 series, which carries FP-RISC 0.19.0. Tested on macOS ARM64.
@@ -37,7 +39,11 @@ sol project.sol run
 
 The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
 
-Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row non-support unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. The soundtrack shuffles six tracks. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
+Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row non-support unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. New matches shuffle Blackpine, Rustfall and Slate Gorge. Resuming keeps the same battlefield. The [soundtrack](models/music/README.md) shuffles three tracks independently. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
+
+**HUD layout.** Press H on the title screen or during play to switch between [Split corners](evidence/hud-studies/board-split.png) (default) and [Left rail](evidence/hud-studies/board-left.png). You can also pause with Esc, highlight HUD and press Enter. The profile remembers your choice across saves and new matches.
+
+**Neutral raids.** When [Scavengers, Raiders or Brutes](evidence/neutral-mobs.jpg) appear, the inspection panel shows [their card](evidence/neutral-raid-cards.png), the affected side and the column for 2.6 seconds. Move the cursor to return to inspection immediately. Play continues throughout the reveal. The [three creature models](evidence/neutral-models.jpg) turn toward the lane they raid. Scavengers bite, Raiders swipe with alternating claws and Brutes thrust their horns.
 
 The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel and amber glazing. Smoke, fire and structural collapse show the three damage stages. [View both HQs at all four health states](evidence/hq-detail.png).
 

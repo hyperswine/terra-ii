@@ -163,6 +163,23 @@ POSTERS = {
     86: "acid-spitters", 87: "burrower-cluster", 88: "synaptic-cluster",
     89: "ravager-pack", 90: "chitin-crusher", 91: "acid-rain-cluster",
     92: "locust-wing", 93: "the-mother", 94: "roach-master", 95: "apex-dragonflier",
+    100: "scavengers", 101: "raiders", 102: "brutes",
+    103: "spotter-team",
+    104: "recon-drone",
+    105: "ghost-sniper",
+    106: "analyst-jack",
+    107: "emp-lancers",
+    108: "saboteur",
+    109: "signal-jammer",
+    110: "covert-relay",
+    111: "dummy-emplacement",
+    112: "shade-operatives",
+    113: "pulse-battery",
+    114: "ghost-marksmen",
+    115: "courier-wing",
+    116: "signals-intercept",
+    117: "dead-drop",
+    118: "ecm-mast",
 }
 POSTER_INKS = (
     "85b9b4", "ffefc4", "498d94", "426467",
@@ -255,6 +272,26 @@ CARD_INKS = {
     70: "e9d2e2 d2b9d9 c7accf b9a5d2 18222e b29bc3 ac8fb5 9a8abb b38e52 ffdda1 927ba7 8b6e92 726899 6c5475 564d75 43364e".split(),
     71: "f0cfcb dcb4c0 c8a1be b28ecb 18222e b48b9a 9b7faf 8d70a8 b38e52 ffdda1 8d6c80 7364aa 78617f 6e5273 5a4d80 3f2d46".split(),
     72: "ebd3e6 d0b2d1 c3a0c8 b299c3 18222e aa8fbd a285b2 927eab b38e52 ffdda1 87729e 7f6a8f 70618b 66557d 5b507d 493c5b".split(),
+    100: "1a1813 27241b 332d24 41392d 4d5751 4f4538 546c69 5b868c 674e3b 6a817b 779798 785f49 81a3a5 8f745c 8fabaa b1baae".split(),
+    101: "231a18 2f323d 322422 383f51 402c25 474f65 4c3a39 4f4d5c 555b73 624742 67697f 6c565a 86615b 8c7479 a48686 c7a596".split(),
+    102: "241916 35241f 422d28 463a40 554449 563427 673d2d 675153 7c4934 806366 995b3e a0766f bc6942 d17d5b ea8c5b f9af6e".split(),
+    # NER optics and indicator lights occupy very few pixels. Reserve accent inks per scene.
+    103: "19151a 271f26 1f515b 40314c 433234 523c65 5b3f3e 624b77 6c5761 51cdcf 816a87 937793 a988a2 bf97ac d3a4b3 ffd8af".split(),
+    104: "201b22 3c9baf 393048 453c5e 53476f 564984 63518d 725a99 8663a7 9b6cbd ffc367 b580b3 b679cb d18dca eaa1d2 fac7dc".split(),
+    105: "1f1d25 2c2937 363245 3f3b51 494361 534c72 467e96 625b7e 756c98 7767aa 887ab3 9587c0 a190c7 b39bce caa5d1 f7d7ed".split(),
+    106: "141317 238e9d 272329 322b33 363b4a 40505e 473634 4e6a79 604643 6c86a0 745f67 72e0eb 875642 ffbf74 8f7b72 c5aeaa".split(),
+    107: "101016 1e1c27 2d293b 875446 403d5d 504e75 514f62 61627d 4dc0f2 717696 776fab 868aac 8c84c2 9f9ccc b0acd7 e5dafa".split(),
+    108: "111014 246571 1f1e25 51c2d9 2f2a35 3b3340 40415a 4b3e47 4e516d 5f4d55 656280 7a7c95 805e5c fc9d50 a37262 cdb29f".split(),
+    109: "0f0e13 1b1824 272235 342f4b 423d5b 177da0 515079 564a91 63659a 6f5bb4 727abf 818bd3 64dbff 9169ce a975e2 cd8ff2".split(),
+    110: "1c1a1b 272426 332d30 463d50 4b4035 615473 655449 45b9b8 7e6755 8c7ba2 99809c eead56 ad93b3 bf968f d6abac f0cabd".split(),
+    111: "17192c 22233d 2e2e50 363d74 3a4a87 7152a0 454b74 495b94 56bbde 585981 5b6db3 656ea2 727db9 868bc0 8ca2d0 ff9d39".split(),
+    112: "05080b 482f69 14181e 1b222b 222c39 296675 29364e 30454f 314260 385363 3c5377 466789 557ea6 6495c2 6dc9eb a7def6".split(),
+    113: "111118 1b1a25 272537 34314c 3d3a5f 49456f 816043 5b4f91 636c9d 7585b6 7663a5 35dafa 8f7abc 93c4e7 a98fd0 c0f7fd".split(),
+    114: "151314 201b1d 2c2327 3c2e33 493850 5c494f 6c565b 866869 997477 499ba7 bd8471 d29588 e59769 f6a96f fdb96b fed87d".split(),
+    115: "141518 218498 23272d 2f3239 3b535f 3d3e45 564a6a 584c4b 616074 6fc7d6 7b798b 9b716a 9b98a7 c88c73 cababe ffc27a".split(),
+    116: "23222a 312d3d 3e3951 514962 53497d 61568e ecaa57 42cde4 74669e 7a62b0 8a79b5 9171c6 a488d1 b597dd c2b6e8 e6c2ff".split(),
+    117: "0e0c09 191614 231e1d 2f2929 216772 41362c 454657 51433c 595b7a 675751 44d9e1 7d7372 755494 978c81 9caad5 ffc17d".split(),
+    118: "1f1b22 302934 42384c 50466f 5a4f7f 66598e 5d719e 806ca3 60cef2 847bb1 908dbd 9b74a1 b983a3 ce8fa2 e89c90 fbb98c".split(),
 }
 
 
@@ -385,7 +422,8 @@ def main():
                 for index, subject in enumerate(names.split())}
     for card in sorted(subjects.keys() | POSTERS.keys()):
         image = illustration(meshes, subjects.get(card), card)
-        press_mark(image, card // 20)
+        if card < 100:  # Neutral mobs are unbadged. NER insignia are painted into the art.
+            press_mark(image, card // 20)
         data = encode(image)
         chunks = [data[i:i+160].replace("\\","\\\\") for i in range(0,len(data),160)]
         lines.append(f"plate {card} = " + '\n  + '.join('"'+s+'"' for s in chunks) + ".")

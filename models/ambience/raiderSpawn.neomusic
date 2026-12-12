@@ -1,0 +1,12 @@
+-- A rising feline call splits into two descending harmonics.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.171
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.087
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.058
+triangle: pitch (-4 -> 8) [3:1/3] pitch (8 -> -5) [3:1/2]
+sine: _:1/3 pitch (7 -> -6) [10:1/2]
+noise: _:1/6 0:1/3

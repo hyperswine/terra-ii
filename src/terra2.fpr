@@ -29,12 +29,9 @@
 
 #: host gl
 #: expect game over
-#: music ../models/music/Front_Line.mp3
-#: music ../models/music/Skyward_Little_World.mp3
-#: music ../models/music/last-convoy.mp3
-#: music ../models/music/lantern-ferry.mp3
-#: music ../models/music/names-in-glass.mp3
-#: music ../models/music/switchyard-seven.mp3
+#: music ../models/music/deep-current.mp3
+#: music ../models/music/ember-watch.mp3
+#: music ../models/music/after-the-snow.mp3
 profile extbase.
 
 Game = use "std/game".
@@ -53,6 +50,8 @@ Gunship = use "../models/units/gunship".
 Emp = use "../models/units/empire".
 Net = use "../models/units/network".
 Ang = use "../models/units/angels".
+NerMeshes = use "../models/units/ner".
+Wild = use "../models/units/neutral".
 Brood = use "../models/units/hiveform".
 Logos = use "../models/units/logos".
 
@@ -66,7 +65,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Ang.meshes + Logos.meshes + Brood.meshes.
+models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Ang.meshes + Logos.meshes + Brood.meshes + Wild.meshes + NerMeshes.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable

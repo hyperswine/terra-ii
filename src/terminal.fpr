@@ -14,10 +14,11 @@ Bd = use "board".
 Bal = use "balance".
 Md = use "model".
 Music = use "music".
+Ef = use "effects".
 Ru = use "rules".
 Sv = use "save".
 Core = use "mods/coreutil".
-Sfx = use "mods/sfx".
+Table = use "fieldtable".
 
 # ---- public entry point & command dispatch ---------------------------------------------
 
@@ -25,7 +26,7 @@ Sfx = use "mods/sfx".
 # live window's char events are ignored, one source of truth): letters,
 # digits, space . - = , /.  Enter runs the line, backspace edits, esc
 # closes.  Every line and its answer also go to the transcript.
-termKey m 1 = (Md.cue (Md.goBack m) Sfx.cancel, Nil).
+termKey m 1 = (Md.cue (Md.goBack m) Table.cancel, Nil).
 termKey m 59 = ({ m | snap = m.snap + 1 }, Nil).
 termKey m 28 = (runTerm m, Nil).
 termKey m 14 = ({ m | tin = dropLast m.tin }, Nil).
@@ -55,6 +56,15 @@ termRun m (w :: p :: v :: r) | eq w "set" = setP m (parts p) (tnum v).
 termRun m (w :: side :: r) | eq w "hand" = (m, [handText m (sideNo side)]).
 termRun m (w :: r) | eq w "board" = (m, [rowText m 0 1, rowText m 0 2, rowText m 1 1, rowText m 1 2]).
 termRun m (w :: side :: id :: r) | eq w "deal" = dealCmd m (sideNo side) (tnum id).
+termRun m (w :: side :: z :: c :: kind :: Nil) | eq w "status" =
+  if not (eq side "me" or eq side "en") then (m,["choose me or en"]) else
+    s=sideNo side; row=tnum z; col=tnum c - 1;
+    if not (Ru.boardTile row col) then (m,["choose row 1-2 and column 1-5"]) else
+      apply=fn status -> next=Ru.deny m s row col status;
+        (next,[if Bd.sideOf next s==Bd.sideOf m s then "no change" else Ef.denialName status]);
+      if eq kind "emp" then apply Ef.EMP else if eq kind "jam" then apply Ef.Jam
+      else if eq kind "cripple" then apply Ef.Cripple else if eq kind "sabotage" then apply Ef.Sabotage
+      else (m,["choose cripple, emp, jam or sabotage"]).
 termRun m (w :: side :: z :: c :: id :: r) | eq w "place" = placeCmd m (sideNo side) (tnum z) (tnum c) (tnum id).
 termRun m (w :: side :: z :: c :: r) | eq w "clear" = clearCmd m (sideNo side) (tnum z) (tnum c).
 termRun m (w :: side :: n :: r) | eq w "hit" = (Ru.damageHq m (sideNo side) (tnum n), ["HQ of {side} hit for {tnum n}"]).
@@ -124,6 +134,7 @@ placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}
 placeCmd m s z c id =
   p = Bd.sideOf m s;
   u = Bd.mkExtended m.extended (Cd.cardOf id) 0;
+  if z==1 and not (Ru.airTransfer p (Bd.slotOf p z (c - 1)) u) then (m,["two aircraft already forward"]) else
   (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
 
 clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).
@@ -134,7 +145,8 @@ clearCmd m s z c =
 # ---- helpers ---------------------------------------------------------------------------
 
 termHelp =
-  ["get PATH        set PATH N       ls (the paths)",
+  ["status me|en ROW COL cripple|emp|jam|sabotage",
+   "get PATH        set PATH N       ls (the paths)",
    "hand me|en      board            deal me|en CARD",
    "place me|en ZONE COL CARD        clear me|en ZONE COL",
    "hit me|en N (the rules' HQ damage: victory and defeat apply)"].

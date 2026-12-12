@@ -1,0 +1,27 @@
+profile extbase.
+# Field Table, adapted from models/ui-sketches/field-table.neomusic.
+# QOS tones are (wave, start Hz, end Hz, length ms, volume, delay ms).
+# Stagger the noise envelope to give the impression of a card sliding free.
+paper t v = [(3,0,0,25,v/2,t),(3,0,0,43,v,t+19),(3,0,0,55,v/2,t+53)].
+edge t v = [(3,0,0,17,v,t)].
+keycap hz t v = [(2,hz,hz,36,v,t),(0,hz,hz,48,v/3,t)].
+body hz t v = [(0,hz,hz,166,v,t),(2,hz,hz,88,v/3,t)].
+chime hz t v = [(0,hz,hz,211,v,t),(2,hz,hz,89,v/5,t),(0,hz,hz,210,v/5,t+112)].
+
+cursor = edge 0 43 + keycap 392 0 77.
+pick = paper 0 55 + keycap 440 40 113 + chime 440 97 81.
+cancel = paper 0 47 + keycap 294 23 108 + keycap 220 71 63.
+refuse = keycap 147 0 144 + edge 0 57 + keycap 131 84 115.
+toggle = edge 0 75 + keycap 330 0 124 + keycap 392 55 83.
+target = edge 0 40 + keycap 440 0 80 + keycap 587 49 71.
+move = paper 0 50 + edge 263 79 + keycap 262 267 123.
+call = paper 0 82 + edge 116 135 + body 110 120 355 + keycap 262 134 169 + keycap 233 176 84.
+heavyCall = call + body 73 184 202.
+turnOver = paper 0 42 + keycap 220 68 149 + edge 68 84 + keycap 220 153 149 + edge 153 84 + body 123 164 156.
+# The draw is part of the turn gesture so the two sounds do not compete.
+enemyTurn = paper 0 45 + body 98 75 246 + edge 75 81 + chime 196 75 139 + chime 131 255 177.
+yourTurn = paper 0 65 + body 131 75 260 + edge 75 85 + chime 262 75 136 + chime 392 205 129 + chime 523 385 169 + keycap 392 385 126.
+open = paper 0 58 + keycap 196 23 93.
+close = paper 0 62 + keycap 196 90 114 + body 98 104 171.
+victory = body 131 115 305 + chime 262 115 170 + chime 392 251 157 + chime 523 384 185 + chime 659 569 147 + chime 784 690 132.
+defeat = paper 85 44 + body 98 139 285 + chime 294 149 149 + chime 220 343 131 + chime 147 599 167.

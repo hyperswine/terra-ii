@@ -1,0 +1,12 @@
+-- Quill rattle, two yaps over a coarse throat.
+tempo 120
+tuning 12 at C4
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.094
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.184
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.075
+noise: 0:1/16 _:1/16 0:1/12
+triangle: _:1/8 pitch (-3 -> 6) [2:1/5] _:1/12 pitch (4 -> -7) [3:1/3]
+saw: _:2/5 pitch (2 -> -8) [-9:1/3]

@@ -1,0 +1,15 @@
+-- Deep horn with a gravelly overtone, followed by a footfall.
+tempo 120
+tuning 12 at C4
+sound osctriangle = tone triangle
+instrument triangle = osctriangle gain 0.234
+sound oscsaw = tone saw
+instrument saw = oscsaw gain 0.093
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.117
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.188
+triangle: pitch (-3 -> 3) [-19:2/5] pitch (3 -> -5) [-19:3/5]
+saw: pitch (-3 -> 2) [-12:2/5] pitch (2 -> -6) [-12:3/5]
+noise: _:3/4 0:1/6
+sine: _:3/4 pitch (3 -> -6) [-22:1/3]

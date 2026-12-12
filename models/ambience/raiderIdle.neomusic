@@ -1,0 +1,9 @@
+-- A faint answering chirrup and breath.
+tempo 120
+tuning 12 at C4
+sound oscsine = tone sine
+instrument sine = oscsine gain 0.043
+sound oscnoise = noise
+instrument noise = oscnoise gain 0.023
+sine: pitch (-4 -> 4) [6:1/5] pitch (4 -> -2) [6:1/4]
+noise: _:1/6 0:1/3

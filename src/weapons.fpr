@@ -6,6 +6,7 @@
 # Reading order: public entry points (flight, impact, shove, coating) ->
 # internal geometry and particle helpers.
 
+Cd = use "cards".
 Hive = use "hive".
 Mo = use "motion".
 Tr = use "terrain".
@@ -29,7 +30,7 @@ flight es id from to yaw t mid heavy =
       r=if id==91 then 220 else 125;
       Ent "sphere" (x,y+arc,z) yaw (r,r,r*2) (680,1190,185) ::
       Ent "sphere" (point from to (Int.max 0 (k - 70))) yaw (80,80,125) (470,810,180) :: es
-  else if id < 60 then
+  else if id < 60 or Cd.ner id then
     if k < 380 then
       r = 110+k/2;
       Ent "sphere" from 0 (r,r,r) (130,1150,890,750) :: es
@@ -49,7 +50,7 @@ impact es (id,s,z,c,from,to,reaction,age) =
   (ax,ay,az) = from;
   yaw = if zz>=az then Mo.atanM (x-ax) (zz-az) else 3142-Mo.atanM (x-ax) (az-zz);
   trail = if reaction and age<150 then
-      (if Hive.unitId id then flight es id from to yaw age 150 False else if id<60 then beam es from to 60 else wave es from to yaw (age*1000/150) 470)
+      (if Hive.unitId id then flight es id from to yaw age 150 False else if id<60 or Cd.ner id then beam es from to 60 else wave es from to yaw (age*1000/150) 470)
     else es;
   if Hive.acidWeapon id then
     struck=if z==3 then coating trail to (Hive.acidDuration - age) else trail;
@@ -57,7 +58,7 @@ impact es (id,s,z,c,from,to,reaction,age) =
   else if Hive.unitId id then
     Ent "sphere" (x,y+age,zz) 0 (r/2,r/3,r/2) (635,1060,200,alpha) ::
     Ent "coin" (x,120,zz) 0 (r,1000,r) (430,730,120,alpha/2) :: trail
-  else if id < 60 then
+  else if id < 60 or Cd.ner id then
     Ent "sphere" to 0 (r/2,Int.max 40 (560-age),r/2) (245,1410,1080,alpha) ::
     Ent "cube" to (0,0,630) (65,r,65) (1100,1530,1430,alpha) :: trail
   else

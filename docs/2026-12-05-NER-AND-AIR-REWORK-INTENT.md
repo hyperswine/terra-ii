@@ -2,6 +2,10 @@
 
 **Date:** 2026-12-05
 
+**Implementation update, 2026-12-12.** [The current rules](RULES.md#artillery-and-air-roster) implement Part A across the roster. The answers to B10.1–4 are half ATK, two per side, yes to concealment in hangars, and normal exposure while landed. The [denial effects](RULES.md#denial-effects) in B5 are available to the engine. Jam and Cripple coexist. Raiders retain their existing generation shutdown. The [NER starter deck](RULES.md#northeastern-reconnaissance) adds 16 designs in slots 103–118, following neutral cards 100–102.
+
+The turn planner uses the shared turn boundary and checks visible Overwatch coverage. `publicfeatures.tacticalState` adds flight, coverage and denial observations for future training while existing value checkpoints keep their original input width. Public marks, recon, optional ambush, decoys and the starter deck are playable. Retraining, credit calibration and additional candidates such as relay movement remain open. The original intent below is preserved for comparison.
+
 **Status:** Intent document. It records the direction for Northeastern
 Reconnaissance (NER, "the Scouts") and for a rework of air units across all
 factions, plus the constraints a later proposal must respect. It is not a

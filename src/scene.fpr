@@ -8,13 +8,16 @@ profile extbase.
 # Reading order: scene driver -> marks/veil/numbers/camera -> cursor & tiles -> HQs
 # -> unit placement, ambience & emblems -> labels, projectiles & FX -> text helpers.
 
+Rotation = use "rotation".
 Weapon = use "weapons".
 Bases = use "headquarters".
 Um = use "unitmodels".
+Ner = use "nerunits".
 Wr = use "wreck".
 Mo = use "motion".
 Cd = use "cards".
 Hive = use "hive".
+Bal = use "balance".
 Bd = use "board".
 Pl = use "palette".
 Md = use "model".
@@ -40,7 +43,7 @@ scene m =
   es6 = List.fold (fn event acc -> Weapon.impact acc event) (fxEnts m.fx es5b) m.energyHits;
   es7 = numEnts m.nums es6;
   es8 = veil m es7;
-  Scene Tr.statics es8 (Tr.lightsOf m) (cameraOf m).
+  Scene (Tr.statics (Rotation.visible m.landscape)) es8 (Tr.lightsOf m) (cameraOf m).
 
 
 # ---- battle marks, wreckage, veil, floating numbers & camera --------------------------
@@ -230,21 +233,21 @@ cursorRingAt m es =
 
 # tiles, lit by the selection and the valid targets (the cursor is the ring)
 tiles m es = tileRow (tileRow (tileRow (tileRow es m 0 1) m 0 2) m 1 1) m 1 2.
-tileRow es m s z = trGo es m s z 0.
-trGo : _ -> _ -> _ -> _ -> (c : Int | measure (4 - c)) -> _ .
-trGo es m s z c | c > 4 = es.
-trGo es m s z c =
+tileRow es m s z = trGo (Tr.profileFor m) es m s z 0.
+trGo : _ -> _ -> _ -> _ -> _ -> (c : Int | measure (4 - c)) -> _ .
+trGo p es m s z c | c > 4 = es.
+trGo p es m s z c =
   (x, y, zz) = Bd.posOf s z c;
-  trGo (Ent "cube" (x, 30, zz) 0 (2100, 40, 2500) (tileCol m s z c) ::
-        Ent "cube" (x, 56, zz + 1220) 0 (2100, 20, 60) Pl.tileEdge ::
-        Ent "cube" (x - 1020, 56, zz) 0 (60, 20, 2500) Pl.tileEdge :: es) m s z (c + 1).
-tileCol m s z c | s == 1 and isAim m z c = breathe m Pl.danger (500, 250, 240).
-tileCol m s z c | s == 0 and isSelected m z c = (560, 540, 340).
-tileCol m 0 1 c = Pl.tileMine.
-tileCol m 0 2 c = Pl.tileRear.
-tileCol m 1 1 c = Pl.tileTheirs.
-tileCol m 1 2 c = Pl.tileRear.
-tileCol m s z c = Pl.tileRear.
+  trGo p (Ent "cube" (x, 30, zz) 0 (2100, 40, 2500) (tileCol p m s z c) ::
+        Ent "cube" (x, 56, zz + 1220) 0 (2100, 20, 60) p.tileEdge ::
+        Ent "cube" (x - 1020, 56, zz) 0 (60, 20, 2500) p.tileEdge :: es) m s z (c + 1).
+tileCol p m s z c | s == 1 and isAim m z c = breathe m Pl.danger (500, 250, 240).
+tileCol p m s z c | s == 0 and isSelected m z c = (560, 540, 340).
+tileCol p m 0 1 c = p.tileMine.
+tileCol p m 0 2 c = p.tileRear.
+tileCol p m 1 1 c = p.tileTheirs.
+tileCol p m 1 2 c = p.tileRear.
+tileCol p m s z c = p.tileRear.
 # a colour breathing between two, on the clock
 breathe m (r1, g1, b1) (r2, g2, b2) =
   k = (Mo.tri 1100 m.ms + 1000) / 2;
@@ -296,10 +299,7 @@ hqEnts es m s =
   detail = Bases.draw es (facOf m s) site paint stone steel lamp (m.ms + s * 641) stage;
   hy = if s == 0 then 0 else 3142;
   emblem = Ent (facLogoMesh (facOf m s)) (x + d * 450, 700 * height / 1000, z + d * 880) hy (860, 860 * height / 1000, 860) (facLogoCol (facOf m s) paint) :: detail;
-  damaged = hqWreckage emblem stage x z d height (m.ms + s * 641);
-  if s == 1
-    then txtC damaged "HQ {p.hq}" x 3400 (z + 750) 95 Pl.white
-    else damaged.
+  hqWreckage emblem stage x z d height (m.ms + s * 641).
 
 hqWreckage es 0 x z d height ms = es.
 hqWreckage es stage x z d height ms =
@@ -408,29 +408,31 @@ unitEnts es m s z c u =
   stagger = if foot then kick / 2 + catchStep / 4 else if u.flash > 0 then Um.recoilWave t 0 70 290 / 5 else 0;
   d = Bd.dirOf s;
   ph = Mo.phaseOf s z c;
-  es0 = if u.down == 1 or u.dead == 1
+  es0 = if u.down == 1 or u.dead == 1 or (Cd.airWing u.id and not (Ru.flightTurn m s z))
     then es
     else unitAmbience es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d col m.ms ph;
   surface = if u.down == 0 and u.dead == 0 and u.born >= 340 and u.flash == 0
     then factionSurface es0 u.id x y zz m.ms ph else es0;
-  fittings = if not (Hive.unitId u.id) and u.down == 0 and u.dead == 0 and wear >= 500 and Bd.uSoft u == 0
+  fittings = if not (Hive.unitId u.id or Hive.wild u) and u.down == 0 and u.dead == 0 and wear >= 500 and Bd.uSoft u == 0
     then damagedVent surface x (y + lift) zz d m.ms ph else surface;
   ty = turretYaw m s z c x zz + lateral * 2;
   ux = x + lateral;
   uy = y + lift - stance * k / 1000 + kick / 7 - catchStep / 14;
   uz = zz - d * (stagger + Weapon.shove m.energyHits s z c);
-  es1 = if u.down == 1
+  # Only the owner sees the decoy projection while the trap is concealed.
+  es1 = if u.down == 1 and not (s==0 and Cd.decoy u.id)
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else unitLogos (Um.unitModel fittings m s z c u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col (accent m s u) ty m.ms ph) u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col ty;
+    else if Ner.custom u.id then Ner.draw fittings m s z c u.id ux uy uz d k col ty ph
+    else unitLogos (Um.unitModel fittings m s z c (Cd.visual u.id) (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col (accent m s u) ty m.ms ph) u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col ty;
   coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 1250 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1250 * k / 1000 else 1500 * k / 1000;
-  es2 = Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
+  es2 = if Hive.wild u and u.down==0 then coated else Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
   (sx, sy, sz) = Bd.posOf s z c;
   es3 = unitTelegraphs es2 m s u sx sz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
   if u.down == 1
-    then es3
+    then (if u.mark>0 then Ent "sphere" (sx,970,sz) 0 (160,160,160) Pl.yellow :: es3 else es3)
     else labelEnts es3 m s z c u sx sz hot.
 
 # Per-slot clock offsets keep nearby units from flashing together. The
@@ -519,7 +521,7 @@ lighter (r, g, b) = (r + (1000 - r) / 3, g + (1000 - g) / 3, b + (1000 - b) / 3)
 fade (r, g, b) a = (r, g, b, a).
 
 # static / ambient particle effects per unit
-unitAmbience es id kind soft x y z d col ms ph | Hive.unitId id = es.
+unitAmbience es id kind soft x y z d col ms ph | Hive.unitId id or Cd.neutral id = es.
 unitAmbience es id kind soft x y z d col ms ph |
   id == 21 or id == 23 =
     stackSmoke (emberSparks es x (y + 820) z col ms ph 0) x (y + 880) z ms ph 0.
@@ -667,6 +669,7 @@ facLogoMesh 0 = "logo_rep".
 facLogoMesh 1 = "logo_emp".
 facLogoMesh 2 = "logo_net".
 facLogoMesh 4 = "logo_hive".
+facLogoMesh 5 = "logo_ner".
 facLogoMesh f = "logo_ang".
 facLogoCol 0 col = Um.matIvory col.
 facLogoCol 1 col = Um.matAmber col.
@@ -676,7 +679,7 @@ facLogoCol f col = Um.matBrass col.
 isCharUnit id kind soft =
   (soft == 1 and kind == 0) or id == 14 or id == 29 or id == 34 or (id >= 46 and id <= 49) or id == 55 or (id >= 64 and id <= 69) or id == 74 or id == 75.
 
-unitLogos es id kind soft x y z d k col ty | Hive.unitId id = es.
+unitLogos es id kind soft x y z d k col ty | Hive.unitId id or Cd.neutral id = es.
 unitLogos es id kind soft x y z d k col ty | Cd.airWing id or id == 15 or id == 44 or id == 45 or id == 54 = es.
 unitLogos es id kind soft x y z d k col ty | isCharUnit id kind soft =
   mesh = facLogoMesh (id / 20);
@@ -703,12 +706,14 @@ labelEnts es m sd zn cl u x z hot | u.dead == 1 = es.
 labelEnts es m sd zn cl u x z hot =
   ea = Ru.effAtk m sd zn cl;
   buff = if ea > u.atk then "+" else "";
-  s = if Bd.uKind u == 1 then "+{Cd.cGen (Bd.uCard u)} {u.hp}" else "{ea}{buff}/{u.hp}";
-  badge = if u.mode == 1 then " OW" else (if u.chg == 1 then " CHG" else "");
+  s = if Bd.uKind u == 1 then "+{Bd.genAt (m.env - Bal.envDelay m.extended) [u]} {u.hp}" else "{ea}{buff}/{u.hp}";
+  state = if u.mark>0 then (if u.mark%3==1 then " LOCK" else " MARK") else if u.jam>0 then " JAM" else if u.cripple>0 then " CRP" else if u.sabotage>0 then " SAB"
+    else if u.mode==1 then " OW" else if u.chg==1 then " CHG" else "";
+  badge = if Cd.airWing u.id then " " + Ru.airLabel m sd zn u + state else state;
   vet = if u.vet > 0 then " *{u.vet}" else "";
   col = if hot then Pl.white else (if u.ready == 1 then Pl.yellow else (800, 800, 800));
   es1 = hpBarEnts es u x z;
-  txtC es1 "{s}{badge}{vet}" x 2850 (z - 300) (if hot then 80 else 70) col.
+  txtC es1 "{s}{badge}{vet}" x 2850 (z - 300) (if Cd.airWing u.id then 50 else if hot then 80 else 70) col.
 hpBarEnts es u x z =
   mx = Int.max 1 (Bd.uMax u);
   pct = Int.min 1000 (Int.max 0 (u.hp * 1000 / mx));
@@ -833,7 +838,7 @@ energyFlight es m s c tz tc t kind =
   (x,y,z) = origin;
   (fx,fz) = Mo.facing yaw;
   reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
-  from = if Cd.airWing u.id then Um.airPos origin pos (Bd.dirOf s) (if u.id<60 or Hive.unitId u.id then t else 0)
+  from = if Cd.airWing u.id then Um.airPos origin pos (Bd.dirOf s) (if u.id<60 or Cd.ner u.id or Hive.unitId u.id then t else 0)
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
   Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 

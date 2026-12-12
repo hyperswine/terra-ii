@@ -68,6 +68,12 @@ def load(path):
                 raise ValueError("reviewer selected an unavailable action")
         elif tag == "C":
             event = dict(tag=tag, command=" ".join(fields))
+        elif tag == "AMBUSH":
+            previous = current["events"][-1] if current["events"] else None
+            if (not previous or previous["tag"] != "A" or previous["raw"][0] != 4
+                    or fields not in (["1"], ["2"])):
+                raise ValueError("invalid ambush response")
+            event = dict(tag=tag, choice=int(fields[0]))
         elif tag == "A":
             event = dict(tag=tag, side=int(fields[0]), raw=json.loads(fields[1]))
         elif tag == "T":
@@ -112,6 +118,10 @@ def verify(game, engine):
             inputs.append("A " + " ".join(map(str, [side, *event["raw"]])))
             if tag == "D":
                 expected.append(event["state"])
+        elif tag == "AMBUSH":
+            # In the live game this follows the attack declaration. The
+            # playback engine resolves the whole attack in a single step.
+            inputs[-1] += f' {event["choice"]}'
         elif tag == "E":
             result = [1 if event["result"] == 1 else 2, event["turn"], *event["hq"]]
     script = "\n".join([str(len(inputs)), game["board"], *inputs]) + "\n"
@@ -174,6 +184,8 @@ def main():
                     print("Console:", event["command"])
                 elif tag == "A":
                     print("Enemy:", describe(event["raw"]))
+                elif tag == "AMBUSH":
+                    print("Ambush:", "fire" if event["choice"] == 1 else "hold")
                 elif tag == "T":
                     print("Player turn" if event["side"] == 0 else "Enemy turn")
                 else:

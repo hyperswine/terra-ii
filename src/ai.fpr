@@ -42,10 +42,10 @@ aiCalls m p i acc n =
     if k < 0 then (L.reverse acc, p)
     else
       cd = Cd.cardOf (L.getWithDefault 0 k p.hand);
-      z = if Cd.cKind cd == 1 then 2 else 1;
+      z = if Cd.cKind cd == 1 or (Cd.airWing (Cd.cId cd) and not (Ru.roomForWing p)) then 2 else 1;
       c = freeCol p z;
-      if c < 0 then (L.reverse acc, p)
-      else aiCalls m (Bd.setSlot { p | stock = p.stock - Cd.cCost cd, hand = Pr.delAt p.hand k } z c (Bd.mkExtended m.extended cd 0))
+      if c < 0 or not (Ru.canPlace p cd z c) then (L.reverse acc, p)
+      else aiCalls m (Bd.setSlot { p | stock = p.stock - Ru.callCost cd z, hand = Pr.delAt p.hand k } z c (Bd.mkExtended m.extended cd (Ru.callDown cd z)))
                        0 (Md.ACall 1 k z c :: acc) (n - 1).
 
 aiActs : _ -> _ -> (c : Int | measure (4 - c)) -> _ -> _ .
@@ -53,12 +53,20 @@ aiActs m p c acc | c > 4 = L.reverse acc.
 aiActs m p c acc =
   u = Bd.slotOf p 1 c;
   ru = Bd.slotOf p 2 c;
-  acc1 = if Ru.canMove p 2 c 1 c and not (Bd.occ p 1 c)
-    then Md.AAdvance 1 c :: acc
+  advance=Ru.canMove p 2 c 1 c and not (Bd.occ p 1 c) and (not (Cd.airWing ru.id) or Ru.airRisk m 1 c<ru.hp);
+  next=if advance then Bd.setSlot (Bd.setSlot p 2 c Bd.noU) 1 c ru else p;
+  acc1=if advance then Md.AAdvance 1 c :: acc
+    else if Cd.airWing ru.id and ru.down==1 and Ru.canFlip p 2 c then Md.AFlip 1 c :: acc
     else aiRearAbil m p c ru acc;
-  if Ru.canAct u and u.mode == 0
-    then aiActs m p (c + 1) (aiUnit m p c u :: acc1)
-    else aiActs m p (c + 1) acc1.
+  actor=if advance and Cd.airWing ru.id then {ru | mp=ru.mp - 1} else u;
+  if Cd.airWing actor.id and Ru.canMove next 1 c 2 c and not (Bd.occ next 2 c) and Ru.airRisk m 1 c>=actor.hp
+    then aiActs m (Bd.setSlot next 1 c Bd.noU) (c + 1) (Md.ARetreat 1 c :: acc1)
+  else if Ru.canAct actor and actor.mode == 0 then
+    order=aiUnit {m | en=next} next c actor;
+    back=Cd.airWing actor.id and actor.mp>0 and not (Bd.occ next 2 c);
+    orders=if back then Md.ARetreat 1 c :: order :: acc1 else order :: acc1;
+    aiActs m (if back then Bd.setSlot next 1 c Bd.noU else next) (c + 1) orders
+  else aiActs m next (c + 1) acc1.
 
 aiRearAbil m p c ru acc | not (Ru.canAct ru) = acc.
 aiRearAbil m p c ru acc = case Ef.abilOf ru.id of

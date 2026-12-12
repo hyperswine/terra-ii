@@ -18,7 +18,7 @@ L = use "std/list".
 S = use "std/string".
 Sv = use "save".
 Ac = use "actions".
-Sfx = use "mods/sfx".
+Table = use "fieldtable".
 
 # ---- public entry points ---------------------------------------------------------------
 
@@ -31,7 +31,7 @@ finished old next = if old.replayOn==1 and old.over==0 and next.over!=0 then
 record m a next | m.replayOn==0 = next.
 record m M.ABeat next = next.
 record m (M.AStart side) next = Sv.journal {next | reviewStep=0} "T {side}".
-record m a next | L.member Sfx.refuse next.sfx = next.
+record m a next | L.member Table.refuse next.sfx = next.
 record m a next | m.turn==1 = Sv.journal next ("A 1 " + encoded a).
 record m a next =
   view=F.observe m 0; human=canonical view a; legal=F.legalActions view;
