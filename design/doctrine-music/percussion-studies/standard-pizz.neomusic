@@ -1,0 +1,71 @@
+-- Recorded ensemble version | electric bass feature
+-- The Long Standard | Southern Empire | D minor, Phrygian inflection
+tempo 108
+meter 4
+tuning 12 at C4
+sound wire = gain ((0.52 + 0.48 * velocity) * adsr 0.011 0.29 0.9 0.14) lowpass (hz 2900) 0.11 sampled "bass/fashionbass.sfz"
+sound silk = gain ((0.47 + 0.53 * velocity) * adsr 0.092 0.48 0.81 0.42) lowpass (hz 4200) 0.09 sampled "vsco/solo-violin.sfz"
+sound standard = gain (velocity * adsr 0.14 0.48 0.83 0.59) sampled "vsco/horn.sfz"
+sound inner = gain (velocity * adsr 0.21 0.8 0.85 0.62) sampled "vsco/violas.sfz"
+sound lower = gain (velocity * adsr 0.16 0.8 0.82 0.51) sampled "vsco/cellos.sfz"
+sound upper = gain (velocity * adsr 0.28 0.75 0.78 0.71) sampled "vsco/violins.sfz"
+sound lowbow = gain (velocity * adsr 0.08 0.35 0.7 0.41) lowpass (hz 2510) 0.12 sampled "vsco/cello-trem.sfz"
+sound thumb = gain (velocity * adsr 0.009 0.25 0.86 0.28) sampled "vsco/cello-pizz.sfz"
+sound tip = gain (velocity * adsr 0.011 0.17 0.74 0.26) sampled "vsco/viola-pizz.sfz"
+instrument pizz = thumb gain 2.0 pan 0.22 send 0.38
+instrument answer = tip gain 1.7 pan -0.13 send 0.45
+reverb hall wet 0.4
+master rate 44100 bits 24 peak 0.74 tail 3
+instrument bass = wire gain 2.56 send 0.09 staff bass
+instrument violin = silk gain 2.4 send 0.51 pan 0.16
+instrument horn = standard gain 2.97 send 0.49 pan -0.25
+instrument violas = inner gain 1.15 pan -0.13 send 0.42
+instrument cellos = lower gain 1.1 pan 0.22 send 0.34
+instrument violins = upper gain 3.5 pan -0.36 send 0.51
+instrument cello = lowbow gain 1.45 pan -0.12 send 0.36
+
+-- A held D survives the change to E-flat. Phrases crest at different times.
+arch x = level across {0:0.03 1/5:0.64 2/5:0.84 2/3:1 4/5:0.79 1:0.015} [x]
+violas: humanize 19 [vel 0.61 [arch [gate 1.065 [
+  2:4 2:3 0 -3:2 2:2 1:4 2:4 3:2 2:2 2:4 1:4
+  2:4 5:3 2 3:2 2:2 1:3 4 5:4 3:3 2 1:4 2:4]]]]
+cellos: humanize 39 [vel 0.58 [arch [gate 1.04 [
+  -3:3 -5 -2:4 -3:4 -8:2 -3:2 -3:4 -2:3 -5 -7:2 -2:2 -3:4
+  -5:3 -2 -3:4 -2:4 -3:2 -8:2 -3:4 -2:4 -3:3 -8 -10:4]]]]
+violins: humanize 73 [vel 0.62 [_:4 arch [gate 1.05 [
+  7:4 5:3 2 4:4 5:3 9 7:4 5:4 4:4
+  10:4 9:2 5:2 7:4 4:3 9 9:4 7:2 3:2 4:4 5:4]]]]
+-- Horn call D F E-flat A. Violin answers from the other end of the line.
+banner = -10:3/2 -7:1/2 -9 -3
+horn: humanize 28 [vel 0.72 [gate 1.08 [_:2 arch [-10:2 banner -5:2 -7 -9 -8:2 -11:2]
+  arch [banner -5:3 -9 -7:3/2 -5:1/2 -2:2 -3:4]
+  _:4 arch [-3:3 -7 -5:3 -2 -3:3 -11 banner -5:2 -7 -9 -8 -11:3 -10:4]]]]
+-- An octave answers each low stroke. The horn's D F E-flat A moves into the bass.
+stamp #r #f #o #n = r:5/4 _:1/4 f:1/2 o:1/2 r f:1/4 n:1/4
+stride #r #f #o #n = r:3/4 r:1/4 f:1/2 o:3/4 f:1/4 r n:1/2
+lowcall = -22:3/2 -19:1/2 -21 -15
+bass: humanize 18 [vel 0.82 [level across {0:0.035 1/8:0.78 2/5:0.92 2/3:1 5/6:0.89 1:0.015} [
+  _:2 -22:3/2 -20:1/2 -21:2 -14:1/2 -9:1/2 -14 lowcall -15:2 -20:1/2 -15:1/2 -23
+  stamp -22 -15 -10 -22 stamp -21 -14 -9 -15 stamp -14 -19 -7 -16 -15:3/2 -8:1/2 -15 -18
+  stride -17 -10 -5 -16 stride -22 -15 -10 -22 stride -21 -14 -9 -17 -15:3/2 -8:1/2 -20:1/2 -15:1/2 -23
+  lowcall -21:3/2 -14:1/2 -9 -17 -15:3/2 -20:1/2 -23 -15:1/2 -23:1/2 -22:4]]]
+cello: humanize 42 [vel 0.55 [_:10 arch [-10:2 -11:4 -10:4 -9:4 -7:4 -8:4
+  -5:3 -7 -10:4 -9:4 -11:4 -10:4 -9:4 -11:4 -10:2]]]
+violin: humanize 16 [_:12 vel 0.71 [gate 1.055 [
+  arch [4:2 9:2 14:3/2 12:1/2 9 5 3:3 7 10:2 9 5 4:2 1:2]
+  level across {0:0.12 1/5:0.72 2/5:0.98 3/5:1 4/5:0.64 1:0.01} [
+  2:3/2 5:1/2 3 9 14:2 17:3/2 14:1/2 15:3/2 19:1/2 22 19 16 13:1/2 16:1/2 21:2
+  17:3 14 15:3/2 10:1/2 7 3 4:2 1:2 2:4]]]]
+
+-- A muted march. Answer the low D from across the ensemble.
+pizz: humanize 18 [arch [_:8 vel 0.53 [-22:2 _ -15 -15:2 _:2]
+  vel 0.65 [-22:3/2 -15:1/2 _:2 -21:3/2 -14:1/2 _ -21
+  -14:2 _ -19 _:3/2 -8:1/2 -15 _]
+  vel 0.77 [-17 _:1/2 -10:1/2 _:2 -22 _ -10:3/4 _:1/4 -15
+  -21 _:1/2 -14:1/2 _ -21 -15:2 _:1/2 -15:1/2 -23]
+  vel 0.59 [-22:2 _ -15 -21:2 _ -14 -15:2 -23 _:5]]]
+answer: humanize 68 [_:12 arch [vel 0.54 [_:3 1
+  _:2 -10:1/2 _:3/2 _:2 -9:1/2 _:3/2 _:2 -7 _ _:3 1]
+  vel 0.72 [_:3/2 2:1/2 _ -2 _:3/2 -3:1/2 _ 2
+  _:3/2 3:1/2 _ -2 _:3/2 1:1/2 _ 4]
+  vel 0.53 [_:3 2 _:2 -2 _ _:2 1 _:5]]]

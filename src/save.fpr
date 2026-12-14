@@ -31,7 +31,7 @@ Codec = use "savecodec".
 profUrl = "terra2/profile".
 gameUrl = "terra2/game".
 journalUrl = "terra2/replays-v1".
-replayRules = "terra-ii-ner-v1".
+replayRules = "terra-ii-air-v2".
 
 Out = Type (Out id url text note unsure).
 retryTicks = 250.
@@ -143,7 +143,7 @@ rested m = m.
 # ---- match event recording (queued on the model, flushed by updateAt) ------------------
 rec m line = { m | prof = Codec.profFold m.prof line, recs = (profUrl, line) :: m.recs }.
 journal m line = { m | replayNum = m.replayNum + 1, recs = (journalUrl, "{m.replayNum + 1} " + line) :: m.recs }.
-openReplay m kind = { m | replayOn = 1, recs = (journalUrl, "B 1 {kind} {m.replayId} {m.replayNum} {replayRules} " + Strings.join "|" (Core.lines (Codec.gameRec m))) :: m.recs }.
+openReplay m kind = rules=if m.arm==0 then replayRules else "terra-ii-doctrine-v1"; { m | replayOn = 1, recs = (journalUrl, "B 1 {kind} {m.replayId} {m.replayNum} {rules} " + Strings.join "|" (Core.lines (Codec.gameRec m))) :: m.recs }.
 startRec m = openReplay (rec { m | replayId = m.prof.played + 1 } "start {m.seed}") "new".
 endRec m won =
   w = if won then "win" else "loss";

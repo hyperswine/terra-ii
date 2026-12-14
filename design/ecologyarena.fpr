@@ -39,10 +39,10 @@ auditAction m s chosen =
   legal=F.legalActions (F.observe m s);
   p=B.sideOf m s;
   recalls=L.any (fn a -> case a of M.ARecall _ c -> crippledGen p c | other -> False) legal;
-  overwatch=L.any (fn a -> case a of M.AOver _ c -> u=B.slotOf p 1 c; u.mode==0 | other -> False) legal;
+  overwatch=L.any (fn a -> case a of M.AOver _ z c -> u=B.slotOf p z c; u.mode==0 | other -> False) legal;
   clear=case chosen of M.AClear _ _ _ tc -> columnBit tc | other -> 0;
   recalled=case chosen of M.ARecall _ c -> crippledGen p c | other -> False;
-  armed=case chosen of M.AOver _ c -> u=B.slotOf p 1 c; u.mode==0 | other -> False;
+  armed=case chosen of M.AOver _ z c -> u=B.slotOf p z c; u.mode==0 | other -> False;
   rival=B.sideOf m (1 - s);
   _=print "support {if L.any (targetsSupport rival) legal then 1 else 0} {if targetsSupport rival chosen then 1 else 0}";
   print "decision {clearMask legal} {clear} {if recalls then 1 else 0} {if recalled then 1 else 0} {if overwatch then 1 else 0} {if armed then 1 else 0}".

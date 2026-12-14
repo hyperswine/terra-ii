@@ -1,0 +1,48 @@
+-- Crossing at Daybreak | Republic VI | D Dorian, 12 bars
+tempo 104
+meter 4
+tuning 12 at C4
+sound wire = gain ((0.6 + 0.4 * velocity) * adsr 0.003 0 1 0.12) lowpass (hz 3100) 0.14 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.54 + 0.46 * velocity) * adsr 0.032 0 1 0.27) sampled "vsco/solo-violin.sfz"
+sound veil from basic
+  osc saw unison 4 detune 12
+  osc triangle gain 0.7
+  amp velocity * adsr 0.39 1.2 0.72 0.94
+  cutoff filter 800 0.22 (lfo sine 0.16) 0.7 0.6
+  resonance 0.09 highpass 145 width 0.78
+reverb hall wet 0.32
+master rate 44100 bits 24 peak 0.78 tail 3
+instrument bass = wire gain 1.8 send 0.07 staff bass
+instrument violin = solo gain 2.28 pan 0.12 send 0.44
+instrument strings = veil gain 0.129 pan -0.06 send 0.48
+sound foot = sampled "rock/kick.sfz"
+sound rim = sampled "rock/sidestick.sfz"
+sound metal = sampled "rock/hat-closed.sfz"
+instrument kick = foot gain 1.25 pitch 36 send 0.08
+instrument stick = rim gain 1.86 pitch 37 pan 0.15 send 0.22
+instrument hat = metal gain 1.35 pitch 42 pan -0.24 send 0.13
+sound nylon = gain ((0.46 + 0.54 * velocity) * adsr 0.002 0 1 0.31) sampled "acoustic/meta-nylon-finger.sfz"
+instrument guitar = nylon gain 3.1 pan -0.31 send 0.32
+
+-- The four signal notes pass from bass to violin. The guitar answers off the beat.
+signal = -22:3/4 _:1/4 -15:1/2 -20:1/2 -19:3/2 -15:1/2
+bridge = -17:3/2 -10:1/2 _:1/2 -13:1/2 -15:1/2 -17:1/2
+tread #a #b #c = a:3/2 _:1/4 b:1/4 c:3/4 b:1/4 _:1/2 b:1/2
+bass: humanize 41 [vel 0.75 [signal bridge signal tread -24 -17 -12]
+  vel 0.68 [tread -22 -15 -10 tread -17 -10 -5 tread -13 -6 -1 -15:2 _:1/2 -17:1/2 -20]
+  vel 0.81 [signal bridge -24:3/2 -17:1/2 -13 -15 -22:3 _:1]]
+pick #a #b #c #d = [a _:1/2 b:1/2 c:3/4 d:1/4 _:1/2 b:1/2]
+road = pick -3 4 5 9 pick -1 5 9 14 pick -3 4 5 12 pick -5 2 4 11
+guitar: humanize 22 [vel 0.64 [road] vel 0.55 [pick -3 4 5 9 pick -1 5 9 14 pick -6 2 9 11 _:4]
+  vel 0.7 [pick -3 4 5 12 pick -1 5 9 14 pick -5 2 4 11 (-3 4 5):3 _]]
+call = _:1/2 2:1/2 9 4:1/2 5:3/2
+violin: humanize 19 [_:8 vel 0.53 [9:2 11 12 14:2 _:2]
+  vel 0.74 [call 11:3/2 9:1/2 7 5 6:1/2 9:1/2 14:2 11 9:2 _:2]
+  cresc 0.59 0.85 [14:1/2 21 16:1/2 17:2 16:3/2 14:1/2 11 9]
+  dim 0.76 0.41 [7:1/2 11:1/2 16 12 11 14:3 _]]
+strings: vel 0.53 [_:4 (-1 5 9):4 (-3 4 5):4 (-5 2 4):4
+  (-3 4 5 12):4 (-1 5 9):4 (-6 2 9):4 _:4
+  (-3 4 5 12):4 (-1 5 9 14):4 (-5 2 4 11):4 (-3 4 5 9):4]
+kick: vel 0.76 [_:8 [0:3/2 0:3/2 _]*5 _:4 [0:3/2 0 0:3/2]*3 0:4]
+stick: humanize 4 [vel 0.6 [_:8 [_ 0 _ 0]*5 _:4 [_ 0 _ 0]*3 _:4]]
+hat: humanize 27 [vel 0.46 [_:8 [[_ 0 0 0 _ 0 _ 0]:1/2]*5 _:4 [[_ 0 0 0 _ 0 _ 0]:1/2]*3 _:4]]

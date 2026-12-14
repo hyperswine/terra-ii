@@ -1,0 +1,221 @@
+-- A Dissent of One | Terra II | Automaton Network
+-- 1–4 recognition, 5–12 pursuit, 13–16 isolation, 17–22 convergence, 23–24 echo
+tempo 120
+meter 4
+tuning 12 at C4
+sound wire = gain (velocity * adsr 0.46 0.36 1 1.07) lowpass (hz 162) 0.08 sampled "bass/fashionbass.sfz"
+sound felt = gain ((0.46 + 0.54 * velocity) * adsr 0.009 0 1 0.76) sampled "acoustic/salamander.sfz"
+sound bow = gain ((0.49 + 0.51 * velocity) * adsr 0.076 0.41 0.81 0.36) lowpass (hz 4900) 0.08 sampled "vsco/solo-violin.sfz"
+sound section = gain (velocity * adsr 0.23 0.75 0.8 0.72) sampled "vsco/violas.sfz"
+sound shimmer = gain (velocity * adsr 0.39 0.6 0.77 0.73) sampled "vsco/violin-trem.sfz"
+sound shortBow = gain (velocity * adsr 0.008 0.18 0.84 0.13) sampled "vsco/cello-spic.sfz"
+sound wind = gain (velocity * adsr 0.16 0.5 0.82 0.46) sampled "vsco/horn.sfz"
+sound axle = lowpass (hz 4100) 0.1 sampled "vsco/brake-drum.sfz"
+sound skin = lowpass (hz 1700) 0.06 sampled "rock/tom-18.sfz"
+sound kickS = lowpass (hz 1350) 0.09 sampled "rock/kick.sfz"
+sound edge = lowpass (hz 3900) 0.08 sampled "rock/snare-edge.sfz"
+sound tickS = sampled "rock/hat-tight.sfz"
+sound breath = gain (velocity * adsr 0.094 0.38 0.86 0.48) sampled "vsco/clarinet.sfz"
+sound wood = lowpass (hz 3200) 0.1 sampled "vsco/marimba.sfz"
+reverb hall wet 0.39
+master rate 44100 bits 24 peak 0.76 tail 3
+instrument reed = breath gain 2.3 pan 0.17 send 0.47
+instrument mallets = wood gain 3.85 pan -0.33 send 0.44
+instrument bass = wire gain 16.1 send 0.035 staff bass
+instrument keys = felt gain 1.34 pan -0.23 send 0.53
+instrument violin = bow gain 2.08 pan 0.13 send 0.48
+instrument violas = section gain 1.25 pan 0.23 send 0.45
+instrument trem = shimmer gain 1.35 pan -0.33 send 0.55
+instrument cellos = shortBow gain 1.74 pan -0.09 send 0.28
+instrument horn = wind gain 3.0 pan -0.29 send 0.51
+instrument brake = axle gain 1.05 pitch 60 pan 0.34 send 0.64
+instrument tom = skin gain 0.92 pitch 43 send 0.31
+instrument kick = kickS gain 0.97 pitch 36 send 0.11
+instrument snare = edge gain 1.8 pitch 38 pan 0.09 send 0.25
+instrument tick = tickS gain 1.12 pitch 42 pan -0.25 send 0.19
+
+-- D, E-flat, A, C-sharp, D. The piano keeps the original contour.
+-- The soloist delays its return by a half beat, then refuses it altogether.
+code = 14:3/4 15:1/4 9:3/2 13:1/2 14
+shadow = 10:3/2 9:1/2 5:3/2 4:1/2
+scan = _:1/2 (2 9) _:3/2 15:1/2 14:1/2
+keys: humanize 15 [cresc 0.34 0.61 [code _:2 2 9 code 10 9:2 4]
+  vel 0.48 [scan _:4 (5 9):2 _:2 _:3 13 scan _:4 (2 7):2 _:2 4 1:3]
+  vel 0.59 [code _:1/2 10 9:1/2 5:2 _:4 13:3/2 14:1/2 _:2]
+  vel 0.51 [(2 5 9):3 _ _:3 15 (2 5 9):2 12 10 9:2 _:2 scan _:4]
+  dim 0.49 0.17 [code (-10 -3 2 9):4]]
+
+-- Bass is one long breath per bar, with a two-bar hole for the piano.
+floorNote x = level {0:0.54 1/3:0.88 2/3:1.15 1:1.49} [x:4]
+low = floorNote -22 floorNote -21 floorNote -26 floorNote -27
+bass: vel 0.62 [level across {0:0 1/4:0.62 1/2:0.94 3/4:1 1:0.04} [
+  floorNote -22 floorNote -22 floorNote -21 floorNote -27 low
+  floorNote -29 floorNote -26 floorNote -21 floorNote -27]
+  _:8 level across {0:0.02 1/5:0.76 1/2:1 4/5:0.89 1:0.01} [
+  floorNote -29 floorNote -27 low floorNote -29 floorNote -27 floorNote -22 floorNote -22]]
+
+-- Accents group the eighth notes 3+3+2, then rotate underneath the lead.
+lock #a #b #c = [a vel 0.5 [a] _ b _ a c _]:1/2
+chase #a #b #c = [a b a _ c a b a]:1/2
+grid = lock -10 -3 -9 lock -9 -2 -5 lock -14 -7 -3 lock -15 -8 -11
+rush = chase -10 -3 -9 chase -9 -2 -5 chase -14 -7 -3 chase -15 -8 -11
+cellos: humanize 25 [gate 0.79 [_:8 cresc 0.23 0.61 [lock -9 -2 -5 lock -15 -8 -11]
+  vel 0.7 [grid chase -17 -10 -5 chase -14 -7 -3 chase -9 -2 -5] dim 0.68 0.25 [lock -15 -8 -11]
+  _:8 cresc 0.3 0.78 [lock -17 -10 -5 lock -15 -8 -11]
+  vel 0.8 [rush chase -17 -10 -5 chase -15 -8 -11] dim 0.62 0.18 [lock -10 -3 -9] _:4]]
+
+swellLine x = level across {0:0.02 1/4:0.75 2/3:1 1:0.03} [gate 1.06 [x]]
+violas: humanize 31 [vel 0.61 [
+  swellLine [(-3 2):4 (-3 5):4 (-2 2):4 (-3 1):4]
+  swellLine [(2 5):4 (2 7):4 (-2 5):4 (1 4):4 (-5 2):4 (-2 5):4 (2 7):4 (1 4):4]
+  _:8 swellLine [(-5 2):4 (-3 1):4 (2 5):4 (2 7):4 (5 9):4 (4 10):4 (2 7):4 (1 4):4 (-3 2):8]]]
+trem: vel 0.58 [_:8 swellLine [9:4 10:4] _:8 swellLine [14:4 13:4 14:4 17:4 15:4 13:4]
+  _:12 swellLine [9:4 14:4 15:4 17:4 16:4 14:4 13:4 14:4] _:4]
+horn: vel 0.65 [_:24 swellLine [-10:3 -7 -8:3 -11 -5:3 -7 -2:4 -5:2 -9:2 -8:4]
+  _:16 swellLine [-10:3 -7 -9:2 -5:2 -2:3 -7 -3:4 -5:3 -2 -3:4 -10:4] _:4]
+
+question = _:1/2 14:3/2 15:1/2 9 13:1/2
+answer = 14:2 12:1/2 10 9:1/2
+violin: humanize 7 [gate 1.055 [_:12 cresc 0.26 0.65 [4:2 9:2]
+  vel 0.73 [question 14:3 15:1/2 19:1/2 17:3/2 14:1/2 10 9 13:2 16 13
+  answer 17 14:1/2 12:1/2 10 9 7:1/2 10:1/2 15:2 14]
+  dim 0.72 0.12 [13:2 9:2] _:6
+  cresc 0.31 0.79 [5:2 7:3/2 9:1/2 10 14 13:2 16:3/2 21:1/2]
+  vel 0.82 [up 7 [question] 19:3/2 15:1/2 14 10 14:1/2 17:1/2 21:2 22
+  21:3/2 16:1/2 13 9 10:1/2 14:1/2 19:2 17 16 13:1/2 16:1/2 21:2]
+  dim 0.74 0.15 [17:2 15 14 13:3 _]]]
+
+-- Sparse brake drum strikes mark boundaries. Leave the final cadence exposed.
+brake: vel 0.49 [_:7 0:9 0:16 _:7 0:9 0:16 0:16 _:7 0:9]
+drive = 0:3/2 0:3/2 0
+kick: vel 0.76 [_:12 0:4 drive*3 0:2 0:2 drive*3 0:4 _:12 0:4 drive*5 0:2 0:2 0:4 _:4]
+back = _:2 0:2
+snare: humanize 4 [vel 0.54 [_:16 back*7 _:8 _:12 back*5 _:2 0:3/2 0:1/2 _:8]]
+tom: humanize 13 [vel 0.7 [_:14 0 0 _:14 0:1/2 0:1/2 0 _:14 0 0 _:14 0:1/2 0:1/2 0 _:14 0 0 _:6 0:1/2 0:1/2 0 _:8]]
+ratchet = [_ 0 0 _ 0 0 _ 0]:1/2
+tick: humanize 42 [vel 0.49 [_:16 ratchet*7 _:20 ratchet*6 _:8]]
+
+-- 25–40 | Reflection. Turn the intervals around D, then let the
+-- original and the reflection finish one another's sentences.
+mirror = 2:3/4 1:1/4 7:3/2 3:1/2 2
+remain = _:1/2 -3:3/2 -2:1/2 2:3/2
+reed: _:96 humanize 9 [gate 1.055 [
+  cresc 0.33 0.65 [mirror remain 3:2 7 5 4:3 1]
+  vel 0.65 [mirror 0:3/2 -5:1/2 -3:2 -2 2 5:3/2 3:1/2 1:2 _:2]
+  _:8 vel 0.57 [7:3 5 4:2 1:2 mirror 5:3/2 4:1/2 0:2]
+  dim 0.6 0.21 [2:2 -2 -5 -3:3 _]]]
+pendulum #a #b = [_ a _ _ b _ a _]:1/2
+glass = pendulum 14 9 pendulum 10 14 pendulum 7 15 pendulum 13 10
+mallets: _:96 humanize 14 [cresc 0.27 0.54 [glass] vel 0.57 [
+  pendulum 9 14 pendulum 7 12 pendulum 10 17 pendulum 9 13
+  glass] dim 0.58 0.23 [pendulum 9 14 pendulum 7 12 10:2 5:2 4:4]]
+tilt = floorNote -26 floorNote -29 floorNote -21 floorNote -27
+falling = floorNote -22 floorNote -24 floorNote -26 floorNote -27
+bass: _:96 vel 0.59 [level across {0:0.02 1/4:0.84 2/3:1 1:0.64} [tilt falling tilt falling]]
+violas: _:96 vel 0.58 [
+  swellLine [(-2 5):4 (-5 2):4 (-2 7):4 (-3 4):4 (-3 5):4 (-5 4):4 (-2 5):4 (-3 1):4]
+  swellLine [(2 9):4 (2 5):4 (2 7):4 (1 4):4 (2 5):4 (0 4):4 (-2 2):4 (-3 4):4]]
+keys: _:96 humanize 16 [vel 0.48 [
+  _:8 14:2 15:2 16:2 13:2 _:8 (2 9):3 10 9:3 _
+  code 10:2 7:2 _:8 (5 9):2 _ 14 12:2 7:2 5:3 4 1:3 _]]
+violin: _:128 humanize 7 [gate 1.05 [
+  cresc 0.32 0.69 [17:3 14 19:2 17 14 15:3 14 13 9:3]
+  dim 0.69 0.22 [question answer 10:2 9 5 4:4]]]
+steps = lock -10 -3 -5 lock -12 -5 -8 lock -14 -7 -3 lock -15 -8 -11
+cellos: _:112 humanize 18 [gate 0.76 [cresc 0.27 0.61 [steps]
+  vel 0.62 [lock -14 -7 -3 lock -17 -10 -5 lock -9 -2 -5 lock -15 -8 -11] dim 0.61 0.19 [steps]]]
+tom: _:111 vel 0.54 [0 0:8 0:6 0 0 0:8 0:6 0 0 0:8]
+brake: _:127 vel 0.4 [0:9]
+
+-- 41–56 | A possible accord. Double the signal's note lengths,
+-- warming the semitone into a whole step over F major.
+accord = -7:3/2 -5:1/2 0:3 -8 -7:2
+lift = floorNote -19 floorNote -20 floorNote -22 floorNote -26
+bridge = floorNote -29 floorNote -27 floorNote -26 floorNote -27
+bass: _:160 vel 0.57 [level across {0:0.63 1/3:0.86 1/2:0.58 5/6:1 1:0.85} [lift bridge lift bridge]]
+horn: _:160 vel 0.65 [swellLine [accord -3:3 -7 -10:4 -5:3 -2 -3:3 -5 -7:2 -10:2 -8:4]
+  _:8 swellLine [-10:3 -7 -2:2 -3:2 -5:3 -10 -3:4 -2:3 -5 -8:4]]
+openHand #a #b #c = a:3/2 b:1/2 c:2
+lantern = openHand -7 0 9 openHand -8 0 7 openHand -10 -3 5 openHand -14 -7 2
+crossing = openHand -5 2 10 openHand -3 4 12 openHand -2 5 14 openHand -3 4 13
+keys: _:160 humanize 20 [gate 1.33 [cresc 0.34 0.54 [lantern crossing]
+  vel 0.52 [lantern crossing]]]
+violas: _:160 vel 0.63 [swellLine [(-3 4):4 (0 4):4 (-3 5):4 (-2 5):4 (-2 2):4 (0 4):4 (2 9):4 (1 4):4]
+  swellLine [(0 9):4 (0 7):4 (2 9):4 (2 5):4 (-2 5):4 (0 7):4 (2 9):4 (1 10):4]]
+violin: _:168 humanize 8 [gate 1.06 [
+  cresc 0.24 0.67 [9:3 12 14:2 17:2 19:3 17 16:2 12:2]
+  vel 0.68 [14:3 10 9:2 13:2 17:3/2 19:1/2 24:2 23 19:3 21:3 17 14:2 12 10]
+  cresc 0.58 0.78 [14:3 17 16:3 19 21:2 22 17 16:2 13:2]]]
+reed: _:192 vel 0.53 [swellLine [5:3 4 0:4 2:3 -3 -2:2 2:2 7:3 5 4:4]]
+trem: _:200 vel 0.49 [swellLine [14:4 17:4 19:4 16:4 14:4 13:4]]
+cellos: _:208 gate 0.75 [cresc 0.21 0.68 [lock -17 -10 -5 lock -15 -8 -3 lock -14 -7 -3 lock -15 -8 -11]]
+tom: _:215 cresc 0.33 0.69 [0 0:4 0:2 0 0:1/2 0:1/2]
+
+-- 57–72 | Split vote. Piano, wooden bars and reed fall out of phase.
+split = code up 12 [mirror] shadow 13:3/2 10:1/2 9:2
+keys: _:224 humanize 8 [vel 0.57 [split _:8 scan 9:2 13:2]
+  cresc 0.48 0.68 [split code 15:1/2 14:1/2 10 9:2 7 10 14 15 13:2 _:2]]
+mallets: _:225 vel 0.56 [gate 0.83 [split _:8 14:2 15:2 16:3
+  pendulum 14 9 pendulum 15 10 pendulum 17 14 pendulum 16 13
+  up 12 [mirror] 15 14 10 7 10 14 19 17 16:2 _:2]]
+reed: _:226 vel 0.63 [gate 1.04 [up -12 [split] 2:2 5:2 3:3 7 5:2 2 1:3
+  mirror 3:2 7:2 5:3 2 4:3 1 2:4 3:3 -2 -5:2 -2 2 1:2 _:2]]
+bass: _:224 vel 0.64 [low low low floorNote -22 floorNote -21 floorNote -29
+  level across {0:1 1/2:0.81 1:0} [-27:2] _:2]
+cellos: _:224 humanize 12 [gate 0.78 [vel 0.69 [grid rush] cresc 0.67 0.82 [rush
+  chase -10 -3 -9 chase -9 -2 -5 chase -17 -10 -5 -15:1/2 -8:1/2 -15 _:2]]]
+violas: _:224 vel 0.66 [swellLine [(2 5):4 (3 7):4 (2 5):4 (1 4):4 (2 9):4 (3 10):4 (2 9):4 (1 4):4]
+  swellLine [(-3 5):4 (-2 7):4 (2 5):4 (1 4):4 (2 9):4 (3 7):4 (-2 2):4 (-3 1):2]]
+violin: _:240 humanize 11 [gate 1.04 [cresc 0.37 0.71 [14:3 15 19:2 15 14 17:3 14 13:2 16:2]
+  vel 0.76 [up 12 [mirror] 19:3 22 21:2 17 14 16:2 13:2
+  14 15:1/2 14:1/2 21:2 22 19 15 14 10 14 19 22 21:2]]]
+horn: _:256 vel 0.69 [swellLine [-10:4 -9:4 -7:4 -8:4 -3:3 -7 -5:4 -2:4 -3:2]]
+trem: _:272 vel 0.56 [swellLine [14:4 15:4 19:4 16:2]]
+kick: _:224 vel 0.75 [drive*3 0:2 0:2 drive*7 0:2 0:2 drive*3 0:2 _:2]
+tick: _:224 humanize 42 [cresc 0.37 0.57 [ratchet*15]]
+snare: _:240 humanize 4 [vel 0.53 [back*7 _:2 0 0 back*3]]
+brake: _:224 vel 0.45 [0:16 _:7 0:9 0:16 0:8]
+tom: _:238 vel 0.68 [0 0 _:14 0:1/2 0:1/2 0 _:14 0 0 _:6 0 0 0:2 0 0 0:2]
+
+-- 73–88 | One voice above the rest. The piano keeps strict time
+-- while the soloist climbs past the expected note.
+returning = floorNote -22 floorNote -24 floorNote -26 floorNote -29
+bass: _:288 vel 0.63 [returning bridge level across {0:1 1/2:1 1:0.08} [low falling]]
+keys: _:288 humanize 10 [vel 0.59 [code 12:2 7:2 10:3 9 7:2 2:2
+  7 10 14:2 16:2 12:2 14 17 21:2 16:2 13:2]
+  dim 0.59 0.35 [code up 12 [mirror] shadow 13:3 9 code 12 7:3 10:3 9 4:4]]
+violin: _:288 humanize 7 [gate 1.055 [
+  vel 0.8 [21:3 22:1/2 21:1/2 19 16 12:2 14:3/2 17:1/2 21 22 19:2 14:2
+  10 14 19:3/2 17:1/2 16:2 21 19 17 21 26:3/2 24:1/2 25:2 21:2]
+  vel 0.76 [26:3/2 27:1/2 21 25 26:2 22 19 21:2 17 14 16:2 13:2]
+  dim 0.71 0.19 [question answer 10:3 5 4:3 _]]]
+violas: _:288 vel 0.63 [swellLine [(2 5):4 (0 7):4 (-2 5):4 (-5 2):4 (-2 5):4 (0 4):4 (2 9):4 (1 4):4]
+  swellLine [(2 9):4 (3 7):4 (2 5):4 (1 4):4 (-3 5):4 (0 4):4 (-2 2):4 (-3 1):4]]
+horn: _:288 vel 0.7 [swellLine [-10:3 -7 -5:3 -8 -2:4 -5:4 -10:2 -5:2 -3:4 -2:3 -7 -8:4]
+  swellLine [-10:3 -3 -5:4 -7:3 -10 -8:4 -10:4]]
+trem: _:288 vel 0.55 [swellLine [14:4 16:4 17:4 19:4 14:4 16:4 17:4 16:4 21:4 19:4 17:4 16:4]]
+cellos: _:288 humanize 18 [gate 0.8 [vel 0.75 [chase -10 -3 -5 chase -12 -5 -8 chase -14 -7 -3 chase -17 -10 -5
+  chase -17 -10 -5 chase -15 -8 -3 chase -14 -7 -3 chase -15 -8 -11 rush] dim 0.63 0.14 [steps]]]
+kick: _:288 vel 0.77 [drive*7 0:2 0:2 drive*3 0:2 0:2 0:4]
+snare: _:288 humanize 4 [vel 0.55 [back*7 _:2 0:3/2 0:1/2 back*3]]
+tick: _:288 humanize 42 [dim 0.53 0.3 [ratchet*12]]
+tom: _:302 vel 0.69 [0 0 _:14 0:1/2 0:1/2 0 _:14 0 0]
+brake: _:288 vel 0.47 [0:16 _:15 0:9]
+
+-- 89–96 | Reset. C-sharp is the pickup to bar one.
+reed: _:352 humanize 8 [gate 1.06 [dim 0.54 0.22 [mirror remain 3:3 2 1:4 2:4]]]
+keys: _:352 humanize 10 [dim 0.44 0.26 [14:2 15:2 9:3 13 14:3 10 9:4 (-3 2 5):4 _:4 9:3 _]
+  vel 0.32 [_:3 13]]
+violas: _:352 vel 0.46 [swellLine [(-3 5):4 (-2 2):4 (-2 7):4 (-3 4):4 (-3 2):8 (-3 4):8]]
+bass: _:352 vel 0.48 [level across {0:0.1 1/3:0.88 2/3:0.52 1:0} [low floorNote -22 floorNote -22]]
+
+-- Stagger the bows across the phrase changes. Each held note swells
+-- through the previous cadence and releases under the new entrance.
+carry x = vel 0.65 [level {0:0.06 1/4:0.73 1/2:1 3/4:0.78 1:0.08} [x]]
+seam x = gate 1.75 [carry [x:2]]
+violas: _:45 carry [(-3 1):6] _:2 carry [(-2 2):6] _:33 carry [(2 5):8]
+violas: _:156 carry [(-3 4):7] _:121 carry [(-3 4):7]
+violas: _:348 carry [(-3 2):8] _:12 carry [5:6] carry [(-3 2):6]
+violas: _:370 carry [-3:7] carry [4:6]
+violas: _:382 seam (-3 2)
+violas: _:49 carry [2:6] _:324 carry [-3:5]

@@ -22,7 +22,7 @@ actor p a = case a of
   | Md.ARecall _ c -> slotId p 2 c
   | Md.ARetreat _ c -> slotId p 1 c
   | Md.AEnd _ -> 0 - 1
-  | Md.AOver _ c -> slotId p 1 c
+  | Md.AOver _ z c -> slotId p z c
   | Md.ACharge _ c -> slotId p 1 c
   | Md.AFire _ c _ _ -> slotId p 1 c
   | other -> 0 - 1.

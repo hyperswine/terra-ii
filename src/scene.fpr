@@ -164,13 +164,20 @@ cursorRing m es = targetRings m (cursorRingAt m es).
 # while aiming, every slot the attacker can hit wears a breathing red ring
 targetRings m es = case m.sel of
     Md.SMove z c -> List.fold (fn pos acc -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
-      if Ru.canMove m.me z c tz tc then ring acc x zz 2000 2400 (260,920,620) 84 else acc) es (Ru.neighbours z c)
-  | Md.STarget az ac -> hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es))
+      if Ru.canMove m.me z c tz tc then ring acc x zz 2000 2400 (260,920,620) 84 else acc) es (Ru.moveSlots m.me z c)
+  | Md.STarget az ac ->
+    tiles=hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es));
+    if az==2 then aaPreview m ac tiles else tiles
+  | Md.SSpace z c az ac ->
+      ts=Ru.spatialSide 0 (Bd.slotOf m.me z c);
+      options=if az==0 then Ru.spaceTargets m 0 z c else Ru.destinations m 0 z c az ac;
+      base=if az==0 then es else ring es (Bd.colX ac) (Bd.zOf ts az) 2000 2400 Pl.yellow 90;
+      List.fold (fn pos out -> (bz,bc)=pos; ring out (Bd.colX bc) (Bd.zOf ts bz) 2000 2400 (300,960,920) 84) base options
   | Md.SAbil az ac -> abilRings m az ac es
   | s -> es.
 abilRings m az ac es =
   u = Bd.slotOf m.me az ac;
-  case Ef.abilOf u.id of
+  case Ru.ability m.me u of
       Ef.NoAbil -> es
     | Ef.Abil nm sh kd co d ->
         ts = if Ef.isAllyShape sh then 0 else 1;
@@ -220,7 +227,7 @@ cursorRingAt m es =
           else ((680, 700, 780), if m.zone == 3 then 4400 else 2140, if m.zone == 3 then 2600 else 2500))
     | Md.SAbil az ac ->
         u = Bd.slotOf m.me az ac;
-        ally = case Ef.abilOf u.id of Ef.Abil nm sh kd co d -> Ef.isAllyShape sh | a -> False;
+        ally = case Ru.ability m.me u of Ef.Abil nm sh kd co d -> Ef.isAllyShape sh | a -> False;
         (if Ru.abilTargetOk m 0 az ac m.zone m.cur
           then (if ally then (260, 960, 660) else (1000, pulse * 62 / 100, 220), 2140, 2500)
           else ((680, 700, 780), 2140, 2500))
@@ -265,13 +272,22 @@ isSelected m z c = case m.sel of
 isAim m z c = case m.sel of
     Md.STarget az ac -> aimOk m ac z c
   | s -> False.
+aaPreview m ac es =
+  List.fold (fn c out ->
+    (count,risk)=Ru.sortieForecast m 0 ac c;
+    wing=Bd.slotOf m.me 2 ac;
+    lethal=risk>=wing.hp;
+    warning=if lethal then "AA -{risk} KO" else "AA -{risk}";
+    (x,y,z)=Bd.posOf 1 1 c;
+    if risk>0 then txtC out warning x 1380 (z+1380) 41 (if lethal then (1000,380,220) else Pl.yellow) else out) es [0,1,2,3,4].
 aimOk m ac z c =
-  u = Bd.slotOf m.me 1 ac;
+  az=case m.sel of Md.STarget row col -> row | other -> 1;
+  u = Bd.slotOf m.me az ac;
   if not (Ru.canAct u)
     then False
     else if Bd.uKind u == 2
       then u.chg == 1 and Ru.fireOk m 0 u z c
-      else u.mode == 0 and Ru.targetOk m 0 ac z c.
+      else Ru.canAttackFrom m 0 az ac u z c.
 
 facOf m 0 = m.myFac.
 facOf m s = m.enFac.
@@ -357,12 +373,13 @@ rowEnts es m s z c =
 # the one firing, flying a strike run, or sliding
 unitPos m s z c =
   Md.An kind as fz fc tz tc t done = m.anim;
-  (x, y, zz) = Bd.posOf s z c;
   u = Bd.slotOf (Bd.sideOf m s) z c;
+  slot = fn row col -> if Cd.airWing u.id and u.down==0 then Um.hoverPos m.ms s row col else Bd.posOf s row col;
+  (x, y, zz) = slot z c;
   if as == s and fz == z and fc == c and kind == 3
-    then lunge kind t (x, y, zz) (Bd.posOf s tz tc)
+    then lunge kind t (x, y, zz) (slot tz tc)
     else if as == s and tz == z and tc == c and kind == 3
-      then lunge kind t (x, y, zz) (Bd.posOf s fz fc)
+      then lunge kind t (x, y, zz) (slot fz fc)
     else if as == s and fz == z and fc == c and kind == 1
       then if Cd.airWing u.id
         then Um.airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t
@@ -408,7 +425,7 @@ unitEnts es m s z c u =
   stagger = if foot then kick / 2 + catchStep / 4 else if u.flash > 0 then Um.recoilWave t 0 70 290 / 5 else 0;
   d = Bd.dirOf s;
   ph = Mo.phaseOf s z c;
-  es0 = if u.down == 1 or u.dead == 1 or (Cd.airWing u.id and not (Ru.flightTurn m s z))
+  es0 = if u.down == 1 or u.dead == 1 or (Cd.airWing u.id and not (Ru.inFlight m s z c))
     then es
     else unitAmbience es u.id (Bd.uKind u) (Bd.uSoft u) x (y + lift) zz d col m.ms ph;
   surface = if u.down == 0 and u.dead == 0 and u.born >= 340 and u.flash == 0
@@ -425,8 +442,8 @@ unitEnts es m s z c u =
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
     else if Ner.custom u.id then Ner.draw fittings m s z c u.id ux uy uz d k col ty ph
     else unitLogos (Um.unitModel fittings m s z c (Cd.visual u.id) (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col (accent m s u) ty m.ms ph) u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col ty;
-  coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 1250 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
-  shScale = if Cd.airWing u.id then 1250 * k / 1000 else 1500 * k / 1000;
+  coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 370 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
+  shScale = if Cd.airWing u.id then 1010 * k / 1000 else 1500 * k / 1000;
   es2 = if Hive.wild u and u.down==0 then coated else Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
   (sx, sy, sz) = Bd.posOf s z c;
   es3 = unitTelegraphs es2 m s u sx sz d;
@@ -466,7 +483,7 @@ factionSurface es id x y z ms ph = es.
 
 # Anchor on the upper plating of a drone, wing, building or shoulder.
 surfaceHeight id | id == 44 or id == 45 = 670.
-surfaceHeight id | Cd.airWing id = 1050.
+surfaceHeight id | Cd.airWing id = 340.
 surfaceHeight id | Cd.cKind (Cd.cardOf id) == 1 = 1220.
 surfaceHeight id | Cd.heavy id or Cd.artillery id = 910.
 surfaceHeight id = 1110.
@@ -506,7 +523,7 @@ chargeGlow es m u x z =
   sz = 260 + pulse * 140 / 1000;
   Ent "coin" (x, 68, z) 0 (r, 1000, r) (1000, 620, 180, 280 + pulse * 200 / 1000) ::
   Ent "sphere" (x, 960, z) 0 (sz, sz, sz) (1400, 1080, 380, 620 + pulse * 260 / 1000) :: es.
-overwatchMarker es m u x z d | u.mode != 1 = es.
+overwatchMarker es m u x z d | not (Ru.watching u) = es.
 overwatchMarker es m u x z d =
   pulse = (Mo.tri 1100 m.ms + 1000) / 2;
   a = 380 + pulse * 360 / 1000;
@@ -660,7 +677,14 @@ turretYaw m s z c x zz =
   idle = idleBearing u.id (m.ms + Mo.phaseOf s z c);
   (az, ac, yaw, weight) = m.aimPose;
   w = Um.poseWeight m s z c;
-  if side == s and fz == z and fc == c and (kind == 1 or kind == 2 or (kind == 6 and u.id == 75))
+  (aimed,heading)=if Cd.artillery u.id then
+    List.fold (fn event prev ->
+      (id,ts,tr,tc,(ax,ay,az),dest,reaction,age)=event;
+      if reaction and id==u.id and age<300 and ax==x and az==zz then
+        (True,0 - Bd.aimAt base s (x,0,zz) dest) else prev) (False,base) m.energyHits
+    else (False,base);
+  if aimed then heading
+  else if side == s and fz == z and fc == c and (kind == 1 or kind == 2 or (kind == 6 and u.id == 75))
     then 0 - Bd.aimAt base s (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s)
     else base - (idle * (1000 - w) + yaw * w) / 1000.
 
@@ -706,14 +730,17 @@ labelEnts es m sd zn cl u x z hot | u.dead == 1 = es.
 labelEnts es m sd zn cl u x z hot =
   ea = Ru.effAtk m sd zn cl;
   buff = if ea > u.atk then "+" else "";
-  s = if Bd.uKind u == 1 then "+{Bd.genAt (m.env - Bal.envDelay m.extended) [u]} {u.hp}" else "{ea}{buff}/{u.hp}";
+  s = if Bd.uKind u == 1 then "+{Bd.unitGeneration m (Bd.sideOf m sd) u} {u.hp}" else "{ea}{buff}/{u.hp}";
   state = if u.mark>0 then (if u.mark%3==1 then " LOCK" else " MARK") else if u.jam>0 then " JAM" else if u.cripple>0 then " CRP" else if u.sabotage>0 then " SAB"
-    else if u.mode==1 then " OW" else if u.chg==1 then " CHG" else "";
+    else if Ru.watching u then (if zn==2 then " CF" else " OW") else if u.mode==3 then " USED" else if Ru.aaReady u then " AA" else if u.chg==1 then " CHG" else "";
   badge = if Cd.airWing u.id then " " + Ru.airLabel m sd zn u + state else state;
   vet = if u.vet > 0 then " *{u.vet}" else "";
   col = if hot then Pl.white else (if u.ready == 1 then Pl.yellow else (800, 800, 800));
   es1 = hpBarEnts es u x z;
-  txtC es1 "{s}{badge}{vet}" x 2850 (z - 300) (if Cd.airWing u.id then 50 else if hot then 80 else 70) col.
+  shield=(if u.barrier>0 then " B" else "") + (if u.fp>0 then " F{u.fp}" else "");
+  label="{s}{badge}{shield}{vet}";
+  cell=Int.min (if hot then 80 else 70) (2250000 / Int.max 1 (textW label 9000));
+  txtC es1 label x 2850 (z - 300) cell col.
 hpBarEnts es u x z =
   mx = Int.max 1 (Bd.uMax u);
   pct = Int.min 1000 (Int.max 0 (u.hp * 1000 / mx));
@@ -728,7 +755,7 @@ shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 2
     then shooter = Bd.slotOf (Bd.sideOf m s) 1 fc;
-      if shooter.id >= 40 then energyFlight es m s fc tz tc t 2 else artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
+      if shooter.id >= 40 then energyFlight es m s 1 fc tz tc t 2 else artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
     else if kind == 5
       then cardFlight es m s fz tz tc t
       else if kind == 6
@@ -740,7 +767,7 @@ abilFx es m s fz fc tz tc t =
   windup = Mo.clampK (t * 1000 / half);
   k = Mo.easeOut (Mo.clampK ((t - half) * 1000 / half));
   (cx, cy, cz) = Bd.posOf s fz fc;
-  (r, g, b, sh) = case Ef.abilOf u.id of
+  (r, g, b, sh) = case Ru.ability (Bd.sideOf m s) u of
       Ef.Abil nm s2 (Ef.EfHeal amt) co d -> (280, 960, 620, s2)
     | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if u.id==91 then (825,1320,165,s2) else if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
     | a -> (900, 900, 900, Ef.ShEnemy);
@@ -806,16 +833,16 @@ shellTrail es from to k sz col =
 projEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 1
-    then projOf m es s fc tz tc t
+    then projOf m es s fz fc tz tc t
     else es.
-projOf m es s c tz tc t =
-  u = Bd.slotOf (Bd.sideOf m s) 1 c;
+projOf m es s row c tz tc t =
+  u = Bd.slotOf (Bd.sideOf m s) row c;
   id = u.id;
-  yaw = Bd.aimYaw m s c tz tc;
+  yaw = Bd.aimAt (Um.baseYaw (Bd.dirOf s)) s (Bd.posOf s row c) (Bd.tgtPos (1-s) tz tc s);
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if id >= 40 then energyFlight es m s c tz tc t 1 else if Cd.airWing id
-    then airStrikeFx es (Bd.posOf s 1 c) to (Bd.dirOf s) yaw t
+  if not (Bd.alive u) or (row==2 and t<120) then es else if id >= 40 then energyFlight es m s row c tz tc t 1 else if Cd.airWing id
+    then airStrikeFx es (Um.hoverPos m.ms s row c) to (Bd.dirOf s) yaw t
     else if id == 27
       then grenadeArc es from to t
       else if id == 14 or id == 29 or id == 34 or id == 54 or id == 74
@@ -828,17 +855,17 @@ projOf m es s c tz tc t =
               then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0
               else tankShot es from to yaw t.
 
-energyFlight es m s c tz tc t kind =
-  u = Bd.slotOf (Bd.sideOf m s) 1 c;
-  yaw = Bd.aimYaw m s c tz tc;
+energyFlight es m s row c tz tc t kind =
+  u = Bd.slotOf (Bd.sideOf m s) row c;
+  yaw = Bd.aimAt (Um.baseYaw (Bd.dirOf s)) s (Bd.posOf s row c) (Bd.tgtPos (1-s) tz tc s);
   pos = Bd.tgtPos (1-s) tz tc s;
   (tx,ty,tz0) = pos;
-  mid = Md.animDur m kind s 1 c / 2;
-  origin = Bd.posOf s 1 c;
+  mid = Md.animDur m kind s row c / 2;
+  origin = Bd.posOf s row c;
   (x,y,z) = origin;
   (fx,fz) = Mo.facing yaw;
   reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
-  from = if Cd.airWing u.id then Um.airPos origin pos (Bd.dirOf s) (if u.id<60 or Cd.ner u.id or Hive.unitId u.id then t else 0)
+  from = if Cd.airWing u.id then Um.airPos (Um.hoverPos m.ms s row c) pos (Bd.dirOf s) t
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
   Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 

@@ -1,17 +1,16 @@
-# A private shuffle bag for each presentation stream. IDs are contiguous
-# from zero. On refill exclude the last pick for just the first draw.
+# A private shuffle bag for each presentation stream. IDs are unique but
+# may be sparse. On refill exclude the last pick for just the first draw.
 L = use "std/list".
 Pr = use "prelude".
 
 draw ids rng last bag =
   fresh = bag == Nil;
   pool = if fresh then ids else bag;
-  exclude = fresh and last >= 0;
+  choices = if fresh then L.filter (fn id -> id != last) pool else pool;
   next = Pr.rnd rng;
-  count = L.length pool - (if exclude then 1 else 0);
-  pick = (next / 256) % count;
-  index = if exclude and pick >= last then pick + 1 else pick;
-  (next, L.getWithDefault 0 index pool, L.removeAt index pool).
+  pick = (next / 256) % L.length choices;
+  id = L.getWithDefault 0 pick choices;
+  (next, id, L.filter (fn item -> item != id) pool).
 
 # 0 Blackpine, 1 Rustfall, 2 Slate Gorge. The title previews the first draw.
 maps = [0,1,2].

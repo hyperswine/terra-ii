@@ -1,0 +1,65 @@
+profile extbase.
+M = use "model".
+B = use "board".
+C = use "cards".
+R = use "rules".
+F = use "fullactions".
+D = use "doctrine".
+
+unit id = {(B.mkU (C.cardOf id) 0) | ready=1,born=900}.
+expect name condition = if condition then print "ok {name}" else error name.
+main =
+  base=M.initMatch 1 0 101 205;
+  actor={(unit 4) | hp=1};
+  reg=unit 3;
+  depot=B.setSlot base.en 2 4 reg;
+  field=fn u -> B.setSlot depot 1 0 u;
+  p=field actor;
+  more=B.setSlot p 2 3 actor;
+  _=expect "role counts exclude exactly one instance" (D.others (D.providers p) actor D.Infantry==0 and D.others (D.providers more) actor D.Infantry==1);
+  _=expect "roles are printed, not combat predicates" (D.roles 9==[D.Recon] and D.roles 6==[D.Medical] and D.roles 11==[D.Armour] and D.roles 3==Nil);
+  _=expect "distant, duplicate and rear providers" (D.registryIncome p==1 and D.registryIncome more==1 and D.registryIncome (B.setSlot more 1 0 B.noU)==1);
+  off=fn u -> D.registryIncome (field u)==0;
+  _=expect "hidden, crippled, lost, recalled, neutral, medic and recon" (off {actor | down=1} and off {actor | cripple=1} and off {actor | dead=1} and off B.noU and off (unit 100) and off (unit 6) and off (unit 9));
+  _=expect "disabled or hidden Registry" (D.registryIncome (B.setSlot p 2 4 {reg | sabotage=1})==0 and D.registryIncome (B.setSlot p 2 4 {reg | down=1})==0);
+  trial={base | supportTrial=True,en=p};
+  start=R.startTurn trial 1;
+  old=R.startTurn {base | en=p} 1;
+  _=expect "control unchanged, income and public view agree" (B.rate trial p==B.rate base p+1 and start.en.stock==old.en.stock+1 and B.rate (F.observe trial 0) p==B.rate trial p);
+  crew=unit 22;
+  army=B.setSlot (B.setSlot (B.setSlot (B.setSlot {base.me | stock=3} 2 0 crew) 2 1 crew) 1 0 (unit 27)) 1 3 (unit 26);
+  enemy=B.setSlot (B.setSlot (B.setSlot p 1 1 actor) 1 2 actor) 1 3 actor;
+  m={trial | me=army,en=enemy,turn=0};
+  frag=R.resolveAbility m 0 1 0 1 1;
+  _=expect "three Frag kills, two Crews, one refund" (frag.kills==3 and frag.me.stock==3 and frag.offensiveKill);
+  second=R.resolveShot frag 0 3 1 3 True;
+  reset=R.startTurn second 1;
+  _=expect "second kill earns nothing and next turn resets" (second.kills==4 and second.me.stock==3 and not reset.offensiveKill);
+  unstaffed={m | me={army | rear=B.emptyRow}};
+  first=R.resolveShot unstaffed 0 3 1 3 True;
+  late=R.resolveShot {first | me=army} 0 0 1 0 True;
+  _=expect "no late collection" (first.offensiveKill and late.kills==2 and late.me.stock==3);
+  far=R.resolveShot {m | me=enemy,en=army,turn=1} 1 3 1 3 True;
+  _=expect "other seat gets immediate supply" (far.en.stock==4 and far.lostU==1);
+  plain=R.resolveShot {m | supportTrial=False} 0 3 1 3 True;
+  _=expect "control has no salvage" (plain.me.stock==3 and not plain.offensiveKill);
+  mob=R.resolveShot {m | en=B.setSlot enemy 1 3 {(unit 100) | hp=1}} 0 3 1 3 True;
+  watch=R.watchFront {m | me=B.setSlot army 1 3 {(unit 26) | mode=1}} 1 3 (0 - 1);
+  _=expect "neutral kills and Overwatch excluded" (not (B.occ mob.en 1 3) and not mob.offensiveKill and watch.kills==1 and not watch.offensiveKill and watch.me.stock==3);
+  offline={m | me=B.setSlot {army | rear=B.emptyRow} 2 1 {crew | sabotage=1}};
+  denied=R.resolveShot offline 0 3 1 3 True;
+  _=expect "offline Crew misses the first kill" (denied.offensiveKill and denied.me.stock==3);
+  pilot={(unit 36) | hp=1};
+  flying={m | me=B.setSlot army 2 3 pilot};
+  sortie=F.step flying 0 (M.AAttack 1 2 3 1 3);
+  defence=B.setSlot enemy 2 4 {(unit 12) | rdy=1};
+  stopped=F.step {flying | en=defence} 0 (M.AAttack 1 2 3 1 3);
+  _=expect "sortie pays only after successful strike" (sortie.me.stock==4 and not (B.occ stopped.me 2 3) and not stopped.offensiveKill and stopped.me.stock==3);
+  gun=B.setSlot army 1 3 {(unit 31) | chg=1};
+  shot=F.step {m | me=gun,en=B.setSlot enemy 2 4 actor} 0 (M.AFire 1 3 2 4);
+  _=expect "charged artillery kill qualifies" (shot.me.stock==4 and shot.kills==1);
+  tank=unit 11;
+  target={m | en=B.setSlot enemy 1 2 tank};
+  hit=R.unitHit target 26 1 1 2 3;
+  damaged=B.slotOf hit.en 1 2;
+  expect "heavy rounding and positive combat floor match preview" (R.combatDamage target 26 1 1 2 0==0 and R.combatDamage target 26 1 1 2 3==1 and damaged.hp==tank.hp - 1).

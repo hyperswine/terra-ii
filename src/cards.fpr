@@ -85,6 +85,7 @@ cardOf 74 = Card 74 "The Revelator" 4 3 4 0 0 0 1.
 cardOf 75 = Card 75 "Eternal Archangel" 5 5 6 0 2 0 0.
 
 # Hiveform H0 playtest catalogue. Later faction triggers are deferred.
+cardOf 76 = Card 76 "Forcefield Pylon" 3 0 3 0 1 1 0.
 cardOf 80 = Card 80 "Brood Pool" 2 0 3 1 0 1 1.
 cardOf 81 = Card 81 "Biomass Vat" 3 0 3 1 0 1 1.
 cardOf 82 = Card 82 "Mutator Structure" 3 0 4 1 0 1 1.
@@ -130,13 +131,19 @@ airWing id = id == 13 or id == 36 or id == 53 or id == 73 or id == 92 or id == 9
 # Ground armour is a combat role. Hard also includes structures and drones.
 heavy id = L.member id [11,30,32,33,50,51,55,70,71,75,90,94].
 artillery id = cKind (cardOf id) == 2.
-antiAir id = id == 12 or id == 52 or id==113.
+antiAir id = L.member id [12,31,52,72,91,113].
+fullWatch id = id==5.
+fullCounter id = id==31.
+Activation = Type (Manual | AutoIdle | AutoEnd).
+activation 54 = AutoEnd.
+activation id | id==8 or id==32 or id==48 or id==69 = AutoIdle.
+activation id = Manual.
 infantry id = L.member id [4,5,6,7,8,9,10,14,24,25,26,27,28,29,34,35,46,47,48,49,64,65,66,67,68,69,74,84,85,86,87,88,89,103,105,106,107,108,109,112,114].
 ner id = id>=103 and id<=118.
 precision id = id==105 or id==114.
 decoy id = id==111.
 # Provisional shared silhouettes for the Scouts.
-visual id = if ner id then L.getWithDefault 9 (id - 103) [9,53,7,14,8,22,29,40,15,26,12,35,36,42,3,43] else id.
+visual id = if id==76 then 61 else if ner id then L.getWithDefault 9 (id - 103) [9,53,7,14,8,22,29,40,15,26,12,35,36,42,3,43] else id.
 neutral id = id>=100 and id<=102.
 moveAllowance id | neutral id = 0.
 moveAllowance id = if airWing id or L.member id [0,2,9,10,11,22,30,32,33,41,44,45,50,51,62,68,70,71,87] then 2 else 1.

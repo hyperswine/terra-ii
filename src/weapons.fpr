@@ -49,10 +49,13 @@ impact es (id,s,z,c,from,to,reaction,age) =
   alpha = Int.max 0 (940-age*2);
   (ax,ay,az) = from;
   yaw = if zz>=az then Mo.atanM (x-ax) (zz-az) else 3142-Mo.atanM (x-ax) (az-zz);
-  trail = if reaction and age<150 then
+  trail = if id<40 and reaction and age<150 then
+      Ent "sphere" (point from to (age*1000/150)) yaw (102,102,245) (1540,930,243) :: es
+    else if reaction and age<150 then
       (if Hive.unitId id then flight es id from to yaw age 150 False else if id<60 or Cd.ner id then beam es from to 60 else wave es from to yaw (age*1000/150) 470)
     else es;
-  if Hive.acidWeapon id then
+  if id<40 then Ent "sphere" to 0 (r,r/2,r) (1380,725,220,alpha) :: trail
+  else if Hive.acidWeapon id then
     struck=if z==3 then coating trail to (Hive.acidDuration - age) else trail;
     acidImpact struck to age
   else if Hive.unitId id then

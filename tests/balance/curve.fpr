@@ -26,7 +26,7 @@ observe t p stat =
 actor a = case a of
     Md.AAttack _ z c _ _ -> (z,c)
   | Md.AAbil _ z c _ _ -> (z,c)
-  | Md.AOver _ c -> (1,c)
+  | Md.AOver _ z c -> (z,c)
   | other -> (0,0).
 after t a p q stat = case a of
     Md.ACall _ _ z c ->

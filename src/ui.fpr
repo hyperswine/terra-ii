@@ -15,6 +15,7 @@ Pr = use "prelude".
 L = use "std/list".
 Mo = use "motion".
 Cd = use "cards".
+Doc = use "doctrine".
 Bd = use "board".
 Pl = use "palette".
 Hive = use "hive".
@@ -113,7 +114,7 @@ hudTeam m s =
   p = Bd.sideOf m s;
   Box [Row, Mid, Gap 6]
     [factionStamp f, lbl 12 (hudTint s) (if s == 0 then "PLAYER" else "ENEMY"),
-     grow, lbl 10 hudText (if p.hqMark>0 then (if p.hqMark%3==1 then "HQ LOCK" else "HQ MARK") else if f == 4 then "GENE {p.gene}/6" else if m.turn == s then "ACTIVE" else "")].
+     grow, lbl 10 hudText (if p.hqMark>0 then (if p.hqMark%3==1 then "HQ LOCK" else "HQ MARK") else if Doc.empire p then "M{p.momentum}  {p.participants} units" else if Doc.hcp p then "FP cap {Doc.capacity p}" else if f == 4 then "GENE {p.gene}/6" else if m.turn == s then "ACTIVE" else "")].
 
 hudReadout m s =
   p = Bd.sideOf m s;
@@ -192,7 +193,7 @@ handCard m = case m.sel of
   | Md.SNone -> (if m.zone == 0 and m.cur < List.len m.me.hand then m.cur else 0 - 1)
   | s -> 0 - 1.
 cardPanelOf slots m i = case L.getWithDefault (0 - 1) i m.me.hand of
-    k -> (if k < 0 then spacer 1 else Box [Col] [cardPanel slots m (Cd.cardOf k), grow]).
+    k -> (if k < 0 then spacer 1 else Box [Col] [cardPanel slots m (Doc.trialCard m.me.doctrine (Cd.cardOf k)), grow]).
 cardPanel slots m cd =
   afford = m.me.stock >= Cd.cCost cd;
   placing = case m.sel of Md.SPlace i z -> True | s -> False;
@@ -200,7 +201,7 @@ cardPanel slots m cd =
   controls = Box [Row, Pad 4, Gap 6, Round 4, Bg Pl.paper, Mid]
     [keyLineW 32 "enter" (if placing then "call" else "pick up"), keyLineW 23 "esc" "back",
      grow, lbl 10 (if afford then Pl.inkDim else Pl.danger) supply];
-  Box [Col, W 246, Gap 2] [printedCard m.extended slots cd True afford False, controls].
+  Box [Col, W 246, Gap 2] [printedCard (m.extended+4*m.me.doctrine) slots cd True afford False, controls].
 
 panelOf m (s, z, c) | s < 0 = spacer 1.
 panelOf m (s, z, c) = Box [Col] [panelFor m s z c (Bd.slotOf (Bd.sideOf m s) z c), grow].
@@ -214,39 +215,44 @@ panelUnit m = case m.sel of
       then (0 - 1, 0, 0)
       else if Bd.alive (Bd.slotOf m.me m.zone m.cur) then (0, m.zone, m.cur) else (0 - 1, 0, 0).
 panelTarget m az ac = if m.zone == 3
-    then (0, 1, ac)
-    else if Bd.alive (Bd.slotOf m.en m.zone m.cur) then (1, m.zone, m.cur) else (0, 1, ac).
+    then (0, az, ac)
+    else if Bd.alive (Bd.slotOf m.en m.zone m.cur) then (1, m.zone, m.cur) else (0, az, ac).
 panelFor m 1 z c u | u.down==1 =
   Box [Col,W 250,Pad 10,Bga Pl.glass] [lbl 12 Pl.ink "ENEMY   /   FACE DOWN"].
 panelFor m s z c u =
-  cd = Bd.uCard u;
+  p=Bd.sideOf m s;
+  cd = Doc.trialCard p.doctrine (Bd.uCard u);
   who = if Hive.wild u then "NEUTRAL" else if s == 0 then "YOURS" else "ENEMY";
   mode = if u.down == 1
     then "face down"
-    else if u.mode == 1 then "OVERWATCH" else (if u.chg == 1 then "CHARGED" else "attack mode");
+    else if u.mode==3 then "COUNTER SPENT" else if Ru.watching u then (if z==2 then "COUNTER" else "OVERWATCH") else (if u.chg == 1 then "CHARGED" else "attack mode");
   k = Mo.easeOut (Mo.clampK (m.hovT * 1000 / 220));
   rim = Pl.facLight (if s == 0 then m.myFac else m.enFac);
   arm = Ru.effArmor m s z c;
   armStr = if arm > 0 then "   armor -{arm}" else "";
-  ef = Ef.cardEffLine u.id;
+  detail=Doc.description p.doctrine u.id;
+  ef = if detail!="" then detail else Ef.cardEffLine u.id;
   Box [Col, W 250, Pad 6, Gap 7, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
       [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
            [fitTitle (Cd.cName cd) 154 38 17, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
        Box [Col, Pad 4, Gap 7]
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
-            lbl 11 Pl.inkDim "MP {u.mp}/{Cd.moveAllowance u.id}   drain {Bd.drain u}   call {Cd.cCost cd}{armStr}",
+            lbl 11 Pl.inkDim "MP {u.mp}/{Int.max u.mp (Cd.moveAllowance u.id)}   drain {Bd.drainAt p z c u}   call {Cd.cCost cd}{armStr}",
             if u.bonus<Bal.unitBonus m.extended and Hive.fighter u then tE 11 Pl.yellow 226 "UNPAID: reduced maximum HP" else spacer 1,
-            if Cd.airWing u.id then
-              risk=Ru.airRisk m s c; phase=Ru.airLabel m s z u;
-              tE 11 Pl.yellow 226 (if risk>0 then "{phase}   /   Overwatch in lane" else phase) else spacer 1,
+            if Cd.airWing u.id then tE 11 Pl.yellow 226 (if u.id==104 then "AIR   /   Recon drone" else "AIR   /   Sortie from rear")
+            else if Ru.aaReady u then tE 11 Pl.yellow 226 "AA READY   /   adjacent lanes" else spacer 1,
             if u.mark+u.cripple+u.jam+u.sabotage>0 then tE 11 Pl.yellow 226
               ((if u.mark>0 then (if u.mark%3==1 then "LOCKED " else "MARKED ") else "") + (if u.cripple>0 then "CRIPPLED " else "") + (if u.jam>0 then "JAMMED " else "") + (if u.sabotage>0 then "SABOTAGED" else "")) else spacer 1,
+            if u.fp+u.barrier>0 then lbl 11 Pl.yellow "FP {u.fp}   Barrier {u.barrier}" else if Doc.empire p then tE 11 Pl.yellow 226 "Offensive participants {p.participants}  /  {if u.offense>0 then "counted" else "uncounted"}" else spacer 1,
             if u.evo>0 then tE 11 Pl.yellow 226 (Hive.names u) else spacer 1,
             if u.id==84 then tE 11 Pl.yellow 226 "Respawn queue: {(if s==0 then m.me.respawns else m.en.respawns)}" else spacer 1,
             if ef != "" then tE 11 Pl.yellow 226 ef else spacer 1,
             if z == 2 and Bal.delivery u.id then lbl 11 Pl.yellow "Next delivery in {2 - u.age % 2} turn(s)" else spacer 1,
-            if z == 1 and u.mode == 1 then tE 11 Pl.yellow 226 "Watches enemy front {Int.max 1 c}-{Int.min 5 (c + 2)}: calls and attacks on others, half ATK." else spacer 1,
+            if Ru.watching u then
+              power=Ru.reactionPower (if z==1 then Doc.fullWatch (Bd.sideOf m s) u else Cd.fullCounter u.id) (Ru.effAtk m s z c);
+              tE 11 Pl.yellow 226 (if z==2 then "Counter {power} after one attack in lanes {Int.max 1 c}-{Int.min 5 (c+2)}." else "Watch {power} on calls and attacks in lanes {Int.max 1 c}-{Int.min 5 (c+2)}.")
+              else spacer 1,
             panelHint m s z c,
             case m.sel of
                 Md.SMove z c -> helpLines [keyLine "arrows" "move / swap",keyLine "enter" "confirm",keyLine "esc" "cancel"]
@@ -257,7 +263,7 @@ panelHint m 0 z c | m.hint != "" =
       Md.SUnit sz sc -> if sz == z and sc == c then tE 11 Pl.yellow 226 m.hint else spacer 1
     | s -> spacer 1.
 panelHint m s z c = spacer 1.
-statChips m s z c cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Bd.genAt (m.env - Bal.envDelay m.extended) [u]}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
+statChips m s z c cd u | Cd.cKind cd == 1 = [chipOf "GEN" "+{Bd.unitGeneration m (Bd.sideOf m s) u}", chipOf "HP" "{u.hp}/{Bd.uMax u}"].
 statChips m s z c cd u =
   ea = Ru.effAtk m s z c;
   aStr = if ea > u.atk then "{ea} (+{ea - u.atk})" else "{ea}";
@@ -266,19 +272,22 @@ vetTag u | u.vet > 0 = "   vet {u.vet}".
 vetTag u = "".
 readyTag u | u.ready == 1 = "   ready".
 readyTag u = "   spent".
-abilKey u | Hive.apex u.id and u.down==0 = [keyLine "6 / 7" "Plating 2 / Acid 2",keyLine "8 / 9" "Spores 3 / Metabolism 1"].
-abilKey u = case Ef.abilOf u.id of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [keyLine "E" nm].
+abilKey m u | Hive.apex u.id and u.down==0 = [keyLine "6 / 7" "Plating 2 / Acid 2",keyLine "8 / 9" "Spores 3 / Metabolism 1"].
+abilKey m u | Ru.spatial m.me u = [keyLine "E" (Ru.spaceName u.id)].
+abilKey m u = case Ru.ability m.me u of Ef.NoAbil -> Nil | Ef.Abil nm sh kd co d -> [keyLine "E" nm].
 panelHelp m s z u | Hive.wild u = helpLines [keyLine "X" "clear with nearby fighter"].
-panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire",keyLine "X" "clear Scavenger"] + abilKey u + [keyLine "G" "move / swap"]).
-panelHelp m 0 1 u = helpLines ([keyLine "A" "attack",keyLine "X" "clear Scavenger"] + abilKey u + [keyLine "O" "overwatch", keyLine "G" "move / swap"]).
+panelHelp m 0 1 u | Bd.uKind u == 2 = helpLines ([keyLine "C" "charge", keyLine "F" "fire",keyLine "X" "clear Scavenger"] + abilKey m u + [keyLine "G" "move / swap"]).
+panelHelp m 0 1 u = helpLines ([keyLine "A" "attack",keyLine "X" "clear Scavenger"] + abilKey m u + [keyLine "O" "overwatch", keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | u.jam>0 = helpLines [keyLine "-" "jammed until turn end"].
+panelHelp m 0 2 u | Cd.airWing u.id = helpLines ((if u.id==104 then Nil else [keyLine "A" "sortie"]) + abilKey m u + [keyLine "G" "reposition",keyLine "R" "recall"]).
 panelHelp m 0 2 u | u.cripple>0 and u.down==0 = helpLines [keyLine "R" "recall (0 MP)"].
 panelHelp m 0 2 u | Cd.decoy u.id = helpLines [keyLine "-" "absorbs one attack"].
 panelHelp m 0 2 u | u.id==110 = helpLines [keyLine "B" "hide +1 / reveal +2",keyLine "R" "recall when visible"].
-panelHelp m 0 2 u | Cd.ner u.id and Bd.uKind u==1 = helpLines ([keyLine "B" "reveal / conceal"] + abilKey u + [keyLine "R" "recall when visible"]).
-panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey u + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
+panelHelp m 0 2 u | Cd.ner u.id and Bd.uKind u==1 = helpLines ([keyLine "B" "reveal / conceal"] + abilKey m u + [keyLine "R" "recall when visible"]).
+panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey m u + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | u.down == 1 = helpLines [keyLine "B" "reveal when ready"].
-panelHelp m 0 2 u = helpLines ([keyLine "B" "set face down",keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
+panelHelp m 0 2 u | Bd.uKind u==2 = helpLines [keyLine "O" "counter-fire",keyLine "B" "set face down",keyLine "V" "advance",keyLine "G" "move / swap",keyLine "R" "recall"].
+panelHelp m 0 2 u = helpLines ([keyLine "B" "set face down",keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey m u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
 panelHelp m s z u = spacer 1.
 
 # ---- printed card faces & layout cache ------------------------------------------------
@@ -307,7 +316,7 @@ rememberArt (S2.Sl key x y h fg w vp fs) old acc =
   k = (id, w);
   if x >= uiW or x+w <= 0 or lookupArt k acc != Nil then acc else
     prior = lookupArt k old;
-    local = if prior != Nil then prior else Ca.artwork id w (artHeight (w > cardW) + 20);
+    local = if prior != Nil then prior else Ca.artwork (if id==76 then 61 else id) w (artHeight (w > cardW) + 20);
     (k, local) :: acc.
 rememberArt other old acc = acc.
 
@@ -320,7 +329,7 @@ drawFace (S2.Sl key x y h fg w vp fs) art | x >= uiW or x + w <= 0 = Nil.
 drawFace (S2.Sl key x y h fg w vp fs) art =
   id = (key % 256) / 2;
   large = w > cardW;
-  cd = Cd.cardOf id;
+  cd = Doc.trialCard (key / 1024) (Cd.cardOf id);
   fac = id / 20;
   titleH = if large then 42 else 33;
   artH = artHeight large;
@@ -346,7 +355,8 @@ faceLabels tier cd large afford inside titleH artH =
   signature = Box [Row, H 14, Pad 1, Gap 4, Mid]
     [Box [W 16, H 12] Nil, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (Ca.kindTag cd), grow,
      if Cd.cDrain cd > 0 then lbl 9 Pl.yellow "-{Cd.cDrain cd} SUP" else spacer 1];
-  rules = if large then [Box [Col, Pad 5, Gap 1] (ruleLines tier cd)] else Nil;
+  detail=Doc.description (tier / 4) (Cd.cId cd);
+  rules = if large then [Box [Col, Pad 5, Gap 1] (if detail=="" then ruleLines (tier%4) cd else [tE 11 Pl.ink 215 detail])] else Nil;
   inscription = Box [Col, Pad 2]
     [fittedText (Flavor.text (Cd.cId cd)) (inside - 4) (if large then 28 else 24)
        (if large then 12 else 10) (980,930,825)];
@@ -375,7 +385,7 @@ printedCard tier slots cd large afford selected =
   (metal, corner) = frameFinish fac;
   attrs = [Col, W w, Pad 4, Gap 2, Round corner, Shadow, Bg metal, Bord edge];
   Box (if large then attrs else H cardH :: attrs)
-    [face, Box [Row, H 26, Gap 4, Mid] (Ca.statBadges (if Cd.neutral id then 0 else Bal.unitBonus tier) cd)].
+    [face, Box [Row, H 26, Gap 4, Mid] (Ca.statBadges (if Cd.neutral id then 0 else Bal.unitBonus (tier%4)) cd)].
 
 # One printed face at two sizes. The inspection copy adds rules under the art.
 ruleLines tier cd | Cd.precision (Cd.cId cd) = [lbl 12 Pl.ink "LOCK: double damage once/turn"].
@@ -455,7 +465,7 @@ handBar slots m =
 cards : _ -> _ -> (l : List _ | measure l) -> Int -> _ .
 cards slots m l i = case l of
     Nil -> ghost m i Nil
-  | k :: r -> ghost m i (card slots m (Cd.cardOf k) i (dealtW m i) :: cards slots m r (i + 1)).
+  | k :: r -> ghost m i (card slots m (Doc.trialCard m.me.doctrine (Cd.cardOf k)) i (dealtW m i) :: cards slots m r (i + 1)).
 ghost m i rest =
   (gi, gt) = m.gone;
   if gi == i and gt < 200
@@ -471,7 +481,7 @@ card slots m cd i w =
   sel = case m.sel of Md.SNone -> m.zone == 0 and m.cur == i | Md.SPlace j z -> j == i | s -> False;
   afford = m.me.stock >= Cd.cCost cd;
   k = if sel then Mo.easeOut (Mo.clampK (m.hovT * 1000 / 140)) else 0;
-  body = printedCard m.extended slots cd False afford sel;
+  body = printedCard (m.extended+4*m.me.doctrine) slots cd False afford sel;
   lift = 14 - k * 14 / 1000;
   Box [Col, W cardW, H (cardH + 14)] [spacer lift, body].
 costBadge afford cost =
@@ -505,7 +515,7 @@ titleTree m =
                 lbl 14 (if m.difficulty == 2 then Pl.yellow else Pl.inkDim) "2  Trained",
                 lbl 14 (if m.difficulty == 3 then Pl.yellow else Pl.inkDim) "3  Search"]) ::
               centred (lbl 11 Pl.inkDim (if m.difficulty == 3 then "Two-turn search with trained decks" else if m.difficulty == 2 then "Trained opponent and revised decks for both sides" else "Standard opponent and faction decks")) ::
-              centred (lbl 14 Pl.yellow "E  Match length: {Bal.modeName m.extended}      H  HUD: {Md.hudName m}") ::
+              centred (lbl 14 Pl.yellow "E  {Bal.modeName m.extended}     H  {Md.hudName m}     D  Rules {if m.arm==0 then "Classic" else "Doctrine"}") ::
               centred (lbl 12 Pl.inkDim "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended} HP   |   ENV damage {Bal.softEnv + Bal.envDelay m.extended}/{Bal.maxEnv + Bal.envDelay m.extended}") ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
@@ -539,14 +549,16 @@ menuItem False s = Box [Row, Pad 8, Round 8, Center] [lbl 15 Pl.inkDim s].
 # the Cards screen: faction tabs across the top, 2x8 card grid, selected card detail below
 cardsTree m =
   (fac, i) = m.ccur;
-  cd = Cd.cardOf (L.getWithDefault 0 i (Cd.facIds fac));
+  code=Md.doctrineFor m.arm fac;
+  ids=Md.catalogue m fac;
+  cd = Doc.trialCard code (Cd.cardOf (L.getWithDefault 0 i ids));
   tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac,facTab 4 fac,facTab 5 fac];
   card = Box [Col, W 900, Pad 14, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "up/down  faction      left/right  card      esc  back"] ::
               tabs ::
-              gridOf m.extended (Cd.facIds fac) i ::
+              gridOf (m.extended+4*code) ids i ::
               [Box [Col, Pad 10, Round 8, Bg Pl.chip, Gap 4]
-                [Box [Row, Mid, Gap 16] (detailOf m.extended cd), lbl 13 Pl.inkDim (Flavor.text (Cd.cId cd))]]);
+                [Box [Row, Mid, Gap 16] (detailOf code m.extended cd), lbl 13 Pl.inkDim (Flavor.text (Cd.cId cd))]]);
   Box [Col, W uiW, H uiH, Center, Mid] [card].
 facTab f cur =
   if f == cur
@@ -561,7 +573,7 @@ gridOf tier allIds selected =
 minis : Int -> (l : List _ | measure l) -> Int -> Int -> _ .
 minis tier l i seli = case l of
     Nil -> Nil
-  | k :: r -> mini tier (Cd.cardOf k) (i == seli) :: minis tier r (i + 1) seli.
+  | k :: r -> mini (tier%4) (Doc.trialCard (tier/4) (Cd.cardOf k)) (i == seli) :: minis tier r (i + 1) seli.
 mini tier cd sel =
   face = if sel then Pl.cardFaceLit else Pl.cardFace;
   rim = if sel then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.cardRimDim;
@@ -570,14 +582,15 @@ mini tier cd sel =
            [fitTitle (Cd.cName cd) 92 32 12],
        Box [Row,H 18,Mid] [grow, lbl 9 Pl.inkDim (Ca.kindTag cd), grow, lbl 11 Pl.yellow "{Cd.cCost cd}"],
        Box [Row, Mid] (Ca.miniBadges (Bal.unitBonus tier) cd)].
-detailOf tier cd =
-  ef = Ef.cardEffLine (Cd.cId cd);
+detailOf code tier cd =
+  detail=Doc.description code (Cd.cId cd);
+  ef = if detail=="" then Ef.cardEffLine (Cd.cId cd) else detail;
   fitTitle (Cd.cName cd) 175 36 15 :: lbl 12 Pl.inkDim (kindName cd) :: lbl 12 Pl.ink "cost {Cd.cCost cd}" ::
   [statsText tier cd, lbl 12 Pl.ink "drain {Cd.cDrain cd}",
    if ef != "" then tE 12 Pl.yellow 340 ef else tE 12 Pl.inkDim 330 (kindText cd)].
 statsText tier cd | Cd.cKind cd == 1 = lbl 12 Pl.ink "GEN +{Cd.cGen cd}   DEF {Cd.cDef cd + Bal.unitBonus tier}".
 statsText tier cd = lbl 12 Pl.ink "ATK {Cd.cAtk cd}   DEF {Cd.cDef cd + Bal.unitBonus tier}".
-kindText cd | Cd.airWing (Cd.cId cd) = "Sortie: strike any front tile. Land at turn end.".
+kindText cd | Cd.airWing (Cd.cId cd) = "Rear sortie: strike either row. Return automatically.".
 kindText cd | Cd.cKind cd == 1 = "a rear unit: earns supply every turn".
 kindText cd | Cd.cKind cd == 2 = "charges, then fires past cover".
 kindText cd | Cd.cSoft cd == 1 = "soft: the ENV track bites it".

@@ -50,9 +50,9 @@ choose g m s h k =
 
 B = use "board".
 empty = {decisions=0,eligible=0,offered=0,entries=0,exits=0,deploymentHits=0,attackHits=0}.
-entry v (M.AOver _ c) = u=B.slotOf v.en 1 c; u.mode==0.
+entry v (M.AOver _ z c) = u=B.slotOf v.en z c; u.mode==0.
 entry v other = False.
-exits v (M.AOver _ c) = u=B.slotOf v.en 1 c; u.mode==1.
+exits v (M.AOver _ z c) = u=B.slotOf v.en z c; u.mode==1.
 exits v other = False.
 observe g seat s m a next (mine,theirs) =
   v=F.observe m s;
@@ -102,7 +102,7 @@ auditCheck s =
   guard=B.setSlot (B.sideOf base s) 1 2 unit;
   intruder=B.setSlot {(B.sideOf base enemy) | stock=8,hand=[4]} 1 1 shooter;
   m=B.setSide (B.setSide {base | turn=s} s guard) enemy intruder;
-  on=M.AOver 1 2; watching=F.resolve m s on;
+  on=M.AOver 1 1 2; watching=F.resolve m s on;
   (mine,theirs)=observe zero s s m on watching (empty,empty);
   ready={watching | turn=enemy,log=Nil};
   call=M.ACall 1 0 1 3; summoned=F.resolve ready enemy call;

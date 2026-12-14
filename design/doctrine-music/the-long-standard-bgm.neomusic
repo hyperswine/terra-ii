@@ -1,0 +1,149 @@
+-- Recorded ensemble version | low tide mix
+-- The Long Standard | Southern Empire | D minor, Phrygian inflection
+tempo 108
+meter 4
+tuning 12 at C4
+sound wire = gain (velocity * adsr 0.48 0.36 1 1.16) lowpass (hz 160) 0.07 sampled "bass/fashionbass.sfz"
+sound silk = gain ((0.47 + 0.53 * velocity) * adsr 0.092 0.48 0.81 0.42) lowpass (hz 4200) 0.09 sampled "vsco/solo-violin.sfz"
+sound standard = gain (velocity * adsr 0.14 0.48 0.83 0.59) sampled "vsco/horn.sfz"
+sound inner = gain (velocity * adsr 0.21 0.8 0.85 0.62) sampled "vsco/violas.sfz"
+sound lower = gain (velocity * adsr 0.16 0.8 0.82 0.51) sampled "vsco/cellos.sfz"
+sound upper = gain (velocity * adsr 0.28 0.75 0.78 0.71) sampled "vsco/violins.sfz"
+sound lowbow = gain (velocity * adsr 0.08 0.35 0.7 0.41) lowpass (hz 2510) 0.12 sampled "vsco/cello-trem.sfz"
+sound skin = lowpass (hz 1570) 0.09 sampled "rock/tom-18.sfz"
+sound stepdrum = lowpass (hz 930) 0.11 sampled "rock/kick.sfz"
+sound marchdrum = lowpass (hz 2850) 0.08 sampled "rock/snare-brush.sfz"
+reverb hall wet 0.4
+master rate 44100 bits 24 peak 0.74 tail 3
+instrument bass = wire gain 15.8 send 0.035 staff bass
+instrument violin = silk gain 2.4 send 0.51 pan 0.16
+instrument horn = standard gain 2.97 send 0.49 pan -0.25
+instrument violas = inner gain 1.15 pan -0.13 send 0.42
+instrument cellos = lower gain 1.1 pan 0.22 send 0.34
+instrument violins = upper gain 3.5 pan -0.36 send 0.51
+instrument cello = lowbow gain 1.45 pan -0.12 send 0.36
+instrument tom = skin gain 0.83 pitch 43 send 0.31
+instrument kick = stepdrum gain 0.94 pitch 36 send 0.12
+instrument snare = marchdrum gain 2.8 pitch 38 send 0.26 pan 0.22
+
+-- A held D survives the change to E-flat. Phrases crest at different times.
+arch x = level across {0:0.03 1/5:0.64 2/5:0.84 2/3:1 4/5:0.79 1:0.015} [x]
+violas: humanize 19 [vel 0.61 [arch [gate 1.065 [
+  2:4 2:3 0 -3:2 2:2 1:4 2:4 3:2 2:2 2:4 1:4
+  2:4 5:3 2 3:2 2:2 1:3 4 5:4 3:3 2 1:4 2:4]]]]
+cellos: humanize 39 [vel 0.58 [arch [gate 1.04 [
+  -3:3 -5 -2:4 -3:4 -8:2 -3:2 -3:4 -2:3 -5 -7:2 -2:2 -3:4
+  -5:3 -2 -3:4 -2:4 -3:2 -8:2 -3:4 -2:4 -3:3 -8 -10:4]]]]
+violins: humanize 73 [vel 0.62 [_:4 arch [gate 1.05 [
+  7:4 5:3 2 4:4 5:3 9 7:4 5:4 4:4
+  10:4 9:2 5:2 7:4 4:3 9 9:4 7:2 3:2 4:4 5:4]]]]
+-- Horn call D F E-flat A. Violin answers from the other end of the line.
+banner = -10:3/2 -7:1/2 -9 -3
+horn: humanize 28 [vel 0.72 [gate 1.08 [_:2 arch [-10:2 banner -5:2 -7 -9 -8:2 -11:2]
+  arch [banner -5:3 -9 -7:3/2 -5:1/2 -2:2 -3:4]
+  _:4 arch [-3:3 -7 -5:3 -2 -3:3 -11 banner -5:2 -7 -9 -8 -11:3 -10:4]]]]
+-- Each pluck fades up beneath the previous note's release. No octave jumps.
+tide x = level {0:0.55 1/3:0.85 2/3:1.17 1:1.54} [x:4]
+bass: vel 0.62 [level across {0:0.01 1/8:0.74 1/3:0.89 1/2:0.75 2/3:1 7/8:0.79 1:0.01} [
+  tide -22 tide -21 tide -22 tide -27
+  tide -22 tide -21 tide -26 tide -27
+  tide -29 tide -22 tide -21 tide -27
+  tide -22 tide -21 tide -27 tide -22]]
+cello: humanize 42 [vel 0.55 [_:10 arch [-10:2 -11:4 -10:4 -9:4 -7:4 -8:4
+  -5:3 -7 -10:4 -9:4 -11:4 -10:4 -9:4 -11:4 -10:2]]]
+violin: humanize 16 [_:12 vel 0.71 [gate 1.055 [
+  arch [4:2 9:2 14:3/2 12:1/2 9 5 3:3 7 10:2 9 5 4:2 1:2]
+  level across {0:0.12 1/5:0.72 2/5:0.98 3/5:1 4/5:0.64 1:0.01} [
+  2:3/2 5:1/2 3 9 14:2 17:3/2 14:1/2 15:3/2 19:1/2 22 19 16 13:1/2 16:1/2 21:2
+  17:3 14 15:3/2 10:1/2 7 3 4:2 1:2 2:4]]]]
+tom: humanize 3 [vel 0.67 [_:6 arch [0:2 _:3 0 0:3/2 0:1/2 _:2
+  [_:3 0 _:3/2 0:1/2 _:3/2 0:1/2]*4 _:2 0:2 0:3/2 0:1/2 0:2 0:4]]]
+kick: vel 0.8 [_:8 arch [[0:3 0]*2 [0:3/2 0:3/2 0]*8 0:2 0:2 0:4 0:4]]
+snare: humanize 29 [_:16 vel 0.56 [arch [[_ 0 _:3/2 0:1/2]*4
+  [_ 0 _:1/2 0:1/2 0:3/4 0:1/4]*4 _ 0 _ 0 _:3 0 0:2 _:2]]]
+
+-- 17–32 | Relief guard. The lower strings give the order in half time.
+column = tide -22 tide -21 tide -26 tide -27
+flank = tide -29 tide -22 tide -21 tide -27
+plain = tide -26 tide -24 tide -22 tide -27
+returning = tide -22 tide -21 tide -27 tide -22
+march x = level across {0:0.06 1/6:0.83 1/2:0.94 4/5:1 1:0.09} [x]
+bannerSlow = -10:3 -7 -9:2 -3:2
+fall = -5:3 -7 -8:2 -11:2
+bass: _:64 vel 0.6 [march [column flank column flank]]
+cellos: _:64 humanize 21 [vel 0.72 [gate 1.06 [arch [bannerSlow fall -5:3 -2 -3:4 -9:2 -5:2 -8:4
+  bannerSlow fall -5:4 -7:2 -3:2 -2:4 -3:4]]]]
+violas: _:64 vel 0.58 [arch [gate 1.07 [[2:4 3:3 2 5:4 1:4 2:3 -2 2:4 3:4 4:4]*2]]]
+violin: _:72 humanize 15 [vel 0.68 [gate 1.05 [arch [10:3 5 4:2 1:2 up 12 [banner] 14:3 9 10:2 7:2 4:4]
+  arch [5:3 9 10:2 7:2 14:3 17 16:2 13:2 14:2 10 7 9:3 5 7 10 15:2 13:4]]]]
+horn: _:80 vel 0.68 [gate 1.05 [arch [-5:3 -2 -3:4 -5:2 -9:2 -8:4 banner -5:2 -9:2 -7 -5 -2:2 -3:4
+  -2:3 -5 -7:4 -9:3 -5 -8:4]]]
+cadence = 0:3 0 0:5/2 0:1/2 0
+roll = _ 0 _:3/2 0:1/2 _ 0 _:1/2 0:1/2 0:3/4 0:1/4
+stride = 0:3/2 0:3/2 0
+tom: _:70 humanize 14 [vel 0.62 [arch [[0:2 _:3 0 0:2]*7]]]
+kick: _:80 vel 0.69 [arch [cadence*6]]
+snare: _:96 humanize 25 [vel 0.54 [arch [roll*4]]]
+
+-- 33–48 | The names on the cloth. A major-mode answer, no drums.
+oath = tide -19 tide -24 tide -22 tide -26
+hills = tide -29 tide -27 tide -26 tide -27
+bass: _:128 vel 0.56 [march [oath hills oath hills]]
+horn: _:128 humanize 27 [vel 0.72 [gate 1.07 [arch [-7:3 -3 -5:2 0:2 -3:3 -7 -10:4 -5:2 -2:2 -3:4 -2:3 -5 -8:4]
+  _:8 arch [-10:3 -7 -2:4 -5:2 -10:2 -3:4 -2:3 -7 -3:4]]]]
+cellos: _:128 vel 0.63 [arch [gate 1.04 [[-7:4 -8:4 -10:3 -3 -2:4 -5:4 -3:4 -7:4 -8:4]*2]]]
+violas: _:128 vel 0.59 [arch [gate 1.07 [[0:4 4:4 5:3 2 2:4 2:4 0:4 2:4 1:4]*2]]]
+violins: _:128 vel 0.59 [arch [gate 1.06 [9:4 7:4 9:4 10:4 7:4 9:4 10:4 9:4 12:4 7:4 9:4 5:4 7:4 9:4 10:4 4:4]]]
+violin: _:140 humanize 11 [vel 0.71 [gate 1.07 [arch [5:2 10:2 14:3 10 9:2 12:2 14:3 17 16:4
+  17:3 21 19:2 12:2 14:3/2 17:1/2 16 21 22:2 17:2 19:3 14 16:2 12:2 14 17 22:2 21:4]]]]
+cello: _:176 vel 0.5 [arch [-5:4 -3:4 -2:4 -11:4]]
+
+-- 49–64 | Forced march. Shorten the call and offset it by two beats.
+order = [banner]:1/2
+rank = order -10:2 -9 -5 -2:2 -7:2 -10:2 -8:3 -11
+bass: _:192 vel 0.64 [march [column column flank column]]
+cello: _:192 vel 0.61 [arch [[-10:4 -9:4 -7:4 -11:4]*2 -5:4 -10:4 -9:4 -11:4 -10:4 -9:4 -7:4 -11:4]]
+cellos: _:192 humanize 12 [vel 0.71 [gate 0.87 [arch [rank rank -5 -10 -5:2 order -3:2 -9:2 -5:2 -8:4 rank]]]]
+horn: _:194 humanize 16 [gate 1.05 [vel 0.74 [arch [order -5:3 -9 -7:3 -2 -3:4
+  banner -5:2 -9:2 -7:3/2 -5:1/2 -2:2 -3:4 -5:2 -10:2 -3:4 -2:3 -5 -8:4
+  bannerSlow -7 -5 -2:2 -3:4]]]]
+violas: _:192 vel 0.62 [arch [gate 1.05 [[2:4 3:4 2:4 1:4]*2 2:4 5:4 3:4 4:4 5:4 3:4 2:4 1:4]]]
+violin: _:208 humanize 15 [vel 0.72 [gate 1.045 [arch [14:2 9 5 7:3 10 14:2 17:2 16:2 13:2
+  up 12 [banner] 14:2 17:2 15:3/2 19:1/2 22 19 16:2 13:2
+  up 24 [banner] 19:3 15 14:2 10:2 9:4]]]]
+kick: _:192 vel 0.79 [arch [cadence*2 stride*8 cadence 0:2 0:2 0:4]]
+snare: _:192 humanize 26 [vel 0.6 [arch [roll*7 _ 0 _ 0 0:2 _:2]]]
+tom: _:198 humanize 6 [vel 0.72 [arch [[0:2 _:3 0 0:3/2 0:1/2]*6 0:2 0:3 0 0:2]]]
+
+-- 65–80 | The double standard. Violin and horn move in opposite directions.
+bass: _:256 vel 0.66 [march [plain flank column returning]]
+horn: _:256 humanize 23 [vel 0.79 [gate 1.05 [arch [-2:3 -7 -5:2 -8:2 -10:3 -7 -8:2 -11:2
+  -5:3 -2 -3:4 -5:2 -9:2 -8:4 banner -5:2 -9:2 -7:3 -2 -3:4 bannerSlow -8:2 -11:2 -10:4]]]]
+violin: _:256 humanize 14 [vel 0.79 [gate 1.055 [arch [
+  5:3/2 10:1/2 14 17 19:2 16:2 21:3 17 16:2 13:2
+  14:3 19 17:2 14 9 10:3 15 16:2 21:2
+  26:3 21 22:2 19:2 17 14 10 14 16:2 13:2
+  up 24 [banner] 19:3 15 16:2 13:2 14:4]]]]
+violins: _:256 vel 0.65 [arch [gate 1.06 [10:4 7:4 9:4 4:4 7:4 9:4 10:4 9:4 14:4 15:4 14:4 13:4 9:4 7:4 4:4 5:4]]]
+violas: _:256 vel 0.63 [arch [gate 1.05 [2:4 4:4 5:4 1:4 2:4 5:4 3:4 4:4 5:4 3:4 2:4 1:4 2:4 3:4 1:4 2:4]]]
+cellos: _:256 vel 0.65 [arch [gate 1.05 [-7:4 -5:4 -3:4 -8:4 -5:4 -3:4 -2:4 -3:4 bannerSlow -7:4 -8:4 -3:4 -2:4 -8:4 -10:4]]]
+kick: _:256 vel 0.8 [arch [stride*8 cadence*3 0:4]]
+tom: _:262 vel 0.67 [arch [[0:2 _:3 0 0:2]*6 0 0 0:4]]
+snare: _:256 humanize 26 [vel 0.58 [arch [roll*7]]]
+
+-- 81–88 | Distant call over a D pedal. Leave the third to the first bar.
+bass: _:320 vel 0.5 [march [flank tide -22 tide -21 tide -22 tide -22]]
+cellos: _:320 vel 0.54 [arch [gate 1.07 [-5:4 -7:4 -9:4 -8:4 -10:8 -3:8]]]
+violas: _:320 vel 0.47 [arch [gate 1.06 [2:4 5:4 3:4 1:4 2:8 3:4 2:4]]]
+horn: _:320 vel 0.55 [arch [-5:3 -2 -3:4 -9:4 -8:4 bannerSlow -10:4]]
+violin: _:336 dim 0.47 0.24 [14:3 9 10:3 7 4:4 _:2 9:2]
+
+-- Stagger the bows across the phrase changes. Each held note swells
+-- through the previous cadence and releases under the new entrance.
+carry x = vel 0.65 [level {0:0.06 1/4:0.73 1/2:1 3/4:0.78 1:0.08} [x]]
+seam x = gate 1.75 [carry [x:2]]
+violas: _:60 carry [(2 5):8] _:56 carry [(0 5):8]
+cellos: _:188 carry [-3:8] _:56 carry [-7:8] _:56 carry [-10:8]
+violas: _:189 carry [4:6] _:58 carry [2:6] _:58 carry [2:6]
+violas: _:350 seam (-3 2)
+cellos: carry [-3:5]

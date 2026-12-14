@@ -63,7 +63,7 @@ spawnCol p =
 
 canClear m s z c tc =
   p=B.sideOf m s; u=B.slotOf p z c; target=B.slotOf p 1 tc;
-  z==1 and fighter u and u.ready==1 and u.jam==0 and u.down==0 and B.alive target and wild target and
+  z==1 and fighter u and u.granted!=2 and u.ready==1 and u.jam==0 and u.down==0 and B.alive target and wild target and
     (if B.uKind u==2 then u.chg==1 else u.mode==0 and Int.abs (c - tc)<=1).
 
 # ---- helpers ---------------------------------------------------------------------------

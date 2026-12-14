@@ -5,6 +5,7 @@ P = use "policy".
 Md = use "model".
 Bd = use "board".
 Cd = use "cards".
+Doc = use "doctrine".
 Ef = use "effects".
 Bal = use "balance".
 Ru = use "rules".
@@ -16,26 +17,47 @@ L = use "std/list".
 initial = [16, 6, 10, 2, 2, 0 - 12, 24, 8].
 champion = (0 - 35,12,44,16,0 - 4).
 weight g i = L.getWithDefault 0 i g.
+# Optional doctrine genes follow the twelve frozen deployment weights.
+armourAhead p c = ahead=Bd.slotOf p 1 c; ahead.id==11 and Doc.eligible ahead.
+formation g m cd z c =
+  p=m.en; id=Cd.cId cd;
+  if p.doctrine==0 or L.length g<=12 then 0
+  else if Doc.hcp p then (if id==76 and Doc.capacity p==0 then weight g 12 else if id==76 then 0 - 40 else 0)
+  else if Doc.republic p then (if id==3 and L.member Doc.Infantry (Doc.providers p) then weight g 13
+    else if (id==2 and (armourAhead p c)) or (id==11 and L.any (fn v -> v.id==7 and Doc.eligible v) p.fwd) then weight g 13 else 0)
+  else if Doc.network p then
+    near=Doc.neighbours (Bd.rowOf p z) c;
+    if L.any (fn v -> (id==44 and v.id==44) or (id==47 and v.id>=40 and v.id<=43) or (id==50 and v.id==43)
+      or (v.id==47 and id>=40 and id<=43) or (v.id==50 and id==43)) near then weight g 14 else 0
+  else if Doc.empire p and p.momentum<2 then
+    if id==21 then 0 - weight g 15 else if Cd.cKind cd==0 and z==1 then weight g 15 else 0
+  else 0.
 value g m (Md.ACall s i z c) =
   cd = Cd.cardOf (L.getWithDefault 0 i m.en.hand);
   rate = Bd.rate m m.en;
   # Mobile Convoy MkII delivers one additional supply every second turn.
-  (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
-  - weight g 3 * (Ru.callCost cd z + 2 * Cd.cDrain cd)
-  + weight g 4 * (2 - Int.abs (2 - c)) + (if Cd.ner (Cd.cId cd) then (if Cd.decoy (Cd.cId cd) and Bd.occ m.en 1 c then 21 else if z==2 and Cd.cKind cd==0 then 0 - 8 else 0) else weight g 5) * Ru.callDown cd z
+  formation g m cd z c + (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
+  + (if z==2 and Cd.artillery (Cd.cId cd) and Bd.occ m.en 1 c then 22 else 0)
+  - weight g 3 * (Ru.deploymentCost m.en cd z + 2 * Cd.cDrain cd)
+  + weight g 4 * (2 - Int.abs (2 - c)) + (if Cd.ner (Cd.cId cd) then (if Cd.decoy (Cd.cId cd) and Bd.occ m.en 1 c then 21 else if z==2 and Cd.cKind cd==0 then 0 - 8 else 0) else if Cd.artillery (Cd.cId cd) then 0 - 11 else weight g 5) * Ru.callDown cd z
   + 3 * Pr.bi (Bd.occ m.en (3 - z) c).
 value g m (Md.AAttack s z c tz tc) =
   wing=Bd.slotOf m.en z c;
-  atk = Ru.effAtk m 1 z c * (if Cd.precision wing.id and Ru.armed m 1 tz tc then 2 else 1);
-  if Cd.airWing wing.id and Ru.airRisk m 1 c>=wing.hp then 0 - 1
+  atk = Doc.offenseBonus m.en wing tz + Ru.effAtk m 1 z c * (if Cd.precision wing.id and Ru.armed m 1 tz tc then 2 else 1);
+  risk=if Cd.airWing wing.id then Ru.sortieRisk m 1 c tc else 0;
+  if risk>=wing.hp then 0 - 1
   else if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
-  else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
-    P.score champion m shooter.id atk tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
+  else target=Bd.slotOf m.me tz tc;
+    P.score champion m wing.id atk tz tc - 6*risk
+      + (if Doc.empire m.en and wing.offense==0 and m.en.participants<3 then weight g 16 else 0)
+      - (if target.barrier>0 then weight g 17 else 0)
+      - (if z==1 then 3*Ru.counterRisk m 1 c else 0)
+      + (if Ru.aaReady target and L.any (fn ally -> Bd.alive ally and Cd.airWing ally.id) m.en.rear then 22 else 0) + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
 value g m (Md.AFire s c tz tc) =
   atk = Ru.effAtk m 1 1 c;
   if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
   else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
-    P.score champion m shooter.id atk tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
+    P.score champion m shooter.id (atk+Doc.batteryBonus m.en shooter tz) tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
 value g m (Md.ACharge s c) = 20 + weight g 10.
 value g m (Md.AMove s z c tz tc) =
   # Shift a ready attacker into an open HQ lane when its current lane is blocked.
@@ -45,14 +67,13 @@ value g m (Md.AMove s z c tz tc) =
     and not (Ru.targetOk m 1 c 3 c) and Ru.targetOk m 1 tc 3 tc then 32 else 0.
 value g m (Md.AAdvance s c) =
   front = Bd.slotOf m.en 1 c; rear = Bd.slotOf m.en 2 c;
-  if Cd.airWing rear.id and (not (Ru.canAct rear) or Ru.airRisk m 1 c>=rear.hp) then 0
-  else if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
+  if Bd.uKind rear==2 and rear.mode==1 then 0 else if Bd.alive front and (not (Ru.canAct rear) or (Ru.canAct front and front.atk >= rear.atk))
     then 0 else 30 + weight g 8.
 value g m (Md.AFlip s c) =
   u = Bd.slotOf m.en 2 c;
   covered = Bd.occ m.en 1 c;
   if Cd.ner u.id and u.down==1 and (Ef.hasAbil u.id or Bd.uKind u==1) then 24
-  else if Cd.airWing u.id then (if u.down==1 then 18 else 0)
+  else if Cd.artillery u.id then (if u.down==1 then 19 else 0)
   else if u.down == 1 and (not covered or Ef.hasAura u.id) then 12
   else if u.down == 0 and covered and not (Ef.hasAura u.id or Ef.hasAbil u.id) then 5 else 0.
 value g m (Md.ARecall s c) =
@@ -62,22 +83,35 @@ value g m (Md.ARecall s c) =
     then 40 else 0.
 value g m (Md.ARetreat s c) =
   u = Bd.slotOf m.en 1 c;
-  if Cd.airWing u.id and (u.ready==0 or Ru.airRisk m 1 c>=u.hp) and not (Bd.occ m.en 2 c) then 30
-  else (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
-value g m (Md.AOver s c) = u = Bd.slotOf m.en 1 c; (if u.mode == 1 then 10 else 0 - 1) + weight g 11.
+  (if u.hp == 1 then 1 else 0 - 5) + weight g 9.
+value g m (Md.AOver s z c) =
+  u=Bd.slotOf m.en z c;
+  threats=L.fold (fn n k -> if k<0 or k>4 then n else enemy=Bd.slotOf m.me 1 k;
+    if Ru.operational enemy and enemy.atk>0 then n+1 else n) 0 [c - 1,c,c+1];
+  if u.mode==1 then (if z==1 and threats==0 then 22 else 0 - 1)
+  else if z==2 then 18+12*threats
+  else if threats>0 and u.atk>0 then
+    15*threats+6*Ru.counterRisk m 1 c+(if Doc.fullWatch m.en u then 46 else 0)+weight g 11
+  else 0 - 1.
+value g m (Md.ASpatial _ z c az ac bz bc) =
+  u=Bd.slotOf m.en z c;
+  a=Bd.slotOf m.me az ac; b=Bd.slotOf m.me bz bc;
+  if u.id==75 then 36+30*Pr.bi (b.hp<=4 and b.barrier==0)+26*Pr.bi (a.hp<=2 and a.barrier==0)
+  else if u.id==74 then (if az==1 and bz==2 then 14+6*a.atk else 0 - 1)
+  else if z==2 and bz==1 and not (Bd.occ m.me 1 bc) then 18 else 0 - 1.
 value g m (Md.AAbil s z c tz tc) =
   u = Bd.slotOf m.en z c;
-  case Ef.abilOf u.id of
+  case Ru.ability m.en u of
     Ef.Abil name shape effect cost desc ->
-      if effect==Ef.EfMark then (if tz==3 then 28 else target=Bd.slotOf m.me tz tc; 31+target.atk+target.down*6)
+      if effect==Ef.EfGrant then target=Bd.slotOf m.en tz tc; 20+target.atk*11 else if effect==Ef.EfMark then (if tz==3 then 28 else target=Bd.slotOf m.me tz tc; 31+target.atk+target.down*6)
       else if effect==Ef.EfStrike then 96 else
       targets = Ru.effectSlots m 1 u.id tz tc shape effect;
       benefit = L.fold (fn total pos -> (side,row,col) = pos; t = Bd.slotOf (Bd.sideOf m side) row col;
         total + (case effect of
-          Ef.EfMark -> 0 | Ef.EfStrike -> 0
-          | Ef.EfHeal amt -> 8 * Int.min amt (Bd.uMax t - t.hp)
+          Ef.EfGrant -> 0 | Ef.EfMark -> 0 | Ef.EfStrike -> 0
+          | Ef.EfHeal amt -> 8 * Int.min (Ru.healAmount m.en u.id amt) (Bd.uMax t - t.hp)
           | Ef.EfDeny status -> if Ru.denied t status==t then 0 else 12
-          | Ef.EfDmg amt -> hit = Int.max 1 (Ru.matchupDamage u.id t.id amt - Ru.effArmor m side row col);
+          | Ef.EfDmg amt -> hit = Ru.combatDamage m u.id side row col amt;
             12 * Int.min hit t.hp + 44 * Pr.bi (hit >= t.hp))) 0 targets;
       if benefit == 0 then 0 - 1 else benefit + weight g 7 - cost
     | other -> 0 - 1.
@@ -99,4 +133,10 @@ choose g m = best g m (F.legalActions m).
 # Frozen generalist from the tempered catalogue study. Scoring uses the current rules.
 liveWeights = [23, 12, 9, 1, 0, 0 - 65, 7, 9, 3, 3, 0 - 4, 0 - 2].
 Difficulty = use "difficulty".
-enemyAction state = choose (if state.difficulty == 2 then Difficulty.trainedWeights else liveWeights) (F.observe state 1).
+# Candidate 6 from tests/balance/doctrine-train. Only the combined
+# game uses it. All component trials retain the frozen controllers.
+doctrineGenes = [0 - 20,10,42,80,18,24].
+weights m level =
+  base=if level>=2 then Difficulty.trainedWeights else liveWeights;
+  if m.arm==5 then base+doctrineGenes else base.
+enemyAction state = choose (weights state state.difficulty) (F.observe state 1).

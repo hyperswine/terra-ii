@@ -18,12 +18,13 @@ order s [k,i,z,c,tz,tc] = case k of
   | 4 -> M.AAttack s z c tz tc
   | 5 -> M.ACharge s c
   | 6 -> M.AFire s c tz tc
-  | 7 -> M.AOver s c
+  | 7 -> M.AOver s z c
   | 8 -> M.AAbil s z c tz tc
   | 9 -> M.AMove s z c tz tc
   | 10 -> M.ARecall s c
   | 11 -> M.AFlip s c
   | 12 -> M.AEvolve s z c i
+  | 14 -> M.ASpatial s z c (i/5) (i%5) tz tc
   | 13 -> M.AClear s z c tc
   | other -> error "unknown replay action".
 order s other = error "invalid replay action".

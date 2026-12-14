@@ -1,0 +1,45 @@
+profile extbase.
+M = use "model".
+R = use "rules".
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+B = use "board".
+C = use "cards".
+L = use "std/list".
+
+step base candidate seat pair =
+  (m,n)=pair;
+  s=m.turn;
+  action=G.choose (if s==seat then candidate else base) (F.observe m s);
+  next=F.step m s action;
+  if n>600 or (next==m and m.over==0) then error "stalled trial" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},n+1)).
+
+# A frozen challenger and six signed mutations. Train and test on distinct deals.
+genes 1 = [65,22,16,27,12,18].
+genes 2 = [100,36,30,54,25,36].
+genes 3 = [42,0 - 12,7,65,0 - 15,0 - 9].
+genes 4 = [80,48,38,18,0 - 12,12].
+genes 5 = [20,20,25,0 - 25,36,5].
+genes 6 = [0 - 20,10,42,80,18,24].
+genes other = Nil.
+
+game level seed x y seat candidate =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start=M.trialMatch 5 level 0 x y (deal x) (deal y);
+  weights=if level==1 then G.liveWeights else D.trainedWeights;
+  (m,n)=Sys.loop (R.startTurn start 0,0) (step weights (weights+genes candidate) seat);
+  print "{level},{seed},{x},{y},{seat},{candidate},{m.over},{m.tno},{n}".
+
+study first last candidates =
+  _=print "level,deal,first,second,seat,candidate,winner,round,actions";
+  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else Sys.arena (fn u ->
+      _=L.map (fn seat -> if (if seat==0 then x else y)>=4 then Unit else
+        _=L.map (game level seed x y seat) candidates; Unit) [0,1];
+      Unit)) (C.range 0 5)) (C.range 0 5)) (C.range first last)) [1,2];
+  Unit.
+main =
+  _=study 100 104 (C.range 0 6);
+  study 300 315 [0,6].

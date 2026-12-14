@@ -8,6 +8,8 @@ The original Terra II positional card game in a resizable 1920×1080 QOS Portabl
 
 On the title screen, press **1** for **Standard** (the default), **2** for **Trained**, or **3** for **Search**, then press **Enter**. Standard uses the original faction decks and existing enemy AI. Trained gives both sides their revised faction decks and uses the opponent trained on those lists. Search uses the trained decks, plays out this turn and the opposing reply, and scores the resulting positions with the 50,000-game card-memory network. Continuing a saved match restores its difficulty. [Level 2 deck lists and training results](docs/2026-12-03-AI-PLAYTEST-DECKS.md)
 
+**[Doctrine](docs/2026-12-13-FACTION-DOCTRINE-TRIAL.md) is the default ruleset.** Press **D** on the title screen to switch both sides to **Classic**, or press it again to return to Doctrine. **C** shows the cards for the selected rules. Saved matches keep their original rules.
+
 Press **E** on the title screen to cycle match length independently of difficulty, then **Enter** to play. Both sides use the selected rules. ENV increases as units are destroyed. At the first threshold, soft units take damage at the end of their side’s turn. At the second, all units do.
 
 | Match length | Starting HQ HP | Extra HP per unit | ENV damages soft units | ENV damages all units |
@@ -19,9 +21,9 @@ Press **E** on the title screen to cycle match length independently of difficult
 
 The second player receives one extra supply on their first turn. After a match, press **R** to play the other side of the same deal. Both factions keep their original shuffled decks and the opening faction still moves first. **Enter** deals a new game. The recap shows each side’s first combat hit on the enemy HQ, gross supply generated before drain, and first voluntary action by a five-supply combat unit. Older saves resume with partial recap totals. [Opening balance study](docs/2026-12-01-OPENINGS-AND-CARD-USAGE.md) · [Which legal cards the AI passes over](docs/2026-12-01-SECOND-SEAT-AND-PASSED-CARDS.md)
 
-Each faction fields two artillery batteries and one air wing. Air wings can attack across the full enemy front row. Southern Empire’s Imperial Gunship costs 3 supply and has 2 MP. [Faction roster and targeting rules](docs/RULES.md#artillery-and-air-roster)
-
-[Air Rework II and Overwatch Expansion](docs/2026-12-12-AIR-REWORK-II-AND-OVERWATCH-EXPANSION-PROPOSAL.md) proposes automatic sorties from the rear row, anti-air interception and artillery counter-fire.
+Press **A** with a ready rear strike aircraft to fly a sortie against either row.
+AA batteries intercept in their own and adjacent target columns. Use **O** on revealed rear artillery for counter-fire, or advance to charge and bombard.
+[Flight and reaction rules](docs/RULES.md#artillery-and-air-roster) · [Matched results](docs/2026-12-12-AIR-REWORK-II-RESULTS.md) · [Original proposal](docs/2026-12-12-AIR-REWORK-II-AND-OVERWATCH-EXPANSION-PROPOSAL.md)
 
 ## Install and run
 
@@ -39,7 +41,7 @@ sol project.sol run
 
 The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
 
-Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row non-support unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. New matches shuffle Blackpine, Rustfall and Slate Gorge. Resuming keeps the same battlefield. The [soundtrack](models/music/README.md) shuffles three tracks independently. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
+Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row ground combat or artillery unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. New matches shuffle Blackpine, Rustfall and Slate Gorge. Resuming keeps the same battlefield. The [soundtrack](models/music/README.md) shuffles five shared tracks plus the themes of the factions in battle. Either side qualifies, and mirror matches include the theme once. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
 **HUD layout.** Press H on the title screen or during play to switch between [Split corners](evidence/hud-studies/board-split.png) (default) and [Left rail](evidence/hud-studies/board-left.png). You can also pause with Esc, highlight HUD and press Enter. The profile remembers your choice across saves and new matches.
 

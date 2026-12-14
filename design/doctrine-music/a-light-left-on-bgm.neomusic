@@ -1,0 +1,133 @@
+-- Low Tide | Recorded ensemble and sustained electric bass
+-- A Light Left On | Human Continuity Project | B minor, 80 bars
+tempo 76
+meter 3
+tuning 12 at C4
+sound wire = gain (velocity * adsr 0.48 0.36 1 1.16) lowpass (hz 160) 0.07 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.5 + 0.5 * velocity) * adsr 0.094 0.38 0.86 0.4) lowpass (hz 4700) 0.07 sampled "vsco/solo-violin.sfz"
+sound inner = gain (velocity * adsr 0.21 0.8 0.85 0.62) sampled "vsco/violas.sfz"
+sound lower = gain (velocity * adsr 0.16 0.8 0.82 0.51) sampled "vsco/cellos.sfz"
+sound upper = gain (velocity * adsr 0.28 0.75 0.78 0.71) sampled "vsco/violins.sfz"
+reverb hall wet 0.46
+master rate 44100 bits 24 peak 0.74 tail 3
+instrument bass = wire gain 9.0 send 0.035 staff bass
+instrument violin = solo gain 1.86 pan 0.12 send 0.62
+instrument violas = inner gain 1.15 pan -0.13 send 0.42
+instrument cellos = lower gain 1.1 pan 0.22 send 0.34
+instrument violins = upper gain 2.45 pan -0.36 send 0.51
+sound felt = gain ((0.5 + 0.5 * velocity) * adsr 0.003 0 1 0.65) sampled "acoustic/salamander.sfz"
+sound star = gain (velocity * adsr 0.011 0 1 1.1) sampled "vsco/glockenspiel.sfz"
+instrument piano = felt gain 1.12 pan -0.23 send 0.51
+instrument glass = star gain 7.2 pan 0.39 send 0.63
+
+-- A wide B–F# leap folds inward. Leave the sixth bar almost empty.
+halo = -1:1/2 6 1:1/2 2
+piano: humanize 12 [vel 0.56 [halo -3:1/2 2:1/2 6 9 _:1/2 (2 7 11):3/2 6 (1 4 9):2 _]
+  vel 0.43 [halo _:3 _:1/2 6:1/2 9 14 13:2 9]
+  dim 0.67 0.36 [7:1/2 11:1/2 14 18 16:1/2 9:1/2 13 11 halo (-1 2 6 13):3]]
+-- The low B returns to silence before the second piano entrance.
+tide x = level {0:0.55 1/3:0.85 2/3:1.17 1:1.54} [x:3]
+bass: vel 0.62 [level across {0:0.01 1/4:0.84 3/4:0.94 1:0.04} [
+  tide -25 tide -29 tide -32 tide -27 tide -25] _:3
+  level across {0:0.02 1/4:0.87 1/2:1 3/4:0.8 1:0.01} [
+  tide -22 tide -27 tide -29 tide -32 tide -30 tide -25]]
+violin: humanize 8 [_:6 cresc 0.4 0.72 [11 18:3/2 13:1/2 14:3]
+  dim 0.6 0.31 [13 9:1/2 6:3/2] _:3
+  cresc 0.44 0.81 [6 9:1/2 14:3/2 16:2 13 14:1/2 18:1/2 23:2]
+  dim 0.77 0.36 [21 19:1/2 16:3/2 18 14:1/2 13:3/2 11:3]]
+-- Stagger the bow changes and let the upper line finish the soloist's phrases.
+wings x y = gate 1.06 [level across {0:0.05 1/3:0.84 2/3:0.93 1:0.04} [x] _:3
+  level across {0:0.03 1/3:0.79 1/2:1 5/6:0.73 1:0.02} [y]]
+cellos: humanize 15 [vel 0.58 [wings [-6:3 -5:3 -1:3 -3:3 -6:3]
+  [-3:3 -8:2 -6 -5:3 -5:2 -8 -6:3 -13:3]]]
+violas: humanize 27 [vel 0.56 [wings [1:2 2 2:3 7:2 6 4:3 2:3]
+  [2:3 1:3 2:2 6 4:2 -1 1:3 2:3]]]
+violins: humanize 41 [vel 0.62 [wings [_:3 6:3 11:3 9:2 6 1:3]
+  [6:3 9:3 11:3 9:2 7 5:3 6:3]]]
+glass: vel 0.48 [_:3 18:2 _:7 23:2 _:10 26:2 _:4 25:3 23:3]
+
+-- 13–24 | The answer from below. Cello takes the piano interval.
+arc x = level across {0:0.04 1/5:0.79 1/2:1 4/5:0.81 1:0.03} [x]
+bowed x = arc [gate 1.065 [x]]
+night = tide -25 tide -29 tide -32 tide -27
+window = tide -29 tide -22 tide -32 tide -30
+dawn = tide -22 tide -27 tide -25 tide -29
+hush = tide -29 tide -32 tide -30 tide -25
+slow = -13 -6:2 -11 -10:2
+bass: _:36 vel 0.56 [arc [window night hush]]
+cellos: _:36 humanize 18 [vel 0.72 [bowed [slow -8:2 -5 -6:3 slow -8:2 -5 -3:3 -5:2 -1 -8:2 -5 -6:3 -13:3]]]
+violas: _:36 vel 0.54 [bowed [2:3 6:3 4:2 -1 1:3 2:3 2:3 4:3 1:3 2:2 6 4:3 1:3 2:3]]
+piano: _:36 humanize 11 [vel 0.49 [_:3 (2 9):2 6 7:2 4 1:3 halo _:3 (4 11):2 7 9:2 13
+  14:3/2 11:1/2 7 9:2 4 6 2:1/2 1:3/2 -1:3]]
+violin: _:48 humanize 8 [vel 0.64 [bowed [11:2 14 18:3 16:3/2 14:1/2 11 13:3
+  14:2 11 9 7:2 6:2 5 6:3]]]
+glass: _:36 vel 0.38 [23:3 _:8 18 _:6 19:3 _:6 21:3 18:3]
+
+-- 25–36 | Sun through glass. The fourth note of the figure keeps rising.
+ray = 2:1/2 9 4:1/2 6
+light = tide -22 tide -27 tide -29 tide -27
+bass: _:72 vel 0.6 [arc [dawn light window]]
+piano: _:72 humanize 16 [vel 0.58 [arc [ray 1:1/2 4:1/2 9 13 halo 2 7 11
+  ray 4 9 13 7:1/2 11:1/2 14 18 16:2 13
+  11:1/2 14:1/2 18 19 18:2 14 11 7 4 6:3]]]
+cellos: _:72 vel 0.61 [bowed [-10:3 -8:3 -6:3 -5:3 -3:3 -8:3 -5:3 -3:3 -5:3 -10:3 -8:3 -6:3]]
+violas: _:72 vel 0.58 [bowed [2:3 1:3 -1:3 2:3 6:3 4:3 2:3 1:3 2:3 -3:3 -1:3 1:3]]
+violins: _:72 vel 0.6 [bowed [6:3 9:3 11:3 7:3 9:3 13:3 11:3 9:3 7:3 6:3 7:3 6:3]]
+violin: _:78 humanize 9 [vel 0.74 [bowed [11:2 13 14:3 18 21:3/2 18:1/2 16:2 13
+  14:2 19 21:3 23:3/2 21:1/2 19 18:3 16:2 11 13:3]]]
+glass: _:84 vel 0.46 [26:2 _:4 23:3 _:3 19:2 _:4 28:2 _ 18:3]
+
+-- 37–48 | The empty chair. Alternate a bar of piano with a bar of bells.
+piano: _:108 humanize 12 [vel 0.44 [halo _:3 2:1/2 7 1:1/2 2 _:3
+  4:1/2 11 6:1/2 7 _:3 1:1/2 6 2:1/2 1 _:3]
+  cresc 0.36 0.55 [-1:2 6 7:2 2 4 7 11 13:2 9]]
+glass: _:111 vel 0.38 [18:2 26 _:3 19:2 26 _:3 23:2 19 _:3 18:2 25 _:6 19:3]
+violas: _:108 vel 0.47 [bowed [2:6 -1:6] _:6 bowed [1:6 2:3 2:3 4:3 1:3]]
+cellos: _:120 vel 0.54 [bowed [-8:6 -6:6 -13:3 -5:3 -8:3 -6:3]]
+bass: _:132 vel 0.49 [arc [tide -25 tide -29 tide -32 tide -30]]
+violin: _:132 cresc 0.27 0.58 [gate 1.06 [6:3 7:2 11 14:3 13:3]]
+
+-- 49–60 | Procession. Broken piano chords under the stretched violin leap.
+lace #a #b #c = a:1/2 b:1/2 c:3/2 b:1/2
+thread = lace -13 -6 2 lace -5 2 11 lace -8 -1 7 lace -3 4 13
+ribbon = lace -10 -3 6 lace -3 4 9 lace -13 -6 2 lace -5 2 7
+bass: _:144 vel 0.62 [arc [night dawn window]]
+piano: _:144 humanize 14 [vel 0.57 [gate 1.29 [arc [thread ribbon lace -5 2 11 lace -10 -3 6 lace -8 -1 7 lace -6 1 6]]]]
+violin: _:144 humanize 8 [vel 0.74 [bowed [11 18:2 13 14:2 16:2 11 9:3
+  14 21:2 16 18:2 14:3/2 13:1/2 11 7:3 11 18:2 14:3 16:2 11 13:3]]]
+cellos: _:144 vel 0.63 [bowed [-6:3 -5:3 -8:3 -3:3 -10:3 -8:3 -6:3 -5:3 -1:3 -3:3 -8:3 -6:3]]
+violas: _:144 vel 0.59 [bowed [2:3 2:3 4:3 1:3 2:3 4:3 6:3 2:3 2:3 6:3 4:3 1:3]]
+violins: _:150 vel 0.61 [bowed [7:3 9:3 6:3 9:3 11:3 7:3 11:3 9:3 7:3 6:3]]
+glass: _:153 vel 0.43 [21:3 _:6 23:3 _:6 26:3 _:3 25:3]
+
+-- 61–72 | The choir of bows. Piano returns to the original rhythm.
+bass: _:180 vel 0.66 [arc [dawn night hush]]
+piano: _:180 humanize 12 [vel 0.61 [arc [ray 4:1/2 9 6:1/2 4 halo 2 7 11
+  up 12 [halo] 7:1/2 11:1/2 14 18 16 11 7 9:3
+  7:1/2 11:1/2 14 18 16:2 11 13 9 6 (-1 2 6):3]]]
+violin: _:180 humanize 8 [vel 0.8 [bowed [14:2 18 21:2 16 18:3/2 14:1/2 11 14:3
+  11:1/2 18 13:1/2 14 19:2 23 21:2 19 16:3
+  23:2 26 23:3/2 19:1/2 16 18:2 13 11:3]]]
+violins: _:180 vel 0.68 [bowed [9:3 13:3 11:3 7:3 6:3 11:3 7:3 9:3 14:3 11:3 13:3 6:3]]
+violas: _:180 vel 0.64 [bowed [6:3 4:3 2:3 2:3 -1:3 2:3 4:3 1:3 7:3 4:3 5:3 2:3]]
+cellos: _:180 vel 0.65 [bowed [-10:3 -8:3 -6:3 -5:3 slow -8:3 -3:3 -5:3 -8:3 -6:3 -13:3]]
+glass: _:180 vel 0.46 [26:3 _:6 19:3 _:3 23:3 _:6 26:3 _:3 25:3 23:3]
+
+-- 73–80 | Leave the light on. F-sharp rings through the return to B.
+bass: _:216 vel 0.47 [arc [window tide -25 tide -29 tide -30 tide -30]]
+violas: _:216 vel 0.47 [bowed [2:3 6:3 4:3 1:3 2:3 -1:3 1:6]]
+cellos: _:216 vel 0.46 [bowed [-5:3 -10:3 -8:3 -6:3 -13:3 -5:3 -6:6]]
+piano: _:216 humanize 13 [dim 0.48 0.29 [7:2 11 9:3 4:2 -1 1:3 halo 2:3 (1 6):3 _:3]]
+glass: _:222 vel 0.32 [19:3 _:6 26:3 _:4 18:2]
+
+-- Stagger the bows across the phrase changes. Each held note swells
+-- through the previous cadence and releases under the new entrance.
+carry x = vel 0.65 [level {0:0.06 1/4:0.73 1/2:1 3/4:0.78 1:0.08} [x]]
+seam x = gate 1.75 [carry [x:2]]
+cellos: _:13 carry [-6:7] _:14 carry [-3:4] _:32 carry [-6:4]
+violas: _:105 carry [(1 6):6] carry [2:4] _:2 carry [(-1 4):5] carry [1:4]
+cellos: _:109 carry [-6:6] carry [-5:5] _:21 carry [-3:5]
+violas: _:177 carry [(1 6):6] _:30 carry [(-1 2):6]
+cellos: _:232 carry [-6:5]
+violas: _:238 seam (1 6)
+violas: _:15 carry [2:5]

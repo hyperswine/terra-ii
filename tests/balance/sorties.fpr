@@ -1,0 +1,34 @@
+# Compile this driver against both rules revisions. Seeds travel with factions.
+profile extbase.
+M = use "model".
+G = use "actionpolicy".
+R = use "rules".
+F = use "fullactions".
+C = use "cards".
+L = use "std/list".
+D = use "difficulty".
+B = use "board".
+X = use "fullfeatures".
+
+step level pair =
+  (m,n,called,flights,rear,watches)=pair;
+  s=m.turn;
+  v=F.observe m s;
+  a=G.choose (if level==1 then G.liveWeights else D.trainedWeights) v;
+  deployed=case a of M.ACall _ i z c -> C.airWing (L.getWithDefault 0 i v.en.hand) | other -> False;
+  target=case a of M.AAttack _ z c tz tc -> u=B.slotOf v.en z c; if C.airWing u.id then tz else 0 | other -> 0;
+  watch=if L.getWithDefault 0 0 (X.action a)==7 then 1 else 0;
+  next=F.step m s a;
+  if n>600 then error "nonterminating air game" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},n+1,called+(if deployed then 1 else 0),flights+(if target>0 then 1 else 0),rear+(if target==2 then 1 else 0),watches+watch)).
+
+match level seed x y =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  m=M.initAtLevel level x y (deal x) (deal y);
+  (end,n,called,flights,rear,watches)=Sys.loop (R.startTurn m 0,0,0,0,0,0) (step level);
+  print "{level},{seed},{x},{y},{end.over},{end.tno},{n},{called},{flights},{rear},{watches}".
+main =
+  _=print "level,seed,first,second,winner,round,actions,air_calls,sorties,rear_strikes,watches";
+  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else Sys.arena (fn u -> match level seed x y)) (C.range 0 5)) (C.range 0 5)) (C.range 0 15)) [1,2];
+  Unit.

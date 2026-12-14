@@ -1,0 +1,48 @@
+-- Missing Tooth | Automaton Network | F# minor, 14 groups of seven eighths
+tempo 118
+meter 7
+tuning 12 at C4
+sound wire = gain ((0.6 + 0.4 * velocity) * adsr 0.003 0 1 0.12) lowpass (hz 3100) 0.14 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.54 + 0.46 * velocity) * adsr 0.032 0 1 0.27) sampled "vsco/solo-violin.sfz"
+sound veil from basic
+  osc saw unison 4 detune 12
+  osc triangle gain 0.7
+  amp velocity * adsr 0.2 0.8 0.64 0.57
+  cutoff filter 1050 0.22 (lfo sine 0.42) 0.7 0.6
+  resonance 0.09 highpass 145 width 0.78
+reverb hall wet 0.32
+master rate 44100 bits 24 peak 0.78 tail 3
+instrument bass = wire gain 1.8 send 0.07 staff bass
+instrument violin = solo gain 2.18 pan 0.12 send 0.44
+instrument strings = veil gain 0.14 pan -0.06 send 0.48
+sound foot = sampled "rock/kick.sfz"
+sound rim = sampled "rock/sidestick.sfz"
+sound metal = sampled "rock/hat-closed.sfz"
+instrument kick = foot gain 1.02 pitch 36 send 0.08
+instrument stick = rim gain 1.35 pitch 37 pan 0.15 send 0.22
+instrument hat = metal gain 1.2 pitch 42 pan -0.24 send 0.13
+sound teeth = gain (velocity * adsr 0.001 0.14 0.18 0.12) (tone sine + gain 0.24 tone triangle)
+sound wood = gain (velocity * adsr 0.001 0 1 0.19) sampled "vsco/marimba.sfz"
+instrument pulse = teeth gain 0.44 pan 0.38 send 0.35
+instrument mallet = wood gain 3.85 pan -0.36 send 0.28
+
+-- Each bracket is two bars. The second half removes a tooth and shifts the accent.
+gear = [-18 _ -11 -16 -15 _ -11 -18 -6 _ -11 _ -16 -15]:1/2
+slip = [-22 -15 _ -10 _ -13 -15 -20 _ -13 -8 -13 _ -19]:1/2
+bass: gate 0.83 [vel 0.75 [gear gear slip] vel 0.87 [gear]
+  vel 0.59 [-18:2 _:3 -11 -15] vel 0.86 [slip -18:3/2 -11:1/2 -16:1/2 -15 -18:7/2]]
+pin = [6 _ 13 8 9 _ 13 _ 6 _ 13 9 8 _]:1/2
+rack = [2 _ 9 4 6 _ 9 4 _ 11 6 8 _ 11]:1/2
+mallet: vel 0.64 [gate 0.62 [pin pin rack pin] _:7 gate 0.7 [rack] 6:3/2 13:1/2 8:1/2 9 _:7/2]
+pulse: vel 0.56 [_:7 [rev [pin] + 12] [rev [rack] + 12] [pin + 12]
+  _:7 [rack + 12] _:7]
+violin: humanize 51 [_:7 vel 0.59 [6:3/2 13 8:1/2 9:2 _:2]
+  vel 0.74 [14:3/2 18 16 11:2 8:3/2 9:1/2 13:1/2 18:5/2 16 13:3/2 9:1/2 _:1/2]
+  dim 0.65 0.32 [8:3 9:1/2 6:2 _:3/2]
+  cresc 0.55 0.82 [14 18:1/2 21:2 20:3/2 16 11]
+  dim 0.78 0.44 [18:3/2 13:1/2 8:1/2 9 6:7/2]]
+strings: vel 0.61 [_:7 (-6 1 8 9):7 (-3 2 6):7/2 (-1 4 8):7/2 (-6 1 9 13):7
+  (-6 1 8):7/2 _:7/2 (-3 2 6 13):7/2 (-1 4 8 11):7/2 (-6 1 8 9):7]
+kick: vel 0.8 [[[0 _ _ 0 _ 0 _ 0 _ 0 _ _ 0 _]:1/2]*4 _:7 [0 _ _ 0 _ 0 _ 0 _ 0 _ _ 0 _]:1/2 0:7/2 0:7/2]
+hat: vel 0.49 [_:7 [[_ 0 0 _ 0 _ 0]:1/2]*6 _:7 [[_ 0 0 _ 0 _ 0]:1/2]*3 _:7/2]
+stick: vel 0.55 [_:7 [[_ _ _ 0 _ _ _ _ _ _ 0 _ _ 0]:1/2]*3 _:7 _:3/2 0:2 _:3/2 0:2 _:7]

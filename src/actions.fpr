@@ -15,6 +15,7 @@ Hive = use "hive".
 Mo = use "motion".
 Cd = use "cards".
 Md = use "model".
+Doc = use "doctrine".
 Ru = use "rules".
 Ef = use "effects".
 Voice = use "factionsound".
@@ -35,24 +36,27 @@ startAct m a = case a of
   | Md.ACall s i z c -> flyCard (Ru.callCard m s i z c) m s i z c
   | Md.AEvolve s z c bit -> pause (Ru.evolve m s z c bit) 250
   | Md.AClear s z c tc -> pause (Ru.clearMob m s z c tc) 250
-  | Md.AOver s c -> pause (overwatch m s c) 250
+  | Md.AOver s z c -> pause (overwatch m s z c) 250
   | Md.ACharge s c -> pause (charge m s c) 250
   | Md.AMove s z c tz tc -> slide m s z c tz tc
   | Md.AFlip s c -> flipRear m s c
   | Md.ARecall s c -> recall m s c
   | Md.ARetreat s c -> slide m s 1 c 2 c
   | Md.AAdvance s c -> slide m s 2 c 1 c
-  | Md.AAttack s z c tz tc -> attack m s c tz tc
+  | Md.AAttack s z c tz tc -> attackFrom m s z c tz tc
   | Md.AFire s c tz tc -> fire m s c tz tc
+  | Md.ASpatial s z c az ac bz bc -> pause (Ru.spaceAct m s z c az ac bz bc) 420
   | Md.AAbil s fz fc tz tc -> castAbil m s fz fc tz tc.
 
 advance m dt =
   Md.An kind s fz fc tz tc t done = m.anim;
   dur = Md.animDur m kind s fz fc;
   t2 = t + dt;
+  # Cross the departure boundary exactly once, even for a one-step simulation.
+  airborne=if kind==1 and fz==2 and t<120 and t2>=120 then Ru.launch m s fc tz tc else m;
   m1 = if done == 0 and t2 >= dur / 2
-    then { (midpoint m kind s fz fc tz tc) | anim = Md.An kind s fz fc tz tc t2 1, snap = m.snap + m.auto * Pr.bi (kind < 4) }
-    else { m | anim = Md.An kind s fz fc tz tc t2 done };
+    then { (midpoint airborne kind s fz fc tz tc) | anim = Md.An kind s fz fc tz tc t2 1, snap = m.snap + m.auto * Pr.bi (kind < 4) }
+    else { airborne | anim = Md.An kind s fz fc tz tc t2 done };
   if t2 >= (if kind == 4 then 0 else dur)
     then finishAn m1 kind s fz fc tz tc
     else m1.
@@ -112,12 +116,12 @@ recall m s c =
     focused = if s == 0 then {next | zone=0,cur=List.len p.hand,sel=Md.SNone,dealt=0} else next;
     pause (Md.cue (Md.note focused "{Md.sideName s}: {Cd.cName (Bd.uCard u)} recalled to hand") Table.move) 250.
 
-overwatch m s c =
+overwatch m s z c =
   p = Bd.sideOf m s;
-  u = Bd.slotOf p 1 c;
-  if Ru.canOver u
+  u = Bd.slotOf p z c;
+  if Ru.canOverAt z u
     then Bd.setSide (Md.cue { (Md.heavyUsed m s u) | msg = (if u.mode == 0 then "overwatch" else "back to attack mode") } Table.toggle)
-                    s (Bd.setSlot p 1 c { u | mode = 1 - u.mode, ready = 0 })
+                    s (Bd.setSlot p z c (Doc.stance p { u | mode = 1 - u.mode, ready = 0 }))
     else Md.oops m "that unit cannot change mode now".
 
 charge m s c =
@@ -135,9 +139,10 @@ slide m s fz fc tz tc =
     then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Table.move
     else Md.oops m "cannot move that unit".
 
-attack m s c tz tc =
-  u = Bd.slotOf (Bd.sideOf m s) 1 c;
-  ok = Ru.canAttack m s c u tz tc;
+attack m s c tz tc = attackFrom m s 1 c tz tc.
+attackFrom m s z c tz tc =
+  u = Bd.slotOf (Bd.sideOf m s) z c;
+  ok = Ru.canAttackFrom m s z c u tz tc;
   if ok
     then
       puffs2 = if Cd.airWing u.id or u.id >= 40
@@ -146,7 +151,7 @@ attack m s c tz tc =
                    (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
                    (if Bd.uSoft u == 1 then 4 else 6)
                    (if Bd.uSoft u == 1 then 20 else 60);
-      Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An 1 s 1 c tz tc 0 0, puffs = puffs2 }
+      Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An 1 s z c tz tc 0 0, puffs = puffs2 }
                       "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
              (if u.id >= 40 then Voice.attack u.id else if Bd.uSoft u == 1 then Sfx.rifle else Sfx.cannon)
     else Md.oops m "no valid attack there".
@@ -161,7 +166,7 @@ fire m s c tz tc =
 castAbil m s fz fc tz tc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
   if Ru.abilTargetOk m s fz fc tz tc
-    then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ef.abilOf u.id)}"
+    then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ru.ability (Bd.sideOf m s) u)}"
     else Md.oops m "cannot use that ability there".
 
 # ---- helpers ---------------------------------------------------------------------------
@@ -185,6 +190,7 @@ smoke ps pos n delay =
 tgtName 3 c = "the HQ".
 tgtName z c = "{Md.zoneName z} {c}".
 
+midpoint m 1 s 2 fc tz tc = Ru.sortieImpact m s fc tz tc.
 midpoint m 1 s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
 midpoint m 2 s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
 midpoint m 6 s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.
@@ -239,9 +245,10 @@ ringTarget m = case m.sel of
     Md.STarget az ac -> (if m.zone == 3
         then (0, Bd.zOf 1 3 + 700)
         else (Bd.colX m.cur, Bd.zOf 1 m.zone))
+  | Md.SSpace z c az ac -> (Bd.colX m.cur,Bd.zOf (Ru.spatialSide 0 (Bd.slotOf m.me z c)) m.zone)
   | Md.SAbil az ac ->
       u = Bd.slotOf m.me az ac;
-      ts = case Ef.abilOf u.id of
+      ts = case Ru.ability m.me u of
           Ef.Abil nm sh kd co d -> if Ef.isAllyShape sh then 0 else 1
         | a -> 1;
       (Bd.colX m.cur, Bd.zOf ts m.zone)

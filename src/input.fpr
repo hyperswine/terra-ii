@@ -68,6 +68,8 @@ titleKey m k | k == K.keyDown = pickFac m 1 1.
 titleKey m k | k >= K.key1 and k <= K.key3 =
   level = k - 1;
   if level == m.difficulty then (m, Nil) else (Md.cue { m | difficulty = level, cont = 0 } Table.cursor, Nil).
+# D selects the experimental rules for a new game. A resumed save keeps its arm.
+titleKey m 32 = (Md.cue {m | arm=if m.arm==0 then 5 else 0,cont=0} Table.toggle,Nil).
 titleKey m k | k == K.keyE = (Md.cue { m | extended = (m.extended + 1) % 4, cont = 0 } Table.cursor, Nil).
 titleKey m k | k == K.keyEnter = begin m.
 titleKey m k = (m, Nil).
@@ -128,7 +130,7 @@ begin m =
   (Md.tune (Md.cue (Sv.startRec { m2 | title = 0, screen = Md.scrPlay, bt = 0, queue = [Md.AStart 0], msg = "", music = 1, seed = Pr.rnd m.seed }) Table.open) (Music.volume 1 False), Nil).
 
 freshMatch m f0 f1 s0 s1 =
-  m2 = Md.initWithMode m.difficulty m.extended f0 f1 s0 s1;
+  m2 = Md.trialMatch m.arm m.difficulty m.extended f0 f1 s0 s1;
   { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
          landscape = Rotation.advance m.landscape, mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
@@ -188,7 +190,7 @@ cardsKey m k | k == K.keyLeft =
   (Md.cue { m | ccur = (f, Int.max 0 (i - 1)) } Table.cursor, Nil).
 cardsKey m k | k == K.keyRight =
   (f, i) = m.ccur;
-  (Md.cue { m | ccur = (f, Int.min (List.len (Cd.facIds f) - 1) (i + 1)) } Table.cursor, Nil).
+  (Md.cue { m | ccur = (f, Int.min (List.len (Md.catalogue m f) - 1) (i + 1)) } Table.cursor, Nil).
 cardsKey m k | k == K.keyUp = cardsFac m (0 - 1).
 cardsKey m k | k == K.keyDown = cardsFac m 1.
 cardsKey m k | k == K.keyEsc or k == K.keyEnter or k == K.keyC = (Md.cue (Md.goBack m) Table.cancel, Nil).
@@ -197,13 +199,14 @@ cardsKey m k = (m, Nil).
 cardsFac m d =
   (f, i) = m.ccur;
   f2 = (f + d + Cd.selectCount m.difficulty) % (Cd.selectCount m.difficulty);
-  (Md.cue { m | ccur = (f2, Int.min (List.len (Cd.facIds f2) - 1) i) } Table.cursor, Nil).
+  (Md.cue { m | ccur = (f2, Int.min (List.len (Md.catalogue m f2) - 1) i) } Table.cursor, Nil).
 
 # ---- selection state machine -----------------------------------------------------------
 # Esc returns to where the selection started (attacker's slot, placed card, or none).
 cancel m = case m.sel of
     Md.SMove z c -> { m | sel = Md.SUnit z c, zone = z, cur = c, msg = "" }
   | Md.STarget z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
+  | Md.SSpace z c az ac -> {m | sel=Md.SNone,zone=z,cur=c,msg=""}
   | Md.SAbil z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
   | Md.SPlace i z -> { m | sel = Md.SNone, zone = 0, cur = i, msg = "" }
   | s -> { m | sel = Md.SNone, msg = "" }.
@@ -219,6 +222,7 @@ moveCur m c = { m | cur = Int.max 0 (Int.min (curMax m) c) }.
 moveZone m d = case m.sel of
     Md.SMove z c -> { m | zone = (if d > 0 then 1 else 2) }
   | Md.STarget z c -> { m | zone = Int.max 1 (Int.min 3 (m.zone + d)), cur = Int.min 4 m.cur }
+  | Md.SSpace z c az ac -> {m | zone=3 - m.zone}
   | Md.SAbil z c -> u=Bd.slotOf m.me z c;
       if u.id==103 then next=Int.max 1 (Int.min 3 (m.zone+d)); {m | zone=next,cur=if next==3 then c else Int.min 4 m.cur}
       else { m | zone = (if d > 0 then 1 else 2), cur = Int.min 4 m.cur }
@@ -234,7 +238,8 @@ zoneStep z d = z.
 placeZone m i z d =
   cd = Cd.cardOf (L.getWithDefault 0 i m.me.hand);
   z2 = if d > 0 then 1 else 2;
-  if z2 == 1 and Cd.cKind cd == 1
+  if z2==1 and Cd.airWing (Cd.cId cd) then Md.oops m "Aircraft operate from the rear"
+  else if z2 == 1 and Cd.cKind cd == 1
     then Md.oops m "support units serve in the rear"
     else { m | sel = Md.SPlace i z2, zone = z2 }.
 
@@ -245,6 +250,15 @@ confirm m = case m.sel of
   | Md.SMove z c -> moveOrder m z c m.zone m.cur
   | Md.SUnit z c -> unitKey m K.keyA
   | Md.STarget z c -> aim m z c
+  | Md.SSpace z c az ac ->
+      u=Bd.slotOf m.me z c;
+      if az==0 then case Ru.destinations m 0 z c m.zone m.cur of
+        Nil -> Md.oops m "Choose a highlighted combat unit"
+        | (bz,bc) :: rest -> {m | sel=Md.SSpace z c m.zone m.cur,zone=bz,cur=bc,
+          msg=if u.id==75 then "Throw: 2 to Heavy, 4 to Infantry or Support. Enter confirms." else "Displace: choose an empty tile, then Enter"}
+      else if Ru.spaceOk m 0 z c az ac m.zone m.cur then
+        {m | queue=[Md.ASpatial 0 z c az ac m.zone m.cur],sel=Md.SNone,zone=z,cur=c}
+      else Md.oops m "Choose a highlighted destination"
   | Md.SAbil z c -> if Ru.abilTargetOk m 0 z c m.zone m.cur
       then { m | queue = [Md.AAbil 0 z c m.zone m.cur], sel = Md.SNone, zone = z, cur = c }
       else Md.oops m "choose a highlighted target, then press Enter".
@@ -253,23 +267,26 @@ pick m | m.zone == 0 =
   k = L.getWithDefault (0 - 1) (Int.min m.cur (List.len m.me.hand - 1)) m.me.hand;
   if k < 0
     then Md.oops m "no card there"
-    else { m | sel = Md.SPlace m.cur (if Cd.cKind (Cd.cardOf k) == 1 then 2 else 1),
-                   zone = (if Cd.cKind (Cd.cardOf k) == 1 then 2 else 1), cur = 2,
-                   msg = "place {Cd.cName (Cd.cardOf k)}: arrows, enter (up/down: forward or rear)" }.
+    else { m | sel = Md.SPlace m.cur (if Cd.cKind (Cd.cardOf k) == 1 or Cd.airWing k then 2 else 1),
+                   zone = (if Cd.cKind (Cd.cardOf k) == 1 or Cd.airWing k then 2 else 1), cur = 2,
+                   msg = if Cd.airWing k then "Rear base: choose a column, Enter" else "place {Cd.cName (Cd.cardOf k)}: arrows, enter (up/down: forward or rear)" }.
 pick m =
   u = Bd.slotOf m.me m.zone m.cur;
   if Hive.wild u and Bd.alive u then Md.oops m "{Cd.cName (Bd.uCard u)}: select a fighter, point at this column and press X" else if Bd.alive u
-    then { m | sel = Md.SUnit m.zone m.cur, msg = (if u.down == 1 then "" else "G move / swap   ") + unitHelp m.zone u + (if Hive.apex u.id then "  6-9 evolve" else "") }
+    then { m | sel = Md.SUnit m.zone m.cur, msg = (if u.down == 1 then "" else "G move / swap   ") + unitHelp m m.zone u + (if Hive.apex u.id then "  6-9 evolve" else "") }
     else Md.oops m "empty slot".
 
-abilTag u = case Ef.abilOf u.id of Ef.NoAbil -> "" | Ef.Abil nm sh kd co d -> "  E {nm}".
-unitHelp 2 u | Cd.ner u.id and Bd.uKind u==1 = "B reveal / conceal{abilTag u}".
-unitHelp 2 u | Cd.decoy u.id = "Decoy: absorbs an attack automatically".
-unitHelp 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag u}".
-unitHelp 2 u | u.down == 1 = "B reveal when ready".
-unitHelp 2 u = "rear: B conceal  R recall  V advance{abilTag u}".
-unitHelp z u | Bd.uKind u == 2 = "artillery: C charge, F fire{abilTag u}".
-unitHelp z u = "A attack  O overwatch{abilTag u}".
+abilTag m u | Ru.spatial m.me u = "  E {Ru.spaceName u.id}".
+abilTag m u = case Ru.ability m.me u of Ef.NoAbil -> "" | Ef.Abil nm sh kd co d -> "  E {nm}".
+unitHelp m 2 u | Bd.uKind u==2 and u.down==0 = "O counter-fire   V advance   B conceal   R recall".
+unitHelp m 2 u | Cd.airWing u.id = (if u.id==104 then "Recon" else "A sortie") + "   R recall{abilTag m u}".
+unitHelp m 2 u | Cd.ner u.id and Bd.uKind u==1 = "B reveal / conceal{abilTag m u}".
+unitHelp m 2 u | Cd.decoy u.id = "Decoy: absorbs an attack automatically".
+unitHelp m 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag m u}".
+unitHelp m 2 u | u.down == 1 = "B reveal when ready".
+unitHelp m 2 u = "rear: B conceal  R recall  V advance{abilTag m u}".
+unitHelp m z u | Bd.uKind u == 2 = "artillery: C charge, F fire{abilTag m u}".
+unitHelp m z u = "A attack  O overwatch{abilTag m u}".
 
 moveOrder m z c tz tc =
   if Ru.canMove m.me z c tz tc then
@@ -278,7 +295,7 @@ moveOrder m z c tz tc =
     u = Bd.slotOf m.me z c; ally = Bd.slotOf m.me tz tc;
     why = if u.down == 1 then "face-down units cannot move"
       else if u.mp == 0 then "no movement points remaining"
-      else if z!=tz and not (Ru.airTransfer m.me (if z==1 then u else ally) (if z==1 then ally else u)) then "Only two aircraft can be forward"
+      else if z!=tz and (Cd.airWing u.id or Cd.airWing ally.id) then "Aircraft stay in the rear"
       else if Bd.alive ally and ally.down == 1 then "cannot swap with a face-down ally"
       else if Bd.alive ally and ally.mp == 0 then "ally has no movement points to swap"
       else if Bd.alive ally and Bd.uKind ally == 1 and z == 1 then "rear support cannot swap into the front"
@@ -301,12 +318,17 @@ unitAct m z c k | k == K.keyB =
   if Ru.canFlip m.me z c then { m | queue = [Md.AFlip 0 c], sel = Md.SNone }
   else Md.oops m "flip requires a ready non-support unit in the rear".
 unitAct m z c k | k == K.keyG =
-  if L.any (fn pos -> (tz, tc) = pos; Ru.canMove m.me z c tz tc) (Ru.neighbours z c)
+  if L.any (fn pos -> (tz, tc) = pos; Ru.canMove m.me z c tz tc) (Ru.moveSlots m.me z c)
     then { m | sel = Md.SMove z c, zone = z, cur = c, msg = "Move or swap: arrows, then Enter" }
     else Md.oops m "no legal moves remaining".
 unitAct m z c k | k == K.keyE =
   u = Bd.slotOf m.me z c;
-  case Ef.abilOf u.id of
+  if Ru.spatial m.me u then case Ru.spaceTargets m 0 z c of
+      Nil -> Md.oops m "No legal spatial action"
+    | (az,ac) :: rest ->
+        if u.id==70 then {m | sel=Md.SSpace z c z c,zone=z,cur=c,msg="Translate: choose an empty friendly tile"}
+        else {m | sel=Md.SSpace z c 0 0,zone=az,cur=ac,msg="{Ru.spaceName u.id}: choose a highlighted enemy, Enter"}
+  else case Ru.ability m.me u of
       Ef.NoAbil -> Md.oops m "that unit has no active ability"
     | Ef.Abil nm sh kd co d ->
         if not (Ru.canAct u)
@@ -316,6 +338,11 @@ unitAct m z c k | k == K.keyE =
             else if sh == Ef.ShAllAllies
               then { m | queue = [Md.AAbil 0 z c z c], sel = Md.SNone }
               else Md.cue { m | sel = Md.SAbil z c, zone = 1, cur = c, msg = if u.id==103 then "Spot: same or adjacent column / up twice for HQ" else "{nm}: {d} -- arrows, enter" } Table.target.
+unitAct m 2 c k | k == K.keyA =
+  u=Bd.slotOf m.me 2 c;
+  if Cd.airWing u.id and u.id!=104 and Ru.canAct u then
+    Md.cue {m | sel=Md.STarget 2 c,zone=1,cur=c,msg="Sortie: target either row. AA shows predicted damage."} Table.target
+  else Md.oops m "select a ready strike aircraft".
 unitAct m 1 c k | k == K.keyA =
   u = Bd.slotOf m.me 1 c;
   if not (Ru.canAct u and u.id!=104 and u.mode == 0 and Bd.uKind u != 2)
@@ -325,9 +352,9 @@ unitAct m 1 c k | k == K.keyF =
   u = Bd.slotOf m.me 1 c;
   if not (Ru.canCharge u and u.chg == 1)
     then Md.oops m "artillery must be ready and charged to fire"
-    else Md.cue { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = (if Cd.antiAir u.id then "ANTI AIR: aim at aircraft, rear units or HQ" else "aim: arrows, enter (rear units or the HQ)") } Table.target.
-unitAct m 1 c k | k == K.keyO =
-  if Ru.canOver (Bd.slotOf m.me 1 c) then {m | queue=[Md.AOver 0 c],sel=Md.SNone}
+    else Md.cue { m | sel = Md.STarget 1 c, zone = 2, cur = c, msg = "Fire: choose a highlighted target or HQ" } Table.target.
+unitAct m z c k | k == K.keyO =
+  if Ru.canOverAt z (Bd.slotOf m.me z c) then {m | queue=[Md.AOver 0 z c],sel=Md.SNone}
   else Md.oops m "that unit cannot change overwatch now".
 unitAct m 1 c k | k == K.keyR = Md.oops m "move to the rear with G before recalling".
 unitAct m 2 c k | k == K.keyR =
@@ -342,4 +369,9 @@ aim m 1 c =
   if Bd.uKind u == 2
     then { m | queue = [Md.AFire 0 c m.zone m.cur], sel = Md.SNone, zone = 1, cur = c }
     else { m | queue = [Md.AAttack 0 1 c m.zone m.cur], sel = Md.SNone, zone = 1, cur = c }.
-aim m z c = { m | sel = Md.SNone }.
+aim m 2 c =
+  tc=if m.zone==3 then c else m.cur;
+  if Ru.canAttackFrom m 0 2 c (Bd.slotOf m.me 2 c) m.zone tc then
+    {m | queue=[Md.AAttack 0 2 c m.zone tc],sel=Md.SNone,zone=2,cur=c}
+  else Md.oops m "choose an occupied tile or an open HQ lane".
+aim m z c = {m | sel=Md.SNone}.

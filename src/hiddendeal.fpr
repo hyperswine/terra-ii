@@ -23,7 +23,7 @@ sampleFrom deck p own seed =
   (side,remaining) = L.fold (fn acc pos -> (current,bag) = acc; (z,c)=pos;
     u = Bd.slotOf p z c;
     if own or u.down != 1 then acc else
-      viable = L.filter (fn id -> if z==1 then id==112 else Cd.ner id or Cd.cKind (Cd.cardOf id) != 1) bag;
+      viable = L.filter (fn id -> if z==1 then id==112 else not (Cd.airWing id) and (Cd.ner id or Cd.cKind (Cd.cardOf id) != 1)) bag;
       case viable of
         Nil -> (current,bag)
         | id :: rest -> (Bd.setSlot current z c {(Bd.mkU (Cd.cardOf id) 1) | mark=u.mark},without id bag)) (p,pool) F.slots;

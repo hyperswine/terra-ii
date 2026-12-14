@@ -1,0 +1,166 @@
+# Printed roles are independent of combat matchups. Only Republic cards have
+# assignments in the first trial. Preserve a list for future dual-role cards.
+Cd = use "cards".
+L = use "std/list".
+
+Role = Type (Infantry | Armour | Recon | Air | Artillery | AntiTank | Engineering | Logistics | Medical).
+roles id | L.member id [4,5,7,8,10,14] = [Infantry].
+roles 9 = [Recon].
+roles 11 = [Armour].
+roles 13 = [Air].
+roles 12 = [Artillery].
+roles 2 = [Engineering].
+roles 6 = [Medical].
+roles id | id==0 or id==15 = [Logistics].
+roles id = Nil.
+
+eligible u = u.id>=0 and u.dead==0 and u.down==0 and u.cripple==0 and not (Cd.neutral u.id).
+online u = eligible u and u.jam==0 and u.sabotage==0 and Cd.cKind (Cd.cardOf u.id)==1.
+# Reuse this snapshot only while the board is unchanged. Count instances,
+# not distinct IDs. The beneficiary must belong to this side.
+providers p = L.concatMap (fn u -> if eligible u then roles u.id else Nil) (p.fwd+p.rear).
+others snapshot u role =
+  if not (eligible u) then 0 else
+    L.length (L.filter (fn r -> r==role) snapshot) - (if L.member role (roles u.id) then 1 else 0).
+registry snapshot u = if u.id==3 and online u and others snapshot u Infantry>0 then 1 else 0.
+registryIncome p =
+  if not (L.any (fn u -> u.id==3 and online u) p.rear) then 0 else
+    snapshot=providers p;
+    L.fold (fn total u -> total+registry snapshot u) 0 p.rear.
+crewOnline p = L.any (fn u -> u.id==22 and online u) p.rear.
+
+# A side carries its own rules so paired trials can switch one faction at a time.
+republic p = p.doctrine==1.
+empire p = p.doctrine==2 or p.doctrine==6.
+hcp p = p.doctrine==3.
+network p = p.doctrine==4 or (p.doctrine>=7 and p.doctrine<=9).
+assisted p u role = others (providers p) u role>0.
+fullWatch p u = if republic p then u.id==7 and assisted p u Armour else Cd.fullWatch u.id.
+batteryBonus p u tz = if republic p and u.id==12 and tz==2 and assisted p u Recon then 1 else 0.
+jointPlanning p =
+  snapshot=providers p;
+  L.member Recon snapshot and L.member Armour snapshot and L.any (fn v -> v.id==14 and eligible v) (p.fwd+p.rear).
+
+# Empire momentum is locked until the next end phase. Unit markers travel
+# with the card, while the side retains credit even after death or recall.
+momentum p = if empire p then p.momentum else 0.
+nextMomentum p = Int.max (Int.min 3 p.participants) (if p.doctrine==6 then p.momentum - 1 else 0).
+incomeDelta p u =
+  if not (empire p and online u) then 0
+  else if u.id==20 and p.momentum>=2 then 1
+  else if u.id==21 then (if p.momentum>=2 then 1 else 0 - 2)
+  else if u.id==23 then (if p.momentum>=3 then 1 else 0 - 1)
+  else 0.
+offenseBonus p u tz =
+  if momentum p<2 then 0 else if u.id==26 or u.id==28 then 1
+  else if u.id==30 and tz!=3 then 2 else 0.
+attackCut p id =
+  if empire p and L.member id [26,27,28,30,31,32,33,34,35] then 1
+  else if hcp p and id==75 then 1 else 0.
+defCut p id = if empire p and (id==25 or id==36) then 1 else 0.
+deploy p u =
+  cut=defCut p u.id;
+  {u | atk=u.atk - attackCut p u.id,hp=u.hp - cut,cut=cut}.
+canGrant p leader z c target tz tc =
+  p.grantUsed==0 and leader.granted==0 and eligible leader and eligible target and
+  target.ready==0 and target.jam==0 and target.offense==1 and target.granted==0 and
+  not (L.member target.id [29,34]) and Cd.cKind (Cd.cardOf target.id)!=1 and
+  (if leader.id==29 then momentum p>=2 and z==tz and Int.abs (c - tc)==1 and Cd.infantry target.id
+   else leader.id==34 and momentum p>=3).
+
+# HCP protection is derived from current rear infrastructure. Only owner
+# start renews Barriers. Losing capacity never restores a spent gain budget.
+hasSupport p id = L.any (fn u -> u.id==id and online u) p.rear.
+capacity p = if not (hcp p and hasSupport p 76) then 0 else if hasSupport p 61 then 6 else 3.
+protected u = eligible u and u.id>=60 and u.id<=75 and Cd.cKind (Cd.cardOf u.id)!=1.
+normalize p =
+  if not (hcp p) then p else
+    cap=capacity p;
+    trim=fn u -> if u.fp==0 and u.barrier==0 then u
+      else if cap==0 or not (protected u) then {u | fp=0,barrier=0}
+      else {u | fp=Int.min cap u.fp};
+    {p | fwd=L.map trim p.fwd,rear=L.map trim p.rear}.
+gain cap amount u =
+  if not (protected u) or amount<=0 then u else
+    delta=Int.max 0 (Int.min amount (Int.min (3 - u.fpGain) (cap - u.fp)));
+    {u | fp=u.fp+delta,fpGain=u.fpGain+delta}.
+renew p =
+  if not (hcp p) then p else
+    cap=capacity p;
+    rate=if hasSupport p 63 then 2 else 1;
+    refresh=fn u -> if not (protected u) then u else
+      barrier=if cap>0 and (u.id==69 or u.id==75) then 1 else 0;
+      {(gain cap rate u) | barrier=barrier};
+    {p | fwd=L.map refresh p.fwd,rear=L.map refresh p.rear}.
+stance p u =
+  if hcp p and u.id==65 and u.mode==1 and u.ward==0 then {(gain (capacity p) 1 u) | ward=1} else u.
+
+# Replace exactly one copy of each designated card before shuffling.
+pylons deck =
+  (a,b,rev)=L.fold (fn state id -> (first,second,out)=state;
+    if id==60 and first then (False,second,76::out)
+    else if id==68 and second then (first,False,76::out)
+    else (first,second,id::out)) (True,True,Nil) deck;
+  L.reverse rev.
+
+# Integration uses immediate horizontal neighbours only. Mechanical support
+# is explicit so an unrelated Hard card can never become a relay.
+neighbours row c = L.map (fn pair -> (i,u)=pair; u)
+  (L.filter (fn pair -> (i,u)=pair; Int.abs (i - c)==1 and eligible u and u.jam==0) (L.indexed row)).
+integration p row c u =
+  if not (network p and eligible u) then 0 else
+    near=neighbours row c;
+    if u.id==44 and (p.doctrine==4 or p.doctrine==7) and L.any (fn v -> v.id==44) near then 1
+    else if u.id==47 and (p.doctrine==4 or p.doctrine==8) and L.any (fn v -> v.id>=40 and v.id<=43 and online v) near then 1
+    else 0.
+maintenance p row c u =
+  network p and (p.doctrine==4 or p.doctrine==9) and u.id==50 and eligible u and
+    L.any (fn v -> v.id==43 and online v) (neighbours row c).
+
+# The printed trial face uses base values. Resolution still starts from the
+# catalogue and applies the same changes exactly once at deployment.
+trialCard code (Cd.Card i n co a d g dr k s) =
+  p={doctrine=code};
+  Cd.Card i n (if code==3 and i==75 then 6 else co) (a - attackCut p i) (d - defCut p i)
+    (if empire p and i==21 then 0 else if empire p and i==23 then 1 else g) dr k s.
+
+description 1 2 = "Repair Armour directly ahead +2".
+description 1 3 = "Face-up Infantry enables GEN 1".
+description 1 5 = "Guard visible support for -1 DMG".
+description 1 7 = "With Armour, full ATK on watch".
+description 1 8 = "With Medical, heal 1 each turn".
+description 1 10 = "Logistics adds 1 starting MP".
+description 1 11 = "Infantry reduces non-Heavy DMG by 1".
+description 1 12 = "Recon +1 vs rear. Air unlocks front".
+description 1 14 = "Recon + Armour adds 1 to Triage".
+description 2 20 = "M2 adds 1 GEN".
+description 2 21 = "M2 enables GEN 3".
+description 2 22 = "First offensive kill gives 1 supply".
+description 2 23 = "M3 adds 2 GEN".
+description 2 26 = "M2 adds 1 ATK on offense".
+description 2 27 = "Frag 2 + 1 adjacent. Free at M2".
+description 2 28 = "M2 adds 1 ATK and front range".
+description 2 29 = "M2 ready adjacent spent Infantry".
+description 2 30 = "M2 adds 2 ATK vs units".
+description 2 31 = "M3 unlocks visible front targets".
+description 2 32 = "M2 front kill hits rear for 2".
+description 2 33 = "M3 hits adjacent units for 2".
+description 2 34 = "M3 ready one spent attacker".
+description 2 35 = "M3 attack once after Purge".
+description 3 61 = "Raises Pylon capacity to 6 FP".
+description 3 62 = "Mend 2. Excess becomes FP".
+description 3 63 = "Pylon renews 2 FP each turn".
+description 3 65 = "Enter watch for 1 FP once a turn".
+description 3 66 = "+1 ATK while shielded by FP".
+description 3 67 = "Heal 1 each turn".
+description 3 68 = "Diagonal move to empty tile".
+description 3 69 = "Pylon renews Barrier each turn".
+description 3 70 = "Translation to empty friendly tile".
+description 3 71 = "Push surviving front target back".
+description 3 74 = "Displace enemy within 1 lane (1)".
+description 3 75 = "Barrier. Throw Heavy at target (2)".
+description 3 76 = "Renews 1 FP per fighter. Cap 3".
+description 4 44 = "+1 ATK beside another copy".
+description 4 47 = "+1 ATK beside active support".
+description 4 50 = "-1 drain beside support 43".
+description code id = "".

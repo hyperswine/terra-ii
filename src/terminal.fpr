@@ -16,6 +16,7 @@ Md = use "model".
 Music = use "music".
 Ef = use "effects".
 Ru = use "rules".
+Doc = use "doctrine".
 Sv = use "save".
 Core = use "mods/coreutil".
 Table = use "fieldtable".
@@ -133,8 +134,8 @@ placeCmd m s z c id | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["place me|en ZONE(
 placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
 placeCmd m s z c id =
   p = Bd.sideOf m s;
-  u = Bd.mkExtended m.extended (Cd.cardOf id) 0;
-  if z==1 and not (Ru.airTransfer p (Bd.slotOf p z (c - 1)) u) then (m,["two aircraft already forward"]) else
+  u = Doc.deploy p (Bd.mkExtended m.extended (Cd.cardOf id) 0);
+  if z==1 and Cd.airWing id then (m,["aircraft require rear bases"]) else
   (Bd.setSide m s (Bd.setSlot p z (c - 1) { u | born = 1000, ready = 1, mp=Cd.moveAllowance id }), ["placed {Cd.cName (Cd.cardOf id)} at {Md.sideName s} {Md.zoneName z} {c}"]).
 
 clearCmd m s z c | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["clear me|en ZONE COL"]).

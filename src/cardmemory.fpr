@@ -15,6 +15,7 @@ D = use "difficulty".
 L = use "std/list".
 S = use "hiddendeal".
 M = use "model".
+Doc = use "doctrine".
 
 # ---- public entry points ---------------------------------------------------------------
 
@@ -37,7 +38,7 @@ sample v rival seed =
     u.down==1 and L.getWithDefault (0 - 1) (5+c) rival.slots>=0) F.cols;
   assigned=L.fold (fn side c -> id=L.getWithDefault 0 (5+c) rival.slots;
     u=B.slotOf side 2 c; B.setSlot side 2 c {(B.mkU (C.cardOf id) 0) | mark=u.mark}) v.me known;
-  deck=fn f -> if f==4 then v.broodDeck else D.trainedDeck f;
+  deck=fn f -> if f==4 then v.broodDeck else if f==3 and M.doctrineFor v.arm f==3 then Doc.pylons (D.trainedDeck f) else D.trainedDeck f;
   sampled=S.sampleFrom (deck v.myFac) assigned False (P.rnd seed);
   enemy=L.fold (fn side c -> u=B.slotOf side 2 c; B.setSlot side 2 c {u | down=1}) sampled known;
   {v | en=S.sampleFrom (deck v.enFac) v.en True seed,me=enemy}.

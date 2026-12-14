@@ -1,0 +1,68 @@
+# Same source runs against the control and candidate. No private information
+# enters the policy. Count observed reactions after execution, outside timing.
+profile extbase.
+M = use "model".
+G = use "actionpolicy".
+R = use "rules".
+F = use "fullactions".
+C = use "cards".
+L = use "std/list".
+D = use "difficulty".
+B = use "board".
+X = use "fullfeatures".
+H = use "cardmemory".
+T = use "turnplans".
+V = use "turnnet".
+P = use "prelude".
+
+pick level m s n =
+  if level==3 then T.choose V.score 2 2 m s m.searchMemory n
+  else G.choose (if level==1 then G.liveWeights else D.trainedWeights) (F.observe m s).
+
+used p q aa = L.fold (fn sum pos -> (z,c)=pos; u=B.slotOf p z c; v=B.slotOf q z c;
+  sum+P.bi (if aa then C.antiAir u.id and u.down==0 and u.rdy==1 and v.rdy==0
+    else z==2 and u.mode==1 and v.mode==3)) 0 F.slots.
+alive p = L.filter B.alive (p.fwd+p.rear).
+count f p = List.len (L.filter f (alive p)).
+step level pair =
+  (m,d)=pair; s=m.turn;
+  before=Sys.timeUs Unit;
+  a=Sys.arena (fn _ -> pick level m s d.k);
+  us=Sys.timeUs Unit - before;
+  p=B.sideOf m s; q=B.sideOf m (1-s);
+  target=case a of M.AAttack _ z c tz tc -> u=B.slotOf p z c; if C.airWing u.id then tz else 0 | other -> 0;
+  launched=target!=0;
+  call=case a of M.ACall _ i z c -> L.getWithDefault (0 - 1) i p.hand | other -> 0 - 1;
+  action=X.action a;
+  watch=L.getWithDefault 0 0 action==7;
+  ending=case a of M.AEnd _ -> True | other -> False;
+  next=F.step m s a;
+  ours=B.sideOf next s; theirs=B.sideOf next (1-s);
+  cancelled=case a of M.AAttack _ z c tz tc -> launched and not (B.occ ours z c) | other -> False;
+  stats={d | n=d.n+1,k=if ending then 0 else d.k+1,us=d.us+us,peak=Int.max d.peak us,
+    air=d.air+P.bi (C.airWing call),flights=d.flights+P.bi launched,rear=d.rear+P.bi (target==2),
+    lost=d.lost+P.bi cancelled,aa=d.aa+(if launched then used q theirs True else 0),
+    counter=d.counter+(if ending then 0 else used q theirs False),
+    watch=d.watch+P.bi (watch and L.getWithDefault 0 2 action==1),
+    guard=d.guard+P.bi (watch and L.getWithDefault 0 2 action==2),
+    stock=d.stock+(if ending then 0 else Int.max 0 (p.stock - ours.stock))};
+  history=if level==3 then H.update next m.searchMemory else m.searchMemory;
+  if d.n>600 or (next==m and m.over==0) then error "stalled policy" else
+    (next.over==0,({next | searchMemory=history,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},stats)).
+
+match level tier seed x y =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  m=M.initWithMode level tier x y (deal x) (deal y);
+  d={n=0,k=0,us=0,peak=0,air=0,flights=0,rear=0,lost=0,aa=0,counter=0,watch=0,guard=0,stock=0};
+  (end,t)=Sys.loop (R.startTurn m 0,d) (step level);
+  air=fn u -> C.airWing u.id;
+  support=fn u -> B.uKind u==1;
+  (near,far)=end.supplyMade;
+  print "{level},{tier},{seed},{x},{y},{end.over},{end.tno},{t.n},{t.air},{t.flights},{t.rear},{t.lost},{t.aa},{t.counter},{t.watch},{t.guard},{count air end.me+count air end.en},{count support end.me+count support end.en},{near+far},{t.stock},{end.me.hq},{end.en.hq},{end.env},{t.us},{t.peak}".
+main =
+  _=print "level,tier,seed,first,second,winner,round,actions,air_calls,sorties,rear_strikes,cancelled,aa,counters,watch_orders,counter_orders,air_alive,support_alive,income,spent,hq1,hq2,env,decision_us,max_us";
+  _=L.map (fn level -> L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y or (level==3 and not ((x+1)%6==y or (y+1)%6==x)) then Unit
+    else Sys.arena (fn u -> match level tier seed x y)) (C.range 0 5)) (C.range 0 5))
+    (C.range 0 (if level==3 then 0 else 7))) [0,1,2,3]) [1,2,3];
+  Unit.

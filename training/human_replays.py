@@ -8,7 +8,7 @@ from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/terra2-native/terra2/replays-v1"
 NAMES = ("End turn", "Deploy", "Advance", "Retreat", "Attack", "Charge", "Fire",
-         "Toggle overwatch", "Ability", "Move", "Recall", "Flip", "Evolve", "Clear raid")
+         "Toggle overwatch", "Ability", "Move", "Recall", "Flip", "Evolve", "Clear raid", "Spatial")
 
 
 def records(path):
@@ -97,6 +97,8 @@ def describe(action):
     if kind == 1:
         return f"Deploy hand card {param+1} to {slot(tz, tc)}"
     text = f"{NAMES[kind]} at {slot(z, c)}"
+    if kind == 14:
+        return f"{text}, {slot(*divmod(param, 5))} to {slot(tz, tc)}"
     if kind == 12:
         return f"{text} with trait {param}"
     return text if kind in (5, 7, 10, 11) else f"{text} to {slot(tz, tc)}"

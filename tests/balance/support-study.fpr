@@ -1,0 +1,38 @@
+# Fixed Level 1/2 controllers. Both arms play each deal in both seats.
+profile extbase.
+M = use "model".
+R = use "rules".
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+B = use "board".
+C = use "cards".
+L = use "std/list".
+Doc = use "doctrine".
+P = use "prelude".
+
+step weights pair =
+  (m,n,registry,salvage)=pair;
+  s=m.turn;
+  action=G.choose weights (F.observe m s);
+  next=F.step m s action;
+  income=if m.supportTrial and next.turn!=s then Doc.registryIncome (B.sideOf m (1-s)) else 0;
+  refund=next.turn==s and not m.offensiveKill and next.offensiveKill and Doc.crewOnline (B.sideOf next s);
+  if n>600 or (next==m and m.over==0) then error "stalled trial" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},n+1,registry+income,salvage+P.bi refund)).
+
+game level seed x y trial =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start={(M.initWithMode level 0 x y (deal x) (deal y)) | supportTrial=trial};
+  weights=if level==1 then G.liveWeights else D.trainedWeights;
+  (m,n,registry,salvage)=Sys.loop (R.startTurn start 0,0,0,0) (step weights);
+  if m.over==0 then error "unfinished" else
+    print "{level},{seed},{x},{y},{P.bi trial},{m.over},{m.tno},{registry},{salvage}".
+
+main =
+  _=print "level,deal,first,second,trial,winner,round,registry,salvage";
+  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y or (x>1 and y>1) then Unit else
+      Sys.arena (fn u -> _=game level seed x y False; game level seed x y True))
+    (C.range 0 5)) (C.range 0 5)) (C.range 0 31)) [1,2];
+  Unit.

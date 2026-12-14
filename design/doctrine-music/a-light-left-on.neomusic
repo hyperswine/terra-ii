@@ -1,0 +1,38 @@
+-- A Light Left On | Human Continuity Project | B minor, 12 bars
+tempo 76
+meter 3
+tuning 12 at C4
+sound wire = gain ((0.6 + 0.4 * velocity) * adsr 0.003 0 1 0.12) lowpass (hz 3100) 0.14 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.54 + 0.46 * velocity) * adsr 0.032 0 1 0.27) sampled "vsco/solo-violin.sfz"
+sound veil from basic
+  osc saw unison 4 detune 12
+  osc triangle gain 0.7
+  amp velocity * adsr 0.71 1.6 0.68 1.42
+  cutoff filter 670 0.22 (lfo sine 0.16) 0.7 0.6
+  resonance 0.09 highpass 145 width 0.78
+reverb hall wet 0.46
+master rate 44100 bits 24 peak 0.78 tail 3
+instrument bass = wire gain 1.68 send 0.07 staff bass
+instrument violin = solo gain 1.86 pan 0.12 send 0.62
+instrument strings = veil gain 0.129 pan -0.06 send 0.48
+sound felt = gain ((0.5 + 0.5 * velocity) * adsr 0.003 0 1 0.65) sampled "acoustic/salamander.sfz"
+sound star = gain (velocity * adsr 0.002 0 1 1.1) sampled "vsco/glockenspiel.sfz"
+instrument piano = felt gain 1.12 pan -0.23 send 0.51
+instrument glass = star gain 7.2 pan 0.39 send 0.63
+
+-- A wide B–F# leap folds inward. Leave the sixth bar almost empty.
+halo = -1:1/2 6 1:1/2 2
+piano: humanize 12 [vel 0.56 [halo -3:1/2 2:1/2 6 9 _:1/2 (2 7 11):3/2 6 (1 4 9):2 _]
+  vel 0.43 [halo _:3 _:1/2 6:1/2 9 14 13:2 9]
+  dim 0.67 0.36 [7:1/2 11:1/2 14 18 16:1/2 9:1/2 13 11 halo (-1 2 6 13):3]]
+bass: humanize 5 [_:3 vel 0.57 [-17:2 -10 -20:3/2 -13:1/2 -8 -15:2 _]
+  vel 0.66 [-13:1/2 -6 -11:1/2 -10 _:3 -22:2 -15:1/2 -10:1/2 -15:3]
+  dim 0.7 0.46 [-17:2 -10 -20:3/2 -13:1/2 -15 -18:2 -15 -13:3]]
+violin: humanize 8 [_:6 cresc 0.4 0.72 [11 18:3/2 13:1/2 14:3]
+  dim 0.6 0.31 [13 9:1/2 6:3/2] _:3
+  cresc 0.44 0.81 [6 9:1/2 14:3/2 16:2 13 14:1/2 18:1/2 23:2]
+  dim 0.77 0.36 [21 19:1/2 16:3/2 18 14:1/2 13:3/2 11:3]]
+strings: vel 0.56 [(-6 1 2):3 (-5 2 6):3 (-1 2 7):3 (-3 1 4):3 (-6 1 2):2 _:4]
+  cresc 0.4 0.69 [(-3 2 6):3 (-3 1 4):3 (-5 2 6 11):3]
+  dim 0.58 0.29 [(-5 -1 4 9):3 (-6 1 5):3 (-6 1 2 6):3]
+glass: vel 0.48 [_:3 18:2 _:7 23:2 _:10 26:2 _:4 25:3 23:3]

@@ -32,6 +32,12 @@
 #: music ../models/music/deep-current.mp3
 #: music ../models/music/ember-watch.mp3
 #: music ../models/music/after-the-snow.mp3
+#: music ../models/music/where-the-river-was.mp3
+#: music ../models/music/the-sky-we-carry.mp3
+#: music ../models/music/lanterns-on-the-causeway-bgm.mp3
+#: music ../models/music/the-long-standard-bgm.mp3
+#: music ../models/music/a-dissent-of-one-bgm.mp3
+#: music ../models/music/a-light-left-on-bgm.mp3
 profile extbase.
 
 Game = use "std/game".

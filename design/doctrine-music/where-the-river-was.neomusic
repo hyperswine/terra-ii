@@ -1,0 +1,113 @@
+-- Where the River Was | Terra II | 64 bars, F minor / A-flat
+-- The main line anticipates the change of harmony by half a beat.
+tempo 79
+meter 4
+tuning 12 at C4
+sound wire = gain (velocity * adsr 0.56 0.34 1 1.28) lowpass (hz 149) 0.07 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.46 + 0.54 * velocity) * adsr 0.105 0.42 0.84 0.44) lowpass (hz 4800) 0.08 sampled "vsco/solo-violin.sfz"
+sound inner = gain (velocity * adsr 0.25 0.8 0.85 0.71) sampled "vsco/violas.sfz"
+sound lower = gain (velocity * adsr 0.18 0.8 0.85 0.64) sampled "vsco/cellos.sfz"
+sound upper = gain (velocity * adsr 0.31 0.75 0.8 0.85) sampled "vsco/violins.sfz"
+sound amber = gain (velocity * adsr 0.26 0.6 0.79 0.63) sampled "vsco/horn.sfz"
+sound felt = gain ((0.46 + 0.54 * velocity) * adsr 0.009 0 1 0.86) sampled "acoustic/salamander.sfz"
+reverb hall wet 0.43
+master rate 44100 bits 24 peak 0.74 tail 3
+instrument bass = wire gain 11.3 send 0.033 staff bass
+instrument violin = solo gain 2.15 pan 0.12 send 0.54
+instrument violas = inner gain 1.24 pan -0.14 send 0.44
+instrument cellos = lower gain 1.26 pan 0.24 send 0.39
+instrument violins = upper gain 2.67 pan -0.35 send 0.54
+instrument horn = amber gain 2.7 pan -0.24 send 0.53
+instrument piano = felt gain 1.42 pan -0.09 send 0.5
+
+arc x = level across {0:0.08 1/6:0.81 2/5:0.92 2/3:1 5/6:0.85 1:0.08} [x]
+sing x = gate 1.065 [arc [x]]
+deep x = level {0:0.49 1/3:0.88 2/3:1.21 1:1.52} [x:4]
+shore = deep -31 deep -23 deep -28 deep -21
+bend = deep -26 deep -24 deep -23 deep -24
+sky = deep -28 deep -29 deep -31 deep -23
+delta = deep -26 deep -28 deep -23 deep -21
+bass: vel 0.6 [arc [shore bend shore bend] arc [sky delta sky bend]
+  _:8 arc [deep -31 deep -21 bend] arc [sky delta shore bend]
+  dim 0.55 0.15 [shore deep -26 deep -24 deep -23 deep -24]]
+
+-- 1–8 | A small turn, then a long note above the moving inner voice.
+reach = 12:3/4 15:1/4 17:3/2 15:1/2 12:1/2 13:5/2 12 8
+reply = 7:1/2 8:3/2 12 15:2 10:3/2 7:1/2 3
+home = 5:3/2 8:1/2 10 13 12:5/2 8:1/2 5
+wait = 8:3/2 10:1/2 13 12:2 7:3/2 5:1/2 4
+theme = reach reply home wait
+piano: humanize 12 [gate 1.16 [vel 0.54 [reach reply] dim 0.58 0.36 [home wait]]]
+piano: humanize 22 [vel 0.4 [gate 1.31 [(-7 0):3 3 (-11 -4):2 0:2 (-4 3):3 0 (-9 -2):4
+  (-14 -7):3 -2 (-12 -5):2 0:2 (-11 -4):3 5 (-12 -5):4]]]
+lowA = -7:4 -4:4 -9:4 -2:3 -5 -7:4 -4:3 -7 -8:4 -5:4
+midA = 0:3 3 5:5 3:3 -2:4 1:4 0:4 1:2 5:2 4:4
+highA = 8:6 5:2 7:2 8:2 10:4 5:3 10 8:4 8:3 5 7:4
+cellos: humanize 23 [vel 0.53 [sing [lowA]]]
+violas: humanize 34 [vel 0.49 [sing [midA]]]
+violin: _:16 humanize 7 [vel 0.56 [sing [5:3 10 8:3 5 8:2 13:2 12:4]]]
+
+-- 9–16 | The piano opens out below the soloist.
+ripple #a #b #c #d = a:1/2 b:1/4 c:1/4 d:3/4 c:1/4 b:1/2 c:1/2 d:3/4 b:1/4
+water = ripple -7 0 3 8 ripple -11 -4 0 5 ripple -4 0 3 7 ripple -9 -2 3 7
+stones = ripple -14 -7 -2 1 ripple -12 -5 0 5 ripple -11 -4 1 5 ripple -12 -5 -2 4
+piano: _:32 humanize 18 [vel 0.51 [gate 1.28 [arc [water stones]]]]
+violin: _:32 humanize 8 [vel 0.71 [sing [theme]]]
+cellos: _:32 humanize 21 [vel 0.62 [sing [lowA]]]
+violas: _:32 vel 0.58 [sing [midA]]
+violins: _:32 vel 0.57 [sing [highA]]
+
+-- 17–32 | Open sky. Hold E-flat through three bass changes.
+lowB = -4:4 -5:4 -7:4 -8:4
+midB = 3:6 -2:2 0:4 1:4
+highB = 12:4 10:4 8:3 7 5:4
+cellos: _:64 vel 0.64 [sing [lowB -7:4 -9:4 -8:4 -5:4 lowB -7:3 -2 -4:4 -8:4 -5:4]]
+violas: _:64 vel 0.62 [sing [midB 1:3 5 3:4 1:4 3:4 midB 5:4 3:4 1:4 4:4]]
+violins: _:64 vel 0.66 [sing [highB 10:4 8:4 5:4 7:4 highB 10:4 12:4 13:4 12:4]]
+horn: _:64 vel 0.63 [sing [-9:10 -7:2 -8:4 -7:2 -2:2 -4:4 -8:3 -4 -5:4]
+  _:8 sing [-7:3 -4 -8:4 -2:4 -4:3 -7 -8:4 -5:4]]
+violin: _:64 humanize 9 [vel 0.74 [sing [15:3 12 10:2 15:2 17:3 15 13:2 8:2
+  10:3/2 13:1/2 17 20:3 15:2 13:3 12 10:4]
+  sing [15:3/4 19:1/4 20:3/2 19:1/2 15:1/2 17:5/2 15 10 20:3 17 15:2 13:2 17:3 20 19:2 15 12 13:3 8 7:4]]]
+skyline = ripple -4 0 3 8 ripple -5 -2 3 7 ripple -7 0 5 8 ripple -11 -4 1 5
+piano: _:64 humanize 17 [gate 1.24 [vel 0.52 [arc [skyline ripple -14 -7 -2 5 ripple -4 0 3 8 ripple -11 -4 1 5 ripple -9 -2 3 7]]
+  vel 0.54 [arc [skyline stones]]]]
+
+-- 33–40 | The cello remembers the first phrase in the silence.
+cellos: _:128 humanize 16 [vel 0.73 [sing [up -12 [reach reply home wait]]]]
+piano: _:128 humanize 13 [vel 0.46 [_:3 12 (5 8):3 13 12:3 8 (3 10):4
+  _:2 5 10 (0 8):4 5:2 8 13 12:4]]
+violas: _:136 vel 0.52 [sing [0:4 3:4 1:4 0:4 1:4 4:4]]
+violin: _:144 cresc 0.3 0.61 [gate 1.06 [10:4 12:3 8 13:3 12 7:3 10]]
+
+-- 41–56 | High piano current, slow bows. The melody reaches high C.
+current #a #b #c #d = [a b c b d c b c a b d c b a c b]:1/4
+piano: _:160 humanize 10 [gate 1.17 [vel 0.46 [arc [
+  current 3 8 12 15 current 3 7 10 15 current 5 8 12 15 current 5 8 13 17
+  current 5 10 13 17 current 3 8 12 15 current 1 5 8 13 current 3 7 10 15]]
+  vel 0.59 [arc [water stones]]]]
+violin: _:160 humanize 8 [vel 0.78 [sing [
+  12:3 15 19:3 15 17:9/2 13:3/2 8:2
+  10 17:3 15:3 12 13:3/2 17:1/2 20:2 19:4]
+  sing [12:3/4 15:1/4 20:3/2 19:1/2 17:1/2 20:5/2 17 13
+  15:2 20 24:2 22:3/2 19:1/2 15
+  17:3 22 20:2 15 12 13:3 17 16:4]]]
+cellos: _:160 vel 0.67 [sing [lowB -7:4 -9:4 -8:4 -5:4 lowA]]
+violas: _:160 vel 0.64 [sing [midB 1:4 3:4 5:4 3:4 midA]]
+violins: _:160 vel 0.69 [sing [highB 10:4 12:4 13:4 10:4 8:4 13:4 12:4 10:4 13:4 12:4 8:4 7:4]]
+horn: _:168 vel 0.69 [sing [-7:4 -8:4 -2:4 -4:4 -8:3 -4 -5:4
+  -7:3 -4 -8:4 -9:4 -5:4 -2:3 -7 -4:4 -8:4 -5:4]]
+
+-- 57–64 | Piano and violin trade halves. A quiet C leads back to F.
+violin: _:224 humanize 9 [vel 0.6 [sing [17:4 13:3 8 12:2 15 10:3 7:2 5:4 8:4 5:4]]]
+piano: _:224 humanize 12 [dim 0.56 0.3 [reach reply home 8:2 5:2 (0 7):3 10]]
+cellos: _:224 vel 0.57 [sing [lowA]]
+violas: _:224 vel 0.51 [sing [midA]]
+
+-- Stagger the bows across the phrase changes. Each held note swells
+-- through the previous cadence and releases under the new entrance.
+carry x = vel 0.65 [level {0:0.06 1/4:0.73 1/2:1 3/4:0.78 1:0.08} [x]]
+seam x = gate 1.75 [carry [x:2]]
+violas: _:61 carry [(0 7):6] _:58 carry [(-5 0):6]
+cellos: _:157 carry [-5:6] _:58 carry [-5:6]
+violas: _:221 carry [0:6] _:27 seam (0 7)

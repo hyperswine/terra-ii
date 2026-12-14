@@ -1,0 +1,51 @@
+-- The Ninth Bell | Southern Empire | E Phrygian, 12 bars
+tempo 116
+meter 4
+tuning 12 at C4
+sound wire = gain ((0.6 + 0.4 * velocity) * adsr 0.003 0 1 0.12) lowpass (hz 3100) 0.14 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.54 + 0.46 * velocity) * adsr 0.032 0 1 0.27) sampled "vsco/solo-violin.sfz"
+sound veil from basic
+  osc saw unison 4 detune 12
+  osc triangle gain 0.7
+  amp velocity * adsr 0.11 0.7 0.72 0.94
+  cutoff filter 1090 0.22 (lfo sine 0.16) 0.7 0.6
+  resonance 0.09 highpass 145 width 0.78
+reverb hall wet 0.32
+master rate 44100 bits 24 peak 0.78 tail 3
+instrument bass = wire gain 1.8 send 0.07 staff bass
+instrument violin = solo gain 3.1 pan 0.12 send 0.44
+instrument strings = veil gain 0.135 pan -0.06 send 0.48
+sound foot = sampled "rock/kick.sfz"
+sound rim = sampled "rock/sidestick.sfz"
+sound metal = sampled "rock/hat-closed.sfz"
+instrument kick = foot gain 1.25 pitch 36 send 0.08
+instrument stick = rim gain 2.2 pitch 37 pan 0.15 send 0.22
+instrument hat = metal gain 1.52 pitch 42 pan -0.24 send 0.13
+sound brass = gain (velocity * adsr 0.028 0 1 0.23) sampled "vsco/horn.sfz"
+sound drum = sampled "rock/tom-18.sfz"
+instrument horn = brass gain 3.0 send 0.39 pan -0.29
+instrument tom = drum gain 1.15 send 0.26 pitch 43
+
+-- Bass in groups of 3+3+2. A semitone replaces the second of the Republic call.
+march = gate 0.79 [[-20 _ -20 -13 _ -19 -17 -20]:1/2]
+iron = gate 0.84 [[-20 -8 _ -20 -13 _ -19 -22]:1/2]
+falling = gate 0.86 [[-24 -17 _ -12 -17 -14 -15 -17]:1/2]
+bass: humanize 7 [vel 0.8 [march iron march -19:3/2 -20:1/2 _:2]
+  vel 0.87 [march falling march -19:3/2 -12:1/2 -13 -25]
+  vel 0.94 [iron falling -19:3/2 -22:1/2 -25:3/2 -19:1/2 -20:3 _]]
+fanfare = 4:3/2 11:1/2 5:1/2 7:3/2
+violin: humanize 34 [_:4 vel 0.52 [11:3 12 11:1/2 7:1/2 5:2 4 _:4]
+  vel 0.77 [fanfare 12:1/2 11:1/2 7 6 7 11:3/2 16:1/2 17 16 14:3/2 12:1/2 11:2]
+  vel 0.84 [16:3/2 23:1/2 17:1/2 19:3/2 18:1/2 19:1/2 12 11 7 9 5:1/2 4:1/2 3:2 4:3 _]]
+horn: vel 0.63 [_:8 -8:3/2 -1:1/2 -7:1/2 -5:3/2 -3 -8 _:2
+  _:4 -5:2 0:2 -1:3 -5 -3:2 -1:2
+  -8:3 -5 0:2 2:2 -3:2 -1:2 -8:3 _]
+stab x = gate 0.66 [x:3/2 x:3/2 x]
+strings: vel 0.65 [(-8 -1 7):4 (-7 0 5):4 stab (-8 -1 7) (-7 0 9):2 _:2
+  (-8 -1 7):4 (-5 0 6 11):4 (-8 -1 7):4 (-7 0 9):2 (-1 3 6):2
+  stab (-8 -1 7) stab (-5 0 6 11) (-7 0 9):2 (-1 3 6):2 (-8 -1 4):3 _]
+boots = 0:3/2 0:3/2 0
+kick: vel 0.85 [boots*3 0 0 _:2 boots*6 0 0 0:1/2 0:1/2 0 0:4]
+tom: vel 0.75 [_:4 _ 0:1/2 0:1/2 _ 0 _:4 0 0 _:2 [_:3 0 _:3 0:1/2 0:1/2]*3 0:3/2 0:1/2 0 0 0:4]
+stick: humanize 17 [vel 0.66 [[_ 0 _ 0]*3 _:4 [_ 0 _ 0]*6 _ 0 [0 0 0 0]:1/2 _:4]]
+hat: humanize 3 [vel 0.43 [_:16 [[0 _ 0 0 _ 0 0 0]:1/2]*7 _:4]]

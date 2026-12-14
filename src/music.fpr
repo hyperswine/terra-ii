@@ -1,17 +1,36 @@
 # Soundtrack metadata and shuffle state. Durations are the exported loop
 # lengths in milliseconds. Only this playlist consumes the music RNG.
+L = use "std/list".
 Rotation = use "rotation".
 
 entry 0 = ("models/music/deep-current.mp3", 64000).
 entry 1 = ("models/music/ember-watch.mp3", 65455).
-entry i = ("models/music/after-the-snow.mp3", 80000).
+entry 2 = ("models/music/after-the-snow.mp3", 80000).
+entry 3 = ("models/music/where-the-river-was.mp3", 194430).
+entry 4 = ("models/music/the-sky-we-carry.mp3", 218182).
+entry 5 = ("models/music/lanterns-on-the-causeway-bgm.mp3", 192000).
+entry 6 = ("models/music/the-long-standard-bgm.mp3", 195556).
+entry 7 = ("models/music/a-dissent-of-one-bgm.mp3", 192000).
+entry i = ("models/music/a-light-left-on-bgm.mp3", 189474).
 
 volume on paused = if on == 0 then 0 else if paused then 225 else 450.
 
-allTracks = [0,1,2].
-initial rng = { rng=rng, track=0 - 1, bag=Nil, deadline=0, volume=0 }.
+shared = [0,1,2,3,4].
+# Track 5 + faction ID for Republic, Empire, Network and HCP.
+eligible title near far =
+  if title != 0 then shared
+  else shared + L.filter (fn id -> id == 5 + near or id == 5 + far) [5,6,7,8].
+initial rng = { pool=shared, rng=rng, track=0 - 1, bag=Nil, deadline=0, volume=0 }.
+
+# Keep an eligible recording playing across menus and rematches. Never
+# resume the previous battle's exclusive music after a mute or a restart.
+selectPool st pool =
+  if pool == st.pool then st
+  else if L.member st.track pool then { st | pool=pool, bag=Nil }
+  else { st | pool=pool, bag=Nil, track=0 - 1, deadline=0 }.
+
 next st now =
-  (rng, id, bag) = Rotation.draw allTracks st.rng st.track st.bag;
+  (rng, id, bag) = Rotation.draw st.pool st.rng st.track st.bag;
   (path, duration) = entry id;
   { st | rng=rng, track=id, bag=bag, deadline=now + duration }.
 

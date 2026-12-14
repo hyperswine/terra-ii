@@ -25,8 +25,8 @@ draw es m side row column id x y z d k col ty ph =
       attitude=Um.airRot (Bd.posOf side row column) (Bd.tgtPos (1-side) tz tc side) side d t;
       courier es (x,y,z) attitude k col team clock pulse
     else
-      (hover,yaw,bank)=Um.wingRest m side row (Um.baseYaw d) clock;
-      courier es (x,y+(hover+76)*k/1000,z) (scan/7,yaw,bank) k col team clock pulse
+      (pitch,yaw,bank)=Um.wingRest (Um.baseYaw d) m.ms ph;
+      courier es (x,y,z) (pitch+scan/7,yaw,bank) k col team clock pulse
   else if id>=116 and id<=118 then
     yaw=Um.baseYaw d;
     base=platform es id (x,y,z) yaw k col team;
@@ -44,10 +44,10 @@ draw es m side row column id x y z d k col ty ph =
     battery es (x,y,z) (Um.baseYaw d) ty k col team unit.chg pulse kick
   else if id==110 then relay es (x,y,z) (Um.baseYaw d) k col team clock pulse
   else if id==104 then
-    (hover,yaw,bank)=Um.wingRest m side row (Um.baseYaw d) clock;
-    fly=Ru.flightTurn m side row;
-    pos=(x,y+(hover+154+scan/9)*k/1000,z);
-    rot=(scan/6,yaw+(if fly then Mo.sweep 3700 clock / 6 else 0),bank+scan/10);
+    (pitch,yaw,bank)=Um.wingRest (Um.baseYaw d) m.ms ph;
+    fly=scan>0;
+    pos=(x,y+(154+scan/9)*k/1000,z);
+    rot=(pitch+scan/6,yaw+(if fly then Mo.sweep 3700 clock / 6 else 0),bank+scan/10);
     paint es id pos rot k col team pulse
   else
     hip=if id==112 then 402 else if id==114 then 421 else if id==103 then 430 else if id==105 or id==108 then 415 else 665;

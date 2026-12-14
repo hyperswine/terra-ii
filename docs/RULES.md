@@ -3,6 +3,14 @@
 Kind: living reference (kept current, not dated). Written 2026-11-29 from the
 game code at `4f64970`.
 
+## Default rules from 13 December 2026
+
+New sessions start with [Doctrine](2026-12-13-FACTION-DOCTRINE-TRIAL.md).
+Press **D** at faction select for Classic. The linked rules take precedence
+over the older card costs, deck lists, abilities and aura descriptions below
+when Doctrine is selected. Both modes keep Air Rework II and the match length
+presets. A saved match restores its own rules.
+
 ## How to read this
 
 - **The game code is the authority for how anything works today.** Where the
@@ -87,7 +95,8 @@ tactics cards. There are no AP or MP stats; each unit acts at most once a turn.
 - Pay the cost and place the card in an empty slot. A called unit cannot act
   until your next turn.
 - **Support** units go in the rear, face-up except for NER support.
-- **Combat and artillery** units go forward face-up, or in the rear **face-down
+- **Aircraft** deploy face-up in the rear at full cost.
+- **Ground combat and artillery** units go forward face-up, or in the rear **face-down
   for 1 less** (no minimum: a cost-1 card is free face-down).
 
 ### 2.5 Actions (each spends the unit's action for the turn)
@@ -96,27 +105,27 @@ Combat actions require a ready, face-up unit. Movement uses a separate pool of m
 
 - **Attack** (forward combat unit in attack mode). Target, within ±1 column of
   the attacker:
-  - an enemy forward unit. An air wing can strike an occupied forward tile in any column;
+  - an enemy forward unit,
   - an enemy rear unit whose column has no forward unit (**cover**);
   - the enemy HQ if the attacker's own column or either adjacent column has an open lane. A lane needs an empty rear and no opposing fighter in front. Aircraft use the same lane rule.
 
   Before the blow lands:
-  1. **Overwatch:** each opposing watcher within one column of the **attacker** fires at it, except a directly targeted watcher facing a ground attacker. A watcher targeted by an airborne aircraft still reacts. Resolve from column 1 to 5 until the attacker falls.
+  1. **Overwatch:** each opposing watcher within one column of the **attacker** fires at it, except a directly targeted watcher facing a ground attacker. Resolve from column 1 to 5 until the attacker falls.
   2. **Ambush:** if the target isn't the HQ and the enemy rear slot in the
      target column holds a face-down card that is ready, it flips face-up
-     automatically (NER may hold fire) and deals its full ATK to the attacker. Against an airborne attacker only aircraft or ANTI AIR may spring this ambush. Other cards stay concealed.
+     automatically (NER may hold fire) and deals its full ATK to the attacker.
 
-  If the attacker survives both, it deals its ATK. The defender never strikes
-  back otherwise.
+  If the attacker survives, it delivers the blow before eligible rear artillery responds.
 - **Overwatch / attack mode** (forward combat unit): switch modes. A unit in
-  overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ, and any airborne attack from them. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
-- **Move or swap.** Select a friendly unit, press **G**, aim at a highlighted tile with the arrow keys, then press **Enter**. Each step goes one tile left, right, forward or back on your own side. An empty destination costs the mover 1 MP. An occupied destination swaps both friendly units and costs each 1 MP. Both must be eligible to enter their new tiles. Support units move along the rear row. Face-down ambushes stay in place until revealed.
+  overwatch watches the opposing forward tile in its column and each adjacent column (two tiles at either edge). It reacts to each enemy called onto those tiles and each attack from them aimed at another unit or the HQ. Each reaction uses half effective ATK, rounded down, with minimum 1 for positive ATK. Armour applies normally. Rear calls, moves, abilities and reaction shots do not trigger it.
+- **Move or swap.** Select a friendly unit, press **G**, aim at a highlighted tile with the arrow keys, then press **Enter**. Each step goes one tile left, right, forward or back on your own side. An empty destination costs the mover 1 MP. An occupied destination swaps both friendly units and costs each 1 MP. Both must be eligible to enter their new tiles. Support units and aircraft move along the rear row. Face-down ambushes stay in place until revealed.
 - Units begin with 0 MP when called. At each owner turn start, vehicles (including aircraft and mobile drones) refill to 2 MP and other units refill to 1. Moving preserves combat readiness, so a unit can move and attack in either order. Movement clears overwatch and artillery charge for each moved unit. **V** advances a rear unit to the front in the same column.
 - **Recall (R).** A face-up rear unit with at least 1 MP can spend 1 MP to return its card to the end of its owner’s hand. From the front, use **G** to move back first. Moving back and recalling costs 2 MP total. Recall costs no supply. Calling the card again costs its normal deployment cost and starts a fresh unit with its printed stats and zero MP. The usual end-of-turn hand limit applies.
 - **Charge, then fire** (forward artillery): charge on one turn; on a later
-  turn fire at any enemy rear unit (any column, ignoring cover) or the HQ. A battery with **ANTI AIR** can also target an enemy aircraft anywhere in the forward row.
+  turn fire at any enemy rear unit (any column, ignoring cover) or the HQ.
   Firing can trigger overwatch from watchers covering the gun’s column. Artillery bypasses ambush. Damage doesn't remove the
-  charge. Artillery cannot enter overwatch.
+  charge. Rear artillery uses **O** to cover nearby lanes instead.
+- **Sortie** from a ready rear aircraft with **A**. See the [flight and reaction rules](#artillery-and-air-roster).
 
 ### 2.6 ENV track
 
@@ -130,12 +139,10 @@ Reduce the enemy HQ to 0. Deck-out damage counts.
 
 ### 2.8 The AI
 
-Greedy and positional (`src/ai.fpr`). It calls up to three cards a turn,
-dearest affordable first, support to covered rear slots. Each ready forward
-unit hits the HQ through a lane if it can, else an uncovered rear unit, else
-the weakest forward unit in reach, else enters overwatch. Artillery charges,
-then fires at the richest rear unit or the HQ. It plays the same way for every
-faction.
+All three levels enumerate legal actions using the same public view. Level 1
+and Level 2 rank actions with their own weights. Level 3 searches two turns
+with sampled hidden cards. Candidate scores include visible AA exposure,
+the availability of nearby targets and local threats to defended columns.
 
 ## 3. Decks today
 
@@ -297,25 +304,30 @@ Each lists what the code does now, so the question is whether to keep it.
 
 ### Artillery and air roster
 
-| Faction | Artillery (two copies) | Air wing (one copy) |
+| Faction | Artillery with AA | Aircraft |
 |---|---|---|
 | Republic VI | Coilgun Battery | Strategic Air Wing |
 | Southern Empire | Railgun Battery | Imperial Gunship |
 | Automaton Network | Distributed Fire Platform | Continuous Surveillance Wing |
 | Human Continuity Project | Holy Reckoning | Celestial Interdiction Wing |
+| Hiveform | Acid Rain Cluster | Locust Wing, Apex Dragonflier |
+| Northeastern Reconnaissance | Pulse Battery | Recon Drone, Courier Wing |
 
-An air wing attacks from the forward row with **A** and can reach any occupied enemy forward tile. Rear targets retain their normal range and cover rules, and HQ attacks still need an open lane. Aircraft get 2 MP. Artillery uses **C** to charge and **F** on a later turn to fire at an enemy rear unit or HQ. The Imperial Gunship costs 3 supply, deploys with 3 ATK and 6 HP, and drains 1 supply per turn.
-
+A ready strike aircraft uses **A** to target an occupied tile in either row,
+ignoring distance and cover. An HQ attack still needs an open lane in the
+base column or next door. The aircraft leaves and returns automatically.
+The attack costs one action, no MP and no charge. **G** repositions a wing
+along the rear row. **R** recalls it. Aircraft cannot flip or move forward.
+The Recon Drone uses **E** to scan instead of attacking.
 
 **Heavy ground units** take full combat damage from other heavies and artillery. All other attackers deal half damage. The heavy roster is Combined Arms Battalion, Assault Gun, Iron Column, Heavy Armour Division, Secondary Sequence Mechatron, Calibrated Response Automaton, The Remainder, Assault Seraph, Assault Dominion and Eternal Archangel. Infantry hits on these units produce a short metallic ping.
 
-**Flight states** apply to all six wings, including Hiveform’s Locust Wing and Apex Dragonflier.
+#### Reactions
 
-- **Based** in the rear. Normal cover, artillery targeting and face-down rules apply. As with other combat units, a rear call begins face-down at a discount. Reveal with **B** on a ready turn. The flip spends that action.
-- **Airborne** in front on the owner's turn. Only aircraft, ANTI AIR and Overwatch can strike an airborne wing. Ground ambushes stay hidden. A watcher reacts at half effective ATK, including when targeted directly. Moving forward by itself does not trigger a reaction.
-- **Landed** in front from the owner's turn end until their next turn starts. Ground attacks and damaging abilities can hit normally. Consequently, opposing ground units can usually target a forward wing during their regular turn. The airborne restriction matters principally during reactions.
-- **Sortie** with a ready, face-up wing. Use **V** to launch for 1 MP, **A** to attack and **G** to move back for 1 MP. A side can have at most two forward aircraft, including calls, moves and swaps. Swapping two wings preserves the count.
-- **ANTI AIR** allows Republic VI’s Coilgun Battery and the Automaton Network’s Distributed Fire Platform to fire at a visible forward wing in any column. They still require a charge. Aircraft take normal damage from legal hits. There is no aircraft resistance or AA multiplier.
+- **AA** arms automatically at owner turn end on operational, revealed batteries in either row. A battery intercepts once before a strike in its column or next door, even if directly targeted. For HQ sorties use the base column. Resolve left to right, front before rear within a column. Stop if the wing dies. AA uses full effective ATK and preserves charge. The targeting overlay shows predicted damage after armour for each covered column. KO means the aircraft will be destroyed before striking. A visible, unjammed ECM Mast protects bases within one column. Ground watch and hidden ambushes ignore sorties.
+- **Counter-fire** is a separate allowance. Press **O** on revealed rear artillery to toggle it. After a ground attack or bombardment, surviving watchers within one column of the attacker fire left to right until it dies. Positive ATK deals at least one before armour, normally half rounded down. Railgun Battery uses full ATK. Each battery fires once per opposing turn, then re-arms on its owner's next turn. Movement clears the stance. Deployments, abilities, neutral raids, damage over time and reactions never trigger counter-fire.
+- **Specialists** use existing cards. Civil Defence Corps uses full conventional Overwatch ATK. Idle Republic Guard needs a friendly revealed operational Heavy, Iron Column must remain stationary, and Sequential Retention Corps needs an adjacent operational combat unit. Sanctuary Guard needs only its unused action. Central Consensus Node watches even after acting. Automatic watch ends at the next owner start. Manual watch persists until cancelled or moved.
+- A jammed, crippled, hidden or destroyed unit cannot react. EMP immediately clears armed AA, charge and watch. Reactions deal direct damage and never call a new attack. Normal death and ENV effects still apply.
 
 Heavy reduction still applies to attacks, ambush, overwatch and damaging abilities. Round down before armour, with a minimum of 1 for positive incoming damage. ENV attrition remains 1 HP when its threshold is reached.
 
@@ -419,7 +431,7 @@ hidden at full cost and reveal at the start of their next turn.
 | ID | Card | Copies | Supply | Role |
 |---|---|---:|---:|---|
 |103|Spotter Team|3|1|Local mark or HQ|
-|104|Recon Drone|2|1|Airborne reveal and mark anywhere|
+|104|Recon Drone|2|1|Reveal and mark from base|
 |105|Ghost Sniper|2|4|Precision|
 |106|Analyst Jack|1|4|Decapitation|
 |107|EMP Lancers|2|3|Cripple for 1|
@@ -433,7 +445,7 @@ hidden at full cost and reveal at the start of their next turn.
 |115|Courier Wing|1|3|EMP cancels charge and overwatch|
 |116|Signals Intercept|1|3|Choose a hidden card and expose its column for 1|
 |117|Dead Drop|1|2|Draw per recon reveal while cards remain|
-|118|ECM Mast|1|3|Protect nearby airborne allies from overwatch|
+|118|ECM Mast|1|3|Protect nearby bases from interception|
 
 The deck has [16 original card illustrations](../evidence/ner-card-art.jpg)
 and a dedicated reticle insignia. All 16 cards have custom battlefield models.

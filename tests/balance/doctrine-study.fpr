@@ -1,0 +1,33 @@
+profile extbase.
+M = use "model".
+R = use "rules".
+F = use "fullactions".
+G = use "actionpolicy".
+D = use "difficulty".
+B = use "board".
+C = use "cards".
+L = use "std/list".
+
+step weights pair =
+  (m,n)=pair;
+  s=m.turn;
+  action=G.choose weights (F.observe m s);
+  next=F.step m s action;
+  if n>600 or (next==m and m.over==0) then error "stalled trial" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},n+1)).
+
+game level seed x y arm =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start=M.trialMatch arm level 0 x y (deal x) (deal y);
+  weights=if level==1 then G.liveWeights else D.trainedWeights;
+  (m,n)=Sys.loop (R.startTurn start 0,0) (step weights);
+  (a,b)=m.supplyMade;
+  print "{level},{seed},{x},{y},{arm},{m.over},{m.tno},{n},{a},{b},{m.env}".
+
+main =
+  _=print "level,deal,first,second,arm,winner,round,actions,income1,income2,env";
+  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else Sys.arena (fn u ->
+      _=L.map (fn arm -> if arm==0 or arm==5 or M.doctrineFor arm x!=0 or M.doctrineFor arm y!=0 then game level seed x y arm else Unit) [0,1,2,3,4,5,6,7,8,9];
+      Unit)) (C.range 0 5)) (C.range 0 5)) (C.range 0 7)) [1,2];
+  Unit.

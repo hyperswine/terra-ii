@@ -9,6 +9,7 @@ profile extbase.
 # -> validation & passive auras.
 
 Hive = use "hive".
+Doc = use "doctrine".
 Wr = use "wreck".
 Bal = use "balance".
 Tones = use "ambienttones".
@@ -30,10 +31,10 @@ callCard m s i z c =
   k = L.getWithDefault (0 - 1) i p.hand;
   cd = Cd.cardOf k;
   down = callDown cd z;
-  cost = callCost cd z;
+  cost = deploymentCost p cd z;
   if k >= 0 and canPlace p cd z c
-    then called m s p i z c cd (Bd.mkExtended m.extended cd down) cost
-    else if z==1 and Cd.airWing k and not (roomForWing p) then Md.oops m "Two aircraft forward. Use a rear hangar."
+    then called m s p i z c cd (Doc.deploy p (Bd.mkExtended m.extended cd down)) cost
+    else if z==1 and Cd.airWing k then Md.oops m "Aircraft operate from the rear."
     else Md.oops m "cannot call {Cd.cName cd} there".
 called m s p i z c cd u cost =
   p2 = Bd.setSlot { p | spentHide=L.map (fn n -> if n>i then n - 1 else n) (L.filter (fn n -> n!=i) p.spentHide), stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | hide=if L.member i p.spentHide then 2 else 0,born = 0 - 380 };
@@ -98,7 +99,11 @@ startTurnEconomy m s openingSupply shortfallOn =
   p = Bd.sideOf m s;
   eng = repairBonus p;
   enemy=Bd.sideOf m (1 - s);
-  p1 = { p | paid=0,fallen=0,earned=0,spliced=0,evolved=0,fwd = L.map (fn u -> if u.id==112 then {u | down=0,rdy=0} else u) (readyRow p.fwd), rear = repairRow (readyRow p.rear) (1 + eng) };
+  refreshed = { p | participants=0,grantUsed=0,paid=0,fallen=0,earned=0,spliced=0,evolved=0,fwd = L.map (fn u -> if u.id==112 then {u | down=0,rdy=0} else u) (readyRow p.fwd), rear = repairRow (readyRow p.rear) (1 + eng) };
+  p1 = if Doc.republic p then republicStart refreshed else if Doc.hcp p then
+    restore=fn u -> if u.id==67 and Doc.eligible u then repairOne u 1 else u;
+    {refreshed | fwd=L.map restore refreshed.fwd,rear=L.map restore refreshed.rear}
+    else refreshed;
   m1 = Bd.setSide (Bd.setSide m (1 - s) {enemy | fallen=0}) s p1;
   r = Bd.rate m1 p1;
   bonus = if s != m.firstSide and m.tno == 1 then openingSupply else 0;
@@ -106,20 +111,32 @@ startTurnEconomy m s openingSupply shortfallOn =
   stock2 = Int.max 0 balance + bonus;
   charged = if shortfallOn and balance < 0 then applyShortfall m1 s (0 - balance) Nil else m1;
   grantText = if bonus > 0 then " (opening +{bonus})" else "";
-  p2 = { (Bd.sideOf charged s) | stock = stock2 };
+  p2 = Doc.renew { (Bd.sideOf charged s) | stock = stock2 };
   (p3, m2) = draw (Bd.setSide charged s p2) s p2;
-  m3 = Md.cue (Md.note { m2 | turn = s, tno = m2.tno + Pr.bi (s == m.firstSide),
-              supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.genAt (m.env - Bal.envDelay m.extended) p1.rear),
+  m3 = Md.cue (Md.note { m2 | turn = s, offensiveKill=False, tno = m2.tno + Pr.bi (s == m.firstSide),
+              supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.generation m1 p1),
               banner = (if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
               sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r}){grantText}")
            (if s == 0 then Table.yourTurn else Table.enemyTurn);
   spawnMob (broodSpawn m3 s) s.
 
+# Sample readiness once. Moving, flipping and later calls cannot refund MP.
+republicStart p =
+  roles=Doc.providers p;
+  refresh=fn z pair -> (c,u)=pair;
+    if not (Doc.eligible u) then u else
+      engineer=Bd.slotOf p 2 c;
+      if u.id==11 and z==1 and engineer.id==2 and Doc.online engineer then repairOne u 2
+      else if u.id==8 and Doc.others roles u Doc.Medical>0 then repairOne u 1
+      else if u.id==10 and u.jam==0 and Doc.others roles u Doc.Logistics>0 then {u | mp=u.mp+1}
+      else u;
+  {p | fwd=L.map (refresh 1) (L.indexed p.fwd),rear=L.map (refresh 2) (L.indexed p.rear)}.
+
 readyRow row = row |> List.map rdyOne.
 rdyOne u | Hive.fighter u =
   age2 = u.age + 1;
   vet2 = if age2 % 3 == 0 and Bd.uKind u != 1 then 1 else 0;
-  { u | ready = Pr.bi (u.jam==0), mp = if u.cripple>0 or u.jam>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
+  { u | offense=0,granted=0,ward=0,fpGain=0,mode=if u.mode==2 then 0 else if u.mode==3 then 1 else u.mode, ready = Pr.bi (u.jam==0), mp = if u.cripple>0 or u.jam>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
         rdy = if u.jam>0 then 0 else u.down }.
 rdyOne u = u.
 # repair: combat units in the rear recover 1 (2 with Engineering Corps)
@@ -133,7 +150,7 @@ unpaidSlot p paid =
   [0,1,2,3,4,5,6,7,8,9] |> List.fold (fn slot best ->
     (prev, highest) = best;
     u = Bd.slotOf p (1 + slot % 2) (slot / 2);
-    drain = Bd.drain u;
+    drain = Bd.drainAt p (1 + slot % 2) (slot / 2) u;
     if Bd.alive u and not (L.member slot paid) and drain > highest
       then (slot, drain) else best) (0 - 1, 0).
 applyShortfall m0 s owed0 paid0 =
@@ -166,12 +183,31 @@ draw m s p = case p.deck of
   | k :: r -> drawn (if s == 0 then { m | dealt = 0 } else m) s { p | respawns=Int.min p.respawns (List.len r), deck = r, hand = p.hand + [k] }.
 drawn m s p = (p, Bd.setSide m s p).
 
+# Manual watch persists (1). Automatic watch (2) releases at owner start.
+# Spent counter-fire (3) re-arms then. AA uses the separate face-up rdy bit.
+autoWatch p c u =
+  adjacent=fn k -> if k<0 or k>4 then False else v=Bd.slotOf p 1 k;
+    operational v and Bd.uKind v==0;
+  eligible=if u.id==8 then L.any (fn v -> operational v and Cd.heavy v.id) (p.fwd+p.rear)
+    else if u.id==32 then u.mp==Cd.moveAllowance u.id
+    else if u.id==48 then adjacent (c - 1) or adjacent (c+1) else True;
+  operational u and u.mode==0 and (case Cd.activation u.id of
+    Cd.AutoIdle -> u.ready==1 and eligible
+    | Cd.AutoEnd -> True
+    | Cd.Manual -> False).
+
 endTurn m s =
   p=Bd.sideOf m s;
-  clear=fn u -> {u | cripple=0,jam=0,sabotage=0};
+  # Face-down rdy arms ambushes. On a face-up AA unit it is the independent
+  # interception allowance, serialized with the unit and reset on owner start.
+  clear=fn u -> {u | cripple=0,jam=0,sabotage=0,
+    rdy=if u.down==0 and Cd.antiAir u.id then Pr.bi (operational u) else u.rdy};
   conceal=fn u -> if u.hide==1 and Bd.alive u then {(clear u) | hide=2,down=1,rdy=1,mode=0,chg=0}
     else clear u;
-  recovered=Bd.setSide (updateMarks m s 0) s {p | fwd=L.map (fn u -> if u.hide==1 then {(clear u) | hide=2} else clear u) p.fwd,rear=L.map conceal p.rear};
+  front=L.map (fn pair -> (c,u)=pair;
+    if u.hide==1 then {(clear u) | hide=2}
+    else if not (Doc.republic p and u.id==8) and autoWatch p c u then {(clear u) | mode=2} else clear u) (L.indexed p.fwd);
+  recovered=Bd.setSide (updateMarks m s 0) s {p | momentum=Doc.nextMomentum p,fwd=front,rear=L.map conceal p.rear};
   raided=if m.ecology then L.fold (fn state c -> raidMob state s c) {recovered | raidStrikes=Nil} Hive.cols else recovered;
   if raided.over!=0 then raided else endEnvironment raided s.
 endEnvironment m s =
@@ -218,7 +254,7 @@ trim l n = List.take l n.
 
 # Shared denial payloads. A new raid lands after the owner's status cleanup.
 denied u Ef.Cripple = {u | cripple=1,mp=0,mode=0}.
-denied u Ef.EMP = {u | mode=0,chg=0}.
+denied u Ef.EMP = {u | mode=0,chg=0,rdy=if u.down==0 then 0 else u.rdy}.
 denied u Ef.Jam = {u | jam=1,mp=0,ready=0,rdy=0,mode=0}.
 denied u Ef.Sabotage = {u | sabotage=1}.
 deny m s z c status =
@@ -233,19 +269,60 @@ deny m s z c status =
 # also wake a ready ambush if the attacker survived reaction fire.
 resolveAttack m s c tz tc = if targetOk m s c tz tc then resolveShot m s c tz tc True else m.
 resolveShot m s c tz tc ordinary =
-  flyer=airborne m s 1 (Bd.slotOf (Bd.sideOf m s) 1 c);
-  watched = watchFront m s c (if tz == 1 and not flyer then tc else 0 - 1);
+  watched = watchFront m s c (if tz == 1 then tc else 0 - 1);
   trap=Bd.slotOf (Bd.sideOf watched (1-s)) 2 tc;
   intercept=ordinary and ambushReady watched s c tz tc and Cd.decoy trap.id;
   m2 = if ordinary and Bd.occ (Bd.sideOf watched s) 1 c then ambush watched s c tz tc else watched;
   a = Bd.slotOf (Bd.sideOf m2 s) 1 c;
   boost=ordinary and Cd.precision a.id and armed m2 s tz tc;
   if intercept then Md.note (spend m2 s 1 c) "DECOY - attack absorbed"
+  else if Bd.alive a and not ordinary and tz==1 and not (fireOk m2 s a tz tc)
+    then Md.note (spend m2 s 1 c) "Forward target lost"
   else if Bd.alive a
     then shot = spend (if boost then pay m2 s else m2) s 1 c;
       struck = energyHit shot (Hive.weaponVisual a) (Bd.posOf s 1 c) (1-s) tz tc False;
-      landBlow (if ordinary and a.id < 40 then Md.cue struck (Voice.attack a.id) else struck) s c tz tc ((if boost then 2 else 1) * effAtk m2 s 1 c)
+      p=Bd.sideOf m2 s;
+      raw=(if boost then 2 else 1) * effAtk m2 s 1 c + (if ordinary then Doc.offenseBonus p a tz else Doc.batteryBonus p a tz);
+      credited=participate struck s 1 c tz tc raw;
+      impact=volley (if ordinary and a.id < 40 then Md.cue credited (Voice.attack a.id) else credited) s c tz tc raw;
+      landed=salvage struck impact s;
+      if landed.over!=0 then landed else L.fold (counter s c) landed [c - 1,c,c+1]
     else Md.note m2 "the attacker fell before striking".
+participate m s z c tz tc raw =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p z c;
+  if not (Doc.empire p and m.turn==s and raw>0 and u.offense==0 and Hive.fighter u and
+      (tz==3 or Hive.fighter (Bd.slotOf (Bd.sideOf m (1-s)) tz tc))) then m else
+    Bd.setSide m s (Bd.setSlot {p | participants=p.participants+1} z c {u | offense=1}).
+
+volley m s c tz tc raw =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p 1 c;
+  if tz!=3 and u.id==33 and Doc.momentum p>=3 then
+    batch m u.id (1-s) (spread m (1-s) tz tc raw 2) False
+  else
+    hit=landBlow m s c tz tc raw;
+    o=Bd.sideOf hit (1-s);
+    before=Bd.slotOf (Bd.sideOf m (1-s)) tz tc;
+    after=Bd.slotOf o tz tc;
+    if tz==1 and u.id==71 and Doc.hcp p and movable after and (after.hp<before.hp or after.fp<before.fp)
+      then relocate hit (1-s) 1 tc 2 tc
+    else if tz==1 and u.id==32 and Doc.momentum p>=2 and not (Bd.occ o 1 tc) and Hive.fighter (Bd.slotOf o 2 tc)
+      then unitHit hit u.id (1-s) 2 tc 2 else hit.
+
+spread m s z c center edge =
+  p=Bd.sideOf m s;
+  L.map (fn k -> (z,k,if k==c then center else edge))
+    (L.filter (fn k -> k>=0 and k<5 and Hive.fighter (Bd.slotOf p z k)) [c - 1,c,c+1]).
+
+# Compute all packets against the same defences. Death effects are committed
+# in row/column order. Only these new area actions use batch semantics.
+batch m source s targets collision =
+  packets=L.map (fn pos -> (z,c,raw)=pos;
+    (z,c,if collision then packet (Bd.slotOf (Bd.sideOf m s) z c) (mitigated m s z c raw) else combatPacket m source s z c raw)) targets;
+  L.fold (fn state packet -> (z,c,amount)=packet;
+    applyDamage state s z c amount Sfx.hit) m packets.
+
 landBlow m s c 3 tc dmg =
   shooter = Bd.slotOf (Bd.sideOf m s) 1 c;
   hqImpact {m | firstHit=Md.firstAt m.firstHit s m.tno} (1 - s) dmg shooter.id.
@@ -261,7 +338,7 @@ attackUnit m shooter targetSide tz tc dmg =
   acid=(if Hive.has shooter 2 and (Bd.uSoft target==0 or Bd.uKind target==1) then 2 else 0) + corrosive shooter target;
   hit=unitHit m shooter.id targetSide tz tc (dmg + acid);
   if not (Hive.has shooter 4) then hit else
-    L.fold (fn state k -> if k>=0 and k<5 and Hive.fighter (Bd.slotOf (Bd.sideOf state targetSide) 1 k) and canReach state shooter.id targetSide 1 (Bd.slotOf (Bd.sideOf state targetSide) 1 k)
+    L.fold (fn state k -> if k>=0 and k<5 and Hive.fighter (Bd.slotOf (Bd.sideOf state targetSide) 1 k)
       then damageUnit state targetSide 1 k 1 else state) hit [tc - 1,tc + 1].
 # Acid Spitters: +1 damage against a unit printed with 3 or more ATK.
 corrosive shooter target = Pr.bi (shooter.id==86 and Bd.alive target and Cd.cAtk (Bd.uCard target) >= 3).
@@ -272,19 +349,86 @@ spend m s z c =
 
 # Each face-up watcher in reach reacts once to this event. Incoming fire
 # aimed at that watcher is exempt. Stop as soon as the intruder is destroyed.
-watching u = Hive.fighter u and u.down==0 and u.mode==1 and u.cripple==0 and u.jam==0.
-# Public reaction coverage. A directly targeted watcher still reacts to a sortie.
+watching u = operational u and (u.mode==1 or u.mode==2).
+reactionPower full atk = if full or atk<=0 then atk else Int.max 1 (atk/2).
+# Before and after reactions terminate in attackUnit, never resolveShot.
+counter s c m k =
+  p=Bd.sideOf m (1-s);
+  source=Bd.slotOf (Bd.sideOf m s) 1 c;
+  if k<0 or k>4 or not (Bd.alive source) then m else
+    guard=Bd.slotOf p 2 k;
+    if not (watching guard and Cd.artillery guard.id) then m else
+      dmg=reactionPower (Cd.fullCounter guard.id) (effAtk m (1-s) 2 k);
+      spent=Bd.setSide m (1-s) (Bd.setSlot p 2 k {guard | mode=3});
+      firing=energyHit (Md.cue spent (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 2 k) s 1 c True;
+      hit=attackUnit firing guard s 1 c dmg;
+      Md.note hit "Counter-fire from column {k+1}".
+# A sortie is one atomic action. Its source stays in the rear throughout.
+# A guard spends its allowance before impact, never its artillery charge.
+operational u = Hive.fighter u and u.down==0 and u.cripple==0 and u.jam==0.
+aaReady u = operational u and Cd.antiAir u.id and u.rdy==1.
 airCover p c = L.any (fn k -> u=Bd.slotOf p 2 k;
   k>=0 and k<5 and Bd.alive u and u.down==0 and u.id==118 and u.jam==0) [c - 1,c,c+1].
-airRisk m s c | airCover (Bd.sideOf m s) c = 0.
-airRisk m s c =
-  L.fold (fn sum k -> if k<0 or k>4 then sum else guard=Bd.slotOf (Bd.sideOf m (1-s)) 1 k;
-    if not (watching guard) then sum else
-      atk=effAtk m (1-s) 1 k;
-      if atk>0 then sum+Int.max 1 (atk/2) else sum) 0 [c - 1,c,c+1].
-watchFront m s c exempt =
-  p=Bd.sideOf m s; u=Bd.slotOf p 1 c;
-  if airborne m s 1 u and airCover p c then m else watchSlots m s c exempt (Int.max 0 (c - 1)) (Int.min 4 (c + 1)).
+coverage c = L.concatMap (fn k -> if k<0 or k>4 then Nil else [(1,k),(2,k)]) [c - 1,c,c+1].
+airRisk m s tc =
+  L.fold (fn sum pos -> (z,k)=pos; guard=Bd.slotOf (Bd.sideOf m (1-s)) z k;
+    if aaReady guard then sum+effAtk m (1-s) z k else sum) 0 (coverage tc).
+# Public estimates include armour per reaction. Only the first lethal prefix fires.
+sortieForecast m s c tc =
+  wing=Bd.slotOf (Bd.sideOf m s) 2 c;
+  if airCover (Bd.sideOf m s) c then (0,0) else
+    arm=effArmor m s 2 c;
+    (shots,loss,left,barrier)=L.fold (fn pair pos -> (count,total,fp,shield)=pair; (z,k)=pos;
+      guard=Bd.slotOf (Bd.sideOf m (1-s)) z k;
+      if not (aaReady guard) or total>=wing.hp then pair else
+        power=effAtk m (1-s) z k;
+        (hurt,remaining,blocked)=packet {wing | fp=fp,barrier=shield} (if power>0 then Int.max 1 (power - arm) else 0);
+        (count+1,total+hurt,remaining,blocked)) (0,0,wing.fp,wing.barrier) (coverage tc);
+    (shots,loss).
+sortieRisk m s c tc = (count,total)=sortieForecast m s c tc; total.
+counterRisk m s c =
+  L.fold (fn sum k -> guard=Bd.slotOf (Bd.sideOf m (1-s)) 2 k;
+    if watching guard and Cd.artillery guard.id then
+      sum+reactionPower (Cd.fullCounter guard.id) (effAtk m (1-s) 2 k)
+    else sum) 0 (L.filter (fn k -> k>=0 and k<5) [c - 1,c,c+1]).
+
+intercept s c state pos =
+  (z,k)=pos;
+  p=Bd.sideOf state (1-s);
+  wing=Bd.slotOf (Bd.sideOf state s) 2 c;
+  guard=Bd.slotOf p z k;
+  if not (Bd.alive wing and aaReady guard) then state else
+    spent=Bd.setSide state (1-s) (Bd.setSlot p z k {guard | rdy=0});
+    firing=energyHit (Md.cue spent (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) z k) s 2 c True;
+    hit=attackUnit firing guard s 2 c (effAtk state (1-s) z k);
+    Md.note hit "AA interception from column {k+1}".
+
+# Called once on departure, including when a simulator skips the whole animation.
+launch m s c tz tc =
+  if airCover (Bd.sideOf m s) c then m else
+    L.fold (intercept s c) m (coverage (if tz==3 then c else tc)).
+sortieImpact defended s c tz tc =
+  wing=Bd.slotOf (Bd.sideOf defended s) 2 c;
+  if not (Bd.alive wing) then Md.note defended "Sortie intercepted" else
+    dmg=effAtk defended s 2 c;
+    shot=participate (spend defended s 2 c) s 2 c tz tc dmg;
+    if tz==3 then hqImpact {shot | firstHit=Md.firstAt shot.firstHit s shot.tno} (1-s) dmg wing.id
+    else salvage shot (attackUnit shot wing (1-s) tz tc dmg) s.
+
+# Only wrap voluntary impacts, after interception and before counter-fire.
+# Faction loss counters exclude neutrals. The first kill closes the window
+# even if the crew comes online later. One window covers every splash packet.
+salvage before after s =
+  if not (before.supportTrial or Doc.empire (Bd.sideOf before s)) or before.turn!=s or before.offensiveKill or
+     (if s==0 then before.kills==after.kills else before.lostU==after.lostU) then after
+  else
+    closed={after | offensiveKill=True};
+    p=Bd.sideOf closed s;
+    if not (Doc.crewOnline p) then closed else
+      gained=Bd.setSide closed s {p | stock=p.stock+1};
+      Md.note {gained | supplyMade=Md.setValue gained.supplyMade s (Md.sideValue gained.supplyMade s+1)} "Salvage Crew: +1 supply".
+
+watchFront m s c exempt = watchSlots m s c exempt (Int.max 0 (c - 1)) (Int.min 4 (c + 1)).
 watchSlots : _ -> _ -> _ -> _ -> (k : Int | measure (hi - k)) -> (hi : Int) -> _ .
 watchSlots m s c exempt k hi | k > hi = m.
 watchSlots m s c exempt k hi =
@@ -295,7 +439,7 @@ watchSlots m s c exempt k hi =
       then
         atk = effAtk m (1 - s) 1 k;
         if atk <= 0 then m else
-          hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (Int.max 1 (atk / 2));
+          hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (reactionPower (Doc.fullWatch (Bd.sideOf m (1-s)) guard) atk);
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
           Md.cue (Md.note {hit | fx=if guard.id>=40 then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
             "{Cd.cName (Bd.uCard guard)} overwatch hits {if intruder.down==1 then "hidden card" else Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
@@ -309,7 +453,7 @@ ambushReady m s c tz tc =
   u=Bd.slotOf (Bd.sideOf m (1-s)) 2 tc;
   intruder=Bd.slotOf (Bd.sideOf m s) 1 c;
   tz!=3 and Bd.alive intruder and Bd.alive u and u.down==1 and u.jam==0 and
-    (Cd.decoy u.id or (u.rdy==1 and u.id!=104 and Bd.uKind u!=1 and canReach m u.id s 1 intruder)).
+    (Cd.decoy u.id or (u.rdy==1 and u.id!=104 and Bd.uKind u!=1)).
 optionalTrap m s c tz tc =
   u=Bd.slotOf (Bd.sideOf m (1-s)) 2 tc;
   Cd.ner u.id and not (Cd.decoy u.id) and ambushReady m s c tz tc.
@@ -323,7 +467,7 @@ ambush m s c tz tc =
 reveal m s c tc u =
   o = Bd.sideOf m (1 - s);
   m2 = Bd.setSide m (1 - s) (Bd.setSlot o 2 tc { u | hide=if Cd.ner u.id and u.hide==0 then 1 else u.hide, down = 0,rdy=0,born = 0 });
-  m3 = attackUnit (energyHit (Md.cue m2 (Voice.attack u.id)) (Hive.weaponVisual u) (Bd.posOf (1-s) 2 tc) s 1 c True) u s 1 c (effAtk m (1-s) 2 tc);
+  m3 = attackUnit (energyHit (Md.cue m2 (Voice.attack u.id)) (Hive.weaponVisual u) (Bd.posOf (1-s) 2 tc) s 1 c True) u s 1 c (effAtk (if m.arm==0 then m else m2) (1-s) 2 tc);
   Md.cue (Md.note m3 "AMBUSH! {Cd.cName (Bd.uCard u)} strikes from ambush") Sfx.ambush.
 
 # Mark = 3 * source identity + remaining owner turn ends (2 fresh, 1 armed).
@@ -365,14 +509,25 @@ reconOk m s u z c tz tc =
   o=Bd.sideOf m (1-s);
   t=Bd.slotOf o tz tc;
   if u.id==116 then boardTile tz tc and Hive.fighter t and t.down==1
-  else if u.id==104 then airborne m s z u and boardTile tz tc and Hive.fighter t and t.down==1
+  else if u.id==104 then z==2 and boardTile tz tc and Hive.fighter t and t.down==1
   else (if tz==3 then tc==c else boardTile tz tc and Hive.fighter t and Int.abs (tc-c)<=1)
     and markAt o tz tc==0.
+
+ability p u =
+  if u.granted==2 or spatial p u then Ef.NoAbil
+  else if Doc.empire p and (u.id==29 or u.id==34) then Ef.Abil "Command" Ef.ShAlly Ef.EfGrant 0 "Ready one spent participant"
+  else if Doc.empire p and u.id==27 then Ef.Abil "Frag" Ef.ShEnemySplash (Ef.EfDmg 2) (if p.momentum>=2 then 0 else 1) "2 centre, 1 adjacent"
+  else Ef.abilOf u.id.
+
+grant m s z c kind =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p z c;
+  Bd.setSide m s (Bd.setSlot {p | grantUsed=1} z c {u | granted=kind,ready=1}).
 
 resolveAbility m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
-  case Ef.abilOf u.id of
+  case ability p u of
       Ef.NoAbil -> m
     | Ef.Abil nm sh kd co d ->
         if not (abilTargetOk m s fz fc tz tc)
@@ -384,8 +539,15 @@ resolveAbility m s fz fc tz tc =
             m3 = Md.note m2 "{Md.sideName s}: {Cd.cName (Bd.uCard u)} uses {nm}";
             voiced=Md.cue m3 (Voice.ability u.id);
             case kd of
-                Ef.EfMark -> recon voiced s fz fc tz tc
-              | Ef.EfStrike -> strike voiced s tz tc
+                Ef.EfGrant -> grant voiced s tz tc 1
+              | Ef.EfMark -> recon voiced s fz fc tz tc
+              | Ef.EfStrike -> salvage voiced (strike voiced s tz tc) s
+              | Ef.EfDmg amt ->
+                  active=participate voiced s fz fc tz tc amt;
+                  result=if Doc.empire p and u.id==27 then batch active u.id (1-s) (spread active (1-s) tz tc amt 1) False
+                    else applyEffList active u.id kd slots;
+                  paid=salvage active result s;
+                  if u.id==35 and Doc.momentum p>=3 and p.grantUsed==0 and u.granted==0 and fz==1 then grant paid s fz fc 2 else paid
               | other -> applyEffList voiced u.id kd slots.
 
 applyEffList : _ -> _ -> _ -> (l : List _ | measure l) -> _ .
@@ -393,20 +555,23 @@ applyEffList m source kd l = case l of
     Nil -> m
   | (ts, tz, tc) :: r ->
       m2 = case kd of
-          Ef.EfMark -> m
+          Ef.EfGrant -> m
+        | Ef.EfMark -> m
         | Ef.EfStrike -> m
-        | Ef.EfHeal amt -> healUnit m ts tz tc amt
+        | Ef.EfHeal amt -> mend m ts tz tc source amt
         | Ef.EfDeny status -> deny m ts tz tc status
         | Ef.EfDmg amt -> Md.An kind side row col tz0 tc0 t done = m.anim;
               hit = if source >= 40 then energyHit m source (Bd.posOf side row col) ts tz tc False else {m | fx=sparks m.fx (Bd.posOf ts tz tc) 4};
               unitHit hit source ts tz tc amt;
       applyEffList m2 source kd r.
 
+healAmount p source amt = if Doc.republic p and source==6 and Doc.jointPlanning p then amt+1 else amt.
+
 matchupDamage source target dmg =
   if Cd.heavy target and not (Cd.heavy source or Cd.artillery source) then dmg / 2
   else dmg.
 
-energyHit m id shooterPos s z c reaction | id < 40 = m.
+energyHit m id shooterPos s z c reaction | id < 40 and not (reaction and Cd.artillery id) = m.
 energyHit m id shooterPos s z c reaction =
   (ax,ay,az) = shooterPos;
   (tx,ty,tz) = Bd.tgtPos s z c (1-s);
@@ -421,21 +586,47 @@ unitHit m source s z c dmg | dmg<=0 = m.
 unitHit m source s z c dmg =
   target = Bd.slotOf (Bd.sideOf m s) z c;
   impact = if Hive.unitId source then Tones.hiveImpact else if Cd.ner source then Tones.laserHit else if source >= 60 then Tones.gravityHit else if source >= 40 then Tones.laserHit else if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
-  applyDamage m s z c (matchupDamage source target.id dmg) impact.
+  applyDamage m s z c (combatPacket m source s z c dmg) impact.
 
-damageUnit m s z c dmg = applyDamage m s z c dmg Sfx.hit.
-applyDamage m s z c dmg impact =
+# Shared by combat resolution and the two AI packet previews.
+combatDamage m source s z c raw =
+  (loss,fp,barrier)=combatPacket m source s z c raw;
+  loss.
+packet u amount =
+  if amount<=0 then (0,u.fp,u.barrier) else if u.barrier==1 then (0,u.fp,0)
+  else (Int.max 0 (amount - u.fp),Int.max 0 (u.fp - amount),0).
+combatPacket m source s z c raw =
+  if raw<=0 then packet (Bd.slotOf (Bd.sideOf m s) z c) 0 else
+    target=Bd.slotOf (Bd.sideOf m s) z c;
+    p=Bd.sideOf m s;
+    protection=if not (Doc.republic p and Doc.eligible target) then 0
+      else if target.id==11 and not (Cd.heavy source) and Doc.assisted p target Doc.Infantry then 1
+      else if target.id==5 and z==1 then rear=Bd.slotOf p 2 c; Pr.bi (Bd.alive rear and rear.down==0 and Bd.uKind rear==1)
+      else 0;
+    packet target (mitigated m s z c (matchupDamage source target.id raw - protection)).
+mitigated m s z c amount = Int.max 1 (amount - effArmor m s z c).
+
+damageUnit m s z c dmg = applyDamage m s z c (packet (Bd.slotOf (Bd.sideOf m s) z c) (mitigated m s z c dmg)) Sfx.hit.
+applyDamage m s z c (dmg2,fp,barrier) impact =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
-  arm = effArmor m s z c;
-  dmg2 = Int.max 1 (dmg - arm);
   hp2 = u.hp - dmg2;
-  u2 = { u | hp = hp2, flash = Md.hitRecovery };
+  u2 = { u | fp=Int.min fp u.fp,barrier=Int.min barrier u.barrier,hp = hp2, flash = Md.hitRecovery };
   m1 = { m | dmg = m.dmg + (if s == 1 then dmg2 else 0) };
   m2 = Md.cue (Md.number (Md.note (Bd.setSide m1 s (Bd.setSlot p z c u2)) "{Cd.cName (Bd.uCard u)} takes {dmg2}") (Bd.posOf s z c) "-{dmg2}") impact;
   if Bd.alive u and hp2 <= 0
     then slay m2 s z c
     else m2.
+
+mend m s z c source amt =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p z c;
+  healed=healUnit m s z c (healAmount p source amt);
+  if not (Doc.hcp p and source==62) then healed else
+    side=Bd.sideOf healed s;
+    recipient=Bd.slotOf side z c;
+    gain=Doc.gain (Doc.capacity side) (amt - (recipient.hp - u.hp)) recipient;
+    Bd.setSide healed s (Bd.setSlot side z c gain).
 
 healUnit m s z c amt =
   p = Bd.sideOf m s;
@@ -497,18 +688,15 @@ sparks fx pos n =
 
 # ---- validation & passive auras -------------------------------------------------------
 
-# Air state is a function of row and turn. The queued handoff is already landed.
-flightTurn m s z = z==1 and m.turn==s and (case m.queue of
-    Md.AStart other :: rest -> other==s
-  | other -> True).
-airborne m s z u = Bd.alive u and u.down==0 and Cd.airWing u.id and flightTurn m s z.
-airLabel m s z u = if not (Cd.airWing u.id) then "" else if z==2 then "BASED"
-  else if airborne m s z u then "AIR" else "LANDED".
-canReach m source s z target = not (airborne m s z target) or Cd.antiAir source or Cd.airWing source.
-frontWing u = Bd.alive u and Cd.airWing u.id.
-roomForWing p = List.len (L.filter frontWing p.fwd) < 2.
-# Only an increase in forward aircraft requires a spare slot, including reverse swaps.
-airTransfer p front rear = not (frontWing rear) or frontWing front or roomForWing p.
+# No between-action flight state. Only the animation leaves the base.
+inFlight m s z col =
+  Md.An kind actor row c tz tc t done=m.anim;
+  kind==1 and actor==s and row==z and c==col and z==2.
+airLabel m s z u = if Cd.airWing u.id then "AIR" else "".
+airTarget m s c 3 tc =
+  o=Bd.sideOf m (1-s);
+  lane o c or lane o (c - 1) or lane o (c+1).
+airTarget m s c tz tc = boardTile tz tc and Bd.occ (Bd.sideOf m (1-s)) tz tc.
 
 # a forward unit at column c on side s may hit (tz, tc) on the other side
 targetOk m s c 3 tc =
@@ -516,9 +704,10 @@ targetOk m s c 3 tc =
   a=Bd.slotOf (Bd.sideOf m s) 1 c;
   lane o c or (a.id!=105 and (lane o (c - 1) or lane o (c + 1))).
 targetOk m s c 1 tc =
-  attacker = Bd.slotOf (Bd.sideOf m s) 1 c;
   target=Bd.slotOf (Bd.sideOf m (1-s)) 1 tc;
-  (Cd.airWing attacker.id or Int.abs (c - tc) <= 1) and Hive.fighter target and canReach m attacker.id (1-s) 1 target.
+  p=Bd.sideOf m s;
+  shooter=Bd.slotOf p 1 c;
+  Int.abs (c - tc) <= (if shooter.id==28 and Doc.momentum p>=2 then 2 else 1) and Hive.fighter target.
 targetOk m s c tz tc =
   o = Bd.sideOf m (1 - s);
   if Int.abs (c - tc) <= 1
@@ -529,46 +718,54 @@ targetOk2 o z tc = False.
 lane o c | c < 0 or c > 4 = False.
 lane o c = not (Hive.fighter (Bd.slotOf o 1 c)) and not (Bd.occ o 2 c).
 # artillery ignores cover, columns and lanes: any rear unit, or the HQ
-fireOk m s u 1 tc =
-  target = Bd.slotOf (Bd.sideOf m (1 - s)) 1 tc;
-  Cd.antiAir u.id and Bd.alive target and target.down == 0 and Cd.airWing target.id.
 fireOk m s u tz tc =
   o = Bd.sideOf m (1 - s);
-  if tz == 3
-    then True
-    else tz == 2 and Bd.occ o 2 tc.
+  if tz == 3 then True else if tz==1 then
+    p=Bd.sideOf m s;
+    target=Bd.slotOf o 1 tc;
+    Hive.fighter target and target.down==0 and ((Doc.republic p and u.id==12 and Doc.assisted p u Doc.Air) or (u.id==31 and Doc.momentum p>=3))
+  else tz == 2 and Bd.occ o 2 tc.
 
 canAct u = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.ready == 1 and u.down == 0.
 
-canOver u = u.id!=104 and u.cripple==0 and canAct u and Bd.uKind u != 2.
+canOver u = u.granted!=2 and not (Cd.airWing u.id) and u.cripple==0 and canAct u and Bd.uKind u==0.
+canOverAt z u = if z==1 then canOver u else z==2 and canAct u and u.cripple==0 and Cd.artillery u.id.
 canCharge u = canAct u and Bd.uKind u == 2.
-canEnter u z = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.cripple==0 and u.down == 0 and u.mp > 0 and (z == 2 or Bd.uKind u != 1).
+canEnter u z = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.cripple==0 and u.down == 0 and u.mp > 0 and (z == 2 or (Bd.uKind u != 1 and not (Cd.airWing u.id))).
 canFlip p z c =
   u = Bd.slotOf p z c;
-  z == 2 and c >= 0 and c < 5 and (Bd.uKind u != 1 or Cd.ner u.id) and not (Cd.decoy u.id) and u.hide!=1 and Hive.fighter u and u.jam==0 and u.ready == 1.
+  z == 2 and c >= 0 and c < 5 and (Bd.uKind u != 1 or Cd.ner u.id) and not (Cd.decoy u.id or Cd.airWing u.id) and u.hide!=1 and Hive.fighter u and u.jam==0 and u.ready == 1 and u.granted!=2.
 canRecall p c = u=Bd.slotOf p 2 c; not (Cd.decoy u.id) and c >= 0 and c < 5 and Hive.fighter u and u.down==0 and u.jam==0 and (u.mp>0 or u.cripple>0).
 boardTile z c = (z == 1 or z == 2) and c >= 0 and c < 5.
 canMove p z c tz tc =
   other = Bd.slotOf p tz tc;
-  boardTile z c and boardTile tz tc and Int.abs (z - tz) + Int.abs (c - tc) == 1
+  mover=Bd.slotOf p z c;
+  diagonal=Doc.hcp p and mover.id==68 and z!=tz and Int.abs (c - tc)==1 and not (Bd.alive other);
+  boardTile z c and boardTile tz tc and (diagonal or Int.abs (z - tz) + Int.abs (c - tc) == 1)
     and canEnter (Bd.slotOf p z c) tz
-    and (not (Bd.alive other) or canEnter other z)
-    and (z==tz or (if z==1 then airTransfer p (Bd.slotOf p z c) other else airTransfer p other (Bd.slotOf p z c))).
+    and (not (Bd.alive other) or canEnter other z).
+moveSlots p z c =
+  u=Bd.slotOf p z c;
+  neighbours z c + (if Doc.hcp p and u.id==68 then [(3 - z,c - 1),(3 - z,c+1)] else Nil).
 neighbours z c = [(3 - z,c),(z,c - 1),(z,c + 1)].
-canAttack m s c u tz tc = canAct u and u.id!=104 and Bd.uKind u!=2 and u.mode == 0 and targetOk m s c tz tc.
+canAttackFrom m s z c u tz tc =
+  if z==2 then canAct u and Cd.airWing u.id and u.id!=104 and airTarget m s c tz tc
+  else z==1 and canAttack m s c u tz tc.
+canAttack m s c u tz tc = canAct u and not (Cd.airWing u.id) and Bd.uKind u!=2 and u.mode == 0 and targetOk m s c tz tc.
 canFire m s u tz tc = canCharge u and u.chg == 1 and fireOk m s u tz tc.
 
-callDown cd z = Pr.bi ((z == 2 and (Cd.cKind cd != 1 or Cd.ner (Cd.cId cd))) or (z==1 and Cd.cId cd==112)).
+callDown cd z = Pr.bi ((z == 2 and not (Cd.airWing (Cd.cId cd)) and (Cd.cKind cd != 1 or Cd.ner (Cd.cId cd))) or (z==1 and Cd.cId cd==112)).
 callCost cd z = Int.max 0 (Cd.cCost cd - (if z==2 and Cd.cKind cd!=1 then callDown cd z else 0)).
+deploymentCost p cd z = callCost cd z + Pr.bi (Doc.hcp p and Cd.cId cd==75).
 canPlace p cd z c = c >= 0 and c < 5 and (z == 2 or (z == 1 and Cd.cKind cd != 1))
-  and (z==2 or not (Cd.decoy (Cd.cId cd))) and p.stock >= callCost cd z and not (Bd.occ p z c)
-  and (z!=1 or not (Cd.airWing (Cd.cId cd)) or roomForWing p).
+  and (z==2 or not (Cd.decoy (Cd.cId cd))) and p.stock >= deploymentCost p cd z and not (Bd.occ p z c)
+  and (z!=1 or not (Cd.airWing (Cd.cId cd))).
 
 # pure passive auras (derived on read, zero stale buff state)
 
 auraAtkBonus m s tz tc =
   p = Bd.sideOf m s;
-  rowAuraAtk p.fwd 1 0 tz tc + rowAuraAtk p.rear 2 0 tz tc.
+  if Doc.republic p or Doc.empire p or Doc.hcp p then 0 else rowAuraAtk p.fwd 1 0 tz tc + rowAuraAtk p.rear 2 0 tz tc.
 rowAuraAtk : _ -> Int -> (c : Int | measure (4 - c)) -> Int -> Int -> Int .
 rowAuraAtk row sz c tz tc | c > 4 = 0.
 rowAuraAtk row sz c tz tc =
@@ -582,7 +779,7 @@ rowAuraAtk row sz c tz tc =
 
 auraArmorBonus m s tz tc =
   p = Bd.sideOf m s;
-  rowAuraArmor p.fwd 1 0 tz tc + rowAuraArmor p.rear 2 0 tz tc.
+  if Doc.republic p or Doc.hcp p then 0 else rowAuraArmor p.fwd 1 0 tz tc + rowAuraArmor p.rear 2 0 tz tc.
 rowAuraArmor : _ -> Int -> (c : Int | measure (4 - c)) -> Int -> Int -> Int .
 rowAuraArmor row sz c tz tc | c > 4 = 0.
 rowAuraArmor row sz c tz tc =
@@ -595,7 +792,7 @@ rowAuraArmor row sz c tz tc =
   b + rowAuraArmor row sz (c + 1) tz tc.
 
 repairBonus p =
-  rowRepair p.fwd + rowRepair p.rear.
+  if Doc.republic p or Doc.hcp p then 0 else rowRepair p.fwd + rowRepair p.rear.
 rowRepair row = row |> List.fold (fn u tot ->
   if Bd.alive u and u.down == 0
     then case Ef.auraOf u.id of Ef.AuraRepair amt -> tot + amt | a -> tot
@@ -603,8 +800,8 @@ rowRepair row = row |> List.fold (fn u tot ->
 
 effAtk m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
-  p=Bd.sideOf m s; bonus=if u.id==89 then p.fallen else 0;
-  if Bd.alive u then (u.atk + bonus + auraAtkBonus m s z c) / (if u.cripple>0 then 2 else 1) else 0.
+  p=Bd.sideOf m s; bonus=if u.id==89 then p.fallen else if u.id==66 and u.fp>0 then 1 else 0;
+  if Bd.alive u then (u.atk + bonus + Doc.integration p (Bd.rowOf p z) c u + auraAtkBonus m s z c) / (if u.cripple>0 then 2 else 1) else 0.
 
 effArmor m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
@@ -616,21 +813,22 @@ abilTargetOk m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
   if not (canAct u) then False
-  else case Ef.abilOf u.id of
+  else case ability p u of
       Ef.NoAbil -> False
     | Ef.Abil nm sh kd co d ->
         if p.stock<co then False
+        else if kd==Ef.EfGrant then boardTile tz tc and Doc.canGrant p u fz fc (Bd.slotOf p tz tc) tz tc
+        else if Doc.empire p and u.id==27 then target=Bd.slotOf (Bd.sideOf m (1-s)) tz tc; boardTile tz tc and Hive.fighter target and target.down==0
         else if kd==Ef.EfMark then reconOk m s u fz fc tz tc
         else if kd==Ef.EfStrike then boardTile tz tc and Hive.fighter (Bd.slotOf (Bd.sideOf m (1-s)) tz tc) and armed m s tz tc
         else shapeTargetOk m s tz tc sh and
-          (Ef.isAllyShape sh or ((sh==Ef.ShEnemyRow or canReach m u.id (1-s) tz (Bd.slotOf (Bd.sideOf m (1-s)) tz tc))
-           and effectSlots m s u.id tz tc sh kd != Nil)).
+          (Ef.isAllyShape sh or effectSlots m s u.id tz tc sh kd != Nil).
 
 effectSlots m s source tz tc sh kd =
   slots=abilSlots m s tz tc sh;
   if Ef.isAllyShape sh then slots else
     L.filter (fn pos -> (side,z,c)=pos; target=Bd.slotOf (Bd.sideOf m side) z c;
-      canReach m source side z target and (case kd of
+      (case kd of
           Ef.EfDeny status -> target.down==0 and (status!=Ef.Sabotage or Bd.uKind target==1)
         | other -> True)) slots.
 
@@ -664,3 +862,43 @@ splashGo p ts tz c hi | c > hi = Nil.
 splashGo p ts tz c hi =
   rest = splashGo p ts tz (c + 1) hi;
   if Hive.fighter (Bd.slotOf p tz c) then (ts, tz, c) :: rest else rest.
+
+# Spatial commands are single atomic transactions. No move/call hooks run.
+spatial p u = Doc.hcp p and L.member u.id [70,74,75].
+spatialSide s u = if u.id==70 then s else 1-s.
+spaceCost id = if id==75 then 2 else if id==74 then 1 else 0.
+spaceName id = if id==75 then "Throw" else if id==74 then "Displacement" else "Translation".
+spaces = L.concatMap (fn z -> L.map (fn c -> (z,c)) Hive.cols) [1,2].
+movable u = Doc.eligible u and Bd.uKind u!=1.
+spaceOk m s z c az ac bz bc =
+  p=Bd.sideOf m s;
+  u=Bd.slotOf p z c;
+  side=Bd.sideOf m (spatialSide s u);
+  a=Bd.slotOf side az ac;
+  b=Bd.slotOf side bz bc;
+  spatial p u and canAct u and u.cripple==0 and p.stock>=spaceCost u.id and
+    boardTile az ac and boardTile bz bc and (az!=bz or ac!=bc) and movable a and
+    (if u.id==75 then Cd.heavy a.id and Doc.eligible b and (Cd.infantry b.id or Bd.uKind b==1) and Int.abs (ac - bc)<=1
+     else not (Bd.alive b) and (bz==2 or not (Cd.airWing a.id)) and
+       (if u.id==70 then az==z and ac==c else Int.abs (ac - bc)<=1)).
+destinations m s z c az ac = L.filter (fn pos -> (bz,bc)=pos; spaceOk m s z c az ac bz bc) spaces.
+spaceTargets m s z c =
+  u=Bd.slotOf (Bd.sideOf m s) z c;
+  if not (spatial (Bd.sideOf m s) u and canAct u) then Nil else
+    L.filter (fn pos -> (az,ac)=pos; destinations m s z c az ac != Nil) (if u.id==70 then [(z,c)] else spaces).
+relocate m s az ac bz bc =
+  p=Bd.sideOf m s;
+  a=Bd.slotOf p az ac;
+  if not (movable a and boardTile bz bc) or Bd.occ p bz bc or (bz==1 and Cd.airWing a.id) then m else
+    Bd.setSide m s (Bd.setSlot (Bd.setSlot p az ac Bd.noU) bz bc {a | mp=0,mode=0,chg=0}).
+spaceAct m s z c az ac bz bc =
+  if not (spaceOk m s z c az ac bz bc) then m else
+    p=Bd.sideOf m s;
+    u=Bd.slotOf p z c;
+    ts=spatialSide s u;
+    paid=spend (Bd.setSide m s {p | stock=p.stock - spaceCost u.id}) s z c;
+    cast=Md.cue (Md.note paid "{Md.sideName s}: {spaceName u.id} {az}/{ac+1} to {bz}/{bc+1}") (Voice.ability u.id);
+    hit=if u.id!=75 then cast else
+      packets=if az<bz or (az==bz and ac<bc) then [(az,ac,2),(bz,bc,4)] else [(bz,bc,4),(az,ac,2)];
+      batch cast u.id ts packets True;
+    relocate hit ts az ac bz bc.

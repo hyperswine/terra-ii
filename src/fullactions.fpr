@@ -28,7 +28,7 @@ placements m (i,id) =
   L.map (fn pos -> (z,c) = pos; Md.ACall 1 i z c)
     (L.filter (fn pos -> (z,c) = pos; Ru.canPlace m.en cd z c) slots).
 
-abilities m u z c = case Ef.abilOf u.id of
+abilities m u z c = case Ru.ability m.en u of
     Ef.NoAbil -> Nil
   | Ef.Abil name shape kind cost desc ->
     targets = case shape of
@@ -43,18 +43,25 @@ unitActions m (z,c) =
   moves = L.concatMap (fn pos -> (tz,tc) = pos;
     if not (Ru.canMove m.en z c tz tc) then Nil
     else [Md.moveAction 1 z c tz tc])
-    (Ru.neighbours z c);
+    (Ru.moveSlots m.en z c);
   mobility = if z == 2 and Ru.canRecall m.en c then moves + [Md.ARecall 1 c] else moves;
   options = if Ru.canFlip m.en z c then mobility + [Md.AFlip 1 c] else mobility;
   if not (Ru.canAct u) then options else
-    front = if z != 1 then Nil else
+    front = if z==2 then
+      if Ru.canOverAt z u then [Md.AOver 1 z c] else if not (Cd.airWing u.id) then Nil else
+        L.map (fn pos -> (tz,tc)=pos; Md.AAttack 1 z c tz tc)
+          (L.filter (fn pos -> (tz,tc)=pos; Ru.canAttackFrom m 1 z c u tz tc) ([(3,c)]+slots))
+    else
       if Ru.canCharge u then
         [Md.ACharge 1 c] + L.map (fn pos -> (tz,tc) = pos; Md.AFire 1 c tz tc)
           (L.filter (fn pos -> (tz,tc) = pos; Ru.canFire m 1 u tz tc)
             ([(3,c)] + slots))
-      else (if Ru.canOver u then [Md.AOver 1 c] else Nil) + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
+      else (if Ru.canOver u then [Md.AOver 1 z c] else Nil) + L.map (fn pos -> (tz,tc) = pos; Md.AAttack 1 1 c tz tc)
         (L.filter (fn pos -> (tz,tc) = pos; Ru.canAttack m 1 c u tz tc) ([(3,c)] + slots));
-    options + front + abilities m u z c +
+    spatial=if not (Ru.spatial m.en u) then Nil else
+      L.concatMap (fn first -> (az,ac)=first;
+        L.map (fn last -> (bz,bc)=last; Md.ASpatial 1 z c az ac bz bc) (Ru.destinations m 1 z c az ac)) (if u.id==70 then [(z,c)] else slots);
+    options + front + abilities m u z c + spatial +
       (if m.ecology and Hive.apex u.id then L.map (fn bit -> Md.AEvolve 1 z c bit) (L.filter (Hive.canEvolve m.en u) Hive.bits) else Nil) +
       (if m.ecology and z==1 and m.env>=Bal.softEnv then L.map (fn tc -> Md.AClear 1 z c tc) (L.filter (Hive.canClear m 1 z c) cols) else Nil).
 

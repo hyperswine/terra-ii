@@ -72,7 +72,7 @@ sameHintInput a b =
   sideKey a.me == sideKey b.me and sideKey a.en == sideKey b.en.
 
 sideKey p = (p.hq, rowKey p.fwd, rowKey p.rear).
-rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id, u.mp)).
+rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id, u.mp, u.rdy, u.jam, u.cripple)).
 
 syncHint m (GotHint rev res) m3 = (m3, Nil).
 syncHint m msg m3 | sameHintInput m m3 = (m3, Nil).
@@ -110,7 +110,7 @@ advanceLive m =
         decided={m | ambushChoice=choice,keys=Nil,msg=if choice==1 then "Ambush!" else "Holding fire"};
         after=Ac.advance (Sv.journal decided "AMBUSH {choice}") tickMs;
         {after | ambushChoice=0})
-  else if kind==1 and s==1 and done==0 and m.replayOn==1 and t+tickMs>=Md.animDur m kind s z c / 2
+  else if kind==1 and z==1 and s==1 and done==0 and m.replayOn==1 and t+tickMs>=Md.animDur m kind s z c / 2
     and Ru.optionalTrap m s c tz tc
     then {m | ambushChoice=3,keys=Nil,msg="AMBUSH   column {tc+1}    ENTER fire    ESC hold"}
   else Ac.advance m tickMs.
@@ -141,7 +141,8 @@ musicCmd st =
   (path, duration) = Music.entry st.track;
   Game.music path st.volume.
 tuned now m =
-  (st, cmds) = volumes now m.soundtrack (L.reverse m.mus);
+  pool = Music.eligible m.title m.myFac m.enFac;
+  (st, cmds) = volumes now (Music.selectPool m.soundtrack pool) (L.reverse m.mus);
   if st.volume > 0 and now >= st.deadline and m.qt == 0 then
     next = Music.next st now;
     ({ m | soundtrack=next, mus=Nil }, cmds + [musicCmd next])

@@ -19,7 +19,7 @@ publicSide p = {p | spentHide=Nil,hand=Nil,deck=Nil,fwd=L.map mask p.fwd,rear=L.
 shell = Md.initMatch 0 1 0 0.
 view m s =
   own = Bd.sideOf m s;
-  {shell | broodDeck=m.broodDeck,ecology=m.ecology,shortfall=m.shortfall,broodPolicy=m.broodPolicy,difficulty=m.difficulty,extended=m.extended,en={own | deck=Nil},me=publicSide (Bd.sideOf m (1 - s)),turn=1,
+  {shell | arm=m.arm,supportTrial=m.supportTrial,offensiveKill=m.offensiveKill,broodDeck=m.broodDeck,ecology=m.ecology,shortfall=m.shortfall,broodPolicy=m.broodPolicy,difficulty=m.difficulty,extended=m.extended,en={own | deck=Nil},me=publicSide (Bd.sideOf m (1 - s)),turn=1,
     firstSide=(if m.firstSide == s then 1 else 0),tno=m.tno,env=m.env,envThirds=m.envThirds,enFac=(if s == 1 then m.enFac else m.myFac),
     myFac=(if s == 1 then m.myFac else m.enFac)}.
 
@@ -28,14 +28,16 @@ score (hq,damage,kill,threat,supply) m source atk 3 c =
 score (hq,damage,kill,threat,supply) m source atk z c =
   u = Bd.slotOf m.me z c;
   if u.down == 1 then damage * Int.min 1 atk else
-    dealt = Int.max 1 (Ru.matchupDamage source u.id atk - Ru.effArmor m 0 z c);
+    # Frozen targeting weights were calibrated with a one-point score floor,
+    # even at zero ATK. Keep this heuristic out of actual packet resolution.
+    dealt = Int.max 1 (Ru.combatDamage m source 0 z c atk);
     damage * Int.min dealt u.hp + (if dealt >= u.hp then kill else 0) +
       threat * u.atk + supply * Cd.cGen (Bd.uCard u).
 
 pick w m c z tc =
   atk = Ru.effAtk m 1 1 c;
   u = Bd.slotOf m.en 1 c;
-  front = if Cd.airWing u.id then [0,1,2,3,4] else [c - 1,c,c + 1];
+  front = [c - 1,c,c + 1];
   targets = [(3,c)] + L.map (fn col -> (1,col)) front + [(2,c - 1),(2,c),(2,c + 1)];
   (value,bz,bc) = L.fold (fn best pos ->
     (tz,col) = pos;
@@ -44,5 +46,6 @@ pick w m c z tc =
       next = score w m u.id atk tz col;
       if next > v then (next,tz,col) else best) (0 - 100000000,z,tc) targets;
   Md.AAttack 1 1 c bz bc.
+choose w state seat (Md.AAttack s 2 c tz tc) = Md.AAttack 1 2 c tz tc.
 choose w state seat (Md.AAttack s z c tz tc) = pick w (view state seat) c tz tc.
 choose w state seat action = action.

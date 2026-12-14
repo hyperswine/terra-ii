@@ -416,7 +416,7 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   slow=Mo.tri (1450+(id - 80)*43) (ms+ph);
   step=Mo.tri (if air then 230 else if acting and act==3 then 270 else 920) (ms+ph);
   collapse=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
-  height=y+(if air then (if Ru.flightTurn m s z then 760+slow/9 else 115) - collapse/9 else if id==87 then 0 - 95+slow/9 else 0);
+  height=y+(if air then 0 - collapse/9 else if id==87 then 0 - 95+slow/9 else 0);
   at=(x,height,z0);
   thick=if Hive.has u 1 then 150 else 0;
   hide=case id of
@@ -450,7 +450,7 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   spores=if Hive.has u 4 then
     risingMotes core x (height+sc/2) z0 (mixCol col (740,940,390) 850) ms ph 440 0 else core;
   if kind==1 or id==87 or id==88 or id==91 then spores else
-    swing=collapse/2 + (if air then (if Ru.flightTurn m s z then 160+step/3 else 55) else step/15+strike/6);
+    swing=collapse/2 + (if air then (if Ru.inFlight m s z c then 160+step/3 else 105+Mo.sinM ((ms+ph)*13)/4) else step/15+strike/6);
     limb=if id==95 then mixCol col (782,880,515) 845 else if air then mixCol col (865,705,350) 805 else mixCol col (415,475,245) 735;
     membranes=if air then
       Ent "hive{id}_leftVeins" at (tilt,ty,swing) (sc,sc,sc) (365,293,154) ::
@@ -578,10 +578,12 @@ sentryModel es socket x y z yaw sc mesh col glass =
   Ent "coin" (x, y + 72, z) 0 (980, 1000, 980) (tintDark col) ::
   Ent mesh (x, y, z) yaw (sc, sc, sc) col :: fitted.
 
-wingRest m s z hy clock =
-  if Ru.flightTurn m s z then
-    (680 + Mo.tri 1600 clock * 140 / 1000,hy + Mo.sweep 2900 clock * 90 / 1000,Mo.tri 2200 clock * 110 / 1000)
-  else (105,hy,0).
+# The same moving altitude anchors stationary wings and both ends of a sortie.
+hoverPos ms s z c =
+  (x,y,zz)=Bd.posOf s z c;
+  phase=Mo.phaseOf s z c;
+  (x,y+1080+Mo.sinM (ms*2+phase)*165/1000,zz).
+wingRest hy ms ph = (Mo.sinM (ms*2+ph+1571)/34,hy,Mo.sinM (ms+ph)/15).
 
 soloAirModel es m s z c mesh x y z0 d k col ms ph =
   Md.An kind as fz fc tz tc t done = m.anim;
@@ -595,9 +597,9 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (if mesh=="ang_celwing" then (440,710,1470,480) else if mesh=="net_survwing" then (140,900,780,480) else (1200,680,220,480)) :: es;
       wingSkin es1 mesh x y z0 (pitch,yaw,roll) sc col
     else
-      (hover,bankYaw,bankRoll) = wingRest m s z hy (ms+ph);
-      es1 = Ent "sphere" (x, y + hover + 160, z0 + d * 260) 0 (190, 120, 240) (matAmber col) :: es;
-      wingSkin es1 mesh x (y + hover) z0 (0,bankYaw,bankRoll) sc col.
+      attitude = wingRest hy ms ph;
+      es1 = Ent "sphere" (x, y + 160, z0 + d * 260) 0 (190, 120, 240) (matAmber col) :: es;
+      wingSkin es1 mesh x y z0 attitude sc col.
 
 # A recessed-looking violet mantle traces the dorsal vanes as the aircraft banks.
 wingSkin es "ang_celwing" x y z rot sc col =
@@ -626,8 +628,8 @@ airWingModel es m s z c x y z0 d k col ms ph =
             Ent "sphere" (x - fx * 1280 / 1000, y + 140, z0 - fz2 * 1280 / 1000) 0 (180, 160, 180) (1200, 680, 220, 480) :: es;
       dualMesh es1 "rep_airwing" "rep_airwing_trim" x y z0 (pitch, yaw, roll) (pitch, yaw, roll) sc bodyCol trimCol
     else
-      (hover,bankYaw,bankRoll) = wingRest m s z hy (ms+ph);
-      dualMesh es "rep_airwing" "rep_airwing_trim" x (y + hover) z0 (0, bankYaw, bankRoll) (0, bankYaw, bankRoll) sc bodyCol trimCol.
+      attitude = wingRest hy ms ph;
+      dualMesh es "rep_airwing" "rep_airwing_trim" x y z0 attitude attitude sc bodyCol trimCol.
 
 baseYaw d = if d < 0 then 0 else 3142.
 
@@ -744,7 +746,7 @@ airPos (x0, y0, z0) (tx, ty, tz) d t | t < 460 =
   k = Mo.easeInOut (Mo.clampK (t * 1000 / 460));
   px = x0 + (tx - x0) * k / 1000;
   pz = z0 + (tz - z0) * k / 1000;
-  py = 720 + 1120 * Mo.easeOut (Mo.clampK (t * 1000 / 240)) / 1000 - 360 * Mo.easeIn (Mo.clampK ((t - 180) * 1000 / 280)) / 1000;
+  py = y0 + (1840 - y0) * Mo.easeOut (Mo.clampK (t * 1000 / 240)) / 1000 - 360 * Mo.easeIn (Mo.clampK ((t - 180) * 1000 / 280)) / 1000;
   (px, py, pz).
 airPos (x0, y0, z0) (tx, ty, tz) d t =
   u = Mo.clampK ((t - 460) * 1000 / 620);
@@ -758,7 +760,7 @@ airPos (x0, y0, z0) (tx, ty, tz) d t =
   hz = (tz - z0) / 2;
   px = mx + hx * ca / 1000 + sideDir * 2500 * sa / 1000;
   pz = mz + hz * ca / 1000 + d * 1050 * sa / 1000;
-  py = 720 + 760 * (1000 - u) / 1000 + 1150 * sa / 1000;
+  py = y0 + (1480 - y0) * (1000 - u) / 1000 + 920 * sa / 1000;
   (px, py, pz).
 
 yawFromVel vx vz | vz < 0 = Mo.atanM (0 - vx) (0 - vz).

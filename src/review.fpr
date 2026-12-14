@@ -14,6 +14,7 @@ H = use "cardmemory".
 B = use "board".
 C = use "cards".
 E = use "effects".
+R = use "rules".
 L = use "std/list".
 S = use "std/string".
 Sv = use "save".
@@ -37,7 +38,7 @@ record m a next =
   view=F.observe m 0; human=canonical view a; legal=F.legalActions view;
   level=if m.difficulty==3 then 3 else 2;
   teacher=if level==3 then Sys.arena (fn _ -> Plans.choose Net.score 2 2 m 0 m.searchMemory m.reviewStep)
-          else G.best D.trainedWeights {view | broodPolicy=D.broodWeights 2} legal;
+          else G.best (G.weights view 2) {view | broodPolicy=D.broodWeights 2} legal;
   count=m.reviewTotal+1;
   rows=if teacher==human then m.reviewRows else ("Round {m.tno}, choice {count}",describe view human,describe view teacher)::m.reviewRows;
   updated={next | reviewStep=m.reviewStep+1,reviewTotal=count,reviewRows=rows};
@@ -49,7 +50,7 @@ record m a next =
 
 # The UI permits a click anywhere in an affected row or on any tile for a
 # team-wide effect. The policy enumerates one representative per effect.
-canonical v (M.AAbil _ z c tz tc) = u=B.slotOf v.en z c; case E.abilOf u.id of
+canonical v (M.AAbil _ z c tz tc) = u=B.slotOf v.en z c; case R.ability v.en u of
     E.Abil _ E.ShAllAllies _ _ _ -> M.AAbil 1 z c z c
   | E.Abil _ E.ShEnemyRow _ _ _ -> M.AAbil 1 z c tz 0
   | other -> M.AAbil 1 z c tz tc.
@@ -58,6 +59,7 @@ canonical v (M.AFire _ c 3 tc) = M.AFire 1 c 3 c.
 canonical v (M.AEnd _) = M.AEnd 1.
 canonical v a = M.actionForSide 1 a.
 
+describe v (M.ASpatial _ z c az ac bz bc) = "Spatial {slot z c}: {slot az ac} to {slot bz bc}".
 describe v (M.AEnd _) = "End turn".
 describe v (M.ACall _ i z c) = "Deploy {C.cName (C.cardOf (L.getWithDefault 0 i v.en.hand))} to {slot z c}".
 describe v a =

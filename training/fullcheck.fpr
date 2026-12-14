@@ -19,7 +19,7 @@ main =
   actions = F.legalActions (F.observe state 1);
   has = fn a -> L.member a actions;
   _ = need "duplicate action" (List.len actions == List.len (L.unique actions));
-  _ = need "attack and reaction" (has (Md.AAttack 1 1 0 2 1) and has (Md.AOver 1 0));
+  _ = need "attack and reaction" (has (Md.AAttack 1 1 0 2 1) and has (Md.AOver 1 1 0));
   _ = need "canonical HQ" (has (Md.AAttack 1 1 0 3 0) and not (has (Md.AAttack 1 1 0 3 1)));
   _ = need "support placement" (has (Md.ACall 1 0 2 0) and not (has (Md.ACall 1 0 1 1)));
   _ = need "moves" (has (Md.ARetreat 1 0) and has (Md.AAdvance 1 2));

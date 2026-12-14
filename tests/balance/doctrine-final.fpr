@@ -1,0 +1,44 @@
+profile extbase.
+M = use "model".
+G = use "actionpolicy".
+R = use "rules".
+F = use "fullactions".
+C = use "cards".
+L = use "std/list".
+B = use "board".
+H = use "cardmemory".
+T = use "turnplans".
+V = use "turnnet".
+P = use "prelude".
+
+step level pair =
+  (m,d)=pair; s=m.turn; p=B.sideOf m s;
+  a=Sys.arena (fn _ -> if level==3 then T.choose V.score 2 2 m s m.searchMemory d.k
+      else G.choose (G.weights m level) (F.observe m s));
+  next=F.step m s a;
+  call=case a of M.ACall _ i z c -> L.getWithDefault (0 - 1) i p.hand | other -> 0 - 1;
+  ending=case a of M.AEnd _ -> True | other -> False;
+  spatial=case a of M.ASpatial _ z c az ac bz bc -> True | other -> False;
+  drew=L.member 75 p.hand;
+  stats={d | n=d.n+1,k=if ending then 0 else d.k+1,pylons=d.pylons+P.bi (call==76),
+    saw=Int.max d.saw (P.bi drew),arch=d.arch+P.bi (call==75),space=d.space+P.bi spatial,
+    legal=Int.max d.legal (P.bi (drew and L.any (fn pos -> (z,c)=pos; R.canPlace p (C.cardOf 75) z c) F.slots)),
+    peak=Int.max d.peak p.momentum,fp=Int.max d.fp (L.fold (fn n u -> Int.max n u.fp) 0 (p.fwd+p.rear))};
+  history=if level==3 then H.update next m.searchMemory else m.searchMemory;
+  if d.n>600 or (next==m and m.over==0) then error "stalled policy" else
+    (next.over==0,({next | searchMemory=history,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},stats)).
+
+game level tier seed x y arm =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start=M.trialMatch arm level tier x y (deal x) (deal y);
+  d={n=0,k=0,pylons=0,saw=0,arch=0,space=0,legal=0,peak=0,fp=0};
+  (m,t)=Sys.loop (R.startTurn start 0,d) (step level);
+  print "{level},{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.n},{t.pylons},{t.saw},{t.legal},{t.arch},{t.space},{t.peak},{t.fp},{m.env}".
+
+main =
+  _=print "level,tier,deal,first,second,arm,winner,round,actions,pylons,arch_drawn,arch_legal,arch_calls,spatial,peak_M,peak_FP,env";
+  _=L.map (fn level -> L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else Sys.arena (fn u ->
+      _=L.map (game level tier seed x y) [0,5]; Unit)) (C.range 0 5)) (C.range 0 5))
+    (C.range 500 (if level==3 then 500 else 507))) [0,1,2,3]) [2,3];
+  Unit.

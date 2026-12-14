@@ -1,21 +1,33 @@
 # Terra II soundtrack
 
-The active playlist shuffles three NeoMusic recordings independently of
-battlefield selection and card draws. Each plays once per shuffle, and the
-last track cannot open the next shuffle. Pause halves the volume. M toggles
-playback and unmuting restarts the current track.
+Each shuffle includes the five shared recordings and one theme per represented
+faction with a score. Either player qualifies. A mirror match includes its
+theme once. Hiveform and NER currently have no exclusive music. The title
+screen uses only the shared tracks.
 
-| Track | Loop length |
-| --- | ---: |
-| Deep Current | 64.000 s |
-| Ember Watch | 65.455 s |
-| After the Snow | 80.000 s |
+| Track | Eligibility | Loop length |
+| --- | --- | ---: |
+| Deep Current | Shared | 64.000 s |
+| Ember Watch | Shared | 65.455 s |
+| After the Snow | Shared | 80.000 s |
+| Where the River Was | Shared | 194.430 s |
+| The Sky We Carry | Shared | 218.182 s |
+| Lanterns on the Causeway | Republic VI | 192.000 s |
+| The Long Standard | Southern Empire | 195.556 s |
+| A Dissent of One | Automaton Network | 192.000 s |
+| A Light Left On | Human Continuity Project | 189.474 s |
 
-[Scores and rendering instructions](../../design/terrain-studies/README.md)
-use NeoMusic and VSCO 2 CE samples. The six previous recordings remain in
-this directory for reference. They are excluded from the playlist and QOS
-music declarations.
+Music shuffles independently of terrain and card draws. Each track plays
+once per shuffle. The last track cannot open the next shuffle. Changing
+the eligible set starts a fresh shuffle and lets an eligible track finish.
+Pause halves the volume. M toggles playback and unmuting restarts the
+current track if it still qualifies.
+
+The [original three scores](../../design/terrain-studies/README.md) and
+[six orchestral scores](../../design/doctrine-music/) use NeoMusic.
+Six older inactive recordings remain here for reference.
 
 Run `qos run` from the Terra II project root. From elsewhere, set
-`FPR_ASSETS` to the absolute project root. For a standalone build, put the
-three active MP3s in `models/music/` alongside the .qa file.
+`FPR_ASSETS` to the absolute project root. For a standalone build, put
+the nine MP3s declared in `src/terra2.fpr` in `models/music/` beside the
+.qa file.

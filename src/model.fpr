@@ -4,6 +4,7 @@
 # (fields grouped by owner) -> model helpers & recap counters.
 # Only the board/rules fields are persisted to disk (see save.fpr / savecodec.fpr).
 
+Doc = use "doctrine".
 Rotation = use "rotation".
 Pr = use "prelude".
 Music = use "music".
@@ -38,14 +39,14 @@ goBack m = { m | screen = m.back }.
 # sel: SNone | SCard i | SPlace i z | SUnit z c | STarget z c (the attacker)
 # zone: the cursor's zone (0 hand, 1 my fwd, 2 my rear; under STarget 1 enemy
 # fwd, 2 enemy rear, 3 enemy HQ), cur: its index.
-Sel = Type (SNone | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c | SMove z c).
+Sel = Type (SNone | SSpace z c az ac | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c | SMove z c).
 
 # actions, queued and played one at a time
-Act = Type (ACall s i z c | AAttack s z c tz tc | AOver s c | ARetreat s c
+Act = Type (ACall s i z c | ASpatial s z c az ac bz bc | AAttack s z c tz tc | AOver s z c | ARetreat s c
           | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat | AFlip s c | AEvolve s z c bit | AClear s z c tc).
 
 moveAction s z c tz tc =
-  if tz == z then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
+  if tz == z or tc != c then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
 
 # the animation in flight: kind 0 none, 1 lunge, 2 shot, 3 slide, 4 pause, 5 summon, 6 ability
 An = Type (An kind s fz fc tz tc t done).
@@ -90,6 +91,8 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   (h1, r1) = Pr.split d1 5 Nil;
   { # match & rules configuration
     extended=tier, difficulty=level, ecology=True, shortfall=True,
+    # Classic is the simulation baseline. initModel selects Doctrine at boot.
+    arm=0,supportTrial=False, offensiveKill=False,
     broodDeck=brood, broodPolicy=Difficulty.broodWeights level,
     dealNear=s0, dealFar=s1, dealKnown=1, firstSide=0,
 
@@ -131,7 +134,10 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
 
 initWith s0 s1 = initMatch 0 1 s0 s1.
 
-initModel = initWith 8675309 4242.
+# New interactive sessions start on Doctrine. Explicit simulation constructors
+# keep the historical rules for control experiments and replay fixtures.
+initModel = trialMatch 5 1 0 0 1 8675309 4242.
+catalogue m f = Cd.facIds f + (if f==3 and doctrineFor m.arm f==3 then [76] else Nil).
 
 # what the Stats screen starts from before the disk is read
 # HUD preference lives in the profile so continuing an old match never resets it.
@@ -159,6 +165,7 @@ actionForSide s a = case a of
     ACall _ i z c -> ACall s i z c
   | AAttack _ z c tz tc -> AAttack s z c tz tc
   | AFire _ c tz tc -> AFire s c tz tc
+  | ASpatial _ z c az ac bz bc -> ASpatial s z c az ac bz bc
   | AAbil _ z c tz tc -> AAbil s z c tz tc
   | AMove _ z c tz tc -> AMove s z c tz tc
   | AAdvance _ c -> AAdvance s c
@@ -167,7 +174,7 @@ actionForSide s a = case a of
   | AFlip _ c -> AFlip s c
   | ARecall _ c -> ARecall s c
   | ARetreat _ c -> ARetreat s c
-  | AOver _ c -> AOver s c
+  | AOver _ z c -> AOver s z c
   | ACharge _ c -> ACharge s c
   | ABeat -> ABeat
   | other -> error "unexpected AI turn boundary".
@@ -179,3 +186,17 @@ firstAt pair s n = if sideValue pair s == 0 then setValue pair s n else pair.
 heavyUsed m s u =
   cd = Bd.uCard u;
   if Cd.cCost cd == 5 and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.
+
+# Arm 0 uses the unmodified catalogue. 1–4 select Republic, Empire, HCP
+# and Network independently. 5 enables the combined trial.
+doctrineFor arm f =
+  code=if f==0 then 1 else if f==1 then 2 else if f==3 then 3 else if f==2 then 4 else 0;
+  if arm>=7 and arm<=9 and f==2 then arm else if arm==6 and f==1 then 6 else if arm==5 or arm==code then code else 0.
+trialMatch arm level tier x y a b =
+  m=initWithMode level tier x y a b;
+  configure=fn p f seed ->
+    side={p | doctrine=doctrineFor arm f};
+    if not (Doc.hcp side) then side else
+      (hand,deck)=Pr.split (Cd.shuffle seed (Doc.pylons (deckFor level f))) 5 Nil;
+      {side | hand=hand,deck=deck};
+  {m | arm=arm,me=configure m.me x a,en=configure m.en y b}.

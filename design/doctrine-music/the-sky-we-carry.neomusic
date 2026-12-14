@@ -1,0 +1,140 @@
+tempo 88
+meter 4
+tuning 12 at C4
+sound wire = gain (velocity * adsr 0.56 0.34 1 1.28) lowpass (hz 149) 0.07 sampled "bass/fashionbass.sfz"
+sound solo = gain ((0.46 + 0.54 * velocity) * adsr 0.105 0.42 0.84 0.44) lowpass (hz 4800) 0.08 sampled "vsco/solo-violin.sfz"
+sound inner = gain (velocity * adsr 0.25 0.8 0.85 0.71) sampled "vsco/violas.sfz"
+sound lower = gain (velocity * adsr 0.18 0.8 0.85 0.64) sampled "vsco/cellos.sfz"
+sound upper = gain (velocity * adsr 0.31 0.75 0.8 0.85) sampled "vsco/violins.sfz"
+sound amber = gain (velocity * adsr 0.26 0.6 0.79 0.63) sampled "vsco/horn.sfz"
+sound felt = gain ((0.46 + 0.54 * velocity) * adsr 0.009 0 1 0.86) sampled "acoustic/salamander.sfz"
+reverb hall wet 0.43
+master rate 44100 bits 24 peak 0.74 tail 3
+instrument bass = wire gain 13.6 send 0.033 staff bass
+instrument violin = solo gain 2.9 pan 0.06 send 0.41
+instrument violas = inner gain 1.24 pan -0.14 send 0.44
+instrument cellos = lower gain 1.26 pan 0.24 send 0.39
+instrument violins = upper gain 2.67 pan -0.35 send 0.54
+instrument horn = amber gain 2.7 pan -0.24 send 0.53
+instrument piano = felt gain 1.24 pan -0.09 send 0.5
+
+arc x = level across {0:0.08 1/6:0.81 2/5:0.92 2/3:1 5/6:0.85 1:0.08} [x]
+sing x = gate 1.065 [arc [x]]
+deep x = level {0:0.49 1/3:0.88 2/3:1.21 1:1.52} [x:4]
+-- The Sky We Carry | Terra II | D minor to F major | 80 bars
+sound bite = gain (velocity * adsr 0.009 0.17 0.81 0.15) sampled "vsco/cello-spic.sfz"
+sound skin = lowpass (hz 1800) 0.08 sampled "rock/tom-18.sfz"
+sound step = lowpass (hz 1150) 0.1 sampled "rock/kick.sfz"
+sound strike = lowpass (hz 4800) 0.09 sampled "rock/snare-edge.sfz"
+sound thunder = sampled "vsco/bass-drum.sfz"
+sound light = lowpass (hz 8400) 0.07 sampled "vsco/cymbals.sfz"
+instrument bows = bite gain 1.86 pan -0.17 send 0.27
+instrument tom = skin gain 1.13 pitch 43 send 0.36
+instrument kick = step gain 1.14 pitch 36 send 0.11
+instrument snare = strike gain 2.05 pitch 38 send 0.32
+instrument boom = thunder gain 1.32 pitch 60 send 0.4
+instrument crash = light gain 0.74 pitch 60 pan 0.18 send 0.47
+
+-- 1–16 | A fifth opens into a suspended ninth. Let the second phrase
+-- come in early and hold the top of the figure over the bar line.
+thread = 2:1/2 9:3/2 7:1/2 5 4:1/2 5:3 2
+beyond = 0:1/2 5:3/2 9 12:5/2 7:3/2 4
+still = deep -22 deep -26 deep -19 deep -24
+wind = deep -29 deep -22 deep -26 deep -27
+low = -10:4 -7:4 -3:4 -5:4 -5:3 -2 -3:4 -7:4 -8:4
+innerLine = 5:6 2:2 0:4 4:4 2:4 5:4 2:4 1:4
+violin: humanize 8 [gate 1.065 [cresc 0.4 0.65 [thread beyond]
+  dim 0.65 0.36 [7:3 10 9:2 5 2 5:2 2:2 4:3 _]
+  vel 0.71 [sing [thread beyond 7 10 14:3 12 9:2 10:3 5 4:2 1:2]]]]
+piano: humanize 15 [vel 0.4 [gate 1.24 [(-10 -3):3 4 (-14 -7):2 2:2 (-7 0):3 5 (-12 -5):4
+  -5:2 2:2 -3:3 5 (-2 2):3 5 (-3 4):4]]]
+cellos: _:8 vel 0.51 [sing [-3:4 -5:4 -5:3 -2 -3:4 -7:4 -8:4 low]]
+violas: vel 0.49 [sing [innerLine innerLine]]
+bass: _:16 vel 0.54 [arc [wind still wind]]
+brook #a #b #c #d = a:1/2 b:1/2 c:3/4 b:1/4 d:3/2 c:1/2
+bank = brook -10 -3 2 5 brook -14 -7 -2 2 brook -7 0 5 9 brook -12 -5 0 4
+turn = brook -17 -10 -5 2 brook -10 -3 2 5 brook -14 -7 -2 5 brook -15 -8 -3 1
+piano: _:32 humanize 17 [vel 0.48 [gate 1.28 [arc [bank turn]]]]
+violins: _:32 vel 0.46 [sing [9:4 10:4 9:4 7:4 10:4 9:4 5:4 4:4]]
+
+-- 17–32 | Pass the rising phrase from section to soloist. Cut the
+-- percussion and low voices before the unaccompanied pickup.
+reach = 5:1/2 12:3/2 10:1/2 9 7:1/2 9:3 5
+climb = deep -26 deep -24 deep -22 deep -27
+walk = -7:4 -5:4 -3:4 -8:4
+rise = 2:3 5 4:4 5:3 2 1:4
+violin: _:64 humanize 9 [gate 1.065 [vel 0.72 [sing [
+  reach 9:3/2 14:1/2 17:2 16:2 13:2 10:3 14 12:2 7:2 9:3 12 13:4]]
+  cresc 0.55 0.83 [10:2 14 17 16:3 12 14:2 17:2 21:3 16 17:3/2 14:1/2 10 14 16:2 19:2 21:2 16 13]
+  _:3 vel 0.65 [9:1/2 12:1/2]]]
+bass: _:64 vel 0.64 [level across {0:0.06 1/4:0.81 2/3:1 1:0.89} [climb climb climb deep -26 deep -24 deep -27]]
+cellos: _:64 vel 0.64 [sing [walk walk walk -7:4 -5:4 -8:4]]
+violas: _:64 vel 0.61 [sing [rise rise rise 5:4 4:4 1:4]]
+violins: _:64 vel 0.63 [sing [10:4 7:4 9:4 4:4 5:4 7:4 9:4 13:4 14:4 12:4 9:4 13:4 14:4 12:4 16:4]]
+horn: _:80 vel 0.59 [sing [-2:3 -7 -5:4 -3:3 -7 -8:4 -7:3 -2 -5:4 -3:4 -8:4 -2:4 -5:4 -3:4]]
+stepUp = brook -14 -7 -2 5 brook -12 -5 0 4 brook -10 -3 2 5 brook -15 -8 -3 1
+piano: _:64 vel 0.51 [gate 1.2 [arc [stepUp*3 -2 2 5 10 0 4 7 12 1 4 9 13]]]
+push #a #b = [a _ b a _ b a b]:1/2
+pace = push -14 -7 push -12 -5 push -10 -3 push -15 -8
+bows: _:80 humanize 16 [gate 0.74 [cresc 0.32 0.77 [pace*2 push -14 -7 push -12 -5 push -15 -8]]]
+tom: _:78 humanize 14 [cresc 0.36 0.79 [0 0 [0:3 0]*6 [0:2 0 0]*3 0 0:1/2 0:1/2 0 0]]
+kick: _:96 cresc 0.51 0.77 [[0:3 0]*4 [0:2 0:2]*3]
+snare: _:112 cresc 0.27 0.63 [[0 _ 0 _]*2 [0 0 0:1/2 0:1/2 0]]
+
+-- 33–64 | Four linked statements. Hold the downbeat at full strength.
+open x = gate 1.055 [level across {0:0.96 1/4:1 1/2:0.88 3/4:1 1:0.92} [x]]
+flight = 17:3 14:1/2 12:1/2 14:3/2 17:1/2 21:2 19:3 17 16:2 12 9
+answer = 10:1/2 17:3/2 14 10 9:2 14 17 19:3 14 16:3 13
+violin: _:128 humanize 6 [vel 0.86 [open [flight answer
+  14:1/2 21:5/2 19 17:2 14:2 12 17 21:3 19 16:2
+  14:2 10 14 17:3 21 22:3/2 21:1/2 17 14 16:4]]
+  vel 0.8 [open [17:2 12 9 10:2 14 17 19:3 16 14:2 9:2
+  10 14 17:2 19:2 12 16 21:3 17 16:2 13:2]]
+  vel 0.91 [open [21:3 17 14 17 22:2 24:3 21 19:3/2 16:1/2 12 16
+  17:1/2 22:3/2 26:3 24 21:2 22:2 17 14 16:3 13]]]
+violins: _:128 vel 0.74 [open [up -12 [flight answer] 9:4 10:4 12:4 7:4 10:4 9:4 14:4 13:4
+  9:4 10:4 12:4 9:4 5:4 7:4 9:4 13:4 14:4 10:4 12:4 7:4 10:4 14:4 10:4 9:4]]
+bridge = deep -19 deep -26 deep -24 deep -22 deep -26 deep -24 deep -22 deep -27
+bass: _:128 vel 0.72 [level across {0:1 1/3:0.99 1/2:0.82 3/4:1 1:0.92} [still wind still wind bridge still wind]]
+cellos: _:128 vel 0.71 [open [low low -7:4 -2:4 -5:4 -3:4 walk low]]
+violas: _:128 vel 0.68 [open [innerLine innerLine 0:4 2:4 4:4 5:4 rise innerLine]]
+horn: _:128 vel 0.78 [open [-10:2 -3:2 -2:3 -7 -3:4 -5:3 -8 -5:3 -2 -3:3 -7 -2:4 -8:4
+  -3:3 -7 -2:2 -7:2 -5:4 -8:4 -5:3 -2 -3:4 -7:3 -2 -3:4
+  -7:3 0 -2:4 -5:2 0:2 -3:4 -2:3 -7 -5:3 -8 -3:4 -8:4
+  -10:2 -3:2 -2:3 -7 -3:4 -5:3 -8 -5:2 -2:2 -3:4 -2:4 -3:4]]
+drive = push -10 -3 push -14 -7 push -7 0 push -12 -5
+march = push -17 -10 push -10 -3 push -14 -7 push -15 -8
+bows: _:128 humanize 15 [vel 0.76 [gate 0.78 [drive march drive march _:16 pace drive march]]]
+piano: _:128 humanize 16 [vel 0.54 [gate 1.22 [bank turn bank turn
+  brook -7 0 5 9 brook -14 -7 -2 5 brook -12 -5 0 4 brook -10 -3 2 5 stepUp bank turn]]]
+hit = 0:3/2 0:3/2 0 0:2 0:3/2 0:1/2
+back = _:2 0:2 _:2 0:3/2 0:1/2
+kick: _:128 vel 0.86 [hit*8 [0:3 0]*4 hit*6]
+snare: _:128 humanize 5 [vel 0.69 [back*8 _:16 back*6]]
+tom: _:128 humanize 12 [vel 0.73 [[0:4 _:3 0 _:4 _:2 0 0:1/2 0:1/2]*4 _:14 0 0
+  [0:4 _:3 0 _:4 _:2 0 0:1/2 0:1/2]*3]]
+boom: _:128 vel 0.82 [0:16 0:16 0:32 0:16 0:16 0:16 0:16]
+crash: _:128 vel 0.61 [0:32 0:48 0:16 0:32]
+
+-- 65–80 | Resolve the dominant. Let the line slow to half speed
+-- while the instruments fall away, leaving just the first interval.
+violin: _:256 humanize 10 [gate 1.07 [dim 0.81 0.47 [14:5 10:3 9:3 12 7:4
+  10:3 14 9:4 10:3 5 4:4] dim 0.51 0.2 [2 9:3 7 5:2 4 5:6 2:2 7:3 10 9:4]]]
+violins: _:256 vel 0.57 [sing [9:4 5:4 12:4 7:4 5:4 9:4 5:4 4:4]]
+bass: _:256 vel 0.61 [level across {0:1 1/3:0.86 2/3:0.62 1:0.02} [still wind still]]
+cellos: _:256 vel 0.56 [gate 1.06 [dim 0.88 0.12 [low low]]]
+violas: _:256 vel 0.54 [sing [innerLine innerLine]]
+piano: _:256 humanize 14 [gate 1.22 [dim 0.56 0.29 [bank turn thread beyond 7:3 10 9:4 5:4 (-3 4):3 9]]]
+
+-- Stagger the bows across the phrase changes. Each held note swells
+-- through the previous cadence and releases under the new entrance.
+carry x = vel 0.65 [level {0:0.06 1/4:0.73 1/2:1 3/4:0.78 1:0.08} [x]]
+seam x = gate 1.75 [carry [x:2]]
+cellos: carry [-10:5] carry [-7:7]
+violas: _:61 carry [(1 4):6]
+-- Keep the hollow A–E fifth behind the exposed violin pickup.
+cellos: _:122 carry [-3:7]
+violas: _:123 carry [4:6]
+cellos: _:300 carry [-5:6] carry [-3:5] carry [-7:5]
+violas: _:303 carry [2:6] carry [5:5] carry [4:6]
+cellos: _:318 seam -3

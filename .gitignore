@@ -41,3 +41,6 @@ NOTES.txt
 
 # Python interpreter caches from local experiments
 __pycache__/
+
+# Local listening bundles duplicate the individual scores and renders
+/design/doctrine-music/*.zip
