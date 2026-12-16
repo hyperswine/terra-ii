@@ -4,7 +4,7 @@
 # (docs/2026-11-12-GAME-MVU.md, step 6).
 profile extbase.
 
-Mvu = use "std/mvucore".
+Mvu = use "std/mvu".
 Game = use "std/game".
 AC = use "std/actor".
 Endpoint = use "mods/epservice".

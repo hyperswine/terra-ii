@@ -40,7 +40,7 @@
 #: music ../models/music/a-light-left-on-bgm.mp3
 profile extbase.
 
-Mvu = use "std/mvucore".
+Mvu = use "std/mvu".
 Game = use "std/game".
 Run = use "mods/gamerun".
 Sfx = use "mods/sfx".
