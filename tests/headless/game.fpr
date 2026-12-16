@@ -4,6 +4,7 @@
 # (docs/2026-11-12-GAME-MVU.md, step 6).
 profile extbase.
 
+Mvu = use "std/mvucore".
 Game = use "std/game".
 AC = use "std/actor".
 Endpoint = use "mods/epservice".
@@ -214,7 +215,7 @@ runFs me fs (Game.Append name text) = FS.append me fs name text.
 isErr (Err _) = True.
 isErr (Ok _) = False.
 
-settleReal : Int -> Int -> (fuel : Int | measure fuel) -> model -> List Game.Effect -> List Game.Effect -> (model, List Game.Effect) .
+settleReal : Me -> Actor Wire.Rpc -> (fuel : Int | measure fuel) -> _ -> List Game.Effect -> List Game.Effect -> (_, List Game.Effect) .
 settleReal me fs fuel m es done = case es of
     Nil -> (m, done)
   | Game.ETask task toMsg :: more ->
@@ -243,13 +244,13 @@ bootDisk me =
   dev = device "blk";
   disk = IO.serveWithOn hart me dev unsupported unsupported;
   store = case FS.startBlockOn hart me disk of Ok s -> s | Err why -> error why;
-  _ = EP.register me ns "/services/files" (Wire.spawn 8 Wire.inboxBytes (Files.serve store));
+  _ = EP.register me ns "/services/files" (Wire.spawn 8 Wire.inboxBytes (Files.serve (Some store)));
   (ns, store, disk).
 
 realDisk u =
-  me = myself 0;
+  me = myself Unit;
   (ns, store, disk) = bootDisk me;
-  fs = FS.connect me ns;
+  fs = case FS.connect me ns of Some a -> a | None -> error "missing Files service";
   # 1. Fresh real disk: boot, start game, save turn 1
   (m0, e0) = Game.start app 0;
   (m1, es1) = settleReal me fs 32 m0 e0 Nil;
@@ -566,7 +567,7 @@ ambientLayers u =
   board = {m | me=p,en=enemy};
   (next, cmd) = Amb.pulse 1000 board;
   _ = check "ambience: audible fleet, river and angel chord share one pulse"
-    (case cmd of [Game.Sound tones seed] -> tones == Tones.river + Tones.truck + Tones.tank + Tones.angels | other -> False);
+    (case cmd of [Mvu.Perform (Game.ESound tones seed)] -> tones == Tones.river + Tones.truck + Tones.tank + Tones.angels | other -> False);
   (same, quiet) = Amb.pulse 1799 next;
   (paused, stop) = Amb.pulse 1800 {next | screen=Md.scrPause};
   _ = check "ambience: no retrigger before deadline or while paused" (quiet == Nil and stop == Nil);
@@ -576,7 +577,7 @@ ambientLayers u =
     row = Bd.setSlot m.en 2 1 soldier;
     mixed = {m | ambientBeat=beat,en=row,me=Bd.setSlot m.me 1 2 soldier};
     bed = fn state -> case Amb.pulse 1000 state of
-        (next,[Game.Sound tones seed]) -> tones
+        (next,[Mvu.Perform (Game.ESound tones seed)]) -> tones
       | other -> Nil;
     concealed = {m | ambientBeat=beat,en=Bd.setSlot row 2 1 {soldier | down=1}};
     check "idle {id}: once for both armies, silent when concealed or fighting"
@@ -589,7 +590,7 @@ ambientLayers u =
   hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
   (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
   check "ambience: riverbank calls on an empty field, face-down units stay quiet"
-    (case nature of [Game.Sound tones seed] -> tones == Tones.river + Tones.reeds | other -> False).
+    (case nature of [Mvu.Perform (Game.ESound tones seed)] -> tones == Tones.river + Tones.reeds | other -> False).
 
 factionActions u =
   base = Md.initMatch 0 1 11 17;

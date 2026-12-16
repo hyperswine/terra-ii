@@ -40,6 +40,7 @@
 #: music ../models/music/a-light-left-on-bgm.mp3
 profile extbase.
 
+Mvu = use "std/mvucore".
 Game = use "std/game".
 Run = use "mods/gamerun".
 Sfx = use "mods/sfx".
@@ -108,6 +109,6 @@ transition now stamp msg w =
     else (hud, faces) = Ui.layout tree m w.faces;
          ({ game=m, tree=tree, hud=hud, faces=faces, phase=phase, tickAt=stamp }, cs).
 
-main = Run.run { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
-                 flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True }
+main = Mvu.run (Run.driver { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
+                 flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True })
                (Game.app liveInit liveUpdate liveSubs view).
