@@ -85,7 +85,7 @@ liveInit flags =
   ({ game=m, tree=tree, hud=hud, faces=faces, tickAt=Sys.uptimeMs Unit, phase=0 }, cs).
 # The desktop loop samples time once per presented frame. A due simulation
 # tick still advances exactly 40 ms, as in the headless game.
-liveSubs w = [Game.tick 1 Gm.Tick, Game.keys Gm.keyMsg, Game.wheel Gm.wheelMsg].
+liveSubs w = Mvu.SubBatch [Game.tick 1 Gm.Tick, Game.keys Gm.keyMsg, Game.wheel Gm.wheelMsg].
 view w =
   pose = Ac.visualAt w.game w.phase Gm.tickMs;
   Game.layers (Sn.scene pose) w.hud.
@@ -111,4 +111,4 @@ transition now stamp msg w =
 
 main = Mvu.run (Run.driver { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
                  flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True })
-               (Game.app liveInit liveUpdate liveSubs view).
+               (Mvu.App liveInit liveUpdate liveSubs view).
