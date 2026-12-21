@@ -1,0 +1,24 @@
+manifest = 2
+
+[app]
+id = "terra"
+name = "Terra II Classic"
+version = "1.0.0"
+kind = "app"
+
+[build]
+entry = "classic.fpr"
+target = "qos-portable"
+optimize = "checks-only"
+compiler-memory-mb = 2048
+
+[run]
+display = "gl"
+disk-mb = 8
+
+[sdk]
+version = "0.7.0"
+
+[permissions]
+"/services/files/terra" = "rw"
+"/services/graphics/terra" = "rw"

@@ -25,7 +25,7 @@ Core = use "mods/coreutil".
 profFold p line | Core.strEq line "hud left" = { p | leftHud = True }.
 profFold p line | Core.strEq line "hud split" = { p | leftHud = False }.
 profFold p line =
-  n = strlen line;
+  n = String.len line;
   (w, i) = Core.wordAt line 0 n;
   if Core.strEq w "start"
     then { p | played = p.played + 1, gone = p.gone + 1 }
@@ -57,9 +57,9 @@ gameRec m =
   (h0, h1) = m.firstHit; (a0, a1) = m.firstHeavy; (g0, g1) = m.supplyMade;
   (near, far) = m.searchMemory;
   extendedSave = m.difficulty == 3 or m.arm!=0;
-  scenery = if m.landscape.id < 0 then "" else " {m.landscape.rng} {m.landscape.id} " + ints m.landscape.bag;
+  scenery = if m.landscape.id < 0 then "" else " {Pr.seedText m.landscape.rng} {m.landscape.id} " + ints m.landscape.bag;
   header = if m.arm!=0 then "terra2 9" else if extendedSave then "terra2 8" else "terra2 7";
-  "{header}\ng {m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {m.dealNear} {m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1} {m.difficulty} {m.extended} {m.envThirds}{scenery}\n" + sideRec m.me + sideRec m.en + (if extendedSave then ledgerRec near + ledgerRec far else "") +
+  "{header}\ng {Pr.seedText m.seed} {m.turn} {m.tno} {m.env} {m.called} {m.lostU} {m.kills} {m.dmg} {m.myFac} {m.enFac} {m.dealKnown} {Pr.seedText m.dealNear} {Pr.seedText m.dealFar} {m.firstSide} {h0} {h1} {a0} {a1} {g0} {g1} {m.difficulty} {m.extended} {m.envThirds}{scenery}\n" + sideRec m.me + sideRec m.en + (if extendedSave then ledgerRec near + ledgerRec far else "") +
     (if m.arm==0 then "" else "a {m.arm} {Pr.bi m.offensiveKill}\n"+doctrineLine m.me+doctrineLine m.en).
 
 # The v9 extension follows the two search ledgers. Unit fields stay in
@@ -188,20 +188,24 @@ loadLedger ls index =
 
 # a line's numbers after its one-letter tag
 lineInts line =
-  n = strlen line;
+  n = String.len line;
   (w, i) = Core.wordAt line 0 n;
-  intsFrom line i n.
+  intsFromGo line i n (if w == "g" then 0 else 24) (n - i).
 
-intsFrom line i n = intsFromGo line i n (n - i).
-intsFromGo : String -> Int -> Int -> (rem : Int | measure rem) -> List Int .
-intsFromGo line i n rem =
+intsFrom line i n = intsFromGo line i n 24 (n - i).
+intsFromGo : String -> Int -> Int -> Int -> (rem : Int | measure rem) -> List Int .
+intsFromGo line i n field rem =
   if rem <= 0 then Nil
   else if i >= n then Nil
   else
     (w, j) = Core.wordAt line i n;
-    if strlen w == 0
-      then intsFromGo line j n (rem - 1)
-      else (if charAt w 0 == 45 then 0 - Core.parseDigitsAt w 1 else Core.parseDigits w) :: intsFromGo line j n (rem - 1).
+    if String.len w == 0
+      then intsFromGo line j n field (rem - 1)
+      else if field == 0 or field == 11 or field == 12 or field == 23 then
+        (case Pr.readSeed w of
+            Ok seed -> seed :: intsFromGo line j n (field + 1) (rem - 1)
+          | Err _ -> if field == 23 then Nil else 0 :: intsFromGo line j n (field + 1) (rem - 1))
+      else (if String.at w 0 == 45 then 0 - Core.parseDigitsAt w 1 else Core.parseDigits w) :: intsFromGo line j n (field + 1) (rem - 1).
 
 sideOfLines sl dl hl fl rl =
   sv = lineInts sl;

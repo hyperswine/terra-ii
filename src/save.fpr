@@ -25,6 +25,7 @@ L = use "std/list".
 Strings = use "std/string".
 Md = use "model".
 Game = use "std/game".
+Pr = use "prelude".
 Core = use "mods/coreutil".
 Codec = use "savecodec".
 
@@ -134,7 +135,7 @@ retryMissing m rest url text note =
 lastLine : (xs : List String | measure xs) -> String -> String .
 lastLine xs last = case xs of
     Nil -> last
-  | l :: r -> if strlen l == 0 then lastLine r last else lastLine r l.
+  | l :: r -> if String.len l == 0 then lastLine r last else lastLine r l.
 
 # The tick counts down the retry rest window.
 rested m | m.wait > 0 = { m | wait = m.wait - 1 }.
@@ -144,10 +145,10 @@ rested m = m.
 rec m line = { m | prof = Codec.profFold m.prof line, recs = (profUrl, line) :: m.recs }.
 journal m line = { m | replayNum = m.replayNum + 1, recs = (journalUrl, "{m.replayNum + 1} " + line) :: m.recs }.
 openReplay m kind = rules=if m.arm==0 then replayRules else "terra-ii-doctrine-v1"; { m | replayOn = 1, recs = (journalUrl, "B 1 {kind} {m.replayId} {m.replayNum} {rules} " + Strings.join "|" (Core.lines (Codec.gameRec m))) :: m.recs }.
-startRec m = openReplay (rec { m | replayId = m.prof.played + 1 } "start {m.seed}") "new".
+startRec m = openReplay (rec { m | replayId = m.prof.played + 1 } "start {Pr.seedText m.seed}") "new".
 endRec m won =
   w = if won then "win" else "loss";
-  m2 = rec m "end {m.seed} {w} {m.tno} {Int.max 0 m.me.hq} {Int.max 0 m.en.hq} {m.called} {m.lostU} {m.kills} {m.dmg}";
+  m2 = rec m "end {Pr.seedText m.seed} {w} {m.tno} {Int.max 0 m.me.hq} {Int.max 0 m.en.hq} {m.called} {m.lostU} {m.kills} {m.dmg}";
   { m2 | recs = (gameUrl, "none") :: m2.recs, dirty = 0 }.
 saveGame m = { m | recs = (gameUrl, Codec.savePayload m) :: m.recs, dirty = 0 }.
 
