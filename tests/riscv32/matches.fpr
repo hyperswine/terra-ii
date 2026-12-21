@@ -1,0 +1,50 @@
+# Headless parity fixture for the real Classic rules, turn planner and
+# snapshot codec. Resolve animations immediately as in tests/balance.
+profile extbase.
+Md = use "../../src/model".
+AI = use "../../src/ai".
+Ac = use "../../src/actions".
+Ru = use "../../src/rules".
+Save = use "../../src/savecodec".
+Pr = use "../../src/prelude".
+L = use "std/list".
+AC = use "std/actor".
+
+playActions s m plan = L.fold (fn state a -> if state.over != 0 then state else
+  Ac.advance (Ac.startAct state (Md.actionForSide s a)) 10000) m plan.
+
+# No target word wrap in the trace digest.
+digest bytes =
+  (_,d) = Sys.loop (0,0) (fn pair ->
+    (i,h) = pair;
+    if i >= String.len bytes then (False,pair)
+    else (True,(i + 1,(h * 251 + String.at bytes i) % 4000037)));
+  d.
+
+turn resume state =
+  (n,s,m) = state;
+  started = Ru.startTurn m s;
+  view = if s == 1 then started else
+    { started | me=started.en,en=started.me,myFac=started.enFac,enFac=started.myFac,turn=1 };
+  before = AC.nowMs Unit;
+  plan = if started.over != 0 then Nil else AI.aiPlan view;
+  after = AC.nowMs Unit;
+  _ = print "ai {n} ms={if after >= before then after - before else (1073741823 - before) + 1 + after}";
+  played = playActions s started plan;
+  ended = if played.over != 0 then played else Ru.endTurn played s;
+  next = { ended | queue=Nil,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil };
+  bytes = Save.gameRec next;
+  _ = print "step {n} {s} {digest bytes} {plan}";
+  restored = if resume and n == 4 then Save.loadGame Md.initModel bytes else next;
+  if n > 300 then error "exceeded 150 rounds" else
+    (next.over == 0, (n + 1,1 - s,restored)).
+
+match seed resume =
+  initial = Md.initMatch 0 1 seed (Pr.rnd seed);
+  (n,_,end) = Sys.loop (0,0,initial) (turn resume);
+  print "result {Pr.seedText seed} {n} {end.over} {end.me.hq} {end.en.hq}".
+main =
+  _ = match 1 False;
+  _ = match 1 True;
+  _ = match (0 - 1) False;
+  match (0 - 1) True.

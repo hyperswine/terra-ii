@@ -8,7 +8,7 @@ draw ids rng last bag =
   pool = if fresh then ids else bag;
   choices = if fresh then L.filter (fn id -> id != last) pool else pool;
   next = Pr.rnd rng;
-  pick = (next / 256) % L.length choices;
+  pick = Pr.seedShift8 next % L.length choices;
   id = L.getWithDefault 0 pick choices;
   (next, id, L.filter (fn item -> item != id) pool).
 
@@ -25,6 +25,6 @@ restore base fields = case fields of
     rng :: id :: bag ->
       valid = fn i -> L.member i maps and i != id;
       ok = case bag of Nil -> True | [a] -> valid a | [a,b] -> a != b and valid a and valid b | other -> False;
-      if rng >= 0 and rng < 2147483648 and L.member id maps and ok
+      if L.member id maps and ok
         then { rng=rng, id=id, bag=bag } else base
   | other -> base.

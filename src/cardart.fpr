@@ -76,11 +76,11 @@ meshes = [("ink_even", quad), ("ink_odd", quad)].
 localSpans : _ -> Int -> (rem : Int | measure rem) -> Int -> Int -> Int -> Int -> _ -> _ .
 localSpans data i rem w h crop id acc | rem <= 0 = acc.
 localSpans data i rem w h crop id acc =
-  flags = charAt data (i+4) - 48;
-  sx = charAt data i - 48 + 64 * ((flags / 16) % 2);
-  sy = charAt data (i+1) - 48;
-  sw = charAt data (i+2) - 47 + 64 * (flags / 32);
-  sh = charAt data (i+3) - 47;
+  flags = String.at data (i+4) - 48;
+  sx = String.at data i - 48 + 64 * ((flags / 16) % 2);
+  sy = String.at data (i+1) - 48;
+  sw = String.at data (i+2) - 47 + 64 * (flags / 32);
+  sh = String.at data (i+3) - 47;
   inside = 92 - 2 * crop;
   left = Int.max 0 (sx-crop) * w / inside;
   right = Int.min inside (sx+sw-crop) * w / inside;
@@ -93,7 +93,7 @@ localSpans data i rem w h crop id acc =
 
 artwork id w h =
   data = Print.plate id;
-  L.reverse (localSpans data 0 ((strlen data + 4) / 5) w h (if w < 150 then 6 else 0) id Nil).
+  L.reverse (localSpans data 0 ((String.len data + 4) / 5) w h (if w < 150 then 6 else 0) id Nil).
 
 placeArt : (xs : List _ | measure xs) -> _ -> Int -> Int -> _ -> _ .
 placeArt xs mesh ox oy acc = case xs of

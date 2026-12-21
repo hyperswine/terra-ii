@@ -1,0 +1,151 @@
+# Terra II Classic, shared by Portable and the single-foreground SDK.
+# One fixed duel. Silent. The 40 ms logical clock never follows page flips.
+profile extbase.
+G = use "../src/game".
+Input = use "../src/input".
+Ai = use "../src/ai".
+Play = use "qos/play".
+M = use "../src/model".
+B = use "../src/board".
+C = use "../src/cards".
+Save = use "../src/savecodec".
+F = use "qos/session".
+S = use "qos/surface".
+L = use "std/list".
+AC = use "std/actor".
+T = use "std/typedactor".
+
+short limit text = if String.len text > limit then String.sub text 0 limit else text.
+row cache lod width y colour units =
+  L.concat (L.map (fn entry ->
+    (i,u) = entry;
+    x = 20 + i*width;
+    if not (B.alive u) then [S.fill x y (width - 6) 72 132]
+    else [S.fill x y (width - 6) 72 colour, Play.model cache u.id lod (x+4) (y+4) (if lod == 2 then 64 else if lod == 1 then 48 else 32) (if colour == 141 then 240 else 192),
+          S.label (x+74) (y+8) (short 7 (C.cName (B.uCard u))),S.label (x+74) (y+40) "{u.id} {u.atk}/{u.hp}"] +
+         (if u.flash == 0 then Nil else [S.fill (x+4) (y+66) (width - 14) 4 (if u.flash < 0 then 199 else 247)])) (L.indexed units)).
+handStart m = if m.zone == 0 then Int.max 0 (m.cur - 4) else 0.
+hand width m =
+  L.map (fn entry ->
+    (i,id) = entry;
+    cd = C.cardOf id;
+    S.label (20+i*width) 458 "{C.cCost cd} {short 10 (C.cName cd)}") (L.indexed (L.take 5 (L.drop (handStart m) m.me.hand))).
+heading m = if m.over != 0 then "GAME OVER {m.over}" else if ready m then "YOUR TURN" else if m.turn == 0 then "RESOLVING" else "ENEMY".
+scene (w,h) m cache lod =
+  dx = (w - 40)/5;
+  [S.fill 0 0 w h 0,S.fill 0 0 w 68 171,
+   S.label 20 15 "TERRA II   {heading m}   {m.tno}",
+   S.label 20 40 "HQ {m.me.hq}/{m.en.hq}  RP {m.me.stock}"] +
+  row cache lod dx 76 141 m.en.rear + row cache lod dx 154 141 m.en.fwd +
+  row cache lod dx 242 171 m.me.fwd + row cache lod dx 320 171 m.me.rear +
+  [S.fill (20 + (m.cur - handStart m)*dx) (if m.zone == 0 then 445 else if m.zone == 1 then 237 else if m.zone == 2 then 315 else 149) (dx - 6) 4 240] +
+  hand dx m + [S.label 20 (h - 78) (short 36 m.msg), S.label 20 (h - 38) "ENTER Play   SPACE End   ESC Save + Main"].
+
+idle m = m.anim == M.noAn and m.queue == Nil and m.keys == Nil.
+ready m = idle m and m.turn == 0 and m.over == 0 and m.screen == M.scrPlay.
+report m = print "terra frame t={m.tno} side={m.turn} hq={m.me.hq}/{m.en.hq} over={m.over} heap={heapUsed Unit} ready={ready m}".
+start me ns =
+  base = M.initMatch 0 1 1 110352;
+  initial = case F.read me ns "terra" "match" of
+      Ok text -> restored = Save.loadGame base text;
+                 _ = if restored.cont == 1 then print "terra resumed {restored.tno}" else error "invalid snapshot";
+                 restored
+    | Err "no such file" -> _ = print "terra new"; base
+    | Err why -> error why;
+  (m,_) = Input.begin initial;
+  {m | replayOn=0,music=0}.
+leave me ns m =
+  if m.over != 0 then "finished {m.over}" else
+  case F.save me ns "terra" "match" (Save.gameRec m) of
+      Ok _ -> "saved {m.tno}"
+    | Err why -> error why.
+
+# Real Classic greedy planner. Dispatch through the game's existing action
+# queue, including animation and turn handoff. No hint, replay or audio jobs.
+tick m =
+  plan = m.turn == 1 and m.over == 0 and m.title == 0 and m.screen == M.scrPlay and m.anim == M.noAn and m.queue == Nil;
+  startAt = F.now Unit;
+  planned = if plan then {m | queue = Ai.aiPlan m + [M.AEnd 1]} else m;
+  ai = if plan then F.elapsed startAt (F.now Unit) else 0;
+  (q,_) = G.step G.Tick planned;
+  (q,ai).
+active m = L.map (fn u -> u.id) (L.filter B.alive (m.me.fwd + m.me.rear + m.en.fwd + m.en.rear)).
+paint me ns target dims m cache =
+  ids = active m;
+  loaded = Play.retain me ns "terra" "units" ids cache;
+  n = List.len ids;
+  detail = if n <= 6 then 2 else if n <= 12 then 1 else 0;
+  items = scene dims m loaded detail;
+  beginCall = F.now Unit;
+  lod = Play.present me target (fn d -> if d == detail then items else scene dims m loaded d) detail;
+  renderMs = F.elapsed beginCall (F.now Unit);
+  _ = print "assets={List.len loaded} units={n} lod={lod}";
+  _ = if ready m then print "hand {m.me.hand} RP {m.me.stock}" else Unit;
+  _ = report m;
+  (loaded,renderMs).
+
+# F9 through F11 render a populated test board. No fixture state enters
+# the match, the save or the random stream. F12 restores the live view.
+roster ids = L.map (fn id ->
+  u = B.mkU (C.cardOf id) 0;
+  {u | flash=if id % 2 == 0 then 160 else 0 - 160}) ids.
+preview me ns target dims m cache lod =
+  enemy = {m.en | rear=roster [20,21,22,23,36],fwd=roster [24,26,29,30,33]};
+  player = {m.me | rear=roster [1,2,3,12,13],fwd=roster [4,6,7,10,11]};
+  board = {m | en=enemy,me=player,msg="Model preview {lod}   F12 Return"};
+  loaded = Play.retain me ns "terra" "units" (active board) cache;
+  actual = Play.present me target (scene dims board loaded) lod;
+  _ = print "preview requested={lod} actual={actual} groups={List.len loaded}";
+  loaded.
+
+# Poll on every human turn. During automatic animation, poll at most
+# once per four ticks while catching up. Do not present stale poses.
+step me ns target dims (m,p,at,last,dirty,closing,stats,cache) =
+  before = F.now Unit;
+  poll = ready m or m.over != 0 or stats.ticks % 4 == 0 or F.elapsed at before < G.tickMs;
+  (e,ptr) = if poll then F.input me target p else (F.Idle,p);
+  pollMs = if poll then F.elapsed before (F.now Unit) else 0;
+  key = case e of F.Key k -> k | _ -> 0;
+  close = closing or e == F.Close or key == 16;
+  test = (key == 67 or key == 68 or key == 87) and ready m;
+  play = (key >= 2 and key <= 10) or key == 14 or key == 18 or key == 28 or key == 57 or key == 103 or key == 105 or key == 106 or key == 108 or key == 34 or key == 45;
+  keyed = if not play or close or m.over != 0 then m else (q,_) = G.step (G.KeyIn key) m; q;
+  now = F.now Unit;
+  (due,next,late) = Play.clock G.tickMs at now;
+  (fresh,ai) = if due then tick keyed else (keyed,0);
+  cost = F.elapsed now (F.now Unit);
+  boundary = fresh.turn != m.turn or fresh.over != m.over or (ready fresh and not (ready m));
+  change = dirty or key != 0 or boundary or fresh.anim != m.anim;
+  # Coalesce missed simulation ticks. Offer each current pose once,
+  # keeping the turn boundary and input responsive on slower targets.
+  draw = test or (change and (boundary or (due and (ready fresh or late < G.tickMs))));
+  renderAt = F.now Unit;
+  (retained,renderMs) = if test then (preview me ns target dims fresh cache (if key == 87 then 2 else key - 67),0) else if draw then paint me ns target dims fresh cache else (cache,0);
+  end = F.now Unit;
+  pending = if key != 0 then before else stats.pending;
+  latency = if draw and pending >= 0 then F.elapsed pending end else 0;
+  worst = { stats | pollMs=Int.max stats.pollMs pollMs, renderMs=Int.max stats.renderMs renderMs, paint=if draw then Int.max stats.paint (F.elapsed renderAt end) else stats.paint, ticks=stats.ticks + (if due then 1 else 0), late=Int.max stats.late late,
+    step=Int.max stats.step cost, ai=Int.max stats.ai ai, latency=Int.max stats.latency latency,
+    interval=if draw then Int.max stats.interval (F.elapsed last end) else stats.interval,
+    pending=if draw then 0 - 1 else pending, frames=stats.frames + (if draw then 1 else 0) };
+  stay = not (close and (ready fresh or fresh.over != 0));
+  _ = if not stay then print "graphics pollMaxMs={worst.pollMs} renderMaxMs={worst.renderMs}" else Unit;
+  _ = if not stay then print "terra ticks={worst.ticks} late={worst.late} step={worst.step} interval={worst.interval} paint={worst.paint} ai={worst.ai} input={worst.latency} frames={worst.frames}" else Unit;
+  (stay,(fresh,ptr,next,if draw then end else last,change and not draw,close,worst,retained)).
+
+drive pair =
+  me = myself Unit;
+  ((reply,ns,target,dims,state),policy) = AC.tidy me pair;
+  (stay,next) = step me ns target dims state;
+  (stay,((reply,ns,target,dims,next),policy)).
+worker reply ns target dims ptr self =
+  me = T.me self;
+  m = start me ns;
+  now = F.now Unit;
+  stats = {pollMs=0,renderMs=0,paint=0,ticks=0,late=0,step=0,interval=0,ai=0,latency=0,pending=0 - 1,frames=0};
+  state = (m,ptr,now,now,True,False,stats,Nil);
+  fresh = AC.boundary me (reply,ns,target,dims,state);
+  ((sink,files,_,_,(end,_,_,_,_,_,_,_)),_) = Sys.loop (AC.tidied 65536 fresh) drive;
+  _ = send sink (leave (myself Unit) files end);
+  Unit.
+main = Play.run "terra" worker.

@@ -14,8 +14,44 @@ bi : Bool -> Int .
 bi True = 1.
 bi False = 0.
 
+# The low 31 bits of the original LCG are stored as a signed tagged
+# Int on both targets. Work in limbs (16 high, 15 low) so that even
+# intermediate products fit the 30 positive bits available on RV32.
+seedParts s =
+  positive = if s < 0 then 0 - (s + 1) else s;
+  hi = (positive / 32768) % 65536;
+  lo = positive % 32768;
+  if s < 0 then (65535 - hi,32767 - lo) else (hi,lo).
+seedJoin hi lo = (if hi < 32768 then hi else hi - 65536) * 32768 + lo.
+seedWrap s = (h,l) = seedParts s; seedJoin h l.
 rnd : Int -> Int .
-rnd s = (s * 1103515245 + 12345) % 2147483648.
+rnd s =
+  (h,l) = seedParts s;
+  low = 20077 * l + 12345;
+  # multiplier = 33676 * 32768 + 20077
+  cross = (20077 * (h % 32768)) % 65536 + 32768 * (h / 32768);
+  high = (cross + 908 * l + 32768 * (l % 2) + low / 32768) % 65536;
+  seedJoin high (low % 32768).
+
+# Unsigned deck index and unsigned shift for the presentation bags.
+seedIndex s n = (h,l) = seedParts s; ((h % n) * 32768 + l) % n.
+seedShift8 s = (h,l) = seedParts s; h * 128 + l / 256.
+
+# Maintain the unsigned decimal snapshot and replay format.
+seedText s =
+  (h,l) = seedParts s;
+  tail = (h % 10) * 32768 + l;
+  q = h / 10 * 32768 + tail / 10;
+  if q == 0 then "{tail}" else "{q}{tail % 10}".
+readSeed w = seedDigits w 0 0 0 (String.len w).
+seedDigits : String -> Int -> Int -> Int -> (left : Int | measure left) -> Result Int String .
+seedDigits w i h l left =
+  if left <= 0 then (if i == 0 then Err "empty seed" else Ok (seedJoin h l))
+  else d = String.at w i - 48;
+       low = 10 * l + d;
+       high = 10 * h + low / 32768;
+       if d < 0 or d > 9 or high >= 65536 then Err "invalid seed"
+       else seedDigits w (i + 1) high (low % 32768) (left - 1).
 
 split : (l : List a | measure l) -> Int -> List a -> (List a, List a) .
 split l n acc =

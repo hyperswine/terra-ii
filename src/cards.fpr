@@ -192,7 +192,7 @@ shuf : Int -> List Int -> Vector 1 Int -> (n : Int | measure n) -> List Int .
 shuf seed acc v n | n <= 0 = _ = Vector.Lin.free v; acc.
 shuf seed acc v n =
   s2 = Pr.rnd seed;
-  k = s2 % n;
+  k = Pr.seedIndex s2 n;
   (x, v1) = Vector.Lin.get k v;
   shuf s2 (x :: acc) (closeUp v1 k (n - 1)) (n - 1).
 # cards i+1 .. last move down one place

@@ -738,24 +738,24 @@ lbl em col s = Lbl [Fs em, Fg col] s.
 # Wrap at word boundaries using the same glyph advances as scene2d. Try the
 # preferred size first; each layout supplies an actual pixel width and height.
 titleLines : _ -> Int -> Int -> Int -> Int -> Int -> Int -> (fuel : Int | measure fuel) -> _ .
-titleLines name start i n lineWidth lastSpace limit fuel | fuel <= 0 = [substr name start (n - start)].
-titleLines name start i n lineWidth lastSpace limit fuel | i >= n = [substr name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel | fuel <= 0 = [String.sub name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel | i >= n = [String.sub name start (n - start)].
 titleLines name start i n lineWidth lastSpace limit fuel =
-  c = charAt name i;
+  c = String.at name i;
   next = lineWidth + Font.adv c;
   gap = if c == 32 then i else lastSpace;
   if next > limit and gap > start then
-    substr name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit (fuel - 1)
+    String.sub name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit (fuel - 1)
   else titleLines name start (i+1) n next gap limit (fuel - 1).
 
 fitTitle name w h em = fittedText name w h em Pl.white.
 fittedText : _ -> Int -> Int -> (em : Int | measure em) -> _ -> _ .
 fittedText name w h em color | em <= 1 =
-  n = strlen name;
+  n = String.len name;
   lines = titleLines name 0 0 n 0 0 (w * 1000) (n * 2 + 1);
   Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines).
 fittedText name w h em color =
-  n = strlen name;
+  n = String.len name;
   lines = titleLines name 0 0 n 0 0 (w * 1000 / em) (n * 2 + 1);
   fits = L.length lines * S2.propH em <= h and
          L.all (fn line -> Font.width line * em <= w * 1000) lines;
