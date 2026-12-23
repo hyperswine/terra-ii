@@ -159,8 +159,9 @@ mire es site paint ms stage =
     part acc site "sphere" (lx,195,lz) 0 (diameter,pulse / 4 + 40,diameter)
       (435,514,222)) eyes [(-1100,-590,0),(1040,-615,710),(1480,-315,1450)].
 
-# NER listens from a hardened relay. Loss of power stalls the drives and
-# extinguishes the cabin and mast. The flying equipment has its own altitude.
+# Intent: Draw the NER relay and its airborne equipment in one scene.
+# At heavy damage the dish drives stall and the cabin and mast go dark.
+# Keep the satellite and drone on their own flight paths above the bunker.
 outpost es site paint stone steel lamp ms stage =
   size = (1000,1000,1000);
   fixed = fn acc mesh color -> part acc site mesh (0,0,0) 0 size color;
@@ -176,7 +177,7 @@ outpost es site paint stone steel lamp ms stage =
   hatch = fixed bands "post_amber" lamp;
   flash = if live and ms % 1450 < 410 then (1100,355,105,1000) else dark;
   tower = part hatch site "sphere" (1310,2820,315) 0 (105,115,105) flash;
-  dishes = List.fold (fn spec acc ->
+  dishes = List.fold (fn acc spec ->
     (x,y,z,k,bearing) = spec;
     turn = bearing + (if live then Mo.sinM (ms / 2 + x + z) / 2 else 0);
     add = fn xs mesh color -> part xs site mesh (x,y,z) turn (k,k,k) color;
@@ -197,7 +198,7 @@ outpost es site paint stone steel lamp ms stage =
   dz = -1060 + Mo.cosM (ms * 2 / 3) / 3;
   drone = part panels sky "uav_hull" (dx,dy,dz) 0 size (113,190,206);
   eye = part drone sky "uav_eye" (dx,dy,dz) 0 size (955,670,176);
-  List.fold (fn xy acc ->
+  List.fold (fn acc xy ->
     (x,z) = xy;
     part acc sky "cube" (dx+x,dy+89,dz+z) (ms * 27) (209,15,39) (731,947,918))
     eye [(-201,-174),(-201,174),(201,-174),(201,174)].
