@@ -111,5 +111,5 @@ transition now stamp msg w =
          ({ game=m, tree=tree, hud=hud, faces=faces, phase=phase, tickAt=stamp }, cs).
 
 main = Mvu.run (Run.driver { name = "terra2", width = 1920, height = 1080, meshes = models, frame = 160000,
-                 flags = Sys.mtime Unit % 2147483648, sound = cue, storage = True })
+                 flags = Pr.seedWrap (Sys.mtime Unit), sound = cue, storage = True })
                (Mvu.App liveInit liveUpdate liveSubs view).

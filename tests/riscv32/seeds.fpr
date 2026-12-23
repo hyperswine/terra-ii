@@ -1,0 +1,6 @@
+profile extbase.
+P = use "../../src/prelude".
+check w = case P.readSeed w of
+    Err why -> print "{w} {why}"
+  | Ok x -> y = P.rnd x; print "{P.seedText x} {P.seedText y} {P.seedIndex y 37} {P.seedShift8 y}".
+main = _ = check "0"; _ = check "1"; _ = check "1073741823"; _ = check "1073741824"; _ = check "2147483647"; check "2147483648".

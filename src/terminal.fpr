@@ -53,6 +53,9 @@ termRun m (w :: r) | eq w "ls" =
        "me.hand en.hand me.deck en.deck prof.played prof.won prof.lost",
        "me.fwd.N en.rear.N (a unit; .hp .atk .ready .mode .down .chg .vet to set)"]).
 termRun m (w :: p :: r) | eq w "get" = (m, [("{p} = " + getP m (parts p))]).
+termRun m (w :: p :: v :: r) | eq w "set" and eq p "seed" = case Pr.readSeed v of
+    Ok seed -> setP m ["seed"] seed
+  | Err why -> (m,[why]).
 termRun m (w :: p :: v :: r) | eq w "set" = setP m (parts p) (tnum v).
 termRun m (w :: side :: r) | eq w "hand" = (m, [handText m (sideNo side)]).
 termRun m (w :: r) | eq w "board" = (m, [rowText m 0 1, rowText m 0 2, rowText m 1 1, rowText m 1 2]).
@@ -77,7 +80,7 @@ termRun m (w :: r) = (m, ["unknown: {w} (help)"]).
 getP m (a :: Nil) | eq a "env" = Bal.envText m.
 getP m (a :: Nil) | eq a "tno" = "{m.tno}".
 getP m (a :: Nil) | eq a "turn" = "{m.turn}".
-getP m (a :: Nil) | eq a "seed" = "{m.seed}".
+getP m (a :: Nil) | eq a "seed" = Pr.seedText m.seed.
 getP m (a :: Nil) | eq a "music" = "{m.music}".
 getP m (a :: Nil) | eq a "auto" = "{m.auto}".
 getP m (a :: Nil) | eq a "hs" = "{m.hs}".
@@ -106,7 +109,7 @@ setP m (a :: Nil) v | eq a "tno" =
   clear=fn p -> {p | fwd=L.map zero p.fwd,rear=L.map zero p.rear};
   state=if m.weather==0 or v==m.tno then m else {m | me=clear m.me,en=clear m.en};
   ({state | tno=v}, ["tno = {v}"]).
-setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {v}" :: Nil).
+setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {Pr.seedText v}" :: Nil).
 setP m (a :: Nil) v | eq a "music" =
   on = if v == 0 then 0 else 1;
   (Md.tune { m | music = on } (Music.volume on (m.back == Md.scrPause)), "music = {on}" :: Nil).
