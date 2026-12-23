@@ -107,7 +107,7 @@ highest f ps = List.fold (fn m p -> v = f p; if v > m then v else m) (f (ps ! 0)
 px p = (x, _, _) = p; x.
 py p = (_, y, _) = p; y.
 pz p = (_, _, z) = p; z.
-chunkLine row = "\"" + Str.join " " (List.rev row) + " \"".
+chunkLine row = "\"" + String.join " " (List.rev row) + " \"".
 chunks words = chunkRows words 0 [].
 chunkRows : (words : List String | measure words) -> Int -> List String -> List String .
 chunkRows words count row = case words of
@@ -135,7 +135,7 @@ writeModuleNow path text =
 pull : String -> String -> String -> F64 -> F64 -> Unit .
 pull asset name out height cell =
   info = json "{api}/info/{asset}";
-  authors = Str.join ", " (List.map (fn kv -> (who, _) = kv; who) (need (J.fields (field "authors" info))));
+  authors = String.join ", " (List.map (fn kv -> (who, _) = kv; who) (need (J.fields (field "authors" info))));
   gltfEntry = field "gltf" (field "1k" (field "gltf" (json "{api}/files/{asset}")));
   gltfUrl = text "url" gltfEntry;
   gltf = json gltfUrl;
@@ -155,8 +155,8 @@ pull asset name out height cell =
             "# source: {gltfUrl}",
             "# {List.len tris} triangles reduced to {n} by {cells} clusters of {cell} m; {F64.str height} milli units tall",
             ""];
-  body = "{name} = " + Str.join "\n  + " (chunks words) + ".";
-  _ = writeModuleNow out (Str.join "\n" (header + [body, "", "meshes = (\"{name}\", {name}) :: Nil.", ""]));
+  body = "{name} = " + String.join "\n  + " (chunks words) + ".";
+  _ = writeModuleNow out (String.join "\n" (header + [body, "", "meshes = (\"{name}\", {name}) :: Nil.", ""]));
   print "{asset} by {authors}: {List.len tris} triangles -> {n} ({cells} clusters) -> {out}".
 
 >! case args Unit of

@@ -30,8 +30,8 @@ signature 9 = (102,T.bruteIdle).
 signature 21 = (102,T.bruteIdle).
 signature other = (-1,Nil).
 
-listen family u flags | not (Bd.alive u) or u.down != 0 = flags.
-listen family u (cab,tracks,present) =
+listen family flags u | not (Bd.alive u) or u.down != 0 = flags.
+listen family (cab,tracks,present) u =
   (cab or truck u.id, tracks or tank u.id, present or (if Hive.wild u then u.id else u.id / 20) == family).
 army family p flags = List.fold (listen family) (List.fold (listen family) flags p.fwd) p.rear.
 

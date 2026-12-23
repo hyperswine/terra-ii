@@ -2,7 +2,6 @@
 
 
 C = use "sol/lib/project".
-Strings = use "std/string".
 
 # Two ways to build and run the same sources:
 #
@@ -26,18 +25,18 @@ copies = List.map (fn n -> ("hal/unix/{n}", "native/hal/{n}")) hostFiles
        + List.map (fn n -> ("programs/mods/{n}.fpr", "native/mods/{n}.fpr")) ["scene2d", "fontm", "coreutil", "gameclock"].
 
 sync qos =
-  _ = C.check "{qos} has no native game runner (native/mods/gamerun.fpr)" (C.command ["/bin/sh", "-c", "test -f \"$0/native/mods/gamerun.fpr\" && echo yes || echo no", qos] |> Strings.trim |> (fn t -> t == "yes"));
+  _ = C.check "{qos} has no native game runner (native/mods/gamerun.fpr)" (C.command ["/bin/sh", "-c", "test -f \"$0/native/mods/gamerun.fpr\" && echo yes || echo no", qos] |> String.trim |> (fn t -> t == "yes"));
   _ = C.command ["/bin/mkdir", "-p", "native/hal", "native/mods"];
   _ = List.map (fn pair -> (from, to) = pair; C.command ["/bin/cp", "{qos}/{from}", to]) copies;
-  revision = Strings.trim (C.command ["/usr/bin/git", "-C", qos, "rev-parse", "HEAD"]);
-  dirty = Strings.trim (C.command ["/usr/bin/git", "-C", qos, "status", "--porcelain", "--", "native", "hal/unix", "programs/mods"]);
+  revision = String.trim (C.command ["/usr/bin/git", "-C", qos, "rev-parse", "HEAD"]);
+  dirty = String.trim (C.command ["/usr/bin/git", "-C", qos, "status", "--porcelain", "--", "native", "hal/unix", "programs/mods"]);
   _ = C.writeText "native/SOURCE" ("qos {revision}{if dirty == "" then "" else " (with uncommitted changes)"}\n"
-        + Strings.join "" (List.map (fn pair -> (from, to) = pair; "{to} <- {from}\n") copies));
+        + String.join "" (List.map (fn pair -> (from, to) = pair; "{to} <- {from}\n") copies));
   print "native/ synced from qos {revision}: {List.len copies} files".
 
 # ---- the native build -----------------------------------------------------------------
 words argv = case Proc.runNow (ProcessSpec argv "" [] "" 0) of
-    Ok (ProcessResult 0 out _) -> Strings.words out
+    Ok (ProcessResult 0 out _) -> String.words out
   | _ -> [].
 flagged flag xs = List.concat (List.map (fn x -> [flag, x]) xs).
 
@@ -48,13 +47,13 @@ compiler root =
   sibling = "{root}/../fprisc";
   local = case C.need (Env.get "FPR_HOME") of
     EnvText dir -> dir
-  | EnvMissing -> if Strings.trim (C.command ["fpr","--version"]) == "fpr 0.23.0" and
+  | EnvMissing -> if String.trim (C.command ["fpr","--version"]) == "fpr 0.23.0" and
       C.observe ["test","-x","{sibling}/fpr"] == ProcessResult 0 "" "" then sibling else "";
   if local=="" then ["fpr"] else ["FPR_HOME={local}","{local}/fpr"].
 
 buildNative u =
-  os = Strings.trim (C.command ["uname", "-s"]);
-  arch = Strings.trim (C.command ["uname", "-m"]);
+  os = String.trim (C.command ["uname", "-s"]);
+  arch = String.trim (C.command ["uname", "-m"]);
   glfwC = words ["pkg-config", "--cflags", "glfw3"];
   glfwL = words ["pkg-config", "--libs", "glfw3"];
   _ = C.check "GLFW is needed (pkg-config glfw3 found nothing)" (glfwL != []);
@@ -65,7 +64,7 @@ buildNative u =
         else ["-lGL", "-lpthread", "-lm"] + alsa;
   srcs = ["native/gamehost.c"] + List.map (fn n -> "native/hal/{n}.c") ["gfx", "hostlog", "evdev_raw", "mice_raw", "snd_raw"];
   cflags = ["-Inative/hal", "-DQOSP_GFX", "-DFPR_DESKTOP_GL"] + snd + archC + glfwC;
-  root = Strings.trim (C.command ["pwd", "-P"]);
+  root = String.trim (C.command ["pwd", "-P"]);
   _ = C.command ["/bin/mkdir", "-p", "build"];
   _ = C.live ["/bin/echo", "Building Terra II (FP-RISC game and native host). This can take a couple of minutes."];
   _ = C.live (["/usr/bin/env", "FPR_PATH={root}/native"] + compiler root + ["build", "src/terra2.fpr", "-o", "build/terra2", "--harts", "1"]

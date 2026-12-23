@@ -69,7 +69,7 @@ impact es (id,s,z,c,from,to,reaction,age) =
     Ent "coin" (x,115,zz) 0 (r+240,1000,r+240) (440,800,1430,alpha) :: trail.
 
 shove hits s z c =
-  List.fold (fn event push ->
+  List.fold (fn push event ->
     (id,side,row,col,from,to,reaction,age) = event;
     if id>=60 and id<80 and s==side and z==row and c==col then
       Int.max push (if age<95 then age*7 else Int.max 0 (665 - (age - 95)*2))
@@ -81,7 +81,7 @@ coating es (x,y,z) remaining =
   age=Hive.acidDuration - remaining;
   alpha=Int.min 980 (remaining*2);
   spread=Int.min 360 (age*2);
-  List.fold (fn i acc ->
+  List.fold (fn acc i ->
     side=if i==1 then 0 else if i==0 then 0 - 1 else 1;
     px=x+side*(155+spread/2); pz=z+240+i*44;
     Ent "sphere" (px,y+180 - (age/4+i*61)%360,pz) 0 (190,285,170) (775,1350,155,alpha) :: acc)
@@ -94,7 +94,7 @@ acidImpact es (x,y,z) age =
   width=520+Int.min 650 (age*2);
   stain=Ent "coin" (x,135,z) 0 (width,1000,width) (332,846,68,alpha) :: es;
   if age>=450 then stain else
-    spray=List.fold (fn angle acc ->
+    spray=List.fold (fn acc angle ->
       spread=age*2+108;
       Ent "sphere" (x+Mo.cosM angle*spread/1000,y+age*(450 - age)/95,z+Mo.sinM angle*spread/1000)
         0 (134,174,134) (875,1410,180,950-age) :: acc) stain [175,1510,2760,4210,5300];
@@ -126,7 +126,7 @@ wave es from to yaw k width =
   ring outer pos yaw radius (750,1150,1550,910).
 
 ring es pos yaw radius col =
-  List.fold (fn roll acc -> Ent "arc" pos (0,yaw,roll) (radius,radius,1) col :: acc) es [0,1571,3142,4712].
+  List.fold (fn acc roll -> Ent "arc" pos (0,yaw,roll) (radius,radius,1) col :: acc) es [0,1571,3142,4712].
 
 point (x,y,z) (tx,ty,tz) k = (x+(tx-x)*k/1000,y+(ty-y)*k/1000,z+(tz-z)*k/1000).
 

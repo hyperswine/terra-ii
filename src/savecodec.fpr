@@ -45,7 +45,7 @@ profEnd p line i n =
         calls = p.calls + L.getWithDefault 0 3 ws, losses = p.losses + L.getWithDefault 0 4 ws,
         recent = (Pr.bi won, rounds, L.getWithDefault 0 1 ws, L.getWithDefault 0 2 ws, L.getWithDefault 0 3 ws, L.getWithDefault 0 4 ws, L.getWithDefault 0 5 ws, L.getWithDefault 0 6 ws) :: p.recent }.
 
-profOf (Ok s) = Core.lines s |> List.fold (fn line p -> profFold p line) Md.profEmpty.
+profOf (Ok s) = Core.lines s |> List.fold (fn p line -> profFold p line) Md.profEmpty.
 profOf (Err e) = Md.profEmpty.
 
 # ---- live-board snapshot encoder -------------------------------------------------------
@@ -234,7 +234,7 @@ sideOfLines sl dl hl fl rl =
 withEvos row masks cripple bonuses denial = L.map (fn pair -> (i, u) = pair; bits=L.getWithDefault 0 i denial; { u | jam=bits%2,sabotage=bits/2%2,hide=bits/4%3,eye=bits/12%11,mark=bits/132,cripple = L.getWithDefault 0 i cripple, bonus = L.getWithDefault (0 - 999) i bonuses, evo = L.getWithDefault 0 i masks }) (L.indexed row).
 
 unitsOf : List Int -> (k : Int | measure k) -> _ .
-unitsOf ns k = if k <= 0 then Nil else unitOf ns :: unitsOf (List.drop ns 11) (k - 1).
+unitsOf ns k = if k <= 0 then Nil else unitOf ns :: unitsOf (List.drop 11 ns) (k - 1).
 
 unitOf ns =
   { Bd.noU | id = L.getWithDefault 0 0 ns - 1, hp = L.getWithDefault 0 1 ns, atk = L.getWithDefault 0 2 ns, mode = L.getWithDefault 0 3 ns, ready = L.getWithDefault 0 4 ns,

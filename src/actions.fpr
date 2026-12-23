@@ -64,11 +64,11 @@ advance m dt =
 ageAll m dt =
   m1 = chase m dt;
   { m1 | me = ageSide m.me dt, en = ageSide m.en dt, bt = Int.max 0 (m.bt - dt),
-         raidStrikes = List.fold (fn event acc ->
+         raidStrikes = List.fold (fn acc event ->
            (s,c,dx,t)=event;
            if t+dt>=500 then acc else (s,c,dx,t+dt)::acc) Nil m.raidStrikes,
          raidMs = Int.max 0 (m.raidMs - dt), fx = ageFx m.fx dt Nil,
-         energyHits = List.fold (fn event acc ->
+         energyHits = List.fold (fn acc event ->
            (id,s,z,c,from,to,reaction,t) = event;
            if t+dt >= (if Hive.acidWeapon id then Hive.acidDuration else 420) then acc else (id,s,z,c,from,to,reaction,t+dt) :: acc) Nil m.energyHits,
          marks = ageMarks m.marks dt Nil, vt = (if m.turn == 1 then Int.min 400 (m.vt + dt) else Int.max 0 (m.vt - dt)),

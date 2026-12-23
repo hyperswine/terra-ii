@@ -23,10 +23,10 @@ child (h,d,k,t,g) seed i =
 count outcomes start n = L.fold (fn acc x ->
   (wins,losses,trunc) = acc;
   if x == 1 then (wins + 1,losses,trunc) else if x < 0 then (wins,losses + 1,trunc)
-  else (wins,losses,trunc + 1)) (0,0,0) (List.take (List.drop outcomes start) n).
+  else (wins,losses,trunc + 1)) (0,0,0) (List.take n (List.drop start outcomes)).
 batch mode weights seed pairs =
   size = pairs * 2;
-  jobs = Vector.Lin.iota (size * List.len weights);
+  jobs = Vector.Lin.Experimental.iota (size * List.len weights);
   worker = fn i -> Sys.arena (fn u ->
     match (L.getWithDefault (0,0,0,0,0) (i / size) weights) (seed + (i % size) / 2) (i % 2));
   results = if mode == "serial" then Vector.Lin.map worker jobs else V.parMap worker jobs;

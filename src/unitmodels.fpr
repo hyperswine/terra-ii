@@ -193,7 +193,7 @@ unitModel es m s z c 44 kind soft x y z0 d k col acc ty ms ph =
   hv = 180 + Mo.tri 1500 (ms + ph) * 90 / 1000;
   yaw = hy + Mo.sweep 2600 (ms + ph) * 90 / 1000;
   sc = k * 108 / 100;
-  lights = List.fold (fn station acc ->
+  lights = List.fold (fn acc station ->
     (lx,h,lz) = station;
     cs = Mo.cosM yaw; sn = Mo.sinM yaw;
     px = x + (lx * cs - lz * sn) * sc / 1000000;
@@ -209,7 +209,7 @@ unitModel es m s z c 45 kind soft x y z0 d k col acc ty ms ph =
   # Optical ports ride the forward face of each spinning probe.
   sn = Mo.sinM spin;
   cs = Mo.cosM spin;
-  eye = List.fold (fn port parts ->
+  eye = List.fold (fn parts port ->
     (lx,ly,lz,radius) = port;
     px = x + (lx * cs - lz * sn) * sc / 1000000;
     pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
@@ -264,7 +264,7 @@ unitModel es m s z c 54 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 104 / 100;
   spin = (ms / 65 + ph) % 6284;
   lift = Mo.tri 2100 (ms + ph) * 55 / 1000;
-  pylons = List.fold (fn station acc ->
+  pylons = List.fold (fn acc station ->
     (lx,lz) = station;
     px = x + lx * sc / 1000;
     pz = z0 + lz * sc / 1000;
@@ -311,7 +311,7 @@ unitModel es m s z c 64 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 112 / 100;
   sn = Mo.sinM ty;
   cs = Mo.cosM ty;
-  glints = List.fold (fn station acc ->
+  glints = List.fold (fn acc station ->
     (lx,lz) = station;
     px = x + (lx * cs - lz * sn) * sc / 1000000;
     pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
@@ -324,7 +324,7 @@ unitModel es m s z c 65 kind soft x y z0 d k col acc ty ms ph =
   # Violet stole panels follow the two mantles at their staggered stations.
   sn = Mo.sinM ty;
   cs = Mo.cosM ty;
-  trim = List.fold (fn station parts ->
+  trim = List.fold (fn parts station ->
     (lx,lz) = station;
     px = x + (lx * cs - lz * sn) * sc / 1000000;
     pz = z0 + (lx * sn + lz * cs) * sc / 1000000;
@@ -357,7 +357,7 @@ unitModel es m s z c 71 kind soft x y z0 d k col acc ty ms ph =
   sc = k * 96 / 100;
   hy = if d < 0 then 0 else 3142;
   p = hullPitch m s z c 71;
-  panes = List.fold (fn lx acc ->
+  panes = List.fold (fn acc lx ->
     Ent "cube" (x + lx * sc / 1000,y + 1050 * sc / 1000,z0 + d * 375 * sc / 1000) hy
       (65 * sc / 1000,145 * sc / 1000,28 * sc / 1000) (1040,780,335) :: acc) es [-170,0,170];
   dualMesh panes "ang_dominion_hull" "ang_dominion_turret" x y z0 (p,hy,0) (p,hy,0) sc (mixCol col (540,495,635) 740) (matIvory col).
@@ -462,7 +462,7 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
 # share one root transform. All local sockets are in millitiles.
 unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Cd.neutral id =
   u=Bd.slotOf (Bd.sideOf m s) z c;
-  (dx,t)=List.fold (fn event prev ->
+  (dx,t)=List.fold (fn prev event ->
     (team,lane,offset,age)=event;
     if team==s and lane==c then (offset,age) else prev) (0,600) m.raidStrikes;
   wildPose es u (x,y,z0) d k col (ms+ph) dx t.
@@ -542,7 +542,7 @@ uniformKit es x y z yaw sc paint stations width height trim =
   sn = Mo.sinM yaw;
   cs = Mo.cosM yaw;
   size = (sc * width / 1000, sc * height / 1000, sc * width / 1000);
-  List.fold (fn station acc ->
+  List.fold (fn acc station ->
     (lx,lz) = station;
     pos = (x + (lx * cs - lz * sn) * sc / 1000000, y, z + (lx * sn + lz * cs) * sc / 1000000);
     Ent "field_carrier" pos yaw size (matSteel paint) :: Ent "field_webbing" pos yaw size trim :: acc) es stations.

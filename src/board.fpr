@@ -51,11 +51,11 @@ setSide m s p = { m | en = Doc.normalize p }.
 
 # supply rate: HQ income + GEN and scheduled deliveries from face-up rear support - DRAIN of everything
 genRow row = genAt 0 row.
-genAt exposure row = row |> List.fold (fn u total -> if alive u and u.cripple==0 and u.sabotage==0 and (u.down == 0 or Cd.ner u.id) and uKind u == 1
+genAt exposure row = row |> List.fold (fn total u -> if alive u and u.cripple==0 and u.sabotage==0 and (u.down == 0 or Cd.ner u.id) and uKind u == 1
     then Cd.cGen (uCard u) / (1+u.down) + Pr.bi (u.id==81 and exposure>=Bal.softEnv) + total + Pr.bi (Bal.delivery u.id and u.age > 0 and u.age % 2 == 0)
     else total) 0.
 drain u = Cd.cDrain (uCard u) + Pr.bi (u.cripple>0).
-drainRow row = row |> List.fold (fn u total -> if alive u
+drainRow row = row |> List.fold (fn total u -> if alive u
     then drain u + total
     else total) 0.
 unitGeneration m p u = genAt (m.env - Bal.envDelay m.extended) [u] + Doc.incomeDelta p u +

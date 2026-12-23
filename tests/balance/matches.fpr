@@ -31,7 +31,7 @@ match seed =
   (seed,end.over,end.tno,end.me.hq,end.en.hq).
 runSeed seed = Sys.arena (fn u -> match seed).
 runMatches mode n =
-  seeds = Vector.Lin.iota n;
+  seeds = Vector.Lin.Experimental.iota n;
   rows = if mode == "serial" then Vector.Lin.map runSeed seeds else V.parMap runSeed seeds;
   _ = L.map (fn row -> print "{row}") (Vector.Lin.toList rows);
   Unit.

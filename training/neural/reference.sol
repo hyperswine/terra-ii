@@ -1,8 +1,8 @@
 # F64 reference for terra-target-features-v1. Files contain whitespace-delimited
 # rows, with the bias first in each neuron row.
 parse s = case Try.parseF64 s of Ok v -> v | Err why -> error why.
-table path = List.map (fn line -> List.map parse (Str.split 32 line))
-  (List.filter (fn line -> line != "") (Str.lines (readPath path))).
+table path = List.map (fn line -> List.map parse (String.split 32 line))
+  (List.filter (fn line -> line != "") (String.lines (readPath path))).
 
 dot : F64 -> (xs : List F64 | measure xs) -> List F64 -> F64 .
 dot acc xs ws = case xs of
@@ -28,12 +28,12 @@ measureBatch model data repeats inner width =
     _ = List.map (fn r ->
       begin = Sys.uptimeMs Unit;
       scores = foldl (fn previous i -> List.map (score hidden second output) rows)
-        [] (List.range 1 (Str.parse inner));
+        [] (List.range 1 (String.parse inner));
       elapsed = Sys.uptimeMs Unit - begin;
       _ = print "ms {elapsed}";
-      if r == 0 then print "{List.map F64.str scores}" else Unit) (List.range 0 (Str.parse repeats - 1));
+      if r == 0 then print "{List.map F64.str scores}" else Unit) (List.range 0 (String.parse repeats - 1));
     Unit.
 main = case args Unit of
   [model,data,repeats,inner] -> measureBatch model data repeats inner 16
-  | [model,data,repeats,inner,width] -> measureBatch model data repeats inner (Str.parse width)
+  | [model,data,repeats,inner,width] -> measureBatch model data repeats inner (String.parse width)
   | other -> error "expected model, batch, repeats".
