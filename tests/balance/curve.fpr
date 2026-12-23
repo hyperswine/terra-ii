@@ -15,11 +15,11 @@ first old now yes = if old == 0 and yes then now else old.
 # Five-supply combat cards, including commanders, are the common top-cost tier.
 heavy id = id >= 0 and Cd.cCost (Cd.cardOf id) == 5 and Cd.cKind (Cd.cardOf id) == 0.
 observe t p stat =
-  held = List.fold (fn id seen -> seen or heavy id) False p.hand;
-  slot = List.fold (fn u free -> free or not (Bd.alive u)) False p.fwd;
-  protected = List.fold (fn u yes -> yes or (Bd.alive u and u.down == 0 and u.age >= 2 and Cd.cGen (Bd.uCard u) > 0)) False p.rear;
+  held = List.fold (fn seen id -> seen or heavy id) False p.hand;
+  slot = List.fold (fn free u -> free or not (Bd.alive u)) False p.fwd;
+  protected = List.fold (fn yes u -> yes or (Bd.alive u and u.down == 0 and u.age >= 2 and Cd.cGen (Bd.uCard u) > 0)) False p.rear;
   eligible = t <= 6 and protected and held and slot;
-  vet = List.fold (fn u n -> n + (if Bd.alive u and Bd.uKind u == 0 and u.age == 3 then 1 else 0)) 0 p.fwd;
+  vet = List.fold (fn n u -> n + (if Bd.alive u and Bd.uKind u == 0 and u.age == 3 then 1 else 0)) 0 p.fwd;
   { stat | suppliedHand=first stat.suppliedHand t eligible,
     suppliedReserve=first stat.suppliedReserve t (eligible and p.stock >= 6), held=first stat.held t held, affordable=first stat.affordable t (held and slot and p.stock >= 5),
     reserve=first stat.reserve t (held and slot and p.stock >= 6), vets=stat.vets + vet }.

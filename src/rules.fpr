@@ -147,7 +147,7 @@ repairOne u amt = u.
 # N0 playtest. Visit columns left to right, forward before rear. Strictly
 # greater drain replaces the best slot, preserving that order on ties.
 unpaidSlot p paid =
-  [0,1,2,3,4,5,6,7,8,9] |> List.fold (fn slot best ->
+  [0,1,2,3,4,5,6,7,8,9] |> List.fold (fn best slot ->
     (prev, highest) = best;
     u = Bd.slotOf p (1 + slot % 2) (slot / 2);
     drain = Bd.drainAt p (1 + slot % 2) (slot / 2) u;
@@ -221,8 +221,8 @@ endEnvironment m s =
   m2 = collect m1 s 1 0;
   m3 = collect m2 s 2 0;
   { m3 | queue = [Md.AStart (1 - s)], sel = Md.SNone }.
-envHits row env | env >= Bal.maxEnv = row |> List.fold (fn u n -> n + Pr.bi (Hive.fighter u and not (Hive.has u 8))) 0.
-envHits row env | env >= Bal.softEnv = row |> List.fold (fn u n -> n + Pr.bi (Hive.fighter u and not (Hive.has u 8) and Bd.uSoft u == 1)) 0.
+envHits row env | env >= Bal.maxEnv = row |> List.fold (fn n u -> n + Pr.bi (Hive.fighter u and not (Hive.has u 8))) 0.
+envHits row env | env >= Bal.softEnv = row |> List.fold (fn n u -> n + Pr.bi (Hive.fighter u and not (Hive.has u 8) and Bd.uSoft u == 1)) 0.
 envHits row env = 0.
 envFlash : _ -> _ -> (n : Int | measure n) -> _ .
 envFlash fx seed n | n <= 0 = fx.
@@ -250,7 +250,7 @@ collect m s z c =
       collect fallen s z (c + 1)
     else collect m s z (c + 1).
 # the first n (a longer hand loses its newest cards)
-trim l n = List.take l n.
+trim l n = List.take n l.
 
 # Shared denial payloads. A new raid lands after the owner's status cleanup.
 denied u Ef.Cripple = {u | cripple=1,mp=0,mode=0}.
@@ -580,7 +580,7 @@ energyHit m id shooterPos s z c reaction =
       side=Bd.sideOf m s; target=Bd.slotOf side z c;
       Bd.setSide m s (Bd.setSlot side z c {target | acidMs=Hive.acidDuration})
     else m;
-  {painted | energyHits = event :: List.take m.energyHits 7}.
+  {painted | energyHits = event :: List.take 7 m.energyHits}.
 
 unitHit m source s z c dmg | dmg<=0 = m.
 unitHit m source s z c dmg =
@@ -793,7 +793,7 @@ rowAuraArmor row sz c tz tc =
 
 repairBonus p =
   if Doc.republic p or Doc.hcp p then 0 else rowRepair p.fwd + rowRepair p.rear.
-rowRepair row = row |> List.fold (fn u tot ->
+rowRepair row = row |> List.fold (fn tot u ->
   if Bd.alive u and u.down == 0
     then case Ef.auraOf u.id of Ef.AuraRepair amt -> tot + amt | a -> tot
     else tot) 0.
@@ -840,7 +840,7 @@ shapeTargetOk m s tz tc Ef.ShEnemy = (tz == 1 or tz == 2) and Hive.fighter (Bd.s
 shapeTargetOk m s tz tc Ef.ShEnemySplash = (tz == 1 or tz == 2) and Hive.fighter (Bd.slotOf (Bd.sideOf m (1 - s)) tz tc).
 shapeTargetOk m s tz tc Ef.ShEnemyRow = (tz == 1 or tz == 2) and rowHasAlive (Bd.rowOf (Bd.sideOf m (1 - s)) tz).
 
-rowHasAlive row = row |> List.fold (fn u ok -> ok or Hive.fighter u) False.
+rowHasAlive row = row |> List.fold (fn ok u -> ok or Hive.fighter u) False.
 
 # resolves the exact list of (targetSide, targetZone, targetCol) slots affected
 abilSlots m s tz tc Ef.ShAlly =

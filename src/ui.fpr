@@ -566,10 +566,10 @@ facTab f cur =
     else Box [Row, Pad 6, Gap 6, Round 8, Bg Pl.chip, Mid] [factionStamp f, lbl 11 Pl.inkDim (Cd.facShort f)].
 gridOf tier allIds selected =
   offset = (selected / 16) * 16;
-  ids = List.take (List.drop allIds offset) 16; seli = selected - offset;
+  ids = List.take 16 (List.drop offset allIds); seli = selected - offset;
   Box [Col, Gap 6]
-      (Box [Row, Gap 6] (minis tier (List.take ids 8) 0 seli) ::
-       [Box [Row, Gap 6] (minis tier (List.drop ids 8) 8 seli)]).
+      (Box [Row, Gap 6] (minis tier (List.take 8 ids) 0 seli) ::
+       [Box [Row, Gap 6] (minis tier (List.drop 8 ids) 8 seli)]).
 minis : Int -> (l : List _ | measure l) -> Int -> Int -> _ .
 minis tier l i seli = case l of
     Nil -> Nil

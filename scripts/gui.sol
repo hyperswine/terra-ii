@@ -25,7 +25,7 @@ waitReady : String -> (tries : Int | measure tries) -> Unit .
 waitReady path tries | tries <= 0 = error "graphics did not become ready; see {path}".
 waitReady path tries = case readMaybe path of
     Ok bytes -> text = C.need (Utf8.decode bytes);
-      if Str.contains "[desktopgl] GLFW" text then sleepMs 500
+      if String.contains "[desktopgl] GLFW" text then sleepMs 500
       else _ = sleepMs 100; waitReady path (tries - 1)
   | Err why -> _ = sleepMs 100; waitReady path (tries - 1).
 shot tag fifo n label =

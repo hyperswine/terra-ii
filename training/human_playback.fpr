@@ -35,15 +35,15 @@ run : (n : Int | measure n) -> _ -> _ .
 run n m | n<=0 = print "final {m.over} {m.tno} {m.me.hq} {m.en.hq}".
 run n m =
   line=nextLine Unit;
-  if charAt line 0==66 then run (n - 1) (restore (substr line 2 (strlen line - 2)))
-  else if charAt line 0==67 then
-    (edited,_) = Term.termRun m (Term.twords (substr line 2 (strlen line - 2)));
+  if String.at line 0==66 then run (n - 1) (restore (String.sub line 2 (String.len line - 2)))
+  else if String.at line 0==67 then
+    (edited,_) = Term.termRun m (Term.twords (String.sub line 2 (String.len line - 2)));
     run (n - 1) edited
   else run (n - 1) (playOrder m line).
 playOrder m line =
   fields=S.lineInts line;
   side=L.getWithDefault 0 0 fields;
-  turn=charAt line 0==84;
+  turn=String.at line 0==84;
   choice=L.getWithDefault 0 7 fields;
   a=if turn then M.AStart side else order side (L.take 6 (L.drop 1 fields));
   _=if not turn and side==0 then print "state {X.state (F.observe m 0)}" else Unit;

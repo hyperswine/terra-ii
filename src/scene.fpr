@@ -40,7 +40,7 @@ scene m =
   es4 = es3;
   es5 = projEnts m (shotEnts m es4);
   es5b = puffEnts m.puffs es5;
-  es6 = List.fold (fn event acc -> Weapon.impact acc event) (fxEnts m.fx es5b) m.energyHits;
+  es6 = List.fold (fn acc event -> Weapon.impact acc event) (fxEnts m.fx es5b) m.energyHits;
   es7 = numEnts m.nums es6;
   es8 = veil m es7;
   Scene (Tr.statics (Rotation.visible m.landscape)) es8 (Tr.lightsOf m) (cameraOf m).
@@ -163,7 +163,7 @@ cursorRing m es | m.zone == 0 or m.title == 1 or m.over != 0 = es.
 cursorRing m es = targetRings m (cursorRingAt m es).
 # while aiming, every slot the attacker can hit wears a breathing red ring
 targetRings m es = case m.sel of
-    Md.SMove z c -> List.fold (fn pos acc -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
+    Md.SMove z c -> List.fold (fn acc pos -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
       if Ru.canMove m.me z c tz tc then ring acc x zz 2000 2400 (260,920,620) 84 else acc) es (Ru.moveSlots m.me z c)
   | Md.STarget az ac ->
     tiles=hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es));
@@ -172,7 +172,7 @@ targetRings m es = case m.sel of
       ts=Ru.spatialSide 0 (Bd.slotOf m.me z c);
       options=if az==0 then Ru.spaceTargets m 0 z c else Ru.destinations m 0 z c az ac;
       base=if az==0 then es else ring es (Bd.colX ac) (Bd.zOf ts az) 2000 2400 Pl.yellow 90;
-      List.fold (fn pos out -> (bz,bc)=pos; ring out (Bd.colX bc) (Bd.zOf ts bz) 2000 2400 (300,960,920) 84) base options
+      List.fold (fn out pos -> (bz,bc)=pos; ring out (Bd.colX bc) (Bd.zOf ts bz) 2000 2400 (300,960,920) 84) base options
   | Md.SAbil az ac -> abilRings m az ac es
   | s -> es.
 abilRings m az ac es =
@@ -273,7 +273,7 @@ isAim m z c = case m.sel of
     Md.STarget az ac -> aimOk m ac z c
   | s -> False.
 aaPreview m ac es =
-  List.fold (fn c out ->
+  List.fold (fn out c ->
     (count,risk)=Ru.sortieForecast m 0 ac c;
     wing=Bd.slotOf m.me 2 ac;
     lethal=risk>=wing.hp;
@@ -678,7 +678,7 @@ turretYaw m s z c x zz =
   (az, ac, yaw, weight) = m.aimPose;
   w = Um.poseWeight m s z c;
   (aimed,heading)=if Cd.artillery u.id then
-    List.fold (fn event prev ->
+    List.fold (fn prev event ->
       (id,ts,tr,tc,(ax,ay,az),dest,reaction,age)=event;
       if reaction and id==u.id and age<300 and ax==x and az==zz then
         (True,0 - Bd.aimAt base s (x,0,zz) dest) else prev) (False,base) m.energyHits

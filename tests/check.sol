@@ -14,8 +14,8 @@ testGame u =
   ProcessResult code stdout stderr = C.need (Qos.runAt "tests/headless" ["--disk",disk]);
   played = stdout + stderr;
   _ = C.check "headless game exited {code}: {played}" (code == 0);
-  _ = C.check "headless game failed" (not (Str.contains "FAIL" played) and Str.contains "terra2 game: done" played);
-  _ = C.writeText "evidence/game-headless.log" (Str.join "\n" (List.filter (fn l -> Str.startsWith "ok " l or Str.startsWith "terra2 game" l) (Str.lines played)));
+  _ = C.check "headless game failed" (not (String.contains "FAIL" played) and String.contains "terra2 game: done" played);
+  _ = C.writeText "evidence/game-headless.log" (String.join "\n" (List.filter (fn l -> String.startsWith "ok " l or String.startsWith "terra2 game" l) (String.lines played)));
   (job,fifo,scratch) = G.start "terra-ii";
   title = G.shot "terra2" fifo 1 "title";
   _ = G.key fifo 28;

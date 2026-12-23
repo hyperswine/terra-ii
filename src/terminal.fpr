@@ -42,7 +42,7 @@ runTerm m =
   (m2, out) = termRun m (twords line);
   shown = ("> " + line) :: out;
   logged = if m.replayOn==1 and Sv.gameRec m!=Sv.gameRec m2 then Sv.journal m2 ("C "+line) else m2;
-  { logged | tin = "", tout = List.take (L.reverse out + (("> " + line) :: m.tout)) 14,
+  { logged | tin = "", tout = List.take 14 (L.reverse out + (("> " + line) :: m.tout)),
          log = L.reverse (shown |> List.map (fn s -> "term: " + s)) + m2.log }.
 
 # commands -> (model, output lines)

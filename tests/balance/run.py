@@ -30,9 +30,9 @@ OPERATIONS = {
     "Sys.args": "args",
 }
 DEFINITIONS = {
-    "balFold": "balFold f z xs = foldl (fn acc x -> f x acc) z xs.",
-    "balTake": "balTake xs n = List.take n xs.",
-    "balDrop": "balDrop xs n = List.drop n xs.",
+    "balFold": "balFold f z xs = foldl f z xs.",
+    "balTake": "balTake n xs = List.take n xs.",
+    "balDrop": "balDrop n xs = List.drop n xs.",
     "balMin": "balMin a b = if a < b then a else b.",
     "balMax": "balMax a b = if a > b then a else b.",
     "balAbs": "balAbs a = if a < 0 then 0 - a else a.",
