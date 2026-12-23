@@ -100,7 +100,12 @@ static const char *kTFS =
     "out vec4 fragColor;\n"
     "void main(){ if (vW.x < vClip.x || vW.x > vClip.z || vW.y < vClip.y || vW.y > vClip.w) discard;\n"
     "  float s = texture(uTex, vUV).r;\n"
+#ifdef FPR_DESKTOP_GL
+    /* A Euclidean gradient keeps diagonals as crisp as vertical stems. */
+    "  float w = clamp(length(vec2(dFdx(s),dFdy(s))) * 0.65, 0.012, 0.25);\n"
+#else
     "  float w = clamp(fwidth(s) * 0.9, 0.02, 0.25);\n"
+#endif
     "  float a = smoothstep(0.5 - w, 0.5 + w, s);\n"
     "  float f = clamp((vZ - uFogRange.x)/(uFogRange.y - uFogRange.x), 0.0, 1.0);\n"
     "  fragColor = vec4(mix(vC.rgb, uFog, f), a * vC.a); }\n";
@@ -258,6 +263,69 @@ static EGLDisplay egl_display(const char **how) {
 }
 #endif
 
+#ifdef FPR_DESKTOP_GL
+static void gfx_desktop_pixels(int *w, int *h) {
+  int fw, fh;
+  glfwGetFramebufferSize(G.window, &fw, &fh);
+  const char *setting = getenv("FPR_GFX_RENDER_SCALE");
+  int scale = setting && !strcmp(setting,"1") ? 1 :
+              setting && !strcmp(setting,"2") ? 2 : 0;
+  gfx_pixels(G.w, G.h, fw, fh, scale, w, h);
+  qos_hostlog("[desktopgl] logical %dx%d, display %dx%d, render %dx%d",
+              G.w, G.h, fw, fh, *w, *h);
+}
+
+/* Multisample coverage at native pixel centres. Keep the usual single-sample
+ * target for readback, presentation and 3D. Never filter neighbouring pixels
+ * or change the SDF shader. Allocate once per backing size, on first UI use. */
+static void gfx_drop_ui_target(void) {
+  if (G.uiFbo) glDeleteFramebuffers(1, &G.uiFbo);
+  if (G.uiColor) glDeleteRenderbuffers(1, &G.uiColor);
+  if (G.uiDepth) glDeleteRenderbuffers(1, &G.uiDepth);
+  G.uiFbo = G.uiColor = G.uiDepth = 0;
+}
+
+static GLuint gfx_ui_target(void) {
+  if (G.uiTried) return G.uiFbo;
+  G.uiTried = 1;
+  const char *setting = getenv("FPR_GFX_UI_MSAA");
+  if (setting && !strcmp(setting, "0")) return 0;
+  GLint samples = 0;
+  glGetIntegerv(GL_MAX_SAMPLES, &samples);
+  samples = gfx_ui_samples(G.pixelW, G.pixelH, samples);
+  if (!samples) return 0;
+  glGenFramebuffers(1, &G.uiFbo);
+  glBindFramebuffer(GL_FRAMEBUFFER, G.uiFbo);
+  glGenRenderbuffers(1, &G.uiColor);
+  glBindRenderbuffer(GL_RENDERBUFFER, G.uiColor);
+  glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA8, G.pixelW, G.pixelH);
+  glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, G.uiColor);
+  glGenRenderbuffers(1, &G.uiDepth);
+  glBindRenderbuffer(GL_RENDERBUFFER, G.uiDepth);
+  glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH_COMPONENT24, G.pixelW, G.pixelH);
+  glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, G.uiDepth);
+  GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+  glBindFramebuffer(GL_FRAMEBUFFER, G.fbo);
+  if (status != GL_FRAMEBUFFER_COMPLETE) {
+    qos_hostlog("[desktopgl] UI MSAA unavailable (0x%x), using single sampling", status);
+    gfx_drop_ui_target();
+  }
+  return G.uiFbo;
+}
+#endif
+
+static void gfx_target_storage(int w, int h) {
+#ifdef FPR_DESKTOP_GL
+  gfx_drop_ui_target();
+  G.uiTried = 0;
+#endif
+  glBindTexture(GL_TEXTURE_2D, G.fboColor);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+  glBindRenderbuffer(GL_RENDERBUFFER, G.fboDepth);
+  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+  G.pixelW = w; G.pixelH = h;
+}
+
 void gfx_init(int w, int h) { /* raw export: gfx_raw.h */
   if (G.inited) return;
   const char *requested_size = getenv("FPR_GFX_SIZE");
@@ -286,6 +354,7 @@ void gfx_init(int w, int h) { /* raw export: gfx_raw.h */
   glfwSetScrollCallback(G.window, gfx_scroll_cb);
   glfwSetWindowFocusCallback(G.window, gfx_focus_cb);
   glfwSetWindowSizeCallback(G.window, gfx_size_cb);
+  glfwSetFramebufferSizeCallback(G.window, gfx_framebuffer_cb);
   glfwSwapInterval(1);
   G.boundTid = pthread_self(); G.haveTid = 1;
   qos_hostlog("[desktopgl] GLFW  OpenGL %s  %s",
@@ -411,11 +480,11 @@ void gfx_init(int w, int h) { /* raw export: gfx_raw.h */
   /* offscreen target: surfaceless EGL has no default framebuffer */
   G.w = w; G.h = h; G.initW = w; G.initH = h;
   glGenTextures(1, &G.fboColor);
-  glBindTexture(GL_TEXTURE_2D, G.fboColor);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
   glGenRenderbuffers(1, &G.fboDepth);
-  glBindRenderbuffer(GL_RENDERBUFFER, G.fboDepth);
-  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+#ifdef FPR_DESKTOP_GL
+  gfx_desktop_pixels(&w, &h);
+#endif
+  gfx_target_storage(w, h);
   glGenFramebuffers(1, &G.fbo);
   glBindFramebuffer(GL_FRAMEBUFFER, G.fbo);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, G.fboColor, 0);

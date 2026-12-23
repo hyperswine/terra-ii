@@ -1,3 +1,10 @@
+/* Intent: Plain-C evdev keyboard and pointer polling interface
+ * (hal/unix/evdev_raw.c, hal/unix/mice_raw.c) using Linux struct input_event
+ * wire records across real devices, FIFOs, replay files, and GLFW injection.
+ * Invariant: explicit FPR_EVDEV=<path> disables live discovery and synthetic
+ * injection for replay determinism; EV_KEY surfaces as kind 4 with modifier
+ * bias (+1000 shift, +4000 ctrl, +8000 alt). */
+
 /* evdev_raw.h -- the evdev keyboard tier (net_raw.h's input sibling).
  *
  * Reads Linux `struct input_event` records -- the evdev wire format,
@@ -33,12 +40,18 @@ int qos_evdev_poll(int64_t *kind, int64_t *a, int64_t *c);
  * event) when FPR_EVDEV names an explicit source -- a live window
  * must not contaminate a replay. */
 int qos_evdev_inject(unsigned code, int value);
+/* Count of open evdev keyboard sources (opens on first call). */
+
 /* how many sources are open (opens them on first use): 0 means there is no
  * keyboard to read and the caller should fall back to the terminal */
 int qos_evdev_sources(void);
+/* Shared modifier-biasing decoder for native window events in arrival order. */
+
 /* Same decoder for native window events, consumed in their arrival order. */
 int qos_evdev_decode_key(unsigned short code, int value, int64_t *kind, int64_t *a, int64_t *c);
 void qos_evdev_reset_modifiers(void);
+
+/* Pointer tier (mice_raw.c): 1 = event delivered (kind 2/3/6/9/10). */
 
 /* the mouse tier (mice_raw.c): 1 = event delivered -- (2, dx, dy) relative
  * motion with +y UP, or (3, buttons, 0) the mask after a change */

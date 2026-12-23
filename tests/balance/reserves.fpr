@@ -1,0 +1,80 @@
+# Paired trials preserve the shuffled decks and all six faction controllers.
+profile extbase.
+M = use "model".
+R = use "rules".
+B = use "board".
+C = use "cards".
+S = use "savecodec".
+G = use "actionpolicy".
+F = use "fullactions".
+Memory = use "cardmemory".
+L = use "std/list".
+
+expect name ok = if ok then Unit else error name.
+check f =
+  id=C.reserveFor f;
+  cd=C.cardOf id;
+  base=M.trialMatch M.reserveArm 2 0 f ((f+1)%6) 123 456;
+  control=M.trialMatch 5 2 0 f ((f+1)%6) 123 456;
+  _=expect "changed deal" (base.me==control.me and base.en==control.en);
+  _=expect "wrong stats" (C.heavy id and C.cDef cd>=11 and C.cAtk cd>=6 and C.cDrain cd>=2);
+  pre={base | tno=M.reserveRound - 1,me={base.me | spentHide=[1]}};
+  a=R.startTurn pre 0;
+  b=R.startTurn {pre | arm=5} 0;
+  _=expect "preserve hand, draw and recall history" (a.me.hand==id :: b.me.hand and a.me.deck==b.me.deck and a.me.spentHide==[2]);
+  _=expect "early or duplicate reserve" ((R.startTurn base 0).me.hand==(R.startTurn control 0).me.hand and
+    (R.startTurn a 0).me.hand==(R.startTurn {a | arm=5} 0).me.hand);
+  _=expect "second side missing reserve" (L.getWithDefault 0 0 (R.startTurn a 1).en.hand==C.reserveFor base.enFac);
+  # At the start of the round only the first side has received its reserve.
+  before=Memory.sample (F.observe a 0) Memory.empty 112;
+  after=Memory.sample (F.observe (R.startTurn a 1) 1) Memory.empty 112;
+  _=expect "public delivery timing" (not (L.any C.reserve before.me.hand) and L.member id after.me.hand
+    and not (L.any C.reserve after.me.deck));
+  p={a.me | stock=C.cCost cd};
+  _=expect "cost or rear bypass" (not (R.canPlace p cd 2 0) and not (R.canPlace {p | stock=p.stock - 1} cd 1 0));
+  called=R.callCard {a | me=p} 0 0 1 0;
+  u=B.slotOf called.me 1 0;
+  _=expect "first heavy action" (M.sideValue (M.heavyUsed called 0 u).firstHeavy 0==M.reserveRound);
+  deployed=Memory.sample (F.observe called 1) Memory.empty 112;
+  _=expect "visible reserve cannot be sampled again" (not (L.any C.reserve deployed.me.hand));
+  _=expect "front deployment" (u.id==id and u.down==0 and u.hp==C.cDef cd and called.me.stock==0);
+  _=L.map (fn w ->
+    m={called | weather=w};
+    saved=S.gameRec m;
+    loaded=S.loadGame M.initModel saved;
+    expect "reserve save round trip" (loaded.cont==1 and loaded.arm==M.reserveArm and S.gameRec loaded==saved)) [0,5];
+  print "ok {C.cName cd}".
+
+step pair =
+  (m,d)=pair; s=m.turn; p=B.sideOf m s;
+  a=Sys.arena (fn _ -> G.choose (G.frozenWeights m 2) (F.observe m s));
+  ending=case a of M.AEnd _ -> True | other -> False;
+  called=case a of M.ACall _ i z c -> C.reserve (L.getWithDefault 0 i p.hand) | other -> False;
+  fired=case a of M.AAttack _ z c tz tc -> C.reserve (B.slotOf p z c).id | other -> False;
+  legal=L.any (fn id -> C.reserve id and L.any (fn c -> R.canPlace p (C.cardOf id) 1 c) [0,1,2,3,4]) p.hand;
+  resolved=F.resolve m s a;
+  next=if ending then {(R.startTurn resolved (1 - s)) | queue=Nil} else resolved;
+  side=if s==0 then d.a else d.b;
+  t={side | reached=side.reached or m.tno>=M.reserveRound,legal=side.legal or legal,
+     called=side.called or called,fired=side.fired or fired};
+  stats=if s==0 then {d | a=t,n=d.n+1} else {d | b=t,n=d.n+1};
+  if d.n>800 or (next==m and m.over==0) then error "stalled trial" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil,raidStrikes=Nil},stats)).
+
+game tier seed x y arm =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start=M.trialMatch arm 2 tier x y (deal x) (deal y);
+  side={reached=False,legal=False,called=False,fired=False};
+  (m,t)=Sys.loop (R.startTurn start 0,{a=side,b=side,n=0}) step;
+  print "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired}".
+
+main = case Sys.args Unit of
+  ["study"] ->
+    _=print "tier,deal,first,second,arm,winner,round,reached0,reached1,legal0,legal1,called0,called1,fired0,fired1";
+    factions=C.range 0 5;
+    _=L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+      if x==y then Unit else
+        _=L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm];
+        Unit) factions) factions) (C.range 500 503)) [0,1,2,3];
+    Unit
+  | _ -> _=L.map check (C.range 0 5); Unit.

@@ -33,7 +33,7 @@ termKey m 28 = (runTerm m, Nil).
 termKey m 14 = ({ m | tin = dropLast m.tin }, Nil).
 termKey m k =
   ch = keyChar k;
-  if strlen ch == 0 or strlen m.tin >= 60
+  if String.len ch == 0 or String.len m.tin >= 60
     then (m, Nil)
     else ({ m | tin = m.tin + ch }, Nil).
 
@@ -100,7 +100,12 @@ getP m p = "? (ls lists the paths)".
 setP m (a :: Nil) v | eq a "env" =
   env = Int.max 0 (Int.min (Bal.maxEnv + Bal.envDelay m.extended) v);
   ({m | env=env,envThirds=0}, ["env = {env}"]).
-setP m (a :: Nil) v | eq a "tno" = ({ m | tno = v }, "tno = {v}" :: Nil).
+setP m (a :: Nil) v | eq a "tno" =
+  # A console jump skips the owner starts that would have reset exposure.
+  zero=fn u -> {u | exposure=0};
+  clear=fn p -> {p | fwd=L.map zero p.fwd,rear=L.map zero p.rear};
+  state=if m.weather==0 or v==m.tno then m else {m | me=clear m.me,en=clear m.en};
+  ({state | tno=v}, ["tno = {v}"]).
 setP m (a :: Nil) v | eq a "seed" = ({ m | seed = v }, "seed = {v}" :: Nil).
 setP m (a :: Nil) v | eq a "music" =
   on = if v == 0 then 0 else 1;
@@ -125,13 +130,13 @@ setP m (a :: b :: c :: f :: Nil) v | (eq a "me" or eq a "en") and (eq b "fwd" or
     else (m, ["no unit at {a}.{b}.{c}"]).
 setP m p v = (m, ["cannot set that (ls lists the paths)"]).
 
-dealCmd m s id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
+dealCmd m s id | String.len (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
 dealCmd m s id =
   p = Bd.sideOf m s;
   (Bd.setSide m s { p | hand = p.hand + [id] }, ["dealt {Cd.cName (Cd.cardOf id)} to {Md.sideName s}"]).
 
 placeCmd m s z c id | z < 1 or z > 2 or c < 1 or c > 5 = (m, ["place me|en ZONE(1 fwd, 2 rear) COL(1-5) CARD"]).
-placeCmd m s z c id | strlen (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
+placeCmd m s z c id | String.len (Cd.cName (Cd.cardOf id)) == 1 = (m, ["no card {id}"]).
 placeCmd m s z c id =
   p = Bd.sideOf m s;
   u = Doc.deploy p (Bd.mkExtended m.extended (Cd.cardOf id) 0);
@@ -152,10 +157,10 @@ termHelp =
    "place me|en ZONE COL CARD        clear me|en ZONE COL",
    "hit me|en N (the rules' HQ damage: victory and defeat apply)"].
 
-dropLast s | strlen s == 0 = s.
-dropLast s = substr s 0 (strlen s - 1).
+dropLast s | String.len s == 0 = s.
+dropLast s = String.sub s 0 (String.len s - 1).
 
-keyChar k | k >= 2 and k <= 10 = chr (k + 47).
+keyChar k | k >= 2 and k <= 10 = String.fromCode (k + 47).
 keyChar 11 = "0".
 keyChar 57 = " ".
 keyChar 12 = "-".
@@ -164,24 +169,24 @@ keyChar 13 = "=".
 keyChar 51 = ",".
 keyChar 53 = "/".
 keyChar k = letterOf k "qwertyuiop" 16 (letterOf k "asdfghjkl" 30 (letterOf k "zxcvbnm" 44 "")).
-letterOf k row base dflt | k >= base and k < base + strlen row = chr (charAt row (k - base)).
+letterOf k row base dflt | k >= base and k < base + String.len row = String.fromCode (String.at row (k - base)).
 letterOf k row base dflt = dflt.
 
-twords s = twGo s 0 (strlen s) (strlen s) Nil.
+twords s = twGo s 0 (String.len s) (String.len s) Nil.
 twGo : String -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
 twGo s i n rem acc =
   if rem <= 0 then L.reverse acc
   else if i >= n then L.reverse acc
   else
     (w, j) = Core.wordAt s i n;
-    if strlen w == 0 then twGo s j n (rem - 1) acc else twGo s j n (rem - 1) (w :: acc).
+    if String.len w == 0 then twGo s j n (rem - 1) acc else twGo s j n (rem - 1) (w :: acc).
 
-parts s = ptGo s 0 0 (strlen s) (strlen s) Nil.
+parts s = ptGo s 0 0 (String.len s) (String.len s) Nil.
 ptGo : String -> Int -> Int -> Int -> (rem : Int | measure rem) -> List String -> List String .
 ptGo s st i n rem acc =
-  if rem <= 0 then L.reverse (substr s st (i - st) :: acc)
-  else if i >= n then L.reverse (substr s st (i - st) :: acc)
-  else if charAt s i == 46 then ptGo s (i + 1) (i + 1) n (rem - 1) (substr s st (i - st) :: acc)
+  if rem <= 0 then L.reverse (String.sub s st (i - st) :: acc)
+  else if i >= n then L.reverse (String.sub s st (i - st) :: acc)
+  else if String.at s i == 46 then ptGo s (i + 1) (i + 1) n (rem - 1) (String.sub s st (i - st) :: acc)
   else ptGo s st (i + 1) n (rem - 1) acc.
 
 eq a b = Core.strEq a b.

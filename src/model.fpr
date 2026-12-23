@@ -68,7 +68,7 @@ durOf k = 0.
 # automatic-rifle squads fire a sustained burst, tanks recoil in place
 attackDur id | Cd.airWing id = 1080.
 attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 or id == 24 or id == 25 or id == 26 or id == 28 or id == 35 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48 or id == 49 or id == 64 or id == 65 or id == 66 or id == 67 or id == 68 or id == 69 = 680.
-attackDur id | id == 11 or id == 27 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 = 580.
+attackDur id | Cd.reserve id or id == 11 or id == 27 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 = 580.
 attackDur id = 520.
 
 animDur m 1 s fz fc =
@@ -90,7 +90,7 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
   { # match & rules configuration
-    extended=tier, difficulty=level, ecology=True, shortfall=True,
+    weather=0,phaseOffset=0,pressure=0,weatherAI=False,extended=tier, difficulty=level, ecology=True, shortfall=True,
     # Classic is the simulation baseline. initModel selects Doctrine at boot.
     arm=0,supportTrial=False, offensiveKill=False,
     broodDeck=brood, broodPolicy=Difficulty.broodWeights level,
@@ -137,7 +137,10 @@ initWith s0 s1 = initMatch 0 1 s0 s1.
 # New interactive sessions start on Doctrine. Explicit simulation constructors
 # keep the historical rules for control experiments and replay fixtures.
 initModel = trialMatch 5 1 0 0 1 8675309 4242.
-catalogue m f = Cd.facIds f + (if f==3 and doctrineFor m.arm f==3 then [76] else Nil).
+reserveArm = 10.
+reserveRound = 6.
+catalogue m f = Cd.facIds f + (if f==3 and doctrineFor m.arm f==3 then [76] else Nil)
+  + (if m.arm==reserveArm then [Cd.reserveFor f] else Nil).
 
 # what the Stats screen starts from before the disk is read
 # HUD preference lives in the profile so continuing an old match never resets it.
@@ -185,13 +188,13 @@ setValue (a,b) s v = if s == 0 then (v,b) else (a,v).
 firstAt pair s n = if sideValue pair s == 0 then setValue pair s n else pair.
 heavyUsed m s u =
   cd = Bd.uCard u;
-  if Cd.cCost cd == 5 and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.
+  if Cd.cCost cd >= 5 and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.
 
 # Arm 0 uses the unmodified catalogue. 1–4 select Republic, Empire, HCP
 # and Network independently. 5 enables the combined trial.
 doctrineFor arm f =
   code=if f==0 then 1 else if f==1 then 2 else if f==3 then 3 else if f==2 then 4 else 0;
-  if arm>=7 and arm<=9 and f==2 then arm else if arm==6 and f==1 then 6 else if arm==5 or arm==code then code else 0.
+  if arm>=7 and arm<=9 and f==2 then arm else if arm==6 and f==1 then 6 else if arm==5 or arm==reserveArm or arm==code then code else 0.
 trialMatch arm level tier x y a b =
   m=initWithMode level tier x y a b;
   configure=fn p f seed ->

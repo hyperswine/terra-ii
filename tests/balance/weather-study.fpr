@@ -1,0 +1,90 @@
+# Paired Level 2 deals. Identical shuffled decks across arms and reversed seats.
+# The only controller variation is the signed weather tail on the nominated seat.
+profile extbase.
+M = use "model".
+G = use "actionpolicy".
+F = use "fullactions".
+W = use "weather".
+B = use "board".
+R = use "rules".
+H = use "hive".
+C = use "cards".
+P = use "prelude".
+L = use "std/list".
+
+# Signed search over generation, vulnerable deployment/advance, veteran
+# rotation, pressure on exposed targets and infrastructure.
+genes 1 = [16,0 - 12,18,12,12].
+genes 2 = [32,0 - 24,32,0 - 12,24].
+genes 3 = [0 - 16,12,0 - 8,24,0 - 12].
+genes 4 = [24,8,12,0 - 20,8].
+genes 5 = [0 - 24,0 - 8,24,16,0].
+genes 6 = [8,0 - 16,8,0,28].
+genes 7 = [0,0,32,0,0].
+genes 8 = [0,0,0,0,0].
+genes _ = G.weatherGenes.
+
+# Count packets from the exact incoming pre-readiness board. Do not
+# infer damage by comparing net HP after healing or promotion.
+boundary state s d =
+  pre={state | tno=W.nextRound state s};
+  p=B.sideOf pre s; ph=W.phase pre; tier=W.tier pre;
+  hits=if tier<4 then 0 else L.fold (fn n pair -> (c,u)=pair;
+    n+W.harm tier (W.ticks pre p 1 c u)) 0 (L.indexed p.fwd);
+  {d | hits=d.hits+hits,starts=d.starts+1,uv=d.uv+P.bi (ph==1),ice=d.ice+P.bi (ph==2),
+    severe=d.severe+P.bi (ph!=0 and tier>=3),critical=d.critical+P.bi (ph!=0 and tier==4)}.
+
+step seat candidate pair =
+  (m,d)=pair; s=m.turn; p=B.sideOf m s;
+  before=Sys.timeUs Unit;
+  a=Sys.arena (fn _ ->
+    base=G.frozenWeights m 2;
+    g=if s==seat then G.withClimate base (genes candidate) else base;
+    G.choose g (F.observe m s));
+  us=Sys.timeUs Unit - before;
+  ending=case a of M.AEnd _ -> True | other -> False;
+  resolved=F.resolve m s a;
+  incoming=1 - s;
+  next=if ending then {(R.startTurn resolved incoming) | queue=Nil} else resolved;
+  q=B.sideOf next incoming;
+  ds=if ending then boundary resolved incoming d else d;
+  gen=if ending then B.grossGeneration next q - B.generation next q else 0;
+  weak=if ending and W.tier next>=3 then
+    List.len (L.filter (fn item -> (c,u)=item; W.exposed next q 1 c u and
+      R.effAtk {next | weather=0} incoming 1 c > R.effAtk next incoming 1 c) (L.indexed q.fwd)) else 0;
+  retreat=case a of M.ARetreat _ c -> True | other -> False;
+  danger=if W.tier m<4 then 0 else List.len (L.filter (fn u -> B.alive u and u.exposure>=2) p.fwd);
+  fresh=if ending then List.len (L.filter (fn u -> B.alive u and H.wild u) q.fwd)
+    - List.len (L.filter (fn u -> B.alive u and H.wild u) (B.sideOf resolved incoming).fwd) else 0;
+  stats={ds | n=d.n+1,us=d.us+us,peak=Int.max d.peak us,gen=d.gen+gen,weak=d.weak+weak,
+    retreats=d.retreats+P.bi (retreat and danger>0),spawns=d.spawns+fresh,
+    raid=d.raid+(if ending then p.hq - (B.sideOf resolved s).hq else 0)};
+  if d.n>800 or (next==m and m.over==0) then error "stalled weather trial" else
+    (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil,raidStrikes=Nil},stats)).
+
+game tier seed x y profileId ecology seat candidate =
+  deal=fn f -> 8675309+seed*1973+f*997;
+  start={(M.trialMatch 5 2 tier x y (deal x) (deal y)) | weather=profileId,pressure=ecology};
+  d={n=0,us=0,peak=0,gen=0,weak=0,hits=0,spawns=0,raid=0,starts=0,uv=0,ice=0,severe=0,critical=0,retreats=0};
+  (m,t)=Sys.loop (R.startTurn start 0,boundary start 0 d) (step seat candidate);
+  print "{tier},{seed},{x},{y},{profileId},{ecology},{seat},{candidate},{m.over},{m.tno},{t.n},{m.env},{t.starts},{t.uv},{t.ice},{t.severe},{t.critical},{t.gen},{t.weak},{t.hits},{t.spawns},{t.raid},{t.retreats},{t.us},{t.peak}".
+
+study first last configs =
+  _=L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else
+      _=L.map (fn cfg -> (w,e,s,k)=cfg; Sys.arena (fn _ -> game tier seed x y w e s k)) configs;
+      Unit) (C.range 0 5)) (C.range 0 5)) (C.range first last)) [0,1,2,3];
+  Unit.
+duels w ids = L.concatMap (fn i -> [(w,0,0,i),(w,0,1,i)]) ids.
+Core = use "mods/coreutil".
+number s cap =
+  n=Core.parseDigits s;
+  if n<1 or n>cap or String.len s!=1 then error "invalid trial number" else n.
+main =
+  _=print "tier,deal,first,second,weather,pressure,seat,candidate,winner,round,actions,env,starts,uv,cold,severe,critical,genLost,weakened,hits,spawns,raidHQ,retreats,us,peakUs";
+  case Sys.args Unit of
+    ["curves"] -> study 500 507 (L.map (fn w -> (w,0,2,0)) (C.range 0 6))
+    | ["ecology",w] -> i=number w 6; study 500 507 [(i,1,2,0),(i,2,2,0)]
+    | ["train",w] -> study 600 603 (duels (number w 6) (C.range 1 8))
+    | ["test",w,k] -> study 700 707 (duels (number w 6) [number k 8])
+    | other -> error "curves | ecology W | train W | test W K".

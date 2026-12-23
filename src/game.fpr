@@ -68,11 +68,11 @@ hintActive m =
 
 sameHintInput a b =
   a.title == b.title and a.over == b.over and a.screen == b.screen and
-  a.turn == b.turn and a.sel == b.sel and
+  a.turn == b.turn and a.sel == b.sel and a.env==b.env and a.tno==b.tno and a.weather==b.weather and
   sideKey a.me == sideKey b.me and sideKey a.en == sideKey b.en.
 
 sideKey p = (p.hq, rowKey p.fwd, rowKey p.rear).
-rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id, u.mp, u.rdy, u.jam, u.cripple)).
+rowKey row = row |> List.map (fn u -> (u.dead, u.hp, u.atk, u.ready, u.mode, u.chg, u.down, u.id, u.mp, u.rdy, u.jam, u.cripple, u.exposure)).
 
 syncHint m (GotHint rev res) m3 = (m3, Nil).
 syncHint m msg m3 | sameHintInput m m3 = (m3, Nil).

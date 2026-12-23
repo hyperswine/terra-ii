@@ -58,9 +58,12 @@ branchWithHead corrected evaluate s depth action pair =
 # Plans differ in opening action. Complete each plan through End with Level 2.
 plans v width =
   legal=F.legalActions v; prior=G.best (G.weights v 2) v legal;
-  ranked=L.sortBy Ord.int (fn pair -> (val,act)=pair; 0 - val) (L.map (fn a -> (G.value (G.weights v 2) v a,a)) legal);
+  ranked=L.sortBy Ord.int (fn pair -> (val,act)=pair; 0 - val) (L.map (fn a -> (G.score (G.weights v 2) v a,a)) legal);
   ordered=L.unique ([prior]+short v ranked Nil+[M.AEnd 1]);
-  if v.arm==0 or width<2 then L.take width ordered
+  rescue=L.filter (fn a -> case a of M.ARetreat _ c -> G.climateValue (G.weights v 2) v a!=0 | other -> False) legal;
+  if v.weatherAI and v.weather!=0 and rescue!=Nil then
+    L.unique (L.take (Int.max 1 (width - 2)) ordered + L.take 1 rescue + [M.AEnd 1])
+  else if v.arm==0 or width<2 then L.take width ordered
   else L.unique (L.take (width - 1) ordered + [M.AEnd 1]).
 
 # ---- helpers ---------------------------------------------------------------------------

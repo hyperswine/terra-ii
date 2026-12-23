@@ -3,7 +3,7 @@ W = use "turnweights".
 L = use "std/list".
 weight row i =
   n=4*i;
-  (((charAt row n - 48)*64 + charAt row (n+1) - 48)*64 + charAt row (n+2) - 48)*64 + charAt row (n+3) - 48 - 8388608.
+  (((String.at row n - 48)*64 + String.at row (n+1) - 48)*64 + String.at row (n+2) - 48)*64 + String.at row (n+3) - 48 - 8388608.
 nonzero xs = L.filter (fn pair -> (_,v)=pair; v!=0) (L.indexed xs).
 dot row active scale =
   L.fold (fn sum pair -> (i,v)=pair; sum+v*weight row (i+1)) (scale*weight row 0) active.

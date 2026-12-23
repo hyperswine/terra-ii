@@ -1,3 +1,10 @@
+/* Intent: Unified host-side diagnostic log plane (hal/unix/hostlog.c) and
+ * bounded-wait stdout console emitter shared across QOS Portable and POSIX.
+ * Invariant: qos_hostlog mirrors to stderr and replays pre-registration lines
+ * to the app's /logs/host sink once registered; never call qos_hostlog from
+ * allocation sites, fault handlers, or under app console/log locks
+ * (qos_console_putc logs stall notices to stderr only to avoid deadlock). */
+
 /* hostlog.h -- the unified log plane.
  *
  * Every host-side diagnostic used to be a bare fprintf(stderr, ...):

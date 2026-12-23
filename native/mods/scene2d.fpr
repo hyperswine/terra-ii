@@ -1,4 +1,11 @@
+# Intent: 2D declarative view AST and OpenGL ES / Scene-walker layout and renderer.
+# Owns: Sn/At view constructors (Box, Row, Col, Lbl, Scroll, Clip, styles), flexbox-like layout, and draw emission.
+# Contract: exports view AST constructors, layout/hit-test helpers, and GPU draw-list builders.
+# Neighbors: programs/mods/fontm.fpr, programs/mods/graphics.fpr, programs/mods/appview.fpr.
+
 profile base, effects.
+
+Fm = use "fontm".
 # scene2d.fpr -- gen_view for the GPU: a 2D view AST rendered through
 # the Scene walker's OpenGL ES backend (runtime/posix/gfx.c).
 #
@@ -64,7 +71,53 @@ Gfx = Type (Scene statics dynamics lights camera
           | Ent mesh pos yaw scale color
           | Sl idx x y sc fg cap vp fs).
 
-Fm = use "fontm".
+MStep = Type (MVisit n | MRet w h).
+MFrame = Type (MBox a row kids mw mh cnt).
+
+# ---- place + emit: one walk building (statics, slots) ----------------------
+# Ctx threads (ents, slots) exactly like genview's Ctx threads
+# (statics, dyns).
+
+C2 = Type (C2 ents slots vw).
+
+Work = Type (WNode n x y d | WClipOff).
+
+wOf : (xs : List At | measure xs) -> Int .
+wOf xs = case xs of Nil -> 0 - 1 | W w :: r -> w | a :: r -> wOf r.
+
+hOf : (xs : List At | measure xs) -> Int .
+hOf xs = case xs of Nil -> 0 - 1 | H h :: r -> h | a :: r -> hOf r.
+
+imax a b | a > b = a.
+imax a b = b.
+buildW vp root =
+  fin (node (C2 Nil Nil vp) root 0 0 0).
+# the same from depth d0: a second tree laid over the first (a menu over
+# a game) starts above everything the first could reach
+buildAt vp root d0 =
+  fin (node (C2 Nil Nil vp) root 0 0 d0).
+# positioned overlay/window layer at (x, y) and depth d0
+buildAtPos vp root x y d0 =
+  fin (node (C2 Nil Nil vp) root x y d0).
+
+rev : List a -> (xs : List a | measure xs) -> List a .
+rev acc xs = case xs of Nil -> acc | x :: r -> rev (x :: acc) r.
+
+imin a b | a < b = a.
+imin a b = b.
+
+# dynamics: current text for every slot, clipped to its reservation
+dyns : List Gfx -> List String -> _ .
+dyns slots vals = dynGo (C2 Nil Nil (320, 240)) slots vals.  # vp comes from each Sl
+# The camera is an INT: the eye distance in milli (gfx.c takes an Int
+# as the 2D case).  For fovMilli 927 the half-angle tangent is 1/2, so
+# the distance that fits a world height H is exactly H -- camera z in
+# milli IS vh * pxm.  It must stay an Int: a tuple here is a heap value
+# nested in every frame's message, and that leaks a slab per ~30 frames.
+camAt vh = vh * pxm.
+sceneAt vh st dy = Scene st dy lights2d (camAt vh).
+
+# ---- Helpers ----
 
 # ---- attribute readers -----------------------------------------------------
 
@@ -76,12 +129,6 @@ padOf xs = case xs of Nil -> 0 | Pad p :: r -> p | a :: r -> padOf r.
 
 gapOf : (xs : List At | measure xs) -> Int .
 gapOf xs = case xs of Nil -> 0 | Gap g :: r -> g | a :: r -> gapOf r.
-
-wOf : (xs : List At | measure xs) -> Int .
-wOf xs = case xs of Nil -> 0 - 1 | W w :: r -> w | a :: r -> wOf r.
-
-hOf : (xs : List At | measure xs) -> Int .
-hOf xs = case xs of Nil -> 0 - 1 | H h :: r -> h | a :: r -> hOf r.
 
 grows : (xs : List At | measure xs) -> Bool .
 grows xs = case xs of Nil -> False | Grow :: r -> True | a :: r -> grows r.
@@ -161,17 +208,17 @@ fitText a t =
       then fitP t e cap
       else fitB t (scOf a) cap).
 fitP t e cap | propW t e <= cap = t.
-fitP t e cap = fpGo t 0 (strlen t) (cap * 1000 / e - Fm.width "..") 0.
+fitP t e cap = fpGo t 0 (String.len t) (cap * 1000 / e - Fm.width "..") 0.
 fpGo : _ -> Int -> (rem : Int | measure rem) -> Int -> Int -> _ .
 fpGo t i rem lim acc | rem <= 0 = t + "..".
 fpGo t i rem lim acc =
-  a = acc + Fm.adv (charAt t i);
-  if a > lim then substr t 0 i + ".." else fpGo t (i + 1) (rem - 1) lim a.
+  a = acc + Fm.adv (String.at t i);
+  if a > lim then String.sub t 0 i + ".." else fpGo t (i + 1) (rem - 1) lim a.
 fitB t sc cap =
   most = (cap + sc) / (6 * sc);
-  if strlen t <= most
+  if String.len t <= most
     then t
-    else substr t 0 (imax 0 (most - 2)) + "..".
+    else String.sub t 0 (imax 0 (most - 2)) + "..".
 
 # override natural size with W/H when given
 sized a (nw, nh) =
@@ -179,15 +226,12 @@ sized a (nw, nh) =
   ((if w < 0 then nw else w),
    (if h < 0 then nh else h)).
 
-MStep = Type (MVisit n | MRet w h).
-MFrame = Type (MBox a row kids mw mh cnt).
-
 measure root =
   (res, _) = Sys.loop (MVisit root, Nil) (fn st ->
     (cur, stk) = st;
     case cur of
       MVisit (Lbl a t) ->
-        (w, h) = sized a (textSize a (strlen t) t);
+        (w, h) = sized a (textSize a (String.len t) t);
         (True, (MRet w h, stk))
     | MVisit (Slot a i cap) ->
         e = fsOf a;
@@ -230,15 +274,6 @@ msum row xs = case xs of
         then (kw + sw, imax kh sh, n + 1)
         else (imax kw sw, kh + sh, n + 1).
 
-imax a b | a > b = a.
-imax a b = b.
-
-# ---- place + emit: one walk building (statics, slots) ----------------------
-# Ctx threads (ents, slots) exactly like genview's Ctx threads
-# (statics, dyns).
-
-C2 = Type (C2 ents slots vw).
-
 # AUTO RESOLUTION, integer-scaled: the virtual space is vp = (vw, vh),
 # BOTH derived from the display as displayW/s, displayH/s for an
 # INTEGER s.  That is the whole point -- when the ratio is fractional
@@ -250,18 +285,7 @@ C2 = Type (C2 ents slots vw).
 # and for this fov the camera distance in milli IS that world height.
 # `build` keeps the classic 320x240 for existing callers.
 build root = buildW (320, 240) root.
-buildW vp root =
-  fin (node (C2 Nil Nil vp) root 0 0 0).
-# the same from depth d0: a second tree laid over the first (a menu over
-# a game) starts above everything the first could reach
-buildAt vp root d0 =
-  fin (node (C2 Nil Nil vp) root 0 0 d0).
 fin (C2 es sl vp) = (rev Nil es, rev Nil sl).
-
-rev : List a -> (xs : List a | measure xs) -> List a .
-rev acc xs = case xs of Nil -> acc | x :: r -> rev (x :: acc) r.
-
-Work = Type (WNode n x y d | WClipOff).
 
 # depth budget per node: shadow at d, the border fill at d+1, the fill
 # at d+2 (inset one px when there is a border, which is what makes the
@@ -428,9 +452,6 @@ cornerEnt vp cx cy r sx sy d col =
   (vw, vh) = vp;
   Ent "corner" (idiv2 ((2 * cx - vw) * pxm), idiv2 ((vh - 2 * cy) * pxm), d * 5) 0 (sx * r * pxm, sy * r * pxm, 1) col.
 
-imin a b | a < b = a.
-imin a b = b.
-
 # the proportional face: one entity, the pen at (x, baseline)
 textEnt vp t x y e col d =
   (vw, vh) = vp;
@@ -505,12 +526,12 @@ strips c x y w h d col =
 # ---- the 3x5 font ----------------------------------------------------------
 # 15 bits, row-major from the top-left; bit (r*3+c).  Space = 0.
 
-emitText c t x y sc col d = etGo c t 0 (strlen t) x y (sc, col, d).
+emitText c t x y sc col d = etGo c t 0 (String.len t) x y (sc, col, d).
 etGo : _ -> _ -> Int -> (rem : Int | measure rem) -> Int -> Int -> _ -> _ .
 etGo c t i rem x y st | rem <= 0 = c.
 etGo c t i rem x y st =
   (sc, col, d) = st;
-  c1 = glyph c (font (charAt t i)) x y sc col d;
+  c1 = glyph c (font (String.at t i)) x y sc col d;
   etGo c1 t (i + 1) (rem - 1) (x + 6 * sc) y st.
 
 glyph c 0 x y sc col d = c.
@@ -526,10 +547,6 @@ glCell c bits rem x y sc col d =
   glCell c1 (bits / 2) (rem - 1) x y sc col d.
 
 imod a b = a - (a / b) * b.
-
-# dynamics: current text for every slot, clipped to its reservation
-dyns : List Gfx -> List String -> _ .
-dyns slots vals = dynGo (C2 Nil Nil (320, 240)) slots vals.  # vp comes from each Sl
 dynGo : C2 -> (xs : List Gfx | measure xs) -> List String -> _ .
 dynGo c xs vals = case xs of
     Nil -> (case c of C2 es sl vp -> rev Nil es)
@@ -547,19 +564,13 @@ nth xs i = case xs of
     Nil -> ""
   | v :: r -> if i == 0 then v else nth r (i - 1).
 
-clip s cap | strlen s > cap = substr s (strlen s - cap) cap.
+clip s cap | String.len s > cap = String.sub s (String.len s - cap) cap.
 clip s cap = s.
 
 # ---- the fixed frame -------------------------------------------------------
 
 lights2d = ((0, 0, 240000), (1000, 1000, 1000)) :: Nil.
 camera2d = camAt 240.
-# The camera is an INT: the eye distance in milli (gfx.c takes an Int
-# as the 2D case).  For fovMilli 927 the half-angle tangent is 1/2, so
-# the distance that fits a world height H is exactly H -- camera z in
-# milli IS vh * pxm.  It must stay an Int: a tuple here is a heap value
-# nested in every frame's message, and that leaks a slab per ~30 frames.
-camAt vh = vh * pxm.
 scene st dy = Scene st dy lights2d camera2d.
 # Build the camera ONCE (camAt) and pass it in.  sceneAt vh is kept for
 # callers that have no better place to keep it, but the per-frame path
@@ -567,7 +578,6 @@ scene st dy = Scene st dy lights2d camera2d.
 # allocating it inside the frame worker leaked a slab every ~30 frames
 # on a Pi -- a 20-minute fuse to "heap exhausted".
 sceneWith cam st dy = Scene st dy lights2d cam.
-sceneAt vh st dy = Scene st dy lights2d (camAt vh).
 
 # ---- glyphs ----------------------------------------------------------------
 # A 5x8 CELL: caps occupy rows 0-6 with the baseline at row 6, x-height
@@ -710,13 +720,13 @@ diGo fb xs vals n = case xs of
       diGo fb2 r vals n2
   | other :: r -> error "scene2d.dynsInto: expected Sl in dynamic slots".
 
-textInto fb t pos vp st n = tiGo fb t 0 (strlen t) pos vp st n.
+textInto fb t pos vp st n = tiGo fb t 0 (String.len t) pos vp st n.
 tiGo : _ -> _ -> Int -> (rem : Int | measure rem) -> _ -> _ -> _ -> Int -> _ .
 tiGo fb t i rem pos vp st n | rem <= 0 = (fb, n).
 tiGo fb t i rem pos vp st n =
   (sc, col, d) = st;
   (x, y) = pos;
-  (fb2, n2) = glyphInto fb (font (charAt t i)) pos vp st n;
+  (fb2, n2) = glyphInto fb (font (String.at t i)) pos vp st n;
   tiGo fb2 t (i + 1) (rem - 1) (x + 6 * sc, y) vp st n2.
 
 glyphInto fb 0 pos vp st n = (fb, n).

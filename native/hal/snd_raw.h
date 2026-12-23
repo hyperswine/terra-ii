@@ -1,3 +1,9 @@
+/* Intent: Plain-C procedural synthesizer and looping MP3 music mixer interface
+ * (hal/unix/snd_raw.c), dispatched through QOS Portable's HAL table.
+ * Invariant: 24 soft-clipped mono 44.1 kHz s16 voices plus one looped MP3
+ * channel mixed on a lazily started background thread; optional WAV dump via
+ * FPR_SND_DUMP; silent no-op when neither device nor dump is open. */
+
 /* snd_raw.h -- the raw SOUND tier (gfx_raw.h's audio sibling): a
  * procedural synthesizer and mixer, table-dispatched to the app as
  * ONE call.  No assets, no files: every sound is a tone descriptor
@@ -24,6 +30,8 @@
 
 #include <stdint.h>
 
+/* wave: 0 sine, 1 square, 2 triangle, 3 noise, 4 saw; f0..f1 Hz linear sweep;
+ * ms duration; vol 0..1000; delay ms. Returns voice slot or -1 if dropped. */
 int qos_snd_play(int64_t wave, int64_t f0, int64_t f1, int64_t ms, int64_t vol, int64_t delay);
 
 /* the music channel: one MP3, decoded as it plays (minimp3.h, public

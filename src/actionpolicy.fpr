@@ -1,6 +1,7 @@
 profile extbase.
 
 F = use "fullactions".
+W = use "weather".
 P = use "policy".
 Md = use "model".
 Bd = use "board".
@@ -124,8 +125,32 @@ value g m (Md.AEvolve s z c bit) =
   else if bit==8 and m.env>=Bal.softEnv then 53 else if bit==1 then 50 else 47).
 value g m other = 0.
 
+# ENV v1 adds five signed features to the frozen score. Use only the
+# actor's observation, including the forecast for its next owner start.
+climateValue g m (Md.ACall _ i z c) =
+  id=L.getWithDefault (0 - 1) i m.en.hand; cd=Cd.cardOf id;
+  next=W.nextOwner m 1; severity=W.tier next;
+  if severity<2 or W.phase next==0 then 0
+  else if z==2 and Cd.cGen cd>0 and W.genPenalty next m.en>0 then weight g 18
+  else if z==1 and severity>=3 and W.exposed next m.en z c (Bd.mkU cd 0) then weight g 19
+  else if z==2 and L.member id [2,20,43,76,82] then weight g 22 else 0.
+climateValue g m (Md.ARetreat _ c) =
+  u=Bd.slotOf m.en 1 c; next=W.nextOwner m 1;
+  if W.harm (W.tier next) (W.ticks next m.en 1 c u)>0
+    then weight g 20 * (1 + Int.min 2 u.vet + Pr.bi (u.hp==1)) else 0.
+climateValue g m (Md.AAdvance _ c) =
+  u=Bd.slotOf m.en 2 c; next=W.nextOwner m 1;
+  if W.tier next>=3 and W.exposed next m.en 1 c u then weight g 19 else 0.
+climateValue g m (Md.AAttack _ z c tz tc) =
+  target=Bd.slotOf m.me tz tc;
+  if tz!=3 and target.down==0 and W.exposed m m.me tz tc target and W.tier m>=3
+    then weight g 21 else 0.
+climateValue g m _ = 0.
+score g m a = value g m a +
+  (if m.weather!=0 and List.len g>=23 then climateValue g m a else 0).
+
 best g m actions =
-  (_,a) = L.fold (fn old action -> (high,prev) = old; v = value g m action;
+  (_,a) = L.fold (fn old action -> (high,prev) = old; v = score g m action;
     if v > high then (v,action) else old) (0,Md.AEnd 1) actions;
   a.
 choose g m = best g m (F.legalActions m).
@@ -136,7 +161,14 @@ Difficulty = use "difficulty".
 # Candidate 6 from tests/balance/doctrine-train. Only the combined
 # game uses it. All component trials retain the frozen controllers.
 doctrineGenes = [0 - 20,10,42,80,18,24].
-weights m level =
+# Moderate+ trial candidate 7. Tied the frozen policy on training deals.
+# This remains opt-in. Independent test results are in evidence/weather-v1.
+weatherGenes = [0,0,32,0,0].
+withClimate base genes = base + L.repeat (Int.max 0 (18 - List.len base)) 0 + genes.
+frozenWeights m level =
   base=if level>=2 then Difficulty.trainedWeights else liveWeights;
-  if m.arm==5 then base+doctrineGenes else base.
+  if m.arm==5 or m.arm==Md.reserveArm then base+doctrineGenes else base.
+weights m level =
+  g=frozenWeights m level;
+  if m.weather!=0 and m.weatherAI then withClimate g weatherGenes else g.
 enemyAction state = choose (weights state state.difficulty) (F.observe state 1).

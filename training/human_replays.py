@@ -196,7 +196,8 @@ def main():
             for e in events:
                 if e["tag"] == "D":
                     header = list(map(int, game["board"].split("|")[1].split()[1:]))
-                    rows.append(dict(schema="terra-human-v1", rules=game["rules"], game=number, result=result,
+                    schema = "terra-human-weather-v1" if game["rules"] == "terra-ii-weather-v1" else "terra-human-v1"
+                    rows.append(dict(schema=schema, rules=game["rules"], game=number, result=result,
                                      difficulty=header[20], extended=header[21], first_side=header[13],
                                      **{k:v for k,v in e.items() if k not in ("tag", "raw")}))
     if args.command == "export":

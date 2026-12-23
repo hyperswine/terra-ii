@@ -1,6 +1,7 @@
 Bi = use "biomes".
 Rotation = use "rotation".
 Bal = use "balance".
+Weather = use "weather".
 # ---- battlefield terrain: valley floor, river, bridges, trees, grass, ridges & clouds ---
 # Opaque scenery lives in `statics` (uploaded once to GPU VBOs via gfx.c's
 # static tier). Translucent water, animated river shimmer, drifting clouds
@@ -12,12 +13,24 @@ Pl = use "palette".
 Gfx = Type (Scene statics dynamics lights camera | Ent mesh pos yaw scale color).
 
 # ---- ENV-responsive lighting & sky -------------------------------------------------------
-lightsOf m | m.env >= Bal.incomeEnv = [((2000, 11000, 8000), Pl.sunStorm), (Pl.skyStorm, Pl.ambientStorm)].
-lightsOf m | m.env >= 4 = [((5500, 11500, 8500), Pl.sunHaze), (Pl.skyHaze, Pl.ambientHaze)].
+# Keep static meshes and instance IDs stable. Only lighting and a small
+# translucent layer vary with the shared calendar, never with match RNG.
+active m = if Weather.tier m==0 then 0 else Weather.phase m.
+stormy m = if m.weather==0 then m.env>=Bal.incomeEnv else active m!=0 and Weather.tier m>=3.
+lightsOf m | active m==1 =
+  t=Weather.tier m;
+  [((6800,15500,4600),(1000,865 - 35*t,680 - 40*t)),((712,450,370),(440,354,397))].
+lightsOf m | active m==2 =
+  t=Weather.tier m;
+  [((0 - 3500,10500,7200),(680,810,960)),((510,652,783),(315+22*t,398+18*t,507+14*t))].
+lightsOf m | m.weather==0 and m.env >= Bal.incomeEnv = [((2000, 11000, 8000), Pl.sunStorm), (Pl.skyStorm, Pl.ambientStorm)].
+lightsOf m | m.weather==0 and m.env >= 4 = [((5500, 11500, 8500), Pl.sunHaze), (Pl.skyHaze, Pl.ambientHaze)].
 lightsOf m = p = profileFor m; [((4000, 14500, 9500), p.sun), (p.sky, p.ambient)].
 
-cloudColOf m | m.env >= Bal.incomeEnv = Pl.cloudStorm.
-cloudColOf m | m.env >= 4 = Pl.cloudDusk.
+cloudColOf m | active m==1 = (990,705,538,620).
+cloudColOf m | active m==2 = (830,890,970,875).
+cloudColOf m | m.weather==0 and m.env >= Bal.incomeEnv = Pl.cloudStorm.
+cloudColOf m | m.weather==0 and m.env >= 4 = Pl.cloudDusk.
 cloudColOf m = Pl.cloud.
 
 # ---- river path across no-man's-land (z around 0, meandering gently) --------------------
@@ -240,7 +253,37 @@ dynamics m es =
   es2 = riverShimmer p m.ms 0 14 es1;
   es3 = treeShadows (treeSpecs p) es2;
   es4 = cloudShadows m es3;
-  clouds m es4.
+  base=clouds m es4;
+  ph=active m;
+  if ph==0 then base else
+    t=Weather.tier m;
+    cold=ph==2;
+    opacity=if cold then 105+t*44+18*(Weather.day m - 11) else 48+t*18;
+    wash=if cold then (803,909,995,opacity) else (994,554,227,opacity);
+    field=Ent "cube" (0,13,0) 0 (30000,2,26000) wash :: base;
+    ice=if cold then frozenRiver 15 opacity field else field;
+    airborne cold m.ms (20+12*t) ice.
+
+frozenRiver : (n : Int | measure n) -> _ -> _ -> _ .
+frozenRiver n opacity es | n<=0 = es.
+frozenRiver n opacity es =
+  x=(n - 8)*1730;
+  plate=Ent "cube" (x,37,riverZ x) (riverYaw x) (1680,8,1180) (722,881,978,opacity+255);
+  frozenRiver (n - 1) opacity (plate :: es).
+
+airborne : _ -> _ -> (n : Int | measure n) -> _ -> _ .
+airborne cold ms n es | n<=0 = es.
+airborne cold ms n es =
+  h=n*457+311*n*n;
+  x=(h+ms/(if cold then 3 else 6))%17200 - 8600;
+  z=(h*17)%14200 - 7100;
+  rise=(h*7+ms/(if cold then 2 else 4))%4800;
+  y=if cold then 4900 - rise else 100+rise;
+  size=22+h%23;
+  fleck=Ent "cube" (x,y,z) (h%6200)
+    (size,if cold then size else size/2,size)
+    (if cold then (865,952,1000,760) else (1000,742,335,520));
+  airborne cold ms (n - 1) (fleck :: es).
 
 waterSurface : _ -> (i : Int | measure (n - i)) -> (n : Int) -> _ -> _ .
 waterSurface p i n acc | i >= n = acc.
@@ -273,7 +316,7 @@ treeShadows l es = case l of
 
 # Subtle drifting cloud shadows gliding across the valley floor
 cloudShadows m es =
-  spd = if m.env >= Bal.incomeEnv then 4 else 2;
+  spd = if stormy m then 4 else 2;
   c1 = ((m.ms * spd / 5) % 44000) - 22000;
   c2 = ((m.ms * spd / 5 + 15000) % 44000) - 22000;
   c3 = ((m.ms * spd / 5 + 29000) % 44000) - 22000;
@@ -285,7 +328,7 @@ cloudShadows m es =
 # mountain ridge in gameplay, and higher ones visible on the title orbit)
 clouds m es =
   col = cloudColOf m;
-  spd = if m.env >= Bal.incomeEnv then 5 else 2;
+  spd = if stormy m then 5 else 2;
   t = m.ms * spd / 6;
   es1 = cloudPuff (wrapX (t + 0) 56000) 2700 (0 - 23000) 1100 col es;
   es2 = cloudPuff (wrapX (t + 14000) 56000) 3100 (0 - 25000) 1300 col es1;

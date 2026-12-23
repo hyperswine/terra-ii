@@ -1,3 +1,4 @@
+profile extbase.
 # A short scripted game exercises accepted and refused human inputs, a review
 # disagreement, save/resume and an HQ hit whose outcome arrives at animation midpoint.
 R = use "../src/review".
@@ -9,7 +10,9 @@ C = use "../src/cards".
 L = use "std/list".
 check yes msg = if yes then Unit else error msg.
 game level =
-  base=M.initWithMode level 0 0 1 11 17;
+  original=M.initWithMode level 0 0 1 11 17;
+  base=if Sys.args Unit==["weather"] then
+    {original | weather=5,weatherAI=True,env=14,phaseOffset=4} else original;
   recruit=B.mkU (C.cardOf 9) 0;
   side=B.setSlot {base.me | stock=8,hand=[0]} 1 2 {recruit | ready=1};
   start=S.openReplay {base | title=0,screen=M.scrPlay,turn=0,tno=2,me=side,en={base.en | hq=1},replayId=level} "new";

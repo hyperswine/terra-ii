@@ -1,0 +1,79 @@
+# Native, no rendering or external state. Run with FPR_PATH=native:src.
+profile extbase.
+M = use "model".
+R = use "rules".
+B = use "board".
+C = use "cards".
+S = use "savecodec".
+W = use "weather".
+F = use "fullactions".
+G = use "actionpolicy".
+T = use "turnplans".
+V = use "publicfeatures".
+L = use "std/list".
+
+unit id = {(B.mkU (C.cardOf id) 0) | born=1000,ready=1,mp=1}.
+expect name valid = if valid then print "ok {name}" else error name.
+front m = B.slotOf m.me 1 0.
+place m u = {m | me=B.setSlot m.me 1 0 u}.
+tick m n = R.weatherStart {m | tno=n} 0.
+base = {(M.trialMatch 5 2 0 0 1 311 403) | weather=5,tno=4,env=12,ecology=False}.
+main =
+  a=place base (unit 7);
+  _=expect "calendar and forecast wrap" (L.map (fn n -> W.phase {a | tno=n}) [1,4,5,8,9,10,11,14,15]==[0,0,1,1,0,0,2,2,0]
+    and W.forecast {a | tno=14}==(0,15) and W.forecast {a | phaseOffset=4,tno=1}==(0,5));
+  _=expect "thresholds use whole ENV with the selected offset"
+    (W.thresholds {a | extended=3}==[9,12,15,18] and W.thresholds {a | weather=1,extended=3}==[16,20,24,28]
+      and W.tier {a | env=8,envThirds=2}==2 and W.tier {a | env=9}==3);
+  line=B.setSlot a.me 2 0 (unit 1);
+  first=R.startTurn {a | me=line,en=line,firstSide=1} 1;
+  second=R.startTurn first 0;
+  _=expect "both seats enter UV before economy" (first.tno==5 and second.tno==5 and first.en.stock==3 and second.me.stock==3);
+  uv=tick a 5; twice=tick uv 6; hurt=tick twice 7; again=tick hurt 8;
+  _=expect "third and fourth consecutive ticks" ((front twice).exposure==2 and (front hurt).exposure==3 and
+    (front hurt).hp==(front a).hp - 1 and (front again).hp==(front a).hp - 2 and (front again).age==0);
+  _=expect "no double end damage" ((front (R.endTurn hurt 0)).hp==(front hurt).hp and
+    (front (R.endTurn {hurt | weather=0} 0)).hp==(front hurt).hp - 1);
+  _=expect "shelter and phase resets" ((front (tick again 9)).exposure==0 and (front (tick again 11)).exposure==1 and
+    (B.slotOf (tick {a | me=B.setSlot a.me 2 3 (front twice)} 6).me 2 3).exposure==0);
+  saved=place twice {(front twice) | barrier=1,hp=1,age=2,vet=2};
+  fallen=R.startTurn saved 0;
+  _=expect "lethal before promotion, bypass barrier, no recursive ENV" (not (B.alive (front fallen)) and fallen.env==12);
+  _=expect "biological heavy vs machine, aircraft, concealed and neutral"
+    (W.susceptible 1 (unit 94) and not (W.susceptible 1 (unit 46)) and W.susceptible 2 (unit 46)
+     and not (W.susceptible 2 (unit 92) or W.susceptible 2 {(unit 7) | down=1} or W.susceptible 2 (unit 100)));
+  vet={(front twice) | vet=3};
+  shield=tick {twice | me=B.setSlot (B.setSlot twice.me 2 0 (unit 2)) 1 0 vet} 7;
+  _=expect "engineer shelters veteran without erasing VET" ((front shield).vet==3 and (front shield).exposure==0);
+  pylon=B.setSlot {a.me | doctrine=3} 2 2 (unit 76);
+  _=expect "pylon, mutation, relay, cold depot" (W.protected 1 pylon 0 {(unit 64) | fp=1}
+     and W.protected 2 a.me 0 {(unit 94) | evo=8}
+     and W.protected 2 (B.setSlot a.me 2 1 (unit 43)) 0 (unit 46)
+     and W.genPenalty {a | tno=11} (B.setSlot a.me 2 4 (unit 20))==0);
+  gen=B.setSlot line 2 2 {(unit 0) | age=2};
+  _=expect "one GEN loss per side, preserve delivery and HQ" (B.generation uv gen==4 and B.generation uv a.me==0
+    and B.generation a gen==5 and B.hqGen uv==2 and B.hqGen {uv | weather=0}==1);
+  _=expect "zero and positive ATK floors" (L.map (fn n -> R.effAtk (place uv {(unit 7) | atk=n}) 0 1 0) [0,1,2,4]==[0,1,1,3]);
+  shot=R.watchFront {(place {uv | me={uv.me | doctrine=0}} {(unit 5) | atk=4,mode=1}) | en=B.setSlot uv.en 1 0 (unit 24)} 1 0 (0 - 1);
+  _=expect "watch uses reduced ATK once" ((B.slotOf shot.en 1 0).hp==(unit 24).hp - 3);
+  raid=R.raidMob {a | env=9,me=B.setSlot (B.setSlot a.me 1 0 (unit 100)) 2 0 {(unit 2) | hp=1}} 0 0;
+  _=expect "neutral kills cannot raise ENV" (not (B.occ raid.me 2 0) and raid.env==9);
+  busy=B.setSlot (B.setSlot a.me 1 1 (unit 101)) 1 2 (unit 100);
+  crowded={a | ecology=True,me={busy | stock=100},pressure=2};
+  _=expect "two mob cap" (R.spawnMob crowded 0==crowded);
+  m={twice | weatherAI=True,pressure=1,phaseOffset=1,envThirds=2};
+  restored=S.loadGame M.initModel (S.gameRec m);
+  _=expect "v10 round trip and resumed effects" (restored.cont==1 and S.gameRec restored==S.gameRec m and
+    S.gameRec (R.startTurn restored 0)==S.gameRec (R.startTurn m 0));
+  _=expect "classic v10 and legacy migration" (L.all (fn mode ->
+    simple={(M.initWithMode mode 2 1 0 999 123) | weather=2};
+    current=S.loadGame M.initModel (S.gameRec simple);
+    old=S.loadGame base (S.gameRec {simple | weather=0});
+    current.weather==2 and current.arm==0 and current.difficulty==mode and old.weather==0) [1,2,3]);
+  view=fn id -> F.observe {m | en=B.setSlot m.en 2 1 {(unit id) | down=1,exposure=id%3}} 0;
+  _=expect "redacted weather features, old checkpoint width unchanged"
+    (V.weatherState (view 4)==V.weatherState (view 8) and List.len (V.weatherState (view 8))==List.len (V.doctrineState (view 8))+112);
+  v=F.observe {twice | weatherAI=True} 0;
+  _=expect "both AI tiers can select shelter" (G.climateValue (G.weights v 2) v (M.ARetreat 1 0)>0 and L.member (M.ARetreat 1 0) (T.plans v 3));
+  _=expect "end turn parity across planners and live rules" (S.gameRec (F.step twice 0 (M.AEnd 1))==S.gameRec (R.startTurn (R.endTurn twice 0) 1));
+  print "weather checks passed".

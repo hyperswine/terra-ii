@@ -14,6 +14,7 @@ draw es fac site paint stone steel lamp ms stage =
     | 1 -> garrison es site paint stone steel
     | 2 -> factory es site paint steel lamp ms stage
     | 4 -> mire es site paint ms stage
+    | 5 -> outpost es site paint stone steel lamp ms stage
     | other -> sanctuary es site paint stone lamp ms stage.
 
 # The glass council chamber faces a colonnaded plaza between two civic wings.
@@ -157,3 +158,46 @@ mire es site paint ms stage =
     diameter = 150 + pulse / 5;
     part acc site "sphere" (lx,195,lz) 0 (diameter,pulse / 4 + 40,diameter)
       (435,514,222)) eyes [(-1100,-590,0),(1040,-615,710),(1480,-315,1450)].
+
+# NER listens from a hardened relay. Loss of power stalls the drives and
+# extinguishes the cabin and mast. The flying equipment has its own altitude.
+outpost es site paint stone steel lamp ms stage =
+  size = (1000,1000,1000);
+  fixed = fn acc mesh color -> part acc site mesh (0,0,0) 0 size color;
+  live = stage < 3;
+  dark = (82,127,144,1000);
+  mint = if live then (335,995,910,1000) else dark;
+  base = fixed es "post_dark" dark;
+  wall = fixed base "post_stone" stone;
+  frame = fixed wall "post_steel" steel;
+  roof = fixed frame "post_roof" (165,319,307,1000);
+  slits = fixed roof "post_light" mint;
+  bands = fixed slits "post_paint" paint;
+  hatch = fixed bands "post_amber" lamp;
+  flash = if live and ms % 1450 < 410 then (1100,355,105,1000) else dark;
+  tower = part hatch site "sphere" (1310,2820,315) 0 (105,115,105) flash;
+  dishes = List.fold (fn spec acc ->
+    (x,y,z,k,bearing) = spec;
+    turn = bearing + (if live then Mo.sinM (ms / 2 + x + z) / 2 else 0);
+    add = fn xs mesh color -> part xs site mesh (x,y,z) turn (k,k,k) color;
+    rim = add acc "dish_rim" dark;
+    bowl = add rim "dish_face" (827,865,792,1000);
+    add bowl "dish_tip" lamp) tower
+    [(-1240,900,285,1330,-640),(-1360,900,-480,625,720),
+     (-515,900,-387,790,-190),(218,900,335,780,1520),(958,2240,138,650,480)];
+  (bx,bz,f,h) = site;
+  sky = (bx,bz,f,1000);
+  orbit = (-865 + Mo.sinM (ms / 3) / 2,2650 + Mo.cosM (ms / 2) / 6,620);
+  sat = fn xs mesh color -> part xs sky mesh orbit (Mo.sinM (ms / 2) / 2) size color;
+  core = sat dishes "orb_foil" (945,615,188,1000);
+  bars = sat core "orb_spar" (621,731,784,1000);
+  panels = sat bars "orb_cell" (136,335,775,1000);
+  dx = 285 + Mo.sinM (ms * 2 / 3) * 135 / 100;
+  dy = 1680 + Mo.cosM (ms * 2) / 7;
+  dz = -1060 + Mo.cosM (ms * 2 / 3) / 3;
+  drone = part panels sky "uav_hull" (dx,dy,dz) 0 size (113,190,206);
+  eye = part drone sky "uav_eye" (dx,dy,dz) 0 size (955,670,176);
+  List.fold (fn xy acc ->
+    (x,z) = xy;
+    part acc sky "cube" (dx+x,dy+89,dz+z) (ms * 27) (209,15,39) (731,947,918))
+    eye [(-201,-174),(-201,174),(201,-174),(201,174)].

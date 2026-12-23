@@ -8,8 +8,12 @@ sol project.sol run native      # build, then run with FPR_ASSETS and saves set 
 sol project.sol run native --no-build  # replay the last build without compiling source edits
 ```
 
-Needs `fpr` (FP-RISC 0.19.0 or later), a C compiler and GLFW
-(`pkg-config glfw3`). The QOS build (`sol project.sol build | run | test`)
+Use a matching FP-RISC compiler and standard library (tested with 0.24.0-dev,
+checkout `c1d20df5c1e6`), a C compiler and GLFW (`pkg-config glfw3`).
+The 0.23.0 compiler predates the current string operations and MVU runner.
+With that bootstrap version on the path, the native build can use `../fprisc/fpr`.
+Set `FPR_HOME` to a built checkout containing `fpr` to select it explicitly.
+The QOS build (`sol project.sol build | run | test`)
 does not read this directory.
 
 ## What is here

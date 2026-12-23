@@ -92,3 +92,22 @@ doctrineSide m s =
       [u.offense,u.granted,u.fp,u.barrier,u.fpGain,u.ward,B.unitGeneration m p u,
        B.drainAt p z c u,P.bi (R.spatial p u),P.bi (Doc.fullWatch p u),Doc.integration p (B.rowOf p z) c u]) F.slots.
 doctrineState m = reconState m + [m.arm,P.bi m.offensiveKill] + doctrineSide m 1 + doctrineSide m 0.
+
+# Versioned optional observation tail. The 50k value head still receives
+# the exact state layout it learned. Input here must be F.observe.
+W = use "weather".
+weatherSide m s =
+  p=B.sideOf m s; next=W.nextOwner m s;
+  [B.generation m p,W.genPenalty next p] +
+  L.concatMap (fn pos -> (z,c)=pos; u=B.slotOf p z c;
+    if not (B.alive u) or u.down==1 then zeros 5 else
+      [u.exposure,P.bi (W.exposed m p z c u),P.bi (W.protected (W.phase m) p c u),
+       W.ticks next p z c u, W.harm (W.tier next) (W.ticks next p z c u)]) F.slots.
+weatherTail m =
+  (future,at)=W.forecast m;
+  [m.weather,m.phaseOffset,m.pressure,W.phase m,W.tier m,future,at,m.envThirds]
+    + weatherSide m 1 + weatherSide m 0.
+weatherState m = doctrineState m + weatherTail m.
+# Journal the same public weather facts while preserving the compact
+# human decision vector and all pre-weather replay schemas.
+decisionState m = X.state m + (if m.weather==0 then Nil else weatherTail m).

@@ -1,4 +1,5 @@
 Bal = use "balance".
+Weather = use "weather".
 Doc = use "doctrine".
 # ---- units, sides and the board's geometry ---------------------------------------------
 
@@ -14,10 +15,10 @@ Mo = use "motion".
 # mp is movement remaining this turn.  flash/born/dead/dt are purely
 # visual (ms). Positive flash marks damage, negative marks healing.
 
-noU = { offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
+noU = { exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
         chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 900, dead = 0, dt = 0 }.
 mkU c down = mkExtended 0 c down.
-mkExtended tier c down = { offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
+mkExtended tier c down = { exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
                chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 0, dead = 0, dt = 0 }.
 alive u = u.id >= 0 and u.dead == 0.
 uCard u = Cd.cardOf u.id.
@@ -59,16 +60,22 @@ drainRow row = row |> List.fold (fn u total -> if alive u
     else total) 0.
 unitGeneration m p u = genAt (m.env - Bal.envDelay m.extended) [u] + Doc.incomeDelta p u +
   (if m.supportTrial or Doc.republic p then Doc.registry (Doc.providers p) u else 0).
-generation m p = genAt (m.env - Bal.envDelay m.extended) p.rear +
+grossGeneration m p = genAt (m.env - Bal.envDelay m.extended) p.rear +
   (if m.supportTrial or Doc.republic p then Doc.registryIncome p else 0) +
   (if Doc.empire p then L.fold (fn n u -> n + Doc.incomeDelta p u) 0 p.rear else 0).
+# Subtract once per side and never consume a scheduled delivery.
+deliveries p = List.len (L.filter (fn u -> alive u and u.cripple==0 and u.sabotage==0 and
+  u.down==0 and Bal.delivery u.id and u.age>0 and u.age%2==0) p.rear).
+generation m p =
+  gross=grossGeneration m p;
+  if m.weather==0 or Weather.genPenalty m p==0 then gross else Int.max (deliveries p) (gross - 1).
 drainAt p z c u = drain u - Pr.bi (Doc.maintenance p (rowOf p z) c u).
 upkeep p =
   if not (Doc.network p) then drainRow p.fwd + drainRow p.rear else
     rowCost=fn z -> L.fold (fn sum pair -> (i,u)=pair; if alive u then sum+drainAt p z i u else sum) 0 (L.indexed (rowOf p z));
     rowCost 1 + rowCost 2.
 rate m p = hqGen m + generation m p - upkeep p.
-hqGen m | m.env >= Bal.incomeEnv = 1.
+hqGen m | m.weather==0 and m.env >= Bal.incomeEnv = 1.
 hqGen m = 2.
 
 # ---- geometry: the board in the walker's milli units ------------------------------

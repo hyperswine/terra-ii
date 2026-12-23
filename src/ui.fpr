@@ -11,6 +11,7 @@ profile extbase.
 # cards, terminal, keys, stats, recap) -> shared layout primitives.
 
 Bal = use "balance".
+Weather = use "weather".
 Pr = use "prelude".
 L = use "std/list".
 Mo = use "motion".
@@ -129,6 +130,32 @@ hudCards m =
 
 hudEnv m =
   Box [Row, Mid, Gap 5] [lbl 10 hudText "ENV", lbl 14 (if m.env>=4 then Pl.yellow else Pl.white) (Bal.envText m)].
+forecast m =
+  (ph,round)=Weather.forecast m;
+  if m.weather==0 then spacer 1 else
+    tint=if Weather.phase m==2 then (685,898,1000) else Pl.yellow;
+    Box [Col,Gap 2] [lbl 11 tint "{Weather.label (Weather.phase m)}   T{Weather.tier m}",
+      lbl 10 hudText "R{round}   {Weather.label ph}"].
+climateLoss m p = Bd.grossGeneration m p - Bd.generation m p.
+weatherReadout m s =
+  p=Bd.sideOf m s;
+  if m.weather==0 then Nil else
+    loss=climateLoss m p;
+    [lbl 10 (if loss>0 then Pl.yellow else hudText)
+      "Rate {Bd.rate m p}    {if loss>0 then "Weather -1 GEN" else "GEN {Bd.generation m p}"}"].
+weatherInfo m s z c u =
+  p=Bd.sideOf m s;
+  if m.weather==0 or Hive.wild u then Nil else
+    ph=Weather.phase m;
+    text=if z==2 then "Sheltered in rear"
+      else if ph==0 then "Temperate   /   no exposure"
+      else if not (Weather.susceptible ph u) then "Unaffected by {Weather.label ph}"
+      else if Weather.protected ph p c u then "Protected   /   {Weather.label ph}"
+      else
+        penalty=Ru.effAtk {m | weather=0} s z c - Ru.effAtk m s z c;
+        "Exposure {u.exposure}/3"+(if penalty>0 then "   -1 ATK" else "")+
+          (if Weather.tier m==4 and u.exposure>=2 then "   ! Shelter" else "");
+    [tE 11 Pl.yellow 226 text].
 hudRaid m = if m.ecology and m.env>=Bal.softEnv + Bal.envDelay m.extended - 2
   then lbl 10 Pl.yellow "RAID {Hive.raidText m.me}/{Hive.raidText m.en}" else spacer 1.
 hudTurn m = Box [Row,Mid,Gap 5] [lbl 10 hudText "TURN",lbl 15 Pl.yellow "{m.tno}"].
@@ -137,7 +164,7 @@ corner m s =
   Box [Row,W 194,Round 7,Bga hudGlass]
     [Box [W 3,Bg (hudTint s)] Nil,
      Box [Col,W 191,Pad 9,Gap 5]
-       ([hudTeam m s,hudReadout m s,hudMeter m s 173] +
+       ([hudTeam m s,hudReadout m s,hudMeter m s 173] + weatherReadout m s +
         (if s==0 then [hudCards m] else Nil))].
 
 corners slots m =
@@ -145,7 +172,7 @@ corners slots m =
     [Box [Row,H 84,Pad 7]
       [hudSpacer 194,
        Box [Col,Grow,Gap 4]
-         [centred (Box [Row,Gap 12,Pad 6,Round 6,Bga hudGlass,Mid] [hudTurn m,hudEnv m,hudRaid m]),
+         [centred (Box [Row,Gap 12,Pad 6,Round 6,Bga hudGlass,Mid] [hudTurn m,hudEnv m,forecast m,hudRaid m]),
           centred (tE 13 (975,950,820) 530 m.msg),grow],
        Box [Col] [corner m 1,grow]],
      Box [Row,H (uiH - handBarH - 84),Pad 7,Gap 10]
@@ -153,11 +180,11 @@ corners slots m =
      handBar slots m].
 
 railTeam m s =
-  Box [Col,Gap 5] [hudTeam m s,hudReadout m s,hudMeter m s 150].
+    Box [Col,Gap 5] ([hudTeam m s,hudReadout m s,hudMeter m s 150]+weatherReadout m s).
 rail m =
   Box [Col,W 172,Pad 11,Gap 11,Round 8,Bga (14,24,37,824)]
     [railTeam m 1,Box [H 1,Bg (245,312,364)] Nil,
-     Box [Row,Mid] [hudTurn m,grow,hudEnv m],hudRaid m,
+     Box [Row,Mid] [hudTurn m,grow,hudEnv m],forecast m,hudRaid m,
      Box [H 1,Bg (245,312,364)] Nil,railTeam m 0,hudCards m].
 leftSide slots m =
   Box [Col,W uiW,H uiH]
@@ -232,10 +259,10 @@ panelFor m s z c u =
   armStr = if arm > 0 then "   armor -{arm}" else "";
   detail=Doc.description p.doctrine u.id;
   ef = if detail!="" then detail else Ef.cardEffLine u.id;
-  Box [Col, W 250, Pad 6, Gap 7, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
-      [Box [Row, Pad 8, Gap 8, Round 8, Bg (Ca.bandOf cd), Mid]
-           [fitTitle (Cd.cName cd) 154 38 17, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
-       Box [Col, Pad 4, Gap 7]
+  Box [Col, W 250, Pad 5, Gap 3, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
+      [Box [Row, Pad 4, Gap 6, Round 8, Bg (Ca.bandOf cd), Mid]
+           [fitTitle (Cd.cName cd) 165 34 16, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
+       Box [Col, Pad 2, Gap 2] (weatherInfo m s z c u +
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
             lbl 11 Pl.inkDim "MP {u.mp}/{Int.max u.mp (Cd.moveAllowance u.id)}   drain {Bd.drainAt p z c u}   call {Cd.cCost cd}{armStr}",
@@ -257,7 +284,7 @@ panelFor m s z c u =
             case m.sel of
                 Md.SMove z c -> helpLines [keyLine "arrows" "move / swap",keyLine "enter" "confirm",keyLine "esc" "cancel"]
               | Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
-              | other -> panelHelp m s z u]].
+              | other -> panelHelp m s z u])].
 panelHint m 0 z c | m.hint != "" =
   case m.sel of
       Md.SUnit sz sc -> if sz == z and sc == c then tE 11 Pl.yellow 226 m.hint else spacer 1
@@ -316,7 +343,7 @@ rememberArt (S2.Sl key x y h fg w vp fs) old acc =
   k = (id, w);
   if x >= uiW or x+w <= 0 or lookupArt k acc != Nil then acc else
     prior = lookupArt k old;
-    local = if prior != Nil then prior else Ca.artwork (if id==76 then 61 else id) w (artHeight (w > cardW) + 20);
+    local = if prior != Nil then prior else Ca.artwork (if id==76 then 61 else Cd.parent id) w (artHeight (w > cardW) + 20);
     (k, local) :: acc.
 rememberArt other old acc = acc.
 
@@ -353,7 +380,7 @@ faceLabels tier cd large afford inside titleH artH =
   header = Box [Row, W inside, H titleH, Pad 2, Gap 3, Mid]
     [fitTitle (Cd.cName cd) (inside - 34) (if large then 38 else 29) (if large then 17 else 13), grow, if Cd.neutral (Cd.cId cd) then spacer 1 else costBadge afford (Cd.cCost cd)];
   signature = Box [Row, H 14, Pad 1, Gap 4, Mid]
-    [Box [W 16, H 12] Nil, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (Ca.kindTag cd), grow,
+    [Box [W 16, H 12] Nil, lbl 9 (mixC (Pl.facLight fac) Pl.white 430) (if not large and Cd.reserve (Cd.cId cd) then "RESERVE" else Ca.kindTag cd), grow,
      if Cd.cDrain cd > 0 then lbl 9 Pl.yellow "-{Cd.cDrain cd} SUP" else spacer 1];
   detail=Doc.description (tier / 4) (Cd.cId cd);
   rules = if large then [Box [Col, Pad 5, Gap 1] (if detail=="" then ruleLines (tier%4) cd else [tE 11 Pl.ink 215 detail])] else Nil;
@@ -388,6 +415,8 @@ printedCard tier slots cd large afford selected =
     [face, Box [Row, H 26, Gap 4, Mid] (Ca.statBadges (if Cd.neutral id then 0 else Bal.unitBonus (tier%4)) cd)].
 
 # One printed face at two sizes. The inspection copy adds rules under the art.
+ruleLines tier cd | Cd.reserve (Cd.cId cd) =
+  [lbl 12 Pl.ink (printedRole tier cd),lbl 12 Pl.ink (Ef.passiveDesc (Cd.cId cd))].
 ruleLines tier cd | Cd.precision (Cd.cId cd) = [lbl 12 Pl.ink "LOCK: double damage once/turn"].
 ruleLines tier cd | Cd.decoy (Cd.cId cd) = [lbl 12 Pl.ink "Takes one attack in its column"].
 ruleLines tier cd | Cd.cId cd==110 = [lbl 12 Pl.ink "Hidden +1 / visible +2 supply"].
@@ -413,12 +442,13 @@ ruleLines tier cd =
           | Ef.ShAlly -> ["Restore {amt} HP to one ally."];
         [lbl 13 Pl.ink "{nm}  /  {cost} supply"] + L.map (fn line -> lbl 12 Pl.ink line) details + passive.
 
+printedRole tier cd | Cd.reserve (Cd.cId cd) = "Round {Md.reserveRound} reserve. Front only.".
 printedRole tier cd | Bal.delivery (Cd.cId cd) = "Rear: +1 GEN, +1 every 2 turns.".
 printedRole tier cd | Cd.cKind cd == 1 and Cd.cGen cd > 0 = "In rear: generates {Cd.cGen cd} supply.".
 printedRole tier cd | Cd.cKind cd == 1 = "Support unit. Deploy in rear.".
 printedRole tier cd | Cd.cKind cd == 2 = "Charge, then fire past cover.".
-printedRole tier cd | Cd.cSoft cd == 1 = "Takes damage at ENV {Bal.softEnv + Bal.envDelay tier}+.".
-printedRole tier cd = "Takes damage at ENV {Bal.maxEnv + Bal.envDelay tier}.".
+printedRole tier cd | Cd.cSoft cd == 1 = "Soft unit. Vulnerable to attrition.".
+printedRole tier cd = "Hard unit. Resists early attrition.".
 
 # A bevelled steel rim, dark bronze, square circuitry and rounded ivory.
 frameFinish 0 = ((210,270,300), 4).
@@ -515,8 +545,11 @@ titleTree m =
                 lbl 14 (if m.difficulty == 2 then Pl.yellow else Pl.inkDim) "2  Trained",
                 lbl 14 (if m.difficulty == 3 then Pl.yellow else Pl.inkDim) "3  Search"]) ::
               centred (lbl 11 Pl.inkDim (if m.difficulty == 3 then "Two-turn search with trained decks" else if m.difficulty == 2 then "Trained opponent and revised decks for both sides" else "Standard opponent and faction decks")) ::
-              centred (lbl 14 Pl.yellow "E  {Bal.modeName m.extended}     H  {Md.hudName m}     D  Rules {if m.arm==0 then "Classic" else "Doctrine"}") ::
-              centred (lbl 12 Pl.inkDim "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended} HP   |   ENV damage {Bal.softEnv + Bal.envDelay m.extended}/{Bal.maxEnv + Bal.envDelay m.extended}") ::
+              centred (lbl 14 Pl.yellow "E  {Bal.modeName m.extended}     H  {Md.hudName m}     D  {if m.arm==0 then "Classic" else "Doctrine"}     W  {Weather.name m.weather}") ::
+              centred (lbl 12 Pl.inkDim (if m.weather==0 then "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended} HP   |   ENV damage {Bal.softEnv + Bal.envDelay m.extended}/{Bal.maxEnv + Bal.envDelay m.extended}"
+                 else "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended}   |   ENV {Weather.thresholds m}   |   Y  {if m.weatherAI then "Weather AI" else "Frozen AI"}")) ::
+              centred (lbl 12 (if m.arm==Md.reserveArm then Pl.yellow else Pl.inkDim)
+                "R  Round {Md.reserveRound} heavy reserves   /   {if m.arm==Md.reserveArm then "ON" else "OFF"}") ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
               [centred (lbl 12 Pl.inkDim "C  cards      K  keys      S  stats      M  music      Q  quit")]);
@@ -584,17 +617,18 @@ mini tier cd sel =
        Box [Row, Mid] (Ca.miniBadges (Bal.unitBonus tier) cd)].
 detailOf code tier cd =
   detail=Doc.description code (Cd.cId cd);
-  ef = if detail=="" then Ef.cardEffLine (Cd.cId cd) else detail;
+  ef = if Cd.reserve (Cd.cId cd) then kindText cd else if detail=="" then Ef.cardEffLine (Cd.cId cd) else detail;
   fitTitle (Cd.cName cd) 175 36 15 :: lbl 12 Pl.inkDim (kindName cd) :: lbl 12 Pl.ink "cost {Cd.cCost cd}" ::
   [statsText tier cd, lbl 12 Pl.ink "drain {Cd.cDrain cd}",
    if ef != "" then tE 12 Pl.yellow 340 ef else tE 12 Pl.inkDim 330 (kindText cd)].
 statsText tier cd | Cd.cKind cd == 1 = lbl 12 Pl.ink "GEN +{Cd.cGen cd}   DEF {Cd.cDef cd + Bal.unitBonus tier}".
 statsText tier cd = lbl 12 Pl.ink "ATK {Cd.cAtk cd}   DEF {Cd.cDef cd + Bal.unitBonus tier}".
 kindText cd | Cd.airWing (Cd.cId cd) = "Rear sortie: strike either row. Return automatically.".
+kindText cd | Cd.reserve (Cd.cId cd) = "Round {Md.reserveRound} reserve. Deploy to front.".
 kindText cd | Cd.cKind cd == 1 = "a rear unit: earns supply every turn".
 kindText cd | Cd.cKind cd == 2 = "charges, then fires past cover".
-kindText cd | Cd.cSoft cd == 1 = "soft: the ENV track bites it".
-kindText cd = "hard: shrugs off ENV, drains supply".
+kindText cd | Cd.cSoft cd == 1 = "Soft unit".
+kindText cd = "Hard unit".
 
 # the terminal: the transcript of the session so far, the line being typed
 termTree m =
@@ -738,24 +772,24 @@ lbl em col s = Lbl [Fs em, Fg col] s.
 # Wrap at word boundaries using the same glyph advances as scene2d. Try the
 # preferred size first; each layout supplies an actual pixel width and height.
 titleLines : _ -> Int -> Int -> Int -> Int -> Int -> Int -> (fuel : Int | measure fuel) -> _ .
-titleLines name start i n lineWidth lastSpace limit fuel | fuel <= 0 = [substr name start (n - start)].
-titleLines name start i n lineWidth lastSpace limit fuel | i >= n = [substr name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel | fuel <= 0 = [String.sub name start (n - start)].
+titleLines name start i n lineWidth lastSpace limit fuel | i >= n = [String.sub name start (n - start)].
 titleLines name start i n lineWidth lastSpace limit fuel =
-  c = charAt name i;
+  c = String.at name i;
   next = lineWidth + Font.adv c;
   gap = if c == 32 then i else lastSpace;
   if next > limit and gap > start then
-    substr name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit (fuel - 1)
+    String.sub name start (gap - start) :: titleLines name (gap+1) (gap+1) n 0 0 limit (fuel - 1)
   else titleLines name start (i+1) n next gap limit (fuel - 1).
 
 fitTitle name w h em = fittedText name w h em Pl.white.
 fittedText : _ -> Int -> Int -> (em : Int | measure em) -> _ -> _ .
 fittedText name w h em color | em <= 1 =
-  n = strlen name;
+  n = String.len name;
   lines = titleLines name 0 0 n 0 0 (w * 1000) (n * 2 + 1);
   Box [Col,W w,H h,Center] (L.map (fn line -> lbl em color line) lines).
 fittedText name w h em color =
-  n = strlen name;
+  n = String.len name;
   lines = titleLines name 0 0 n 0 0 (w * 1000 / em) (n * 2 + 1);
   fits = L.length lines * S2.propH em <= h and
          L.all (fn line -> Font.width line * em <= w * 1000) lines;
@@ -766,11 +800,23 @@ fittedText name w h em color =
 tE em col w s = Lbl [Fs em, Fg col, Ellip w] s.
 centred kid = Box [Row, Center] [kid].
 chipOf cap v =
-  Box [Col, Grow, Pad 6, Round 8, Bg Pl.chip, Center, Mid]
+  Box [Col, Grow, Pad 3, Round 8, Bg Pl.chip, Center, Mid]
       [lbl 10 Pl.inkDim cap, lbl 20 Pl.ink v].
-helpLines ls = Box [Col, Gap 5] ls.
+# Keep the action list clear of the hand even with an exposure warning.
+# An unpaired command has the full width for its description.
+keyLine k what = (k,what).
+commandCell w pair =
+  (key,action)=pair;
+  kw=if String.len key>1 then 32 else 17;
+  Box [Row,W w,Gap 3,Mid] [Box [Row,W kw,Pad 2,Round 4,Bg Pl.chip,Center,Mid] [lbl 10 Pl.ink key],
+    fittedText action (w - kw - 3) 16 11 Pl.inkDim].
+helpLines ls =
+  row=fn pair -> (i,first)=pair;
+    if i%2!=0 then Nil else case L.drop (i+1) ls of
+      next :: rest -> [Box [Row,Gap 4] [commandCell 115 first,commandCell 115 next]]
+      | Nil -> [commandCell 230 first];
+  Box [Col,Gap 2] (L.concatMap row (L.indexed ls)).
 # a key cap and what it does
-keyLine k what = keyLineW 26 k what.
 keyLineW w k what =
   Box [Row, Gap 7, Mid]
       (Box [Row, W w, Pad 3, Round 5, Bg Pl.chip, Center, Mid] [lbl 11 Pl.ink k] ::

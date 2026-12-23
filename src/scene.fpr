@@ -314,7 +314,9 @@ hqEnts es m s =
   site = (x,z,0 - d,height);
   detail = Bases.draw es (facOf m s) site paint stone steel lamp (m.ms + s * 641) stage;
   hy = if s == 0 then 0 else 3142;
-  emblem = Ent (facLogoMesh (facOf m s)) (x + d * 450, 700 * height / 1000, z + d * 880) hy (860, 860 * height / 1000, 860) (facLogoCol (facOf m s) paint) :: detail;
+  fac = facOf m s;
+  (ey,ez,ek) = if fac==5 then (555,973,612) else (700,880,860);
+  emblem = Ent (facLogoMesh fac) (x + d * 450, ey * height / 1000, z + d * ez) hy (ek, ek * height / 1000, ek) (facLogoCol fac paint) :: detail;
   hqWreckage emblem stage x z d height (m.ms + s * 641).
 
 hqWreckage es 0 x z d height ms = es.
@@ -383,7 +385,7 @@ unitPos m s z c =
     else if as == s and fz == z and fc == c and kind == 1
       then if Cd.airWing u.id
         then Um.airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t
-        else recoil s u.id t (x, y, zz)
+        else recoil s (Cd.parent u.id) t (x, y, zz)
       else (x, y, zz).
 
 # hull recoil in place: tanks kick back visibly on firing, assault gun a bit more
@@ -437,11 +439,13 @@ unitEnts es m s z c u =
   uy = y + lift - stance * k / 1000 + kick / 7 - catchStep / 14;
   uz = zz - d * (stagger + Weapon.shove m.energyHits s z c);
   # Only the owner sees the decoy projection while the trap is concealed.
+  modelId = Cd.parent u.id;
+  scale = if Cd.reserve u.id then k * 116 / 100 else k;
   es1 = if u.down == 1 and not (s==0 and Cd.decoy u.id)
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
-    else if Ner.custom u.id then Ner.draw fittings m s z c u.id ux uy uz d k col ty ph
-    else unitLogos (Um.unitModel fittings m s z c (Cd.visual u.id) (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col (accent m s u) ty m.ms ph) u.id (Bd.uKind u) (Bd.uSoft u) ux uy uz d k col ty;
+    else if Ner.custom u.id then Ner.draw fittings m s z c modelId ux uy uz d scale col ty ph
+    else unitLogos (Um.unitModel fittings m s z c (Cd.visual modelId) (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col (accent m s u) ty m.ms ph) modelId (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col ty;
   coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 370 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1010 * k / 1000 else 1500 * k / 1000;
   es2 = if Hive.wild u and u.down==0 then coated else Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
@@ -469,7 +473,7 @@ factionSurface es id x y z ms ph | id >= 40 and id <= 55 =
       Ent "cube" (px + side * 255,py + 128,z + 255) (0,0,side * 810) (174,35,46) blue :: es else es;
     Ent "sphere" (px + side * (210 + age),py + 160 + age - age * age / 180,z + 260 + age / 4)
       0 (78,88,78) (950,1430,1580,900 - age * 3) :: arc.
-factionSurface es id x y z ms ph | id >= 60 and id <= 75 =
+factionSurface es id x y z ms ph | (id >= 60 and id <= 75) or id==77 =
   period = 3500 + (id * 127 + ph) % 1900;
   age = (ms + ph + id * 281) % period;
   if age >= 380 then es else
@@ -698,6 +702,7 @@ facLogoMesh f = "logo_ang".
 facLogoCol 0 col = Um.matIvory col.
 facLogoCol 1 col = Um.matAmber col.
 facLogoCol 2 col = Um.matCyan col.
+facLogoCol 5 col = Um.matIvory col.
 facLogoCol f col = Um.matBrass col.
 
 isCharUnit id kind soft =
@@ -849,7 +854,7 @@ projOf m es s row c tz tc t =
         then singleShot es from to yaw t
         else if id == 10 or id == 49
           then autoCannon es from to yaw t 0
-          else if id == 32 or id == 33 or id == 50 or id == 55 or id == 70 or id == 75
+          else if id == 37 or id == 32 or id == 33 or id == 50 or id == 55 or id == 70 or id == 75
             then twinShell es from to yaw t
             else if Bd.uSoft u == 1 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48
               then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0

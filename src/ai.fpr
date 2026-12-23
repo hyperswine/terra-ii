@@ -130,7 +130,8 @@ hintChunk n cands best lbl = case cands of
       else hintChunk (n - 1) more best lbl.
 
 hintCands m z c =
-  u = Bd.slotOf m.me z c;
+  unit = Bd.slotOf m.me z c;
+  u = if m.weather==0 then unit else {unit | atk=Ru.effAtk m 0 z c};
   if Ru.canAct u
     then (if z==2 and Cd.airWing u.id then
       L.map (fn pos -> (tz,tc)=pos; (70,if tz==3 then "sortie against HQ (A)" else "sortie against {Md.zoneName tz} {tc+1} (A)")) (sortieTargets m 0 c u)

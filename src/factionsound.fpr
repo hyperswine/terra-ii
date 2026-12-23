@@ -11,7 +11,7 @@ voice id tones =
 broodCall id | id<=83 = T.hiveHatch.
 broodCall id | id==86 or id==91 = T.hiveSpit.
 broodCall id | id==92 or id==95 = T.hiveWing.
-broodCall id | id==90 or id==94 = T.hiveCrush.
+broodCall id | id==90 or id==94 or id==96 = T.hiveCrush.
 broodCall id | id==88 or id==93 = T.hivePulse.
 broodCall id = T.hiveBite.
 

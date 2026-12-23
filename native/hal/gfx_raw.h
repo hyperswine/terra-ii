@@ -1,3 +1,9 @@
+/* Intent: Plain-C GPU rendering and input-polling interface (hal/unix/gfx.c)
+ * shared by the co-compiled POSIX GFX HAL and QOS Portable (haltab.c).
+ * Invariant: gfx_render_scene/overlay inspect FP-RISC scene values read-only
+ * and allocation-free across the shared address space; context ownership is
+ * serialized by one graphics actor. */
+
 /* gfx_raw.h -- the raw GPU tier (net_raw.h's gfx sibling).  One
  * implementation (gfx.c: EGL/ES 3.1 context, the scene-value walker,
  * FBO readback, kbd/mouse polling), two consumers:
@@ -18,9 +24,10 @@
 
 #include <stdint.h>
 
-void gfx_init(int w, int h); /* create context + renderer (once);
-                              * w==0||h==0 = AUTO: size to the display */
-void gfx_dims(int *w, int *h); /* the FBO size gfx_init settled on */
+/* create context + renderer (once);
+ * w==0||h==0 = AUTO: size to the display */
+void gfx_init(int w, int h);
+void gfx_dims(int *w, int *h);  /* the FBO size gfx_init settled on */
 int gfx_render_scene(uint64_t scenev, int64_t *draws, int64_t *dyn_bytes);
 /* the same, then a 2D layer (a List of Ent, scene2d's pixel space at dist
  * milli) over it: depth cleared, colour kept, then presented */

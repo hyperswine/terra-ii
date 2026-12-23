@@ -1,0 +1,38 @@
+# Small held-out compatibility check for the two-turn planner. Use both
+# assignments of the weather prior on each deal. The value head stays frozen.
+profile extbase.
+M = use "model".
+R = use "rules".
+F = use "fullactions".
+H = use "cardmemory".
+T = use "turnplans".
+V = use "turnnet".
+C = use "cards".
+L = use "std/list".
+
+step seat pair =
+  (m,d)=pair; s=m.turn;
+  # The search gets the assigned controller's own prior. Its rollouts
+  # use that prior consistently for both sides, just like a live game.
+  before=Sys.timeUs Unit;
+  a=Sys.arena (fn _ -> T.choose V.score 2 2 {m | weatherAI=s==seat} s m.searchMemory d.k);
+  us=Sys.timeUs Unit - before;
+  next=F.step m s a;
+  ending=case a of M.AEnd _ -> True | other -> False;
+  stats={d | n=d.n+1,k=if ending then 0 else d.k+1,us=d.us+us,peak=Int.max d.peak us};
+  if d.n>800 or (next==m and m.over==0) then error "stalled weather search" else
+    (next.over==0,({next | searchMemory=H.update next m.searchMemory,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,
+      marks=Nil,nums=Nil,energyHits=Nil,raidStrikes=Nil},stats)).
+
+game tier x y seat =
+  deal=fn f -> 8675309+700*1973+f*997;
+  start={(M.trialMatch 5 3 tier x y (deal x) (deal y)) | weather=5};
+  (m,d)=Sys.loop (R.startTurn start 0,{k=0,n=0,us=0,peak=0}) (step seat);
+  print "{tier},700,{x},{y},5,0,{seat},7,{m.over},{m.tno},{d.n},{m.env},{d.us},{d.peak}".
+
+main =
+  _=print "tier,deal,first,second,weather,pressure,seat,candidate,winner,round,actions,env,us,peakUs";
+  _=L.map (fn t -> L.map (fn x -> L.map (fn y ->
+    if x==y then Unit else Sys.arena (fn _ -> _=game t x y 0; game t x y 1))
+    (C.range 0 5)) (C.range 0 5)) [0,1,2,3];
+  Unit.

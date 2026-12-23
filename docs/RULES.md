@@ -11,6 +11,21 @@ over the older card costs, deck lists, abilities and aura descriptions below
 when Doctrine is selected. Both modes keep Air Rework II and the match length
 presets. A saved match restores its own rules.
 
+## Optional round-six reserves
+
+Press **R** at faction select for [Doctrine with reserves](2026-12-20-RESERVES.md).
+Each faction receives a late-game heavy before its normal round-six draw.
+Pay its supply cost to deploy it face up on the front. Press **R** again to
+return to Doctrine without reserves.
+
+## Optional ENV trial
+
+Press **W** once at faction select for [Moderate+ weather](2026-12-20-ENV-WEATHER-TRIAL.md).
+**Y** toggles the experimental shelter policy while weather is enabled.
+Original ENV and the existing AI remain the defaults. In weather games the
+forecast, reduced support generation, reduced attack and consecutive exposure
+rules in the linked trial replace the old HQ income cut and end-turn ENV damage.
+
 ## How to read this
 
 - **The game code is the authority for how anything works today.** Where the

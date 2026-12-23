@@ -9,7 +9,7 @@ L = use "std/list".
 
 # ---- unit classification & mutation traits ---------------------------------------------
 
-unitId id = id >= 80 and id <= 95.
+unitId id = id >= 80 and id <= 96.
 wild u = C.neutral u.id.
 fighter u = B.alive u and not (wild u).
 apex id = id >= 93 and id <= 95.

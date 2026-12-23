@@ -19,7 +19,7 @@ publicSide p = {p | spentHide=Nil,hand=Nil,deck=Nil,fwd=L.map mask p.fwd,rear=L.
 shell = Md.initMatch 0 1 0 0.
 view m s =
   own = Bd.sideOf m s;
-  {shell | arm=m.arm,supportTrial=m.supportTrial,offensiveKill=m.offensiveKill,broodDeck=m.broodDeck,ecology=m.ecology,shortfall=m.shortfall,broodPolicy=m.broodPolicy,difficulty=m.difficulty,extended=m.extended,en={own | deck=Nil},me=publicSide (Bd.sideOf m (1 - s)),turn=1,
+  {shell | weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,arm=m.arm,supportTrial=m.supportTrial,offensiveKill=m.offensiveKill,broodDeck=m.broodDeck,ecology=m.ecology,shortfall=m.shortfall,broodPolicy=m.broodPolicy,difficulty=m.difficulty,extended=m.extended,en={own | deck=Nil},me=publicSide (Bd.sideOf m (1 - s)),turn=1,
     firstSide=(if m.firstSide == s then 1 else 0),tno=m.tno,env=m.env,envThirds=m.envThirds,enFac=(if s == 1 then m.enFac else m.myFac),
     myFac=(if s == 1 then m.myFac else m.enFac)}.
 

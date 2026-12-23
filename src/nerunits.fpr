@@ -40,7 +40,7 @@ draw es m side row column id x y z d k col ty ph =
   else if id==111 then dummy es (x,y,z) (Um.baseYaw d) k col team clock
   else if id==113 then
     unit=Bd.slotOf (Bd.sideOf m side) row column;
-    kick=if acting and kind==2 then Um.recoilWave t 0 140 420 else 0;
+    kick=if acting and (kind==2 or kind==1) then Um.recoilWave t 0 140 420 else 0;
     battery es (x,y,z) (Um.baseYaw d) ty k col team unit.chg pulse kick
   else if id==110 then relay es (x,y,z) (Um.baseYaw d) k col team clock pulse
   else if id==104 then

@@ -3,6 +3,9 @@
 Date: 2026-12-18  
 Status: Proposed — numerical values are experimental, not balance results.
 
+The [20 December weather trial](2026-12-20-ENV-WEATHER-TRIAL.md) implements
+the ENV portion as an option. Requisition, capture and scrap remain proposals.
+
 ## Intent
 
 Preserve supply and cards as distinct resources while allowing a depleted hand to recover through an intact economy. Make logistics a strategic discipline involving production, storage, capture and recovery. Replace direct ENV damage with progressively stronger planetary conditions and ecological pressure. The battlefield should accumulate a history of destruction, material and exposure without requiring a larger board or a second economy.

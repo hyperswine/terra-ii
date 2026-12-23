@@ -2,6 +2,8 @@ Cd = use "cards".
 Parts = Type (Payload spec | Aircraft id | Plain).
 
 # Hull, detachable payload, body scale, payload origin height and truck blast.
+parts 16 = Payload ("tank_hull","tank_turret",1334,807,False).
+parts 37 = Payload ("emp_hvyarmor_hull","emp_hvyarmor_turret",1114,0,False).
 parts 0  = Payload ("truck","truck_canvas",1000,0,True).
 parts 2  = Payload ("rep_eng","rep_eng_blade",1050,0,True).
 parts 10 = Payload ("rep_mechinf_hull","rep_mechinf_turret",1020,0,False).

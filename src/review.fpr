@@ -6,6 +6,7 @@
 M = use "model".
 F = use "fullactions".
 X = use "fullfeatures".
+Obs = use "publicfeatures".
 G = use "actionpolicy".
 D = use "difficulty".
 Plans = use "turnplans".
@@ -43,7 +44,7 @@ record m a next =
   rows=if teacher==human then m.reviewRows else ("Round {m.tno}, choice {count}",describe view human,describe view teacher)::m.reviewRows;
   updated={next | reviewStep=m.reviewStep+1,reviewTotal=count,reviewRows=rows};
   choices="[" + S.join "," (L.map encoded legal) + "]";
-  line="D {m.tno} {count} {level} " + encoded a + " " + encoded human + " " + encoded teacher + " " + choices + " " + numbers (X.state view) + " " + numbers (H.features view (H.opposing 0 m.searchMemory));
+  line="D {m.tno} {count} {level} " + encoded a + " " + encoded human + " " + encoded teacher + " " + choices + " " + numbers (Obs.decisionState view) + " " + numbers (H.features view (H.opposing 0 m.searchMemory));
   Sv.journal updated line.
 
 # ---- helpers ---------------------------------------------------------------------------

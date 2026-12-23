@@ -1,9 +1,10 @@
-qos 33bf9ad0d36d30296912e0b6e812c42c4a8692e1
+qos 13b4b53d848860c76fe74f486e133a17aed4771a
 native/hal/gfx.c <- hal/unix/gfx.c
 native/hal/gfx_gl.inc <- hal/unix/gfx_gl.inc
 native/hal/gfx_mesh.inc <- hal/unix/gfx_mesh.inc
 native/hal/gfx_scene.inc <- hal/unix/gfx_scene.inc
 native/hal/gfx_raw.h <- hal/unix/gfx_raw.h
+native/hal/gfx_pixels.h <- hal/unix/gfx_pixels.h
 native/hal/font_sdf.h <- hal/unix/font_sdf.h
 native/hal/snd_raw.c <- hal/unix/snd_raw.c
 native/hal/snd_raw.h <- hal/unix/snd_raw.h

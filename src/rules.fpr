@@ -12,6 +12,7 @@ Hive = use "hive".
 Doc = use "doctrine".
 Wr = use "wreck".
 Bal = use "balance".
+Weather = use "weather".
 Tones = use "ambienttones".
 Voice = use "factionsound".
 Pr = use "prelude".
@@ -34,12 +35,13 @@ callCard m s i z c =
   cost = deploymentCost p cd z;
   if k >= 0 and canPlace p cd z c
     then called m s p i z c cd (Doc.deploy p (Bd.mkExtended m.extended cd down)) cost
+    else if z==2 and Cd.reserve k then Md.oops m "Reserves deploy to the front."
     else if z==1 and Cd.airWing k then Md.oops m "Aircraft operate from the rear."
     else Md.oops m "cannot call {Cd.cName cd} there".
 called m s p i z c cd u cost =
   p2 = Bd.setSlot { p | spentHide=L.map (fn n -> if n>i then n - 1 else n) (L.filter (fn n -> n!=i) p.spentHide), stock = p.stock - cost, hand = Pr.delAt p.hand i } z c { u | hide=if L.member i p.spentHide then 2 else 0,born = 0 - 380 };
   m2 = if s == 0 then Bd.setSide { m | gone = (i, 0), called = m.called + 1 } s p2 else Bd.setSide m s p2;
-  heard = if u.id >= 60 and u.id <= 75 and u.down == 0 then Md.cue m2 Tones.angels else m2;
+  heard = if ((u.id >= 60 and u.id <= 75) or u.id==77) and u.down == 0 then Md.cue m2 Tones.angels else m2;
   label=if s==1 and u.down==1 then "hidden card" else Cd.cName cd;
   deployed = Md.cue (Md.note heard "{Md.sideName s}: {label} called to {Md.zoneName z} {c + 1}") (if Hive.unitId u.id and u.down==0 then Voice.attack u.id else if Cd.heavy u.id then Table.heavyCall else Table.call);
   if z == 1 then watchFront deployed s c (0 - 1) else deployed.
@@ -61,10 +63,10 @@ clearMob m s z c tc =
 spawnMob m s =
   p=Bd.sideOf m s;
   if m.over!=0 or not m.ecology or m.env < Bal.softEnv + Bal.envDelay m.extended or
-    Hive.raid p <= Hive.raid (Bd.sideOf m (1-s)) or List.len (L.filter (fn u -> Bd.alive u and Hive.wild u) p.fwd)>=2 then m else
+    Hive.raid p + (if m.weather!=0 and m.pressure==2 then 1 else 0) <= Hive.raid (Bd.sideOf m (1-s)) or List.len (L.filter (fn u -> Bd.alive u and Hive.wild u) p.fwd)>=2 then m else
     c=Hive.spawnCol p;
     if c<0 then m else
-      exposure=m.env - Bal.envDelay m.extended;
+      exposure=m.env - Bal.envDelay m.extended + (if m.weather!=0 and m.pressure==1 then 4 else 0);
       id=if exposure>=Bal.maxEnv then 102 else if exposure>=Bal.incomeEnv then 101 else 100;
       cd=Cd.cardOf id; mob={(Bd.mkU cd 0) | hp=Cd.cDef cd,bonus=0,mp=0};
       placed=Md.cue (Bd.setSide m s (Bd.setSlot p 1 c mob)) (Voice.arrival id);
@@ -82,20 +84,50 @@ raidMob m s c =
     if not protected and not (Bd.alive rear) then damageHq (raidStrike m s c 0 mob.id) s mob.atk
     else if not protected and mob.id==101 and Cd.cGen (Bd.uCard rear)>0 and rear.down==0 then
       Md.note (deny (raidStrike m s c 0 mob.id) s 2 c Ef.Cripple) "Raiders cripple {Cd.cName (Bd.uCard rear)}"
-    else if not protected and rear.down==0 and Bd.uKind rear!=0 then damageUnit (raidStrike m s c 0 mob.id) s 2 c mob.atk
+    else if not protected and rear.down==0 and Bd.uKind rear!=0 then raidDamage (raidStrike m s c 0 mob.id) s 2 c mob.atk
     else raidAdjacent m s c p.
 frontHp p k = u=Bd.slotOf p 1 k; u.hp.
 raidAdjacent m s c p =
       cs=L.filter (fn k -> k>=0 and k<5 and Hive.fighter (Bd.slotOf p 1 k)) [c - 1,c+1];
       col=L.fold (fn best k -> if best<0 or frontHp p k < frontHp p best then k else best) (0 - 1) cs;
-      mob=Bd.slotOf p 1 c; if col<0 then m else damageUnit (raidStrike m s c (col - c) mob.id) s 1 col mob.atk.
+      mob=Bd.slotOf p 1 c; if col<0 then m else raidDamage (raidStrike m s c (col - c) mob.id) s 1 col mob.atk.
 
 # ---- turn phases ----------------------------------------------------------------------
 
 startTurn m s = startTurnWithOpening m s Bal.secondOpeningSupply.
 startTurnWithOpening m s openingSupply = startTurnEconomy m s openingSupply m.shortfall.
 
-startTurnEconomy m s openingSupply shortfallOn =
+# Both seats use the incoming round for income and weather. Resolve ticks
+# simultaneously, then collect deaths in column order before ready/vet/heal.
+weatherStart m s | m.weather==0 = m.
+weatherStart before s =
+  # Clear both HUDs immediately on a shared phase boundary. Only the
+  # incoming side takes a new exposure tick and any associated damage.
+  other=Bd.sideOf before (1-s);
+  zero=fn u -> {u | exposure=0};
+  m=if s==before.firstSide and L.member (Weather.day before) [1,5,9,11]
+    then Bd.setSide before (1-s) {other | fwd=L.map zero other.fwd,rear=L.map zero other.rear}
+    else before;
+  p=Bd.sideOf m s; severity=Weather.tier m;
+  step=fn pair -> (c,u)=pair; count=Weather.ticks m p 1 c u;
+    loss=Weather.harm severity count;
+    {u | exposure=count,hp=u.hp - loss,flash=if loss>0 then Md.hitRecovery else u.flash};
+  front=L.map step (L.indexed p.fwd);
+  shifted=Bd.setSide m s {p | fwd=front,rear=L.map (fn u -> {u | exposure=0}) p.rear};
+  hits=List.len (L.filter (fn u -> u.exposure==3) front);
+  resolved=collect shifted s 1 0;
+  if severity!=4 or hits==0 then resolved else
+    Md.note {resolved | fx=envFlash m.fx (m.tno*17+s*7+m.env) 28}
+      "{Weather.label (Weather.phase m)} exposure hit {hits} unit(s)".
+# Deliver before the ordinary draw. Keep the reserve through end-turn trim
+# and shift recalled-card indices along with their cards.
+reinforce m s p | m.arm==Md.reserveArm and m.tno==Md.reserveRound =
+  id=Cd.reserveFor (if s==0 then m.myFac else m.enFac);
+  {p | hand=id :: p.hand,spentHide=L.map (fn i -> i+1) p.spentHide}.
+reinforce m s p = p.
+
+startTurnEconomy before s openingSupply shortfallOn =
+  m=weatherStart {before | tno=Weather.nextRound before s} s;
   p = Bd.sideOf m s;
   eng = repairBonus p;
   enemy=Bd.sideOf m (1 - s);
@@ -111,12 +143,12 @@ startTurnEconomy m s openingSupply shortfallOn =
   stock2 = Int.max 0 balance + bonus;
   charged = if shortfallOn and balance < 0 then applyShortfall m1 s (0 - balance) Nil else m1;
   grantText = if bonus > 0 then " (opening +{bonus})" else "";
-  p2 = Doc.renew { (Bd.sideOf charged s) | stock = stock2 };
+  p2 = reinforce m s (Doc.renew { (Bd.sideOf charged s) | stock = stock2 });
   (p3, m2) = draw (Bd.setSide charged s p2) s p2;
-  m3 = Md.cue (Md.note { m2 | turn = s, offensiveKill=False, tno = m2.tno + Pr.bi (s == m.firstSide),
+  m3 = Md.cue (Md.note { m2 | turn = s, offensiveKill=False, tno = m2.tno,
               supplyMade=Md.setValue m.supplyMade s (Md.sideValue m.supplyMade s + Bd.hqGen m1 + Bd.generation m1 p1),
-              banner = (if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
-              sel = Md.SNone } "turn {m2.tno + Pr.bi (s == m.firstSide)} side {s}: supply {stock2} (rate {r}){grantText}")
+              banner = (if s==0 and m.arm==Md.reserveArm and m.tno==Md.reserveRound then "RESERVE ARRIVED" else if s == 0 then "YOUR TURN" else "ENEMY TURN"), bt = 900,
+              sel = Md.SNone } "turn {m2.tno} side {s}: supply {stock2} (rate {r}){grantText}")
            (if s == 0 then Table.yourTurn else Table.enemyTurn);
   spawnMob (broodSpawn m3 s) s.
 
@@ -212,7 +244,7 @@ endTurn m s =
   if raided.over!=0 then raided else endEnvironment raided s.
 endEnvironment m s =
   p = Bd.sideOf m s;
-  raw=m.env - Bal.envDelay m.extended;
+  raw=if m.weather==0 then m.env - Bal.envDelay m.extended else 0;
   exposure=if raw<Bal.maxEnv and Hive.rearHas p 82 then 0 else raw;
   p1 = { p | fwd = envRow p.fwd exposure, rear = envRow p.rear exposure, spentHide=L.filter (fn n -> n<7) p.spentHide,hand = trim p.hand 7 };
   hits = envHits p.fwd exposure + envHits p.rear exposure;
@@ -246,7 +278,7 @@ collect m s z c | c > 4 = m.
 collect m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
   if Bd.alive u and u.hp <= 0
-    then fallen = death m s z c (Bal.pass < 2);
+    then fallen = death m s z c (m.weather==0 and Bal.pass < 2);
       collect fallen s z (c + 1)
     else collect m s z (c + 1).
 # the first n (a longer hand loses its newest cards)
@@ -607,7 +639,10 @@ combatPacket m source s z c raw =
 mitigated m s z c amount = Int.max 1 (amount - effArmor m s z c).
 
 damageUnit m s z c dmg = applyDamage m s z c (packet (Bd.slotOf (Bd.sideOf m s) z c) (mitigated m s z c dmg)) Sfx.hit.
-applyDamage m s z c (dmg2,fp,barrier) impact =
+raidDamage m s z c dmg = resolveDamage (m.weather==0) m s z c
+  (packet (Bd.slotOf (Bd.sideOf m s) z c) (mitigated m s z c dmg)) Sfx.hit.
+applyDamage m s z c amount impact = resolveDamage True m s z c amount impact.
+resolveDamage raiseEnv m s z c (dmg2,fp,barrier) impact =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
   hp2 = u.hp - dmg2;
@@ -615,7 +650,7 @@ applyDamage m s z c (dmg2,fp,barrier) impact =
   m1 = { m | dmg = m.dmg + (if s == 1 then dmg2 else 0) };
   m2 = Md.cue (Md.number (Md.note (Bd.setSide m1 s (Bd.setSlot p z c u2)) "{Cd.cName (Bd.uCard u)} takes {dmg2}") (Bd.posOf s z c) "-{dmg2}") impact;
   if Bd.alive u and hp2 <= 0
-    then slay m2 s z c
+    then death m2 s z c raiseEnv
     else m2.
 
 mend m s z c source amt =
@@ -758,6 +793,7 @@ callDown cd z = Pr.bi ((z == 2 and not (Cd.airWing (Cd.cId cd)) and (Cd.cKind cd
 callCost cd z = Int.max 0 (Cd.cCost cd - (if z==2 and Cd.cKind cd!=1 then callDown cd z else 0)).
 deploymentCost p cd z = callCost cd z + Pr.bi (Doc.hcp p and Cd.cId cd==75).
 canPlace p cd z c = c >= 0 and c < 5 and (z == 2 or (z == 1 and Cd.cKind cd != 1))
+  and (z==1 or not (Cd.reserve (Cd.cId cd)))
   and (z==2 or not (Cd.decoy (Cd.cId cd))) and p.stock >= deploymentCost p cd z and not (Bd.occ p z c)
   and (z!=1 or not (Cd.airWing (Cd.cId cd))).
 
@@ -801,7 +837,9 @@ rowRepair row = row |> List.fold (fn u tot ->
 effAtk m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
   p=Bd.sideOf m s; bonus=if u.id==89 then p.fallen else if u.id==66 and u.fp>0 then 1 else 0;
-  if Bd.alive u then (u.atk + bonus + Doc.integration p (Bd.rowOf p z) c u + auraAtkBonus m s z c) / (if u.cripple>0 then 2 else 1) else 0.
+  if not (Bd.alive u) then 0 else
+    power=(u.atk + bonus + Doc.integration p (Bd.rowOf p z) c u + auraAtkBonus m s z c) / (if u.cripple>0 then 2 else 1);
+    Weather.attack m p z c u power.
 
 effArmor m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;

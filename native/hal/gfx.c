@@ -1,3 +1,11 @@
+/* Intent: Scene-driven OpenGL/GLES 3.1 renderer and input poller implementing
+ * hal/unix/gfx_raw.h (with mesh/GL/scene submodules in gfx_mesh.inc,
+ * gfx_gl.inc, gfx_scene.inc) over GLFW desktop GL or surfaceless EGL + DRM
+ * scanout (hal/unix/drm_scanout.h).
+ * Invariant: walks FP-RISC scene values read-only and allocation-free; one
+ * graphics actor serializes all GL calls and rebinds the context if migrated
+ * across hart threads; explicit FPR_EVDEV replay disables live GLFW input. */
+
 /* gfx.c (posix) — the GPU tier: a scene-driven render function.
  *
  * A C port of the gl_scene ES 3.1 renderer (es_renderer.hpp /
@@ -35,8 +43,7 @@
  * with no window system at all; absent in containers/ssh, in which case
  * inputPoll simply never reports mouse events).  Events:
  *   (1, byte, 0) key   (2, dx, dy) relative move   (3, buttons, 0)
- *   (7, x, y) desktop pointer in framebuffer coordinates, top-left origin
- */
+ *   (7, x, y) desktop pointer in framebuffer coordinates, top-left origin */
 #include "fpr.h"
 #include "hostlog.h"
 #include "evdev_raw.h"
@@ -48,7 +55,6 @@
 #define GLFW_INCLUDE_GLCOREARB
 #include <GLFW/glfw3.h>
 #else
-#include "evdev_raw.h"
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl31.h>
@@ -58,12 +64,12 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <pthread.h>
 #include <time.h>
+#include <unistd.h>
 #ifndef FPR_DESKTOP_GL
 #include "drm_scanout.h"
 #endif
@@ -100,10 +106,12 @@ typedef struct titem titem_t;
 #define MAX_TEXT 4096 /* glyphs per frame, all text entities together */
 #define TVF 13        /* floats per text vertex: pos3 uv2 rgba clip4 */
 #define CLIP_FAR 1.0e9f
-#define MAX_INST 16384 /* per mesh per tier: a 5x8 glyph is up to 40
-                            * cube instances, and a text-heavy screen
-                            * (the CLI, the browser listing) runs to
-                            * thousands -- 4096 was sized for 3x5 */
+/* per mesh per tier: a 5x8 glyph is up to 40
+ * cube instances, and a text-heavy screen
+ * (the CLI, the browser listing) runs to
+ * thousands -- 4096 was sized for 3x5 */
+#define MAX_INST 16384
+
 typedef struct {
   char name[32];
   GLuint vao, vbo, ebo;
@@ -118,6 +126,8 @@ static struct {
   int inited;
 #ifdef FPR_DESKTOP_GL
   GLFWwindow *window;
+  GLuint uiFbo, uiColor, uiDepth;
+  int uiTried;
 #else
   EGLDisplay dpy; EGLContext ctx;
 #endif
@@ -131,7 +141,8 @@ static struct {
   /* the clip rect in force while walking a list (world x0 y0 x1 y1);
    * Ent "clip" pos 0 (w, h, 1) c sets it, a zero-width one clears it */
   float clip[4];
-  int w, h, initW, initH;
+  int w, h, initW, initH; /* logical window size */
+  int pixelW, pixelH;     /* actual colour and depth attachments */
   mesh_t *meshes; int nmeshes, mesh_cap;
   int staticCompiled;
   uint64_t lastStatics; /* value identity of the compiled statics list */
@@ -154,6 +165,47 @@ static unsigned gfx_event_read, gfx_event_write;
 static double gfx_cursor_x, gfx_cursor_y;
 static int gfx_have_cursor;
 static int gfx_mouse_buttons;
+
+static void gfx_key_cb(GLFWwindow *window, int key, int scancode, int action, int mods);
+static void gfx_char_cb(GLFWwindow *window, unsigned int codepoint);
+static void gfx_cursor_cb(GLFWwindow *window, double x, double y);
+static void gfx_scroll_cb(GLFWwindow *window, double xoff, double yoff);
+static void gfx_mouse_cb(GLFWwindow *window, int button, int action, int mods);
+static void gfx_focus_cb(GLFWwindow *window, int focused);
+#include "gfx_pixels.h"
+static void gfx_size_cb(GLFWwindow *window, int w, int h);
+static int gfx_target_dirty;
+static void gfx_framebuffer_cb(GLFWwindow *window, int w, int h) {
+  (void)window; (void)w; (void)h;
+  gfx_target_dirty = 1;
+  retained_ui_valid = 0;
+}
+static void gfx_sync_target(void);
+#endif
+
+static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out);
+
+/* EGL contexts are thread-bound.  The graphics service actor's mailbox
+ * is the intended serialization, but the multi-hart scheduler may
+ * migrate an unpinned actor between hart threads -- so every entry
+ * point rebinds if it finds itself on a new thread.  Callers are still
+ * serialized (one graphics actor); this only moves the binding. */
+#include "gfx_gl.inc"
+#include "gfx_scene.inc"
+
+/* ---- Public input entry point ---- */
+
+int gfx_input_poll(int64_t *kind_out, int64_t *a_out, int64_t *c_out) {
+  int result = gfx_input_poll_raw(kind_out, a_out, c_out);
+  if (result && *kind_out && gfx_profile_enabled())
+    qos_hostlog("[gfx-profile] input us=%lld kind=%lld a=%lld b=%lld",
+      (long long)gfx_profile_us(), (long long)*kind_out, (long long)*a_out, (long long)*c_out);
+  return result;
+}
+
+/* ---- Helpers ---- */
+
+#ifdef FPR_DESKTOP_GL
 static int gfx_live_input(void) {
   const char *source = getenv("FPR_EVDEV");
   return !source || !*source || !strcmp(source, "auto");
@@ -233,7 +285,12 @@ static void gfx_key_cb(GLFWwindow *window, int key, int scancode, int action, in
     /* Native modifier facts rehydrate the shared decoder after focus changes.
      * The decoder still owns all keycode biasing and caps-lock semantics. */
     gfx_event_push(4, 42, (mods & GLFW_MOD_SHIFT) != 0);
-    gfx_event_push(4, 29, (mods & GLFW_MOD_CONTROL) != 0);
+    /* A combined Ctrl snapshot masquerading as left Ctrl would leave
+     * a phantom key held after releasing right Ctrl. */
+    if (code != 29 && code != 97) {
+      gfx_event_push(4, 29, glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS);
+      gfx_event_push(4, 97, glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS);
+    }
     gfx_event_push(4, 56, (mods & GLFW_MOD_ALT) != 0);
     gfx_event_push(4, code, action == GLFW_REPEAT ? 2 : action != GLFW_RELEASE);
   }
@@ -252,7 +309,19 @@ static void gfx_pointer_position(GLFWwindow *window, double x, double y) {
 }
 
 static void gfx_cursor_cb(GLFWwindow *window, double x, double y) {
-  if (gfx_live_input() && gfx_have_cursor) gfx_event_push(2, (int64_t)(x - gfx_cursor_x), (int64_t)(gfx_cursor_y - y));
+  if (gfx_live_input() && gfx_have_cursor) {
+    /* Collapse only complete, unread motion pairs. Preserve relative travel
+     * and the latest absolute position without crossing a button edge. */
+    unsigned n = (gfx_event_write + GFX_EVENT_CAP - gfx_event_read) % GFX_EVENT_CAP;
+    unsigned prev = (gfx_event_write + GFX_EVENT_CAP - 2) % GFX_EVENT_CAP;
+    gfx_event_t *rel = &gfx_events[prev], *abspos = &gfx_events[(prev + 1) % GFX_EVENT_CAP];
+    int64_t dx = (int64_t)(x - gfx_cursor_x), dy = (int64_t)(gfx_cursor_y - y);
+    if (n >= 2 && rel->kind == 2 && abspos->kind == 7) {
+      rel->a += dx;
+      rel->c += dy;
+      gfx_event_write = (prev + 1) % GFX_EVENT_CAP;
+    } else gfx_event_push(2, dx, dy);
+  }
   gfx_cursor_x = x; gfx_cursor_y = y; gfx_have_cursor = 1;
   gfx_pointer_position(window, x, y);
 }
@@ -275,6 +344,7 @@ static void gfx_mouse_cb(GLFWwindow *window, int button, int action, int mods) {
     gfx_event_push(3, gfx_mouse_buttons, 0);
   }
 }
+
 /* Report native facts only. Focus/navigation/click policy belongs to FP-RISC. */
 static void gfx_focus_cb(GLFWwindow *window, int focused) {
   (void)window;
@@ -295,38 +365,39 @@ static void gfx_focus_cb(GLFWwindow *window, int focused) {
   }
   gfx_event_push(8, focused != 0, 0);
 }
+
 static void gfx_size_cb(GLFWwindow *window, int w, int h) {
   (void)window;
   if (w > 0 && h > 0 && w <= 8192 && h <= 8192 && (w != G.w || h != G.h))
     gfx_event_push(5, w, h);
 }
 
-#endif
-
-/* EGL contexts are thread-bound.  The graphics service actor's mailbox
- * is the intended serialization, but the multi-hart scheduler may
- * migrate an unpinned actor between hart threads -- so every entry
- * point rebinds if it finds itself on a new thread.  Callers are still
- * serialized (one graphics actor); this only moves the binding. */
-#include "gfx_gl.inc"
-#include "gfx_scene.inc"
-
-/* ==== input ========================================================== */
-#ifdef FPR_DESKTOP_GL
-static void gfx_resize_target(int w, int h) {
-  if (w <= 0 || h <= 0 || w > 8192 || h > 8192) return;
-  glBindTexture(GL_TEXTURE_2D, G.fboColor);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
-  glBindRenderbuffer(GL_RENDERBUFFER, G.fboDepth);
-  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+/* GLFW can change the backing scale without a logical resize. Reallocate
+ * only on the graphics owner, once per frame after queued resize events. */
+static void gfx_sync_target(void) {
+  if (!gfx_target_dirty) return;
+  gfx_target_dirty = 0;
+  int w, h;
+  gfx_desktop_pixels(&w, &h);
+  if (w == G.pixelW && h == G.pixelH) return;
+  gfx_bind_thread();
+  gfx_target_storage(w, h);
   glBindFramebuffer(GL_FRAMEBUFFER, G.fbo);
   if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
     fpr_cpanic("gfx: resized framebuffer incomplete");
-  G.w = w; G.h = h; retained_ui_valid = 0;
+  retained_ui_valid = 0;
 }
+
 static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out) {
   gfx_bind_thread();
   glfwPollEvents(); /* fires the callbacks: keys inject into evdev_raw */
+  /* Let the shell drain its sessions and shut down Portable normally. */
+  if (G.window && glfwWindowShouldClose(G.window)) {
+    glfwSetWindowShouldClose(G.window, GLFW_FALSE);
+    *kind_out = 11;
+    *a_out = *c_out = 0;
+    return 1;
+  }
   /* keys come back through the ONE decoder (modifier biasing, replay
    * precedence); the local queue keeps only mouse + char events */
   if (!gfx_live_input() && qos_evdev_poll(kind_out, a_out, c_out)) return 1;
@@ -335,7 +406,11 @@ static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out)
   while (gfx_event_read != gfx_event_write) {
     gfx_event_t event = gfx_events[gfx_event_read];
     gfx_event_read = (gfx_event_read + 1) % GFX_EVENT_CAP;
-    if (event.kind == 5) gfx_resize_target((int)event.a, (int)event.c);
+    if (event.kind == 5) {
+      G.w = (int)event.a; G.h = (int)event.c;
+      gfx_target_dirty = 1;
+      retained_ui_valid = 0;
+    }
     if (event.kind == 4) {
       if (qos_evdev_decode_key((unsigned short)event.a, (int)event.c, kind_out, a_out, c_out)) return 1;
       continue;
@@ -350,9 +425,11 @@ static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out)
 #include <termios.h>
 static struct termios gfx_tty_orig;
 static int gfx_tty_restore_armed;
+
 static void gfx_tty_restore(void) {
   if (gfx_tty_restore_armed) tcsetattr(0, TCSANOW, &gfx_tty_orig);
 }
+
 static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out) {
   /* evdev keyboard first (FPR_EVDEV -- a real event node, a simulated
    * device FIFO, or a pre-baked event file; evdev_raw.h): press AND
@@ -397,11 +474,3 @@ static int gfx_input_poll_raw(int64_t *kind_out, int64_t *a_out, int64_t *c_out)
   return kind != 0;
 }
 #endif
-
-int gfx_input_poll(int64_t *kind_out, int64_t *a_out, int64_t *c_out) {
-  int result = gfx_input_poll_raw(kind_out, a_out, c_out);
-  if (result && *kind_out && gfx_profile_enabled())
-    qos_hostlog("[gfx-profile] input us=%lld kind=%lld a=%lld b=%lld",
-      (long long)gfx_profile_us(), (long long)*kind_out, (long long)*a_out, (long long)*c_out);
-  return result;
-}

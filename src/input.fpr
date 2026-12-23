@@ -69,6 +69,14 @@ titleKey m k | k >= K.key1 and k <= K.key3 =
   level = k - 1;
   if level == m.difficulty then (m, Nil) else (Md.cue { m | difficulty = level, cont = 0 } Table.cursor, Nil).
 # D selects the experimental rules for a new game. A resumed save keeps its arm.
+titleKey m k | k==K.keyY and m.weather!=0 =
+  (Md.cue {m | weatherAI=not m.weatherAI,cont=0} Table.toggle,Nil).
+titleKey m k | k==K.keyW =
+  # Offer the most useful trial curve first. The control is still the default.
+  profileId=L.getWithDefault 0 m.weather [5,2,3,4,6,1,0];
+  (Md.cue {m | weather=profileId,phaseOffset=0,pressure=0,weatherAI=False,cont=0} Table.toggle,Nil).
+titleKey m k | k==K.keyR =
+  (Md.cue {m | arm=if m.arm==Md.reserveArm then 5 else Md.reserveArm,cont=0} Table.toggle,Nil).
 titleKey m 32 = (Md.cue {m | arm=if m.arm==0 then 5 else 0,cont=0} Table.toggle,Nil).
 titleKey m k | k == K.keyE = (Md.cue { m | extended = (m.extended + 1) % 4, cont = 0 } Table.cursor, Nil).
 titleKey m k | k == K.keyEnter = begin m.
@@ -131,7 +139,7 @@ begin m =
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.trialMatch m.arm m.difficulty m.extended f0 f1 s0 s1;
-  { m2 | seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
+  { m2 | weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
          landscape = Rotation.advance m.landscape, mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 
@@ -238,7 +246,8 @@ zoneStep z d = z.
 placeZone m i z d =
   cd = Cd.cardOf (L.getWithDefault 0 i m.me.hand);
   z2 = if d > 0 then 1 else 2;
-  if z2==1 and Cd.airWing (Cd.cId cd) then Md.oops m "Aircraft operate from the rear"
+  if z2==2 and Cd.reserve (Cd.cId cd) then Md.oops m "Reserves deploy to the front"
+  else if z2==1 and Cd.airWing (Cd.cId cd) then Md.oops m "Aircraft operate from the rear"
   else if z2 == 1 and Cd.cKind cd == 1
     then Md.oops m "support units serve in the rear"
     else { m | sel = Md.SPlace i z2, zone = z2 }.
@@ -269,7 +278,7 @@ pick m | m.zone == 0 =
     then Md.oops m "no card there"
     else { m | sel = Md.SPlace m.cur (if Cd.cKind (Cd.cardOf k) == 1 or Cd.airWing k then 2 else 1),
                    zone = (if Cd.cKind (Cd.cardOf k) == 1 or Cd.airWing k then 2 else 1), cur = 2,
-                   msg = if Cd.airWing k then "Rear base: choose a column, Enter" else "place {Cd.cName (Cd.cardOf k)}: arrows, enter (up/down: forward or rear)" }.
+                   msg = if Cd.reserve k then "Reserve: choose a front column, Enter" else if Cd.airWing k then "Rear base: choose a column, Enter" else "place {Cd.cName (Cd.cardOf k)}: arrows, enter (up/down: forward or rear)" }.
 pick m =
   u = Bd.slotOf m.me m.zone m.cur;
   if Hive.wild u and Bd.alive u then Md.oops m "{Cd.cName (Bd.uCard u)}: select a fighter, point at this column and press X" else if Bd.alive u
