@@ -35,7 +35,7 @@ hqDamageAt tier hp | hp * 3 > Bal.hqFor tier * 2 = 1.
 hqDamageAt tier hp | hp * 3 > Bal.hqFor tier = 2.
 hqDamageAt tier hp = 3.
 
-mkSide deck hand = { doctrine=0,momentum=0,participants=0,grantUsed=0,spentHide=Nil,hqMark=0,paid=0,hq = hqMax, stock = 0, respawns=0,fallen=0, gene=0, earned=0, spliced=0, evolved=0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
+mkSide deck hand = { doctrine=0,momentum=0,participants=0,grantUsed=0,spentHide=Nil,hqMark=0,paid=0,reqUsed=0,scrap=L.repeat 10 0,hq = hqMax, stock = 0, respawns=0,fallen=0, gene=0, earned=0, spliced=0, evolved=0, deck = deck, hand = hand, fwd = emptyRow, rear = emptyRow }.
 rowOf p 1 = p.fwd.
 rowOf p z = p.rear.
 setRow p 1 row = { p | fwd = row }.

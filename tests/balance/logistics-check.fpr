@@ -1,0 +1,168 @@
+# Deterministic regression suite for the Logistics Rework:
+# 1) Emergency requisition (bit 1)
+# 2) Captured logistics (bit 2)
+# 3) Storage carryover + persistent battlefield scrap recovery (bit 4)
+# 4) v11 save/load round-trip & logistics=0 parity.
+profile extbase.
+
+Md = use "model".
+Bd = use "board".
+Cd = use "cards".
+Ru = use "rules".
+Lg = use "logistics".
+F = use "fullactions".
+Sc = use "savecodec".
+L = use "std/list".
+
+check name ok = if ok then print "ok {name}" else error "FAIL: {name}".
+
+unit id down = Bd.mkU (Cd.cardOf id) down.
+place m s z c u =
+  p = Bd.sideOf m s;
+  Bd.setSide m s (Bd.setSlot p z c u).
+
+blank logBits =
+  base = Md.initMatch 0 1 11 22;
+  { base | logistics = logBits, turn = 0, tno = 2,
+    me = { base.me | stock = 10, hand = [3, 4], deck = [5, 6, 7], fwd = L.repeat 5 Bd.noU, rear = L.repeat 5 Bd.noU },
+    en = { base.en | stock = 10, hand = [23, 24], deck = [25, 26, 27], fwd = L.repeat 5 Bd.noU, rear = L.repeat 5 Bd.noU } }.
+
+# 1. logistics=0 parity
+tParity =
+  m0 = blank 0;
+  m1 = place m0 0 2 0 (unit 1 0); # Republic Supply Depot
+  m2 = place m1 1 2 0 (unit 21 0); # Empire War Industry Depot
+  m3 = place m2 1 1 0 (unit 33 0); # Empire Heavy
+  reqBlocked = not (Lg.canRequisition m0 m0.me) and not (L.member (Md.ARequisition 1) (F.legalActions (F.observe m0 0)));
+  capZero = Lg.carryoverCap m1 m1.me == 3;
+  afterDepot = Ru.slay m3 1 2 0;
+  noCapture = afterDepot.me.stock == m3.me.stock;
+  afterHeavy = Ru.slay afterDepot 1 1 0;
+  noScrap = Lg.totalScrap afterHeavy.en == 0;
+  check "logistics=0 keeps exact legacy parity" (reqBlocked and capZero and noCapture and noScrap).
+
+# 2. Emergency requisition (bit 1)
+tRequisition =
+  m0 = blank Lg.reqBit;
+  # hand = [3, 4] -> cost = 2 + 2 = 4; stock = 10 -> 6, hand len 3, deck len 2, reqUsed = 1
+  ok1 = Lg.reqCost m0.me == 4 and Lg.canRequisition m0 m0.me
+    and L.member (Md.ARequisition 1) (F.legalActions (F.observe m0 0));
+  m1 = F.step m0 0 (Md.ARequisition 1);
+  ok2 = m1.me.stock == 6 and List.len m1.me.hand == 3 and List.len m1.me.deck == 2 and m1.me.reqUsed == 1;
+  # Once per turn
+  ok3 = not (Lg.canRequisition m1 m1.me) and not (L.member (Md.ARequisition 1) (F.legalActions (F.observe m1 0)));
+  # Resets on owner startTurn
+  m2 = Ru.startTurn m1 0;
+  ok4 = m2.me.reqUsed == 0;
+  # Blocked when deck empty or hand == 7
+  emptyDeck = { m0 | me = { m0.me | deck = Nil } };
+  fullHand = { m0 | me = { m0.me | hand = [3,4,5,6,7,8,9] } };
+  poor = { m0 | me = { m0.me | stock = 3 } };
+  ok5 = not (Lg.canRequisition emptyDeck emptyDeck.me)
+    and not (Lg.canRequisition fullHand fullHand.me)
+    and not (Lg.canRequisition poor poor.me);
+  check "emergency requisition cost, draw, cap, once-per-turn & reset" (ok1 and ok2 and ok3 and ok4 and ok5).
+
+# 3. Captured logistics (bit 2)
+tCapture =
+  m0 = blank Lg.capBit;
+  m1 = place (place (place (place m0 1 2 0 (unit 21 0)) 1 2 1 (unit 1 0)) 1 2 2 (unit 0 0)) 1 1 3 (unit 3 0);
+  # Player-attributed kills award printed capture value to attacker (side 0)
+  a1 = Ru.slay m1 1 2 0; # War Industry Depot (21) -> +3
+  a2 = Ru.slay a1 1 2 1; # Supply Depot (1) -> +2
+  a3 = Ru.slay a2 1 2 2; # Convoy (0) -> +1
+  a4 = Ru.slay a3 1 1 3; # Combat infantry (3) -> +0
+  okPlayer = a1.me.stock == 13 and a2.me.stock == 15 and a3.me.stock == 16 and a4.me.stock == 16
+    and Md.sideValue a3.supplyMade 0 == Md.sideValue m1.supplyMade 0 + 6;
+  # Non-player kills (ENV/weather collect, shortfall, neutral raid) award 0
+  weakDepot = { (unit 1 0) | hp = 0 };
+  mEnv = place m0 1 2 0 weakDepot;
+  afterEnv = Ru.collect mEnv 1 2 0;
+  mRaid = place m0 1 2 0 { (unit 1 0) | hp = 1 };
+  afterRaid = Ru.raidDamage mRaid 1 2 0 5;
+  mShort = place m0 1 2 0 { (unit 1 0) | hp = 1 };
+  afterShort = Ru.applyShortfall mShort 1 5 Nil;
+  okNonPlayer = afterEnv.me.stock == 10 and afterRaid.me.stock == 10 and afterShort.me.stock == 10;
+  check "captured logistics player-attributed only" (okPlayer and okNonPlayer).
+
+# 4. Storage carryover (bit 4)
+tCarryover =
+  m0 = blank Lg.scrapBit;
+  c0 = Lg.carryoverCap m0 m0.me == 3;
+  m1 = place m0 0 2 0 (unit 1 0); # 1 depot -> +2 => 5
+  c1 = Lg.carryoverCap m1 m1.me == 5;
+  m2 = place m1 0 2 1 (unit 20 0); # 2 depots -> +4 => 7
+  c2 = Lg.carryoverCap m2 m2.me == 7;
+  m3 = place m2 0 2 2 (unit 21 0); # 3 depots -> capped at +4 => 7
+  c3 = Lg.carryoverCap m3 m3.me == 7;
+  # Concealed or jammed depot does not raise carryover
+  mDown = place m0 0 2 0 (unit 1 1);
+  mJam = place m0 0 2 0 { (unit 1 0) | jam = 1 };
+  cDown = Lg.carryoverCap mDown mDown.me == 3 and Lg.carryoverCap mJam mJam.me == 3;
+  # Verify startTurn actually carries over 7 instead of 3
+  mStart = Ru.startTurn { m2 | me = { m2.me | stock = 9 } } 0;
+  r = Bd.rate m2 m2.me;
+  cApplied = mStart.me.stock == 7 + r;
+  check "storage carryover cap +2 per depot up to +4" (c0 and c1 and c2 and c3 and cDown and cApplied).
+
+# 5. Persistent battlefield scrap & recovery (bit 4)
+tScrap =
+  m0 = blank Lg.scrapBit;
+  # Heavy kill deposits 2 scrap; second Heavy on same tile caps at 4; non-Heavy deposits 0
+  mH1 = place m0 0 1 2 (unit 11 0); # Heavy (11)
+  d1 = Ru.slay mH1 0 1 2;
+  mH2 = place d1 0 1 2 (unit 11 0);
+  d2 = Ru.slay mH2 0 1 2;
+  mH3 = place d2 0 1 2 (unit 11 0);
+  d3 = Ru.slay mH3 0 1 2;
+  mInf = place d3 0 1 1 (unit 3 0);
+  dInf = Ru.slay mInf 0 1 1;
+  okDeposit = Lg.scrapAt d1.me 1 2 == 2 and Lg.scrapAt d2.me 1 2 == 4
+    and Lg.scrapAt d3.me 1 2 == 4 and Lg.scrapAt dInf.me 1 1 == 0;
+  # ENV death of Heavy DOES leave scrap
+  mEnvH = place m0 0 1 4 { (unit 11 0) | hp = 0 };
+  dEnv = Ru.collect mEnvH 0 1 4;
+  okEnvScrap = Lg.scrapAt dEnv.me 1 4 == 2;
+  # Engineering Corps (2) at rear col 1 recovers scrap at front col 2 to heal damaged vehicle at front col 2 by +2 HP
+  veh = { (unit 11 0) | hp = 3 };
+  eng = { (unit 2 0) | ready = 1 };
+  mEng = place (place d1 0 1 2 veh) 0 2 1 eng;
+  okEngLegal = Lg.canRecover mEng 0 2 1 1 2
+    and not (Lg.canRecover mEng 0 2 1 1 4) # out of range
+    and L.member (Md.ARecover 1 2 1 1 2) (F.legalActions (F.observe mEng 0));
+  afterEng = F.step mEng 0 (Md.ARecover 1 2 1 1 2);
+  okEngRes = (Bd.slotOf afterEng.me 1 2).hp == 5
+    and Lg.scrapAt afterEng.me 1 2 == 1
+    and (Bd.slotOf afterEng.me 2 1).ready == 0;
+  # Salvage Crew (22) at rear col 1 recovers scrap at front col 2 for +1 supply
+  crew = { (unit 22 0) | ready = 1 };
+  mCrew = place d1 0 2 1 crew;
+  afterCrew = F.step mCrew 0 (Md.ARecover 1 2 1 1 2);
+  okCrewRes = afterCrew.me.stock == mCrew.me.stock + 1
+    and Lg.scrapAt afterCrew.me 1 2 == 1
+    and (Bd.slotOf afterCrew.me 2 1).ready == 0;
+  check "battlefield scrap deposition, cap & Engineering/Salvage recovery" (okDeposit and okEnvScrap and okEngLegal and okEngRes and okCrewRes).
+
+# 6. v11 save/load round-trip
+tSave =
+  m0 = blank Lg.allBits;
+  m1 = { m0 | me = Lg.setScrap { m0.me | reqUsed = 1 } 1 2 3, en = Lg.setScrap m0.en 2 4 4 };
+  enc = Sc.gameRec m1;
+  dec = Sc.loadGame (Md.initMatch 0 1 1 2) enc;
+  ok1 = dec.cont == 1 and dec.logistics == Lg.allBits and dec.me.reqUsed == 1 and dec.en.reqUsed == 0
+    and Lg.scrapAt dec.me 1 2 == 3 and Lg.scrapAt dec.en 2 4 == 4;
+  # Also with weather enabled
+  mW = { m1 | weather = 2, phaseOffset = 3, pressure = 1, weatherAI = True };
+  decW = Sc.loadGame (Md.initMatch 0 1 1 2) (Sc.gameRec mW);
+  ok2 = decW.cont == 1 and decW.logistics == Lg.allBits and decW.weather == 2 and decW.phaseOffset == 3
+    and Lg.scrapAt decW.me 1 2 == 3 and Lg.scrapAt decW.en 2 4 == 4;
+  check "v11 logistics save/load round-trip (classic & weather)" (ok1 and ok2).
+
+main =
+  _ = tParity;
+  _ = tRequisition;
+  _ = tCapture;
+  _ = tCarryover;
+  _ = tScrap;
+  _ = tSave;
+  print "logistics checks passed".

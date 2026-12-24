@@ -1,0 +1,69 @@
+# Logistics rework (docs/2026-12-18-LOGISTICS-AND-ENVIRONMENT-REWORK.md):
+# emergency requisition (bit 1), captured logistics (bit 2), and storage
+# carryover + persistent battlefield scrap recovery (bit 4).
+# logistics = 0 keeps the exact historical rules.
+profile extbase.
+
+Cd = use "cards".
+Bd = use "board".
+Doc = use "doctrine".
+Pr = use "prelude".
+L = use "std/list".
+
+reqBit = 1.
+capBit = 2.
+scrapBit = 4.
+allBits = 7.
+
+hasRequisition m = m.logistics % 2 == 1.
+hasCapture m = (m.logistics / 2) % 2 == 1.
+hasScrap m = (m.logistics / 4) % 2 == 1.
+
+# ---- 1. Emergency requisition ----------------------------------------------------------
+reqCost p = 2 + List.len p.hand.
+canRequisition m p =
+  hasRequisition m and p.reqUsed == 0 and p.stock >= reqCost p
+    and p.deck != Nil and List.len p.hand < 7.
+
+# ---- 2. Captured logistics -------------------------------------------------------------
+# Printed capture value for logistics structures/convoys; 0 for combat/heavy/air.
+captureValue id | L.member id [0, 41, 80] = 1.
+captureValue 21 = 3.
+captureValue id | L.member id [1, 15, 20, 23, 40, 42, 43, 60, 61, 63, 81, 82, 110] = 2.
+captureValue id = 0.
+
+# ---- 3. Storage carryover & persistent battlefield scrap -------------------------------
+isStorageDepot id = L.member id [1, 15, 20, 21, 40, 42, 60, 61, 80, 81, 110].
+depotCount p = List.len (L.filter (fn u -> Doc.online u and isStorageDepot u.id) p.rear).
+carryoverCap m p = 3 + (if hasScrap m then Int.min 4 (2 * depotCount p) else 0).
+
+tileIdx z c = (z - 1) * 5 + c.
+scrapAt p z c =
+  if (z == 1 or z == 2) and c >= 0 and c < 5
+    then L.getWithDefault 0 (tileIdx z c) p.scrap
+    else 0.
+setScrap p z c v =
+  if (z == 1 or z == 2) and c >= 0 and c < 5
+    then { p | scrap = Pr.setAt p.scrap (tileIdx z c) (Int.max 0 (Int.min 4 v)) }
+    else p.
+addScrap p z c amt = if amt <= 0 then p else setScrap p z c (scrapAt p z c + amt).
+totalScrap p = L.fold (fn n x -> n + x) 0 p.scrap.
+
+scrapYield id = if Cd.heavy id then 2 else 0.
+
+# Republic Engineering Corps (2) repairs a friendly vehicle by +2 HP;
+# Southern Empire Salvage Crew (22) converts 1 scrap into +1 supply.
+isVehicle u = Bd.alive u and Bd.uKind u != 1 and (not (Cd.infantry u.id) or u.id == 10).
+damagedVehicle u = isVehicle u and u.hp < Bd.uMax u.
+repairZone p tz tc =
+  if damagedVehicle (Bd.slotOf p tz tc) then tz
+  else if damagedVehicle (Bd.slotOf p (3 - tz) tc) then 3 - tz
+  else 0.
+canRecoverUnit u = u.id == 2 or u.id == 22.
+canRecover m s fz fc tz tc =
+  p = Bd.sideOf m s;
+  u = Bd.slotOf p fz fc;
+  hasScrap m and Bd.alive u and u.down == 0 and u.ready == 1 and u.jam == 0 and u.cripple == 0
+    and canRecoverUnit u and (tz == 1 or tz == 2) and tc >= 0 and tc < 5
+    and Int.abs (fc - tc) <= 1 and scrapAt p tz tc >= 1
+    and (u.id == 22 or repairZone p tz tc != 0).

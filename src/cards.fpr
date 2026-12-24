@@ -107,29 +107,29 @@ cardOf 95 = Card 95 "Apex Dragonflier" 5 4 4 0 2 0 1.
 cardOf 101 = Card 101 "Raiders" 0 2 3 0 0 0 1.
 cardOf 102 = Card 102 "Brutes" 0 3 4 0 0 0 0.
 cardOf 100 = Card 100 "Scavengers" 0 1 2 0 0 0 1.
-cardOf 103 = Card 103 "Spotter Team" 1 1 2 0 0 0 1.
+cardOf 103 = Card 103 "Spotter Team" 1 2 2 0 0 0 1.
 cardOf 104 = Card 104 "Recon Drone" 1 0 2 0 0 0 0.
-cardOf 105 = Card 105 "Ghost Sniper" 4 3 2 0 0 0 1.
-cardOf 106 = Card 106 "Analyst Jack" 4 2 4 0 0 0 1.
-cardOf 107 = Card 107 "EMP Lancers" 3 2 3 0 0 0 1.
-cardOf 108 = Card 108 "Saboteur" 2 2 2 0 0 0 1.
-cardOf 109 = Card 109 "Signal Jammer" 2 1 2 0 0 0 1.
+cardOf 105 = Card 105 "Ghost Sniper" 3 3 3 0 0 0 1.
+cardOf 106 = Card 106 "Analyst Jack" 4 3 5 0 0 0 1.
+cardOf 107 = Card 107 "EMP Lancers" 3 3 4 0 0 0 1.
+cardOf 108 = Card 108 "Saboteur" 2 2 3 0 0 0 1.
+cardOf 109 = Card 109 "Signal Jammer" 2 2 3 0 0 0 1.
 cardOf 110 = Card 110 "Covert Relay" 2 0 3 2 0 1 0.
 cardOf 111 = Card 111 "Dummy Emplacement" 0 0 2 0 0 0 0.
-cardOf 112 = Card 112 "Shade Operatives" 2 3 1 0 0 0 1.
-cardOf 113 = Card 113 "Pulse Battery" 3 3 3 0 1 2 0.
-cardOf 114 = Card 114 "Ghost Marksmen" 4 4 2 0 1 0 1.
-cardOf 115 = Card 115 "Courier Wing" 3 2 3 0 0 0 0.
+cardOf 112 = Card 112 "Shade Operatives" 2 3 2 0 0 0 1.
+cardOf 113 = Card 113 "Pulse Battery" 3 4 3 0 1 2 0.
+cardOf 114 = Card 114 "Ghost Marksmen" 4 4 4 0 0 0 1.
+cardOf 115 = Card 115 "Courier Wing" 3 3 4 0 0 0 0.
 cardOf 116 = Card 116 "Signals Intercept" 3 0 2 0 0 1 0.
 cardOf 117 = Card 117 "Dead Drop" 2 0 2 0 0 1 0.
 cardOf 118 = Card 118 "ECM Mast" 3 0 3 0 0 1 0.
 # One reserve per faction. No additions to shuffled decks.
 cardOf 16 = Card 16 "Citadel Battalion" 6 7 10 0 2 0 0.
-cardOf 37 = Card 37 "Imperial Breaker" 5 8 9 0 3 0 0.
+cardOf 37 = Card 37 "Imperial Breaker" 4 8 9 0 2 0 0.
 cardOf 56 = Card 56 "Siege Mainframe" 6 7 11 0 3 0 0.
-cardOf 77 = Card 77 "Throne of Dawn" 6 6 12 0 2 0 0.
-cardOf 96 = Card 96 "Rift Behemoth" 5 8 10 0 3 0 0.
-cardOf 119 = Card 119 "Horizon Bastion" 6 7 10 0 2 0 0.
+cardOf 77 = Card 77 "Throne of Dawn" 5 7 12 0 2 0 0.
+cardOf 96 = Card 96 "Rift Behemoth" 4 8 10 0 2 0 0.
+cardOf 119 = Card 119 "Horizon Bastion" 5 7 10 0 2 0 0.
 cardOf k = Card k "?" 99 0 1 0 0 0 0.
 
 cName (Card i n co a d g dr k s) = n.
@@ -222,7 +222,7 @@ closeUp v i last =
 
 deckHiv = reps 80 3 + reps 81 2 + reps 82 2 + reps 83 2 + reps 84 3 + reps 85 2 + reps 86 2 + reps 87 2 + reps 88 2 + reps 89 2 + reps 90 2 + reps 91 2 + reps 92 1 + reps 93 1 + reps 94 1 + reps 95 1.
 
-deckNer = [103, 103, 103, 104, 104, 105, 105, 106, 107, 107, 108, 108, 109, 109, 110, 110, 110, 110, 111, 111, 111, 112, 112, 113, 113, 114, 115, 116, 117, 118].
+deckNer = [103, 103, 104, 104, 105, 105, 106, 107, 107, 108, 108, 109, 109, 110, 110, 110, 110, 111, 111, 112, 112, 113, 113, 114, 114, 115, 115, 116, 117, 118].
 numFactions = 6.
 selectCount level = numFactions.
 

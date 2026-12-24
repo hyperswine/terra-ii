@@ -43,7 +43,7 @@ Sel = Type (SNone | SSpace z c az ac | SCard i | SPlace i z | SUnit z c | STarge
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | ASpatial s z c az ac bz bc | AAttack s z c tz tc | AOver s z c | ARetreat s c
-          | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat | AFlip s c | AEvolve s z c bit | AClear s z c tc).
+          | ARecall s c | AMove s z c tz tc | AAdvance s c | ACharge s c | AFire s c tz tc | AAbil s fz fc tz tc | AEnd s | AStart s | ABeat | AFlip s c | AEvolve s z c bit | AClear s z c tc | ARequisition s | ARecover s fz fc tz tc).
 
 moveAction s z c tz tc =
   if tz == z or tc != c then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
@@ -90,7 +90,7 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
   { # match & rules configuration
-    weather=0,phaseOffset=0,pressure=0,weatherAI=False,extended=tier, difficulty=level, ecology=True, shortfall=True,
+    weather=0,phaseOffset=0,pressure=0,weatherAI=False,logistics=0,extended=tier, difficulty=level, ecology=True, shortfall=True,
     # Classic is the simulation baseline. initModel selects Doctrine at boot.
     arm=0,supportTrial=False, offensiveKill=False,
     broodDeck=brood, broodPolicy=Difficulty.broodWeights level,
@@ -179,6 +179,8 @@ actionForSide s a = case a of
   | ARetreat _ c -> ARetreat s c
   | AOver _ z c -> AOver s z c
   | ACharge _ c -> ACharge s c
+  | ARequisition _ -> ARequisition s
+  | ARecover _ fz fc tz tc -> ARecover s fz fc tz tc
   | ABeat -> ABeat
   | other -> error "unexpected AI turn boundary".
 
@@ -188,7 +190,7 @@ setValue (a,b) s v = if s == 0 then (v,b) else (a,v).
 firstAt pair s n = if sideValue pair s == 0 then setValue pair s n else pair.
 heavyUsed m s u =
   cd = Bd.uCard u;
-  if Cd.cCost cd >= 5 and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.
+  if (Cd.reserve (Cd.cId cd) or Cd.cCost cd >= 5) and Cd.cKind cd == 0 then {m | firstHeavy=firstAt m.firstHeavy s m.tno} else m.
 
 # Arm 0 uses the unmodified catalogue. 1–4 select Republic, Empire, HCP
 # and Network independently. 5 enables the combined trial.

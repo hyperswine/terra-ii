@@ -7,6 +7,7 @@ Md = use "model".
 Bd = use "board".
 Cd = use "cards".
 Doc = use "doctrine".
+Lg = use "logistics".
 Ef = use "effects".
 Bal = use "balance".
 Ru = use "rules".
@@ -53,12 +54,14 @@ value g m (Md.AAttack s z c tz tc) =
       + (if Doc.empire m.en and wing.offense==0 and m.en.participants<3 then weight g 16 else 0)
       - (if target.barrier>0 then weight g 17 else 0)
       - (if z==1 then 3*Ru.counterRisk m 1 c else 0)
-      + (if Ru.aaReady target and L.any (fn ally -> Bd.alive ally and Cd.airWing ally.id) m.en.rear then 22 else 0) + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
+      + (if Ru.aaReady target and L.any (fn ally -> Bd.alive ally and Cd.airWing ally.id) m.en.rear then 22 else 0) + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0)
+      + (if Lg.hasCapture m and target.down == 0 then 10 * Lg.captureValue target.id else 0).
 value g m (Md.AFire s c tz tc) =
   atk = Ru.effAtk m 1 1 c;
   if tz == 3 then (if atk >= m.me.hq then 1000000 else weight g 6 * atk)
   else shooter = Bd.slotOf m.en 1 c; target=Bd.slotOf m.me tz tc;
-    P.score champion m shooter.id (atk+Doc.batteryBonus m.en shooter tz) tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0).
+    P.score champion m shooter.id (atk+Doc.batteryBonus m.en shooter tz) tz tc + (if target.id==82 or target.id==83 then weight m.broodPolicy 4 else 0)
+      + (if Lg.hasCapture m and target.down == 0 then 10 * Lg.captureValue target.id else 0).
 value g m (Md.ACharge s c) = 20 + weight g 10.
 value g m (Md.AMove s z c tz tc) =
   # Shift a ready attacker into an open HQ lane when its current lane is blocked.
@@ -123,6 +126,23 @@ value g m (Md.AEvolve s z c bit) =
   lean=weight m.broodPolicy 2;
   lean + (if bit==1 and m.myFac==0 or bit==2 and m.myFac==2 then lean/2 else 0) + (if bit==2 and L.any (fn u -> Bd.alive u and Bd.uSoft u==0) m.me.fwd then 55
   else if bit==8 and m.env>=Bal.softEnv then 53 else if bit==1 then 50 else 47).
+value g m (Md.ARequisition _) =
+  if not (Lg.canRequisition m m.en) then 0 - 1 else
+    cost = Lg.reqCost m.en;
+    hand = List.len m.en.hand;
+    spare = m.en.stock - cost;
+    if hand <= 1 then 46 + spare * 3
+    else if hand == 2 and spare >= 1 then 28 + spare * 2
+    else if hand <= 3 and spare >= 3 then 18
+    else 0 - 1.
+value g m (Md.ARecover _ fz fc tz tc) =
+  if not (Lg.canRecover m 1 fz fc tz tc) then 0 - 1 else
+    u = Bd.slotOf m.en fz fc;
+    if u.id == 22 then (if Bd.rate m m.en < 3 or m.en.stock < 4 then 34 else 24)
+    else
+      rz = Lg.repairZone m.en tz tc;
+      t = Bd.slotOf m.en rz tc;
+      10 * Int.min 2 (Bd.uMax t - t.hp) + 12.
 value g m other = 0.
 
 # ENV v1 adds five signed features to the frozen score. Use only the
@@ -136,8 +156,15 @@ climateValue g m (Md.ACall _ i z c) =
   else if z==2 and L.member id [2,20,43,76,82] then weight g 22 else 0.
 climateValue g m (Md.ARetreat _ c) =
   u=Bd.slotOf m.en 1 c; next=W.nextOwner m 1;
-  if W.harm (W.tier next) (W.ticks next m.en 1 c u)>0
-    then weight g 20 * (1 + Int.min 2 u.vet + Pr.bi (u.hp==1)) else 0.
+  harm=W.harm (W.tier next) (W.ticks next m.en 1 c u);
+  if harm<=0 then 0 else
+    urgency=1 + Int.min 2 u.vet + 2 * Pr.bi (u.hp <= harm);
+    if u.ready==1 then Int.max 1 (weight g 20 / 4) else weight g 20 * urgency.
+climateValue g m (Md.AMove _ z c tz tc) =
+  u=Bd.slotOf m.en z c; next=W.nextOwner m 1;
+  if z==1 and tz==1 and u.ready==0 and W.tier next>=3
+     and W.exposed next m.en 1 c u and not (W.exposed next m.en 1 tc u)
+    then weight g 20 else 0.
 climateValue g m (Md.AAdvance _ c) =
   u=Bd.slotOf m.en 2 c; next=W.nextOwner m 1;
   if W.tier next>=3 and W.exposed next m.en 1 c u then weight g 19 else 0.

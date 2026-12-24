@@ -46,6 +46,8 @@ startAct m a = case a of
   | Md.AAttack s z c tz tc -> attackFrom m s z c tz tc
   | Md.AFire s c tz tc -> fire m s c tz tc
   | Md.ASpatial s z c az ac bz bc -> pause (Ru.spaceAct m s z c az ac bz bc) 420
+  | Md.ARequisition s -> pause (Ru.requisition m s) 250
+  | Md.ARecover s fz fc tz tc -> pause (Ru.recoverScrap m s fz fc tz tc) 250
   | Md.AAbil s fz fc tz tc -> castAbil m s fz fc tz tc.
 
 advance m dt =
