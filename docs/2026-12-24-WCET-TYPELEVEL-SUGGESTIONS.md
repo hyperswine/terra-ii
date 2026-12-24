@@ -55,7 +55,7 @@ localSpans data i rem w h crop id acc =
   (lines 95-97) starts it with
   `(String.len data + 4) / 5` records (line 97). If the length of `data`
   were not a multiple of 5, the last record would read past the end.
-- **Checked now:** `src/cardplates.fpr` defines 101 `plate` literals, and
+- **Checked now:** `src/cardplates.fpr` defines 100 numbered `plate` literals, and
   every one has a length that is a multiple of 5. The fallback
   `plate id = ""` (line 10086) has length 0. So no current plate has a
   trailing partial record.
@@ -90,5 +90,5 @@ Card = Type (Card id name cost atk def gen drain kind soft).
 ## 4. Corrections to the survey notes
 
 - The survey said it had not checked whether the plate data is always a
-  multiple of 5 bytes. It is: all 101 plate literals and the empty fallback
+  multiple of 5 bytes. It is: all 100 numbered plate literals and the empty fallback
   have lengths that are multiples of 5.
