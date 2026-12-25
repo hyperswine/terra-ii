@@ -11,6 +11,9 @@ T = use "../src/terrain".
 W = use "../src/wreck".
 A = use "../models/units/armour".
 Foot = use "../models/units/line".
+NerKit = use "../src/nerunits".
+Scouts = use "../models/units/scouts".
+Hcp = use "../models/units/hcp".
 District = use "../models/hq/details".
 HQ = use "../src/headquarters".
 Depots = use "../models/units/networklogistics".
@@ -523,13 +526,192 @@ hqTest fac =
     expect "HQ {fac} seat-independent details follow damage"
       (L.all (fn mat ->
         name="district{fac}_{mat}";
-        L.any (fn item -> (key,data)=item; key==name and data!="") District.meshes
+        L.any (fn item -> (key,data)=item; key==name and data!="") (if fac==3 then Hcp.meshes else if fac==5 then Scouts.meshes else District.meshes)
           and ink name near==ink name far and ink name hurt!=ink name far
           and (case matches name hurt of
             [T.Ent _ _ _ (_,h,_) _] -> h==720
           | other -> False)) ["light","stripe","metal","trim"]).
 
+# The reserve has the Archangel's rules lineage, but its own visible body.
+# Inspect the high-contrast layers on both seats, including the mobile parts.
+hcpTest id =
+  base=M.initMatch 3 3 11 17;
+  u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
+  place=fn s -> B.setSide base s (B.setSlot (B.sideOf base s) 1 2 u);
+  draw=fn m s v -> S.unitEnts Nil m s 1 2 v;
+  idle=draw (place 0) 0 u;
+  far=draw (place 1) 1 u;
+  down=draw (place 1) 1 {u | down=1};
+  body="hcp{id}";
+  moving=if id==71 then ["hcpNave"] else if id==77 then ["hcpWheel"] else ["hcp{id}L","hcp{id}R"];
+  _=expect "HCP {id} visible and concealed material groups"
+    (L.all (fn pivot -> L.all (fn key ->
+      name="{pivot}_{key}";
+      L.any (fn item -> (mesh,data)=item; mesh==name and data!="") Hcp.meshes
+        and List.len (matches name idle)==1 and List.len (matches name far)==1
+        and matches name down==Nil) ["ivory","gold","shade","light"]) (body :: moving));
+  shot=draw {(place 0) | anim=M.An 1 0 1 2 1 3 165 0} 0 u;
+  hit=draw (place 0) 0 {u | flash=410};
+  _=expect "HCP {id} attack and recovery" (L.all (fn pivot ->
+    name="{pivot}_ivory";
+    matches name idle!=matches name shot and matches name idle!=matches name hit) moving);
+  if id==75 then
+    cast=draw {(place 0) | anim=M.An 6 0 1 2 1 2 (M.durOf 6/2) 0} 0 u;
+    expect "Smite contracts the Archangel halo" (matches "arc" cast!=matches "arc" idle)
+  else if id==70 or id==71 then
+    debris=S.wreckEnts Nil (W.parts id) 0 2400 270;
+    expect "HCP {id} detached parts use the current model"
+      (L.all (fn pivot -> List.len (matches "{pivot}_ivory" debris)==1) moving)
+  else expect "Throne has no borrowed Archangel" (matches "ang_archangl" idle==Nil).
+
+# A pylon can be present without being online. Its field must match the
+# doctrine, row and jam status, even when the model itself stays visible.
+specialistHcpTest id =
+  base=M.initMatch 3 3 11 17;
+  row=if id==76 or id==73 or (id>=60 and id<=63) then 2 else 1;
+  u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
+  draw=fn side r v anim ->
+    p=B.setSlot {(B.sideOf base side) | doctrine=3} r 2 v;
+    m=B.setSide {base | anim=anim} side p;
+    S.unitEnts Nil m side r 2 v;
+  idle=draw 0 row u M.noAn;
+  far=draw 1 row u M.noAn;
+  down=draw 1 row {u | down=1} M.noAn;
+  groups=if id==60 then ["hcpEffigy"] else if id==61 then ["hcpGate"]
+    else if id==63 then ["hcpSkylight"] else if id==68 then ["hcp68L","hcp68R"]
+    else if C.hcpProcession id then ["hcp{id}Hands"] else if id==73 then ["hcp73L","hcp73R"] else if id==72 then ["hcpSight"]
+    else if id==74 then ["hcpOracle"] else ["hcpPrism"];
+  _=expect "HCP {id} materials on both seats and concealed"
+    (L.all (fn pivot -> L.all (fn key ->
+      name="{pivot}_{key}";
+      L.any (fn item -> (mesh,data)=item; mesh==name and data!="") Hcp.meshes
+        and List.len (matches name idle)==1 and List.len (matches name far)==1
+        and matches name down==Nil) ["ivory","gold","shade","light"]) ("hcp{id}"::groups));
+  impact=draw 0 row {u | flash=410} M.noAn;
+  shot=draw 0 row u (M.An (if id==72 then 2 else if id==62 then 6 else 1) 0 row 2 1 3 181 0);
+  _=expect "HCP {id} articulated motion" (L.all (fn pivot ->
+    name="{pivot}_ivory";
+    matches name idle!=matches name impact and (id==76 or C.hcpFacility id or matches name idle!=matches name shot)) groups);
+  if C.hcpFacility id then
+    light="hcp{id}_light";
+    dark=draw 0 row {u | jam=1} M.noAn;
+    expect "HCP {id} offline lighting follows support eligibility"
+      (matches light idle!=matches light dark and matches light dark==matches light (draw 0 row {u | sabotage=1} M.noAn))
+  else if id==68 then
+    expect "Cohort glides without aircraft targeting" (not (C.airWing id) and matches "hcp68L_light" idle!=matches "hcp68L_light" shot)
+  else if C.hcpProcession id then
+    hands="hcp{id}Hands_light";
+    expect "HCP {id} only swings on its own action"
+      (matches hands idle==matches hands (draw 0 row u (M.An 1 0 row 3 1 3 181 0)))
+  else if id==76 then
+    dark=draw 0 2 {u | jam=1} M.noAn;
+    expect "only an online rear pylon shows the field"
+      (List.len (matches "arc" idle)==4 and matches "arc" dark==Nil
+        and matches "arc" (draw 0 1 u M.noAn)==Nil and matches "arc" down==Nil)
+  else if id==73 then
+    broken=S.airWreck Nil id 0 5000 214;
+    expect "interceptor sheds both swept wings"
+      (matches "torn_wing" broken==Nil and L.all (fn key ->
+        List.len (matches "{key}_ivory" broken)==1) groups)
+  else if id==72 then expect "battery ejects the sight"
+    (List.len (matches "hcpSight_gold" (S.wreckEnts Nil (W.parts id) 0 2400 221))==1)
+  else expect "revelator raises the orbs on displacement"
+    (matches "hcpOracle_light" idle!=matches "hcpOracle_light" (draw 0 1 u (M.An 6 0 1 2 1 3 180 0))).
+
+# Check the scene after concealment and seat transforms. A detached field
+# layer could otherwise leak a hidden scout or stay behind on a scan.
+scoutTest id =
+  base=M.initMatch 5 5 11 17;
+  row=if id==104 or id==110 or id==111 or id==113 or id>=115 then 2 else 1;
+  u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
+  draw=fn side v anim ->
+    p=B.setSlot (B.sideOf base side) row 2 v;
+    m=B.setSide {base | anim=anim} side p;
+    S.unitEnts Nil m side row 2 v;
+  idle=draw 0 u M.noAn;
+  far=draw 1 u M.noAn;
+  down=draw 1 {u | down=1} M.noAn;
+  shot=draw 0 u (M.An (if id==113 then 2 else if id==105 or id==112 or id==114 or id==115 then 1 else 6) 0 row 2 1 3 180 0);
+  _=expect "NER {id} field kit registered on both seats and hidden face down"
+    (L.all (fn key ->
+      name="field{id}_{key}";
+      L.any (fn pair -> (mesh,data)=pair; mesh==name and data!="") Scouts.meshes
+        and List.len (matches name idle)==1 and List.len (matches name far)==1
+        and matches name down==Nil) ["metal","stripe","trim","light"]);
+  # The receiver goes dark under either effect. Only sabotage removes supply.
+  _=if id==110 then
+    jam=draw 0 {u | jam=1} M.noAn;
+    cut=draw 0 {u | sabotage=1} M.noAn;
+    expect "NER receiver darkens independently of supply"
+      (ink "field110_light" idle!=ink "field110_light" jam
+        and ink "ner110_lamp" jam==ink "ner110_lamp" cut
+        and B.genAt 0 [{u | jam=1}]==2 and B.genAt 0 [{u | sabotage=1}]==0)
+  else if id==118 then
+    jammed=draw 0 {u | jam=1} M.noAn;
+    expect "Jamming drops the ECM field, leaving the mast intact"
+      (List.len (matches "fieldCanopy_light" idle)==1 and List.len (matches "ner118_halo" idle)==3
+        and matches "fieldCanopy_light" jammed==Nil and matches "ner118_halo" jammed==Nil
+        and matches "fieldCanopy_light" down==Nil and matches "field118_metal" jammed==matches "field118_metal" idle)
+  else if id==117 then
+    # The data layers float independently of the stationary vault.
+    later=S.unitEnts Nil {base | ms=300} 0 row 2 u;
+    expect "Dead Drop data floats inside a fixed vault and stays concealed"
+      (List.len (matches "fieldPackets_light" idle)==1 and matches "fieldPackets_light" down==Nil
+        and matches "fieldPackets_light" idle!=matches "fieldPackets_light" later
+        and matches "field117_metal" idle==matches "field117_metal" later)
+  else if id==116 then expect "Signals Intercept aims only its receiver"
+    (matches "field116_metal" idle!=matches "field116_metal" shot
+      and matches "ner116_boots" idle==matches "ner116_boots" shot)
+  else if id==111 then expect "Only the owner sees the concealed decoy projection"
+    (List.len (matches "fieldProjection_light" (draw 0 {u | down=1} M.noAn))==1
+      and matches "fieldProjection_light" down==Nil)
+  else expect "NER {id} kit moves with action and impact"
+    (matches "field{id}_metal" idle!=matches "field{id}_metal" shot
+      and matches "field{id}_metal" idle!=matches "field{id}_metal" (draw 0 {u | flash=410} M.noAn));
+  # The barrel moves independently of the supports. Charge is visible before firing.
+  if id==113 then expect "Pulse Battery braces stay planted and charge lights the fork"
+    (List.len (matches "fieldFeet_metal" idle)==1
+      and matches "fieldFeet_metal" idle==matches "fieldFeet_metal" shot
+      and ink "field113_light" idle!=ink "field113_light" (draw 0 {u | chg=1} M.noAn))
+  else if id==112 then expect "Shade veil responds to fire and stays private"
+    (List.len (matches "fieldVeil_light" idle)==1 and matches "fieldVeil_light" down==Nil
+      and ink "fieldVeil_light" idle!=ink "fieldVeil_light" shot)
+  else if id==107 then expect "Disable emits paired rings only on activation"
+    (matches "ner107_wave" idle==Nil and List.len (matches "ner107_wave" shot)==2)
+  else if id==108 then expect "Saboteur keeps case planted during Cut supply"
+    (List.len (matches "fieldCase_stripe" idle)==1 and matches "fieldCase_stripe" down==Nil
+      and matches "fieldCase_stripe" idle==matches "fieldCase_stripe" shot)
+  else if id==109 then expect "Jammer trace responds without leaking the hidden unit"
+    (List.len (matches "fieldTrace_light" idle)==1 and matches "fieldTrace_light" down==Nil
+      and matches "fieldTrace_light" idle!=matches "fieldTrace_light" shot)
+  else if id==106 then expect "Jack raises the relief without exposing it face down"
+    (List.len (matches "fieldRelief_light" idle)==1 and matches "fieldRelief_light" down==Nil
+      and matches "fieldRelief_light" shot!=matches "fieldRelief_light" idle)
+  else if id==104 then expect "Recon uses only the new airframe" (matches "ner104_ink" idle==Nil)
+  else Unit.
+
+outpostTest m =
+  draw=fn ms hp -> S.hqEnts Nil {m | ms=ms,me={m.me | hq=hp}} 0;
+  a=draw 0 20;
+  b=draw 835 20;
+  _=expect "NER dish drives stop at heavy damage"
+    (List.len (matches "dish_face" a)==5 and matches "dish_face" a!=matches "dish_face" b
+      and matches "dish_face" (draw 0 3)==matches "dish_face" (draw 835 3));
+  expect "NER airborne equipment keeps separate patrols"
+    (matches "uav_hull" a!=matches "uav_hull" b and matches "orb_cell" a!=matches "orb_cell" b).
+
 main =
+  # A positive quarter turn points local -Z towards world +X on the host.
+  _=expect "NER palm follows renderer yaw from both seats"
+    (L.all (fn yaw ->
+      (x,y,z)=NerKit.attachment (0,0,0) (0,yaw,0) 1000 (426,517,0 - 883);
+      sign=if yaw>0 then 1 else 0 - 1;
+      Int.abs (x - sign*883)<5 and Int.abs (z - sign*426)<5 and Int.abs (y - 517)<5)
+      [1571,0 - 1571]);
+  _=L.map scoutTest [103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118];
+  _=outpostTest (M.initMatch 5 5 11 17);
+  _=L.map specialistHcpTest [60,61,62,63,64,65,66,67,68,69,72,73,74,76];
+  _=L.map hcpTest [70,71,75,77];
   _=L.map hqTest [0,1,2,3,4,5];
   _=auraTest (M.initMatch 2 2 11 17);
   _=L.map logisticsTest [40,41,42,43];

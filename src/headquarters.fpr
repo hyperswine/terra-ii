@@ -11,9 +11,9 @@ part es site mesh (lx,ly,lz) turn (w,t,depth) color =
 Pl = use "palette".
 U = use "unitmodels".
 
-# Local enamel stays the same in a mirror match. Unmodified outposts
-# and sanctuaries retain their original seat-tinted finishes.
-refitted fac = fac==0 or fac==1 or fac==2 or fac==4.
+# Local enamel stays the same in a mirror match. Only the perimeter
+# changes ownership colour.
+refitted fac = fac>=0 and fac<=5.
 materials fac s stage =
   tint=100 - stage*17;
   coat=fn rgb -> (r,g,b)=rgb; (r*tint/100,g*tint/100,b*tint/100,1000);
@@ -22,6 +22,8 @@ materials fac s stage =
         0 -> ((111,203,366),(945,726,452),(121,191,251),(192,1190,1550),(922,603,194),(111,203,366))
       | 1 -> ((209,186,180),(648,584,521),(104,103,129),(1600,753,84),(991,698,353),(732,85,74))
       | 2 -> ((264,412,567),(946,945,883),(51,80,120),(46,947,1460),(1480,534,34),(946,945,883))
+      | 3 -> ((762,655,882),(983,926,865),(218,171,338),(1012,746,1570),(1100,702,231),(886,838,1000))
+      | 5 -> ((493,246,858),(474,469,620),(105,105,185),(105,1270,1450),(1350,753,187),(443,235,773))
       | other -> ((105,282,237),(988,821,530),(102,179,146),(1370,618,93),(988,821,530),(94,282,248));
     (coat wall,coat roof,coat frame,coat (if stage==3 then frame else light),coat edge,coat band)
   else
@@ -121,7 +123,14 @@ sanctuary es site paint stone lamp ms stage =
     gem = part foot site "net_consnode" (lx,ly,-520) (phase / 32) (290,370,290) lamp;
     part gem site "sphere" (lx,ly + 300,-520) 0 (180,40,180) (880,625,1090)) steps [-1,1];
   heart = part outer site "net_consnode" (0,435 + orbit / 3,-160) (phase / 35) (320,550,320) (780,620,1070);
-  part heart site "sphere" (0,1080,-100) 0 (1070,1310,45) (490,250,930,230).
+  field = part heart site "sphere" (0,1080,-100) 0 (1070,1310,45) (490,250,930,230);
+  # Orbit the crescent in its own plane. The satellites settle on power loss.
+  List.fold (fn acc angle ->
+    theta=angle+phase*2;
+    px=Mo.cosM theta*694/1000;
+    py=1200+Mo.sinM theta*712/1000;
+    part acc site "net_consnode" (px,py,-311) theta (93,142,93) lamp)
+    field [0,2094,4189].
 
 # An open assembly lane exposes the belt, workpieces, overhead carriage and inspection drones.
 factory es site paint steel lamp ms stage =
@@ -217,15 +226,15 @@ outpost es site paint stone steel lamp ms stage =
   size = (1000,1000,1000);
   fixed = fn acc mesh color -> part acc site mesh (0,0,0) 0 size color;
   live = stage < 3;
-  dark = (82,127,144,1000);
-  mint = if live then (335,995,910,1000) else dark;
+  dark = (67,66,125,1000);
+  mint = if live then lamp else dark;
   base = fixed es "post_dark" dark;
   wall = fixed base "post_stone" stone;
   frame = fixed wall "post_steel" steel;
-  roof = fixed frame "post_roof" (165,319,307,1000);
+  roof = fixed frame "post_roof" paint;
   slits = fixed roof "post_light" mint;
   bands = fixed slits "post_paint" paint;
-  hatch = fixed bands "post_amber" lamp;
+  hatch = fixed bands "post_amber" (if live then (1270,658,162,1000) else dark);
   flash = if live and ms % 1450 < 410 then (1100,355,105,1000) else dark;
   tower = part hatch site "sphere" (1310,2820,315) 0 (105,115,105) flash;
   dishes = List.fold (fn acc spec ->
@@ -233,7 +242,7 @@ outpost es site paint stone steel lamp ms stage =
     turn = bearing + (if live then Mo.sinM (ms / 2 + x + z) / 2 else 0);
     add = fn xs mesh color -> part xs site mesh (x,y,z) turn (k,k,k) color;
     rim = add acc "dish_rim" dark;
-    bowl = add rim "dish_face" (827,865,792,1000);
+    bowl = add rim "dish_face" (874,827,1063,1000);
     add bowl "dish_tip" lamp) tower
     [(-1240,900,285,1330,-640),(-1360,900,-480,625,720),
      (-515,900,-387,790,-190),(218,900,335,780,1520),(958,2240,138,650,480)];
@@ -247,7 +256,7 @@ outpost es site paint stone steel lamp ms stage =
   dx = 285 + Mo.sinM (ms * 2 / 3) * 135 / 100;
   dy = 1680 + Mo.cosM (ms * 2) / 7;
   dz = -1060 + Mo.cosM (ms * 2 / 3) / 3;
-  drone = part panels sky "uav_hull" (dx,dy,dz) 0 size (113,190,206);
+  drone = part panels sky "uav_hull" (dx,dy,dz) 0 size (346,193,567);
   eye = part drone sky "uav_eye" (dx,dy,dz) 0 size (955,670,176);
   List.fold (fn acc xy ->
     (x,z) = xy;

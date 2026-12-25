@@ -1,5 +1,5 @@
 Cd = use "cards".
-Parts = Type (Payload spec | Platform | Walker id | Armour id | Aircraft id | Plain).
+Parts = Type (Payload spec | Platform | Walker id | Armour id | Aircraft id | Plain | Sanctuary id).
 
 # Hull, detachable payload, body scale, payload origin height and truck blast.
 parts id | Cd.customArmour id = Armour id.
@@ -8,9 +8,7 @@ parts 22 = Payload ("emp_salvage","emp_salvage_crane",1050,0,True).
 parts 41 = Payload ("net_repconvy","pressed_shell",1070,795,True).
 parts id | Cd.networkWalker id = Walker id.
 parts 52 = Platform.
-parts 70 = Payload ("ang_asltsrph_hull","ang_asltsrph_turret",1040,0,False).
-parts 71 = Payload ("ang_dominion_hull","ang_dominion_turret",1020,0,False).
-parts 72 = Payload ("ang_reckonng_base","ang_reckonng_turret",1050,0,False).
+parts id | id==70 or id==71 or id==72 = Sanctuary id.
 parts 92 = Plain.
 parts 95 = Plain.
 parts id | Cd.airWing id = Aircraft id.

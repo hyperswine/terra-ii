@@ -55,6 +55,22 @@ Infantry stagger back on impact and take a second step to recover. Destroyed arm
 
 Republic VI and Southern Empire infantry now wear the same faction colours as their heavy armour. The Republic Guard carries a curved energy shield, Recon Section wears an ochre scarf, and Storm Battalion has stepped red shoulders and a side cape. Compare [six vehicles and artillery pieces](evidence/motors/index.html), [six recruits and specialists](evidence/corps/index.html), [six line infantry models](evidence/line-infantry/index.html) and [four tanks and heavy reserves](evidence/armour-valley/index.html) from either seat. The [earlier battlefield study](evidence/unit-detail-comparison.png) shows the previous models.
 
+[Compare the HCP specialists](evidence/hcp2/index.html). The battery has a rotating square sight, the Wing has forward-curving tips, and the Revelator carries two lights. The Pylon projects a violet field while online in the rear row.
+
+[Compare the HCP infantry](evidence/hcp3/index.html). Look for the Acolytes’ casting hand, the Wardens’ split blade, the Vanguard’s kite shield and the Order’s green reliquary.
+
+[Compare the last six HCP models](evidence/hcp4/index.html). The Cohort glides beside a spear-bearing Guard. Behind them are a ceremonial font, a vaulted Ministry, a hooded Almoner and a domed garden.
+
+[Compare the NER headquarters and first four scouts](evidence/ner1/index.html). The bunker and field kit share violet armor, amber markings and cyan optics. Blue and red ground lighting identifies the owner.
+
+[Compare the NER specialists and Covert Relay](evidence/ner2/index.html). Look for the Lancer’s induction coils, the Saboteur’s cyan key, the Jammer’s blade antennas and the Relay’s split roof.
+
+[Compare the NER decoy, Shades, Pulse Battery and Ghost Marksmen](evidence/ner3/index.html). Look for the flickering projection, violet hoods, sliding fork and long rifles.
+
+[Compare Courier Wing, Signals Intercept, Dead Drop and ECM Mast](evidence/ner4/index.html). The final NER group covers the twin fans, rotating dish, concealed data vault and interference field.
+
+[Compare the first Human Continuity Project models and HQ](evidence/hcp/index.html). The Seraph flies low, the Dominion walks on four legs, the Archangel spreads six blades and the Throne of Dawn carries a rotating sun wheel.
+
 [Compare the four Automaton logistics units](evidence/net-logistics/index.html). The Supply Relay scans the horizon, the repair truck swings its crane, the handler turns with a crate and the maintenance tower rotates its service ring.
 
 [Compare the Automaton drones](evidence/net-drones/index.html). The Fleet banks in a group of three. The Lattice passes light between five spinning probes.

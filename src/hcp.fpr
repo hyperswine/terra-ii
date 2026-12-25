@@ -1,0 +1,171 @@
+profile extbase.
+U = use "unitmodels".
+Mo = use "motion".
+Md = use "model".
+B = use "board".
+Doc = use "doctrine".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+# Keep the enamel, gold edges and lit seams on the same moving pivot.
+layer es name pos rot k col power =
+  glow=if power<0 and name!="hcpPrism" then (228,196,322)
+    else if name=="hcp67Hands" or name=="hcp63" then (474+power/3,1290+power/3,416)
+    else if name=="hcp62Hands" or name=="hcpEffigy" then (1580,859+power/3,268)
+    else (812+power/3,569+power/3,1570);
+  List.fold (fn acc pair ->
+    (paint,rgb)=pair;
+    Ent "{name}_{paint}" pos rot (k,k,k) (U.mixCol col rgb 936) :: acc)
+    es [("shade",(218,171,338)),("ivory",(983,926,865)),("gold",(1100,702,231)),
+        ("light",glow)].
+
+wings es id pos yaw k col power spread =
+  List.fold (fn out pair ->
+    (side,key)=pair;
+    layer out "hcp{id}{key}" pos (0,yaw,side*spread) k col power)
+    es [(-1,"L"),(1,"R")].
+
+# Fold the pinions on impact and open them around the source of a gravity wave.
+# The Dominion's legs stay planted under its independently moving nave.
+draw es m s row c u origin k yaw col clock =
+  (x,y,z)=origin;
+  id=u.id;
+  Md.An kind side r lane tz tc age done=m.anim;
+  own=side==s and r==row and c==lane;
+  casting=own and kind==6 and id==75;
+  half=Md.durOf 6/2;
+  charge=if casting then Mo.clampK ((half - Int.abs (age - half))*1000/half)
+    else if own and kind==1 then U.recoilWave age 0 175 520 else 0;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 81 391 else 0;
+  wave=Mo.sinM (clock*3);
+  power=440+wave/4+charge/2;
+  lift=if id==71 then 0 else (if id==70 then 167 else 102)+wave/14+charge/10 - hit/9;
+  at h=(x,y+(h+lift)*k/1000,z);
+  bank=if id==70 then wave/13 else 0;
+  pose=(hit/5 - charge/9,yaw,bank+hit/7);
+  body=layer es "hcp{id}" (at 0) (if id==71 then (0,if s==0 then 0 else 3142,0) else pose) k col power;
+  if id==71 then
+    layer body "hcpNave" (at (710+wave/35 - hit/9)) (hit/8 - charge/15,yaw,0) k col power
+  else if id==77 then
+    layer body "hcpWheel" (at 1090) (260+wave/11,yaw,clock%6283) k col power
+  else
+    span=wave/7+charge/4 - hit/3;
+    fan=wings body id (at (if id==70 then 672 else 1103)) yaw k col power span;
+    (hx,hy,hz)=at (if id==70 then 1090 else 1610+charge/6);
+    radius=if id==70 then 303 else 528 - charge/5;
+    light=if casting or u.ready==1 then (1550,1040,396,1000) else (694,603,714,1000);
+    U.haloArcs fan hx hy hz yaw (1080+wave/11 - charge/2) (radius*k/1000) light (U.matBrass col) 0.
+
+# Hands pivot together so both grips stay on the blade or the reliquary.
+# The scene already supplies the recovery step and facing for either side.
+procession es m s row c u origin k yaw col clock =
+  Md.An kind actor r lane tz tc age done=m.anim;
+  swing=if actor==s and r==row and lane==c and (kind==1 or kind==6)
+    then U.recoilWave age 0 184 550 else 0;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  breath=Mo.sinM (clock*3);
+  power=521+breath/4+swing/2;
+  (x,y,z)=origin;
+  id=u.id;
+  lean=hit/6 - swing/12;
+  body=layer es "hcp{id}" origin (lean,yaw,0) k col power;
+  raise=if id==67 or id==62 then swing/4 else 0;
+  pitch=if id==65 then 0 - swing else if id==67 or id==62 then 0 else if id==69 then 0 - swing/3 else swing/4;
+  sweep=if id==65 then swing/2 else if id==66 then 0 - swing/3 else 0;
+  hand=(x,y+(983+raise+breath/28 - hit/12)*k/1000,z);
+  layer body "hcp{id}Hands" hand (lean+pitch+breath/18,yaw+sweep,hit/6) k col power.
+
+# The Cohort is ground-targetable. Its glide stays local to the tile and
+# never enters the aircraft flight path or changes targeting rules.
+glide es m s row c u origin k yaw col clock =
+  Md.An kind actor r lane tz tc age done=m.anim;
+  dive=if kind==1 and actor==s and r==row and lane==c then U.recoilWave age 0 184 550 else 0;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  wave=Mo.sinM (clock*4);
+  power=517+wave/4+dive/2;
+  (x,y,z)=origin;
+  h=y+(602+wave/11 - dive/6 - hit/7)*k/1000;
+  body=layer es "hcp68" (x,h,z) (hit/6 - dive/6,yaw,wave/28) k col power;
+  wings body 68 (x,h+332*k/1000,z) yaw k col power (wave/4+dive/3 - hit/4).
+
+# Keep the plinth fixed. Only the suspended element responds to a hit.
+# A disabled support stays identifiable even with its active lighting off.
+facility es row u origin k base col clock =
+  active=row==2 and Doc.online u;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  wave=if active then Mo.sinM (clock*3) else 0;
+  power=if active then 542+wave/3 else 0 - 1500;
+  (x,y,z)=origin;
+  at h=(x,y+h*k/1000,z);
+  id=u.id;
+  body=layer es "hcp{id}" origin (0,base,0) k col power;
+  if u.id==60 then
+    layer body "hcpEffigy" (at (904+wave/25 - hit/12)) (hit/8 - 182,base+wave/5,0) k col power
+  else if u.id==61 then
+    gate=(x,y+(if active then 793+wave/7 - hit/5 else 481)*k/1000,z+(if base==0 then 0 - 404 else 404)*k/1000);
+    layer body "hcpGate" gate (0,base,0) k col power
+  else
+    roof=layer body "hcpSkylight" (at (1290+wave/19 - hit/12))
+      (hit/10,if active then clock%6283 else base,0) k col power;
+    if not active then roof else
+      Ent "sphere" (at 598) 0 (k*164/100,k*202/100,k*164/100)
+        (778,563,1420,79+wave/36+hit/7) :: roof.
+
+# All three aircraft meshes share the game's flight attitude. In particular,
+# the thrusters are model geometry and bank with the hull on the return arc.
+interceptor es m s row c origin k col hit power =
+  Md.An kind actor r lane tz tc age done=m.anim;
+  d=B.dirOf s;
+  base=if s==0 then 0 else 3142;
+  (pitch,yaw,roll)=if kind==1 and actor==s and row==r and lane==c
+    then U.airRot (B.posOf s row c) (B.tgtPos (1 - s) tz tc s) s d age
+    else U.wingRest base m.ms (Mo.phaseOf s row c);
+  rot=(pitch+hit/8,yaw,roll+hit/4);
+  List.fold (fn acc name -> layer acc name origin rot k col power)
+    es ["hcp73","hcp73L","hcp73R"].
+
+# The field is a local status cue. Use the same eligibility as FP generation
+# and never draw a shield over neighbouring units.
+specialist es m s row c u origin k yaw col clock =
+  Md.An kind actor r lane tz tc age done=m.anim;
+  own=actor==s and r==row and lane==c;
+  charge=if own and (kind==1 or kind==2 or kind==6) then U.recoilWave age 0 186 555 else 0;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  wave=Mo.sinM (clock*3);
+  power=470+wave/3+charge/2;
+  (x,y,z)=origin;
+  at h=(x,y+h*k/1000,z);
+  base=if s==0 then 0 else 3142;
+  if u.id==73 then interceptor es m s row c origin k col hit power
+  else if u.id==72 then
+    plinth=layer es "hcp72" origin (0,base,0) k col power;
+    light=if u.chg==1 then power+410 else power/2;
+    layer plinth "hcpSight" (at (869+wave/16 - charge/6 - hit/9))
+      (hit/8,clock%6283+charge/2,0) k col light
+  else if u.id==74 then
+    pose=(hit/5 - charge/8,yaw,wave/32);
+    priest=layer es "hcp74" (at (wave/31+34)) pose k col power;
+    layer priest "hcpOracle" (at (1341+wave/13+charge/5 - hit/7)) pose k col power
+  else
+    online=row==2 and Doc.hcp (B.sideOf m s) and Doc.online u;
+    pad=layer es "hcp76" origin (0,base,0) k col power;
+    core=layer pad "hcpPrism" (at (if online then 915+wave/9 - hit/6 else 611))
+      (0,if online then clock*2%6283 else base,hit/6) k col (if online then power else 0 - 1500);
+    if not online then core else
+      field=Ent "sphere" (at 633) 0 (k*172/100,k*183/100,k*172/100)
+        (663,498,1400,89+power/21+hit/4) :: core;
+      U.haloArcs field x (y+(733+wave/4)*k/1000) z (clock%6283) 1571
+        ((795 - hit/9)*k/1000) (938,783,1580,495) (911,638,1550,275) 0.
+
+
+# The same wing and nave parts separate on destruction. Keep the original
+# timing from the vehicle debris path so stored marks still expire on cue.
+wreck es id pos tilt top spin col =
+  body=layer es "hcp{id}" pos tilt 1000 col 0;
+  if id==72 then layer body "hcpSight" top spin 1000 col 0
+  else if id==71 then layer body "hcpNave" top spin 1000 col 0
+  else
+    (x,y,z)=pos;
+    (tx,ty,tz)=top;
+    left=layer body "hcp70L" top spin 1000 col 0;
+    layer left "hcp70R" (2*x - tx,ty,tz) spin 1000 col 0.

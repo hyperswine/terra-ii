@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra II · Human Continuity Project</title>
+<style>
+*{box-sizing:border-box}
+body{background:#141222;color:#eef1e8;margin:auto;max-width:2050px;padding:clamp(14px,3vw,58px);font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0;border-bottom:1px solid #405044}
+small,figcaption{font:600 13px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#edc17c}
+h1{font-size:clamp(34px,4vw,68px);letter-spacing:-.05em;margin:20px 0 0}
+a{color:inherit;text-underline-offset:4px}
+p{color:#c4ccbf;margin:6px 0 22px}
+button,select{background:#262438;border:1px solid #526456;border-radius:7px;font:inherit;padding:9px 14px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#efcc92;color:#17250d}
+button:hover{border-color:#efcc92}
+.pair{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 10px}
+figure{margin:0}figcaption{margin-bottom:9px}figure:first-child figcaption{color:#adbba9}
+img,video{display:block;width:100%;border-radius:7px;aspect-ratio:16/9;object-fit:cover}
+video{max-width:1100px}
+.art{max-width:1580px;grid-template-columns:repeat(2,minmax(0,1fr))}
+footer{margin-top:32px;border-top:1px solid #405044;border-bottom:0}
+@media(max-width:740px){.pair{grid-template-columns:1fr}}
+</style>
+<header><small>Terra II &nbsp; / &nbsp; Armour studies &nbsp; 18</small><a href="../hcp3/index.html">HCP infantry ↗</a></header>
+<h1>Human Continuity Project</h1>
+<p>Slate Gorge · Turn 7 · Identical positions, lighting and animation time. Open either image at 1080p.</p>
+<nav aria-label="Battlefield cameras">
+<button data-view="opponent-1">Seraphic Cohort</button>
+<button data-view="opponent-2">Sanctuary Guard</button>
+<button data-view="opponent-3">The Anointing</button>
+<button data-view="opponent-4">Ministry of Sanctuary</button>
+<button data-view="opponent-5">Radiant Almoners</button>
+<button data-view="opponent-6">The Sustaining</button>
+<button data-view="home">Near side</button>
+<button data-view="opponent">Battlefield</button>
+</nav>
+<div class="pair" id="compare">
+<figure><figcaption>Before</figcaption><a href="before-opponent-1.png"><img src="before-opponent-1.png" alt="Original Human Continuity Project"></a></figure>
+<figure><figcaption>After</figcaption><a href="after-opponent-1.png"><img src="after-opponent-1.png" alt="Updated Human Continuity Project"></a></figure>
+</div>
+<p id="description" aria-live="polite"></p>
+<section hidden id="motion">
+<h2>In motion</h2>
+<p>Deployment and hit recovery for all six, with attacks from the two front-line units. Silent capture at 25 frames per second.</p>
+<video controls muted playsinline preload="metadata" onloadedmetadata="document.getElementById('motion').hidden=false" src="field-actions.mp4"></video>
+</section>
+<h2>Card references</h2>
+<div class="pair art">
+<figure><figcaption>Seraphic Cohort</figcaption><a href="../../art/cards/seraphic-cohort.png"><img src="../../art/cards/seraphic-cohort.png" alt="Seraphic Cohort artwork"></a></figure>
+<figure><figcaption>Sanctuary Guard</figcaption><a href="../../art/cards/sanctuary-guard.png"><img src="../../art/cards/sanctuary-guard.png" alt="Sanctuary Guard artwork"></a></figure>
+<figure><figcaption>The Anointing</figcaption><a href="../../art/cards/the-anointing.png"><img src="../../art/cards/the-anointing.png" alt="The Anointing artwork"></a></figure>
+<figure><figcaption>Ministry of Sanctuary</figcaption><a href="../../art/cards/ministry-of-sanctuary.png"><img src="../../art/cards/ministry-of-sanctuary.png" alt="Ministry of Sanctuary artwork"></a></figure>
+<figure><figcaption>Radiant Almoners</figcaption><a href="../../art/cards/radiant-almoners.png"><img src="../../art/cards/radiant-almoners.png" alt="Radiant Almoners artwork"></a></figure>
+<figure><figcaption>The Sustaining</figcaption><a href="../../art/cards/the-sustaining.png"><img src="../../art/cards/the-sustaining.png" alt="The Sustaining artwork"></a></figure>
+</div>
+<footer><small>Live game</small><a href="split.png">Split HUD</a><a href="rail.png">Left rail HUD</a></footer><script>
+const buttons=document.querySelectorAll('button');
+const notes={"opponent-1": "The low glide and articulated feathers stay within the ground formation.", "opponent-2": "A closed helm, swept mantle and gilded spear mark the Guard.", "opponent-3": "A suspended head turns under the anointing spout.", "opponent-4": "A moving gate sits beneath the barrel vault.", "opponent-5": "The hooded Almoner presents a golden offering with both hands.", "opponent-6": "Green terraces sit under a turning skylight and violet dome.", "home": "Near-side formation.", "opponent": "Both sides field the same six cards."};
+function show(button){
+  const key=button.dataset.view;
+  for(const item of buttons)item.setAttribute('aria-pressed',item===button);
+  document.querySelectorAll('#compare a').forEach((link,i)=>{
+    const label=i?'after':'before';
+    link.firstChild.src=link.href=label+'-'+key+'.png';
+    link.firstChild.alt=button.textContent+' · '+label;
+  });
+  document.getElementById('description').textContent=notes[key]||'';
+}
+for(const button of buttons)button.onclick=()=>show(button);
+show(buttons[0]);
+</script>
+</html>

@@ -13,6 +13,7 @@ Weapon = use "weapons".
 Bases = use "headquarters".
 Um = use "unitmodels".
 Armour = use "armour".
+Hcp = use "hcp".
 Logistics = use "networklogistics".
 Drones = use "networkdrones".
 Ranks = use "networkline".
@@ -88,6 +89,7 @@ wreckEnts es wreck x z t =
   tx=x + side * travel; tz=z + d * travel / 2;
   debris = case wreck of
       Wr.Armour id -> Armour.wreck es id ((x,0,z),tilt) (tx,Wr.flight t,tz) spin alpha
+    | Wr.Sanctuary id -> Hcp.wreck es id (x,0,z) tilt (tx,Wr.flight t+650*alpha/1000,tz) spin col
     | Wr.Platform -> Spec.wreck es (x,0,z) tilt (tx,Wr.flight t,tz) spin col
     | Wr.Walker id -> Walker.wreck es id (x,0,z) tilt (tx,Wr.flight t,tz) spin col
     | Wr.Payload (hull,part,sc,mount,_) ->
@@ -110,7 +112,16 @@ airWreck es id x z t =
   fall = Int.min 780 t;
   body = Ent "pressed_shell" (x + fall / 3, Int.max 125 (800 + fall / 2 - fall * fall / 510), z - d * fall)
     (fall * 2,yaw + fall,fall / 2) (580,440,1830) (Um.matSteel paint) :: es;
-  wings = airWingDebris (airWingDebris body x z t d yaw paint (0 - 1)) x z t d yaw paint 1;
+  wings = if id==73 then
+    hull=Hcp.layer es "hcp73" (x+fall/3,Int.max 125 (800+fall/2 - fall*fall/510),z - d*fall)
+      (fall*2,yaw+fall,fall/2) 1000 paint 0;
+    List.fold (fn acc wing ->
+      (side,key)=wing;
+      flight=Int.min t (if side<0 then 890 else 1030);
+      Hcp.layer acc key (x+side*flight,Wr.wingHeight flight side,z+d*flight/3)
+        (side*flight*2,yaw+flight,side*flight*5) 1000 paint 0)
+      hull [(-1,"hcp73L"),(1,"hcp73R")]
+    else airWingDebris (airWingDebris body x z t d yaw paint (0 - 1)) x z t d yaw paint 1;
   flash = Um.recoilWave t 0 80 510;
   cloud = Ent "sphere" (x + t / 5,900 + t / 2,z) 0
     (550 + t / 2,620 + t / 2,550 + t / 2) (165,155,145,Int.min (t * 2) (alpha / 2)) :: wings;
@@ -477,6 +488,16 @@ unitEnts es m s z c u =
   es1 = if u.down == 1 and not (s==0 and Cd.decoy u.id)
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
+    else if Cd.hcpFacility u.id then
+      Hcp.facility fittings z u (ux,uy,uz) k (if s==0 then 0 else 3142) col (m.ms+ph)
+    else if u.id==68 then
+      Hcp.glide fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.hcpProcession u.id then
+      Hcp.procession fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.hcpSpecialist u.id then
+      Hcp.specialist fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.hcpHeavy u.id then
+      Hcp.draw fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
     else if Cd.networkLogistics u.id then
       Logistics.draw fittings u (ux,uy,uz) k ty col (m.ms+ph)
     else if Cd.networkDrone u.id then

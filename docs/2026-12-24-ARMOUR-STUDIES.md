@@ -380,6 +380,133 @@ by material. The [building renderer](../src/headquarters.fpr) scales
 them with the roof through [heavy damage](../evidence/hq-study/damage.png).
 The ownership glow stays at ground level beneath the targeting outline.
 
+### Fifteenth playable pass · Human Continuity Project · 25 December 2026
+
+[Compare four heavies, both sanctuary views and the damaged HQ](../evidence/hcp/index.html).
+The local silent clip shows deployment, gravity waves and hit reactions,
+followed by the sanctuary. The [matched battlefield view](../evidence/hcp/after-opponent.png)
+shows the same lineup on both sides.
+
+| Card | Distinguishing feature |
+| --- | --- |
+| Assault Seraph (70) | Prone pilot with a forward palm and three swept vanes on each side |
+| Assault Dominion (71) | A domed chapel with lit windows riding a four-legged chassis |
+| Eternal Archangel (75) | Standing armour, radial wing blades and a halo that contracts during Smite |
+| Throne of Dawn (77) | Seated figure, twin sceptres and a rotating sun wheel on a floating dais |
+
+The reserve keeps the Archangel card illustration. The [mesh generator](../scripts/bake-hcp.py)
+gives the reserve a separate model. The [renderer](../src/hcp.fpr) also
+reuses the Seraph wings and Dominion chapel as debris. The old meshes
+remain in the tree. The [sanctuary](../src/headquarters.fpr) now has
+a gold-edged crescent, orbiting crystals and a rear gallery. Its windows
+dim and the crystals stop moving at heavy damage.
+
+### Sixteenth playable pass · HCP specialists · 25 December 2026
+
+[Compare the four specialists](../evidence/hcp2/index.html) at matching
+angles or [see the mirror match](../evidence/hcp2/after-opponent.png).
+The local clip follows the Wing through its attack run. It shows the Pylon
+under fire because the Pylon has no attack of its own.
+
+| Card | How to read it from above |
+| --- | --- |
+| Holy Reckoning (72) | A square rotating sight surrounds a vertical bore on a stepped base. The sight separates on destruction. |
+| Celestial Interdiction Wing (73) | Forward-curving tips frame the canopy. Twin violet engines and the wings bank with the hull. |
+| The Revelator (74) | Two lights float above open hands. A violet visor and segmented collar stand out against the pleated robe. |
+| Forcefield Pylon (76) | Three buttresses surround a suspended prism. Its field drops when the Pylon goes offline. |
+
+The Pylon shares the Ministry of Sanctuary card illustration. The new
+battlefield model uses the same arched supports around a distinct central
+crystal. Its local glow indicates force-point generation eligibility.
+It does not imply area protection or change any combat rules.
+
+## Seventeenth playable pass, HCP infantry
+
+[Compare four infantry models](../evidence/hcp3/index.html) from both seats.
+At battlefield distance, the carried item and the cut of the cloak distinguish
+these four figures even when the ownership rings are hidden.
+
+| Card | Silhouette and movement |
+| --- | --- |
+| Strike Acolytes (64) | A broad white hood and split trailing mantle frame the raised casting hand. |
+| Sword Wardens (65) | A topknot and layered shoulder plates sit behind a forked blade that cuts diagonally. |
+| Glorious Vanguard (66) | A violet cape opens behind a gold-edged kite shield that turns into the attack. |
+| Preservation Order (67) | The hooded keeper raises a green, gold-framed vessel with both hands. |
+
+The hands and equipment share one pivot so the grips stay together through a
+swing or hit. The green light identifies the vessel and has no gameplay effect.
+
+## Eighteenth playable pass, HCP front line and support
+
+[Compare the final six HCP models](../evidence/hcp4/index.html) against the
+previous silhouettes and their card illustrations. The preview places the
+same two combatants and four support cards on each side.
+
+| Card | What to look for |
+| --- | --- |
+| Seraphic Cohort (68) | Both arms trail behind the gliding figure. Five feathers on each wing fan out on the attack. The unit still counts as a ground target. |
+| Sanctuary Guard (69) | A closed helm and purple mantle frame the long gold spear. The Guard lowers the point to strike. |
+| The Anointing (60) | A sculpted head turns beneath a gold spout while the frame stays planted. |
+| Ministry of Sanctuary (61) | A ribbed barrel vault spans the moving gate. The door closes when the facility goes offline. |
+| Radiant Almoners (62) | A hooded figure raises an amber offering in both hands for Mend. |
+| The Sustaining (63) | Six buttresses surround two green terraces. The skylight turns beneath the dome. |
+
+The three buildings dim when offline or outside the rear row. The garden
+dome is a visual cue for an active facility and grants no protection.
+All eighteen HCP cards now have dedicated battlefield models. The older
+meshes remain available in the tree.
+
+## Nineteenth playable pass, Northeastern Reconnaissance
+
+[Compare the first four scouts and the outpost](../evidence/ner1/index.html).
+The same violet panels, amber markings and cyan optics appear on both sides.
+Blue and red ground lighting identifies ownership. Unit labels are hidden
+in the close-ups and retained in the two live HUD captures.
+
+| Model | Read at play distance |
+| --- | --- |
+| Spotter Team (103) | A flared hood and twin blue lenses separate the observer from the radio operator with paired aerials. |
+| Recon Drone (104) | The broad swept wing, marked tips and large forward camera bank together during Scan. |
+| Ghost Sniper (105) | A scalloped white mantle, bipod and luminous scope follow the rifle recoil. |
+| Analyst Jack (106) | The tall collar frames a wide console with rising cyan terrain contours. |
+| Headquarters | Armored shoulders surround a marked entrance. The five dish drives stall under heavy damage while the satellite and patrol drone continue moving. |
+
+The [field kit generator](../scripts/bake-scouts.py) uses the original crew
+pivots. The older aircraft remains in the NER mesh library. The outpost
+retains its moving equipment and gains a separate layer of fixed fittings
+that follows the damaged building height.
+
+## Twentieth playable pass, NER specialists and Covert Relay
+
+[Compare the next four NER models](../evidence/ner2/index.html) with their
+illustrations. The preview uses matching clocks, lighting and camera paths.
+The close-ups hide unit labels. Both live HUD captures retain them.
+
+| Card | What to watch |
+| --- | --- |
+| EMP Lancers (107) | A windblown cowl and bright induction coils frame the palm. Disable emits a pair of concentric rings. |
+| Saboteur (108) | The operator lifts a rotating cyan key during Cut supply. The case stays planted through the gesture. |
+| Signal Jammer (109) | Five blade antennas fan out above the visor. The signal trace rises from the tablet during Jam. |
+| Covert Relay (110) | Amber braces flank the split roof. The receiver parks and its lights dim when disabled. |
+
+The Relay uses the existing support eligibility check for the receiver.
+Jam alone leaves its supply income intact. Sabotage stops production.
+The preview applies Jam shortly before impact so the two states can be compared.
+
+## Twenty-first playable pass, NER concealment and fire support
+
+[Compare cards 111–114](../evidence/ner3/index.html) at the same instant on Slate Gorge. The Dummy Emplacement breaks up into cyan fragments around a physical tripod. The projection follows the same visibility rules as the model. Shade Operatives wear violet hoods and amber masks under a veil that fades as they shoot. Ghost Marksmen use cyan helmet optics and long, gold-banded suppressors to give the two pairs different silhouettes from above.
+
+The Pulse Battery shows charge along its fork. The barrel recoils along its aim while the outriggers stay planted. The reserve uses the same assembly. These changes leave game rules and card values intact.
+
+## Twenty-second playable pass, NER aviation and installations
+
+[Compare cards 115–118](../evidence/ner4/index.html) from both seats on Slate Gorge. The Courier Wing keeps the rotors visible through violet intake rings. Its swept fins and compass insignia bank with the fuselage. Signals Intercept carries its feed, braces and illuminated ring on the dish pivot so the bunker remains still.
+
+Dead Drop uses a bright diamond under the stone lid and floating strips on the data stack. ECM Mast projects thin arcs above its buttresses to keep the board visible. Jamming the mast cuts the arcs and rising rings until service returns. The physical spire stays visible.
+
+This completes the 16 NER catalogue models and their outpost. The reserve shares the Pulse Battery design. The original meshes remain available. The game rules are unchanged.
+
 ## Check at play size
 
 Compare the old and proposed models at 1080p with the default camera and

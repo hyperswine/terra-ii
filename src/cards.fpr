@@ -152,6 +152,10 @@ barrel 33 = 1180.
 barrel 37 = 1310.
 barrel id = 0.
 # The convoy carries a detachable canvas bed in place of a weapon.
+hcpFacility id = id==60 or id==61 or id==63.
+hcpProcession id = id==62 or (id>=64 and id<=67) or id==69.
+hcpSpecialist id = id==72 or id==73 or id==74 or id==76.
+hcpHeavy id = id==70 or id==71 or id==75 or id==77.
 networkLogistics id = id>=40 and id<=43.
 networkDrone id = id==44 or id==45.
 networkInfantry id = id==46 or id==47 or id==49.

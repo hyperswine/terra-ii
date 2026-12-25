@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra II · Human Continuity Project</title>
+<style>
+*{box-sizing:border-box}
+body{background:#141222;color:#eef1e8;margin:auto;max-width:2050px;padding:clamp(14px,3vw,58px);font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0;border-bottom:1px solid #405044}
+small,figcaption{font:600 13px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#edc17c}
+h1{font-size:clamp(34px,4vw,68px);letter-spacing:-.05em;margin:20px 0 0}
+a{color:inherit;text-underline-offset:4px}
+p{color:#c4ccbf;margin:6px 0 22px}
+button,select{background:#262438;border:1px solid #526456;border-radius:7px;font:inherit;padding:9px 14px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#efcc92;color:#17250d}
+button:hover{border-color:#efcc92}
+.pair{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 10px}
+figure{margin:0}figcaption{margin-bottom:9px}figure:first-child figcaption{color:#adbba9}
+img,video{display:block;width:100%;border-radius:7px;aspect-ratio:16/9;object-fit:cover}
+video{max-width:1100px}
+.art{max-width:1580px;grid-template-columns:repeat(2,minmax(0,1fr))}
+footer{margin-top:32px;border-top:1px solid #405044;border-bottom:0}
+@media(max-width:740px){.pair{grid-template-columns:1fr}}
+</style>
+<header><small>Terra II &nbsp; / &nbsp; Armour studies &nbsp; 15</small><a href="../net-logistics/index.html">Network logistics ↗</a></header>
+<h1>Human Continuity Project</h1>
+<p>Slate Gorge · Turn 7 · Identical positions, lighting and animation time. Open either image at 1080p.</p>
+<nav aria-label="Battlefield cameras">
+<button data-view="opponent-1">Assault Seraph</button>
+<button data-view="opponent-2">Assault Dominion</button>
+<button data-view="opponent-3">Eternal Archangel</button>
+<button data-view="opponent-4">Throne of Dawn</button>
+<button data-view="opponent-5">Sanctuary HQ</button>
+<button data-view="home">HQ rear</button>
+<button data-view="hurt">Heavy damage</button>
+<button data-view="opponent">Battlefield</button>
+</nav>
+<div class="pair" id="compare">
+<figure><figcaption>Before</figcaption><a href="before-opponent-1.png"><img src="before-opponent-1.png" alt="Original Human Continuity Project"></a></figure>
+<figure><figcaption>After</figcaption><a href="after-opponent-1.png"><img src="after-opponent-1.png" alt="Updated Human Continuity Project"></a></figure>
+</div>
+<p id="description" aria-live="polite"></p>
+<section hidden id="motion">
+<h2>In motion</h2>
+<p>Deployment, gravity attacks and hit reactions, followed by the sanctuary. Silent capture at 25 frames per second.</p>
+<video controls muted playsinline preload="metadata" onloadedmetadata="document.getElementById('motion').hidden=false" src="field-actions.mp4"></video>
+</section>
+<h2>Card references</h2>
+<p>Throne of Dawn shares the Archangel card illustration. Its new battlefield design gives the reserve its own silhouette.</p>
+<div class="pair art"><figure><figcaption>Assault Seraph</figcaption><a href="../../art/cards/assault-seraph.png"><img src="../../art/cards/assault-seraph.png" alt="Assault Seraph artwork"></a></figure>
+<figure><figcaption>Assault Dominion</figcaption><a href="../../art/cards/assault-dominion.png"><img src="../../art/cards/assault-dominion.png" alt="Assault Dominion artwork"></a></figure>
+<figure><figcaption>Eternal Archangel</figcaption><a href="../../art/cards/eternal-archangel.png"><img src="../../art/cards/eternal-archangel.png" alt="Eternal Archangel artwork"></a></figure></div>
+<footer><small>Live game</small><a href="split.png">Split HUD</a><a href="rail.png">Left rail HUD</a></footer><script>
+const buttons=document.querySelectorAll('button');
+const notes={"opponent-1": "Three swept vanes on each side frame a diving pilot.", "opponent-2": "Amber trim and violet windows mark the walking chapel.", "opponent-3": "A tilted halo and six radial blades follow the standing figure.", "opponent-4": "A sun wheel and raised dais distinguish the reserve from the Archangel.", "opponent-5": "Gold traces the portal between four spires.", "home": "The gallery windows face the player.", "hurt": "The lamps dim and the orbit stops.", "opponent": "Both armies field the same four units. Blue and red indicate ownership."};
+function show(button){
+  const key=button.dataset.view;
+  for(const item of buttons)item.setAttribute('aria-pressed',item===button);
+  document.querySelectorAll('#compare a').forEach((link,i)=>{
+    const label=i?'after':'before';
+    link.firstChild.src=link.href=label+'-'+key+'.png';
+    link.firstChild.alt=button.textContent+' · '+label;
+  });
+  document.getElementById('description').textContent=notes[key]||'';
+}
+for(const button of buttons)button.onclick=()=>show(button);
+show(buttons[0]);
+</script>
+</html>

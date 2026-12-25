@@ -50,6 +50,7 @@ Tank = use "../models/tank/tank".
 Inf = use "../models/infantry/infantry".
 Truck = use "../models/truck/truck".
 Hq = use "../models/hq/district".
+HcpMeshes = use "../models/units/hcp".
 District = use "../models/hq/details".
 Fuel = use "../models/fuel/fuel".
 Terrain = use "../models/terrain/terrain".
@@ -68,6 +69,7 @@ Specialists = use "../models/units/specialists".
 Walkers = use "../models/units/walkers".
 Ang = use "../models/units/angels".
 Outpost = use "../models/hq/ner".
+ScoutMeshes = use "../models/units/scouts".
 NerMeshes = use "../models/units/ner".
 Wild = use "../models/units/neutral".
 Brood = use "../models/units/hiveform".
@@ -83,7 +85,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + District.meshes + Fuel.meshes + Terrain.meshes + Valley.meshes + ArmourMeshes.meshes + LineMeshes.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Walkers.meshes + Depots.meshes + DroneMeshes.meshes + NetworkLine.meshes + Specialists.meshes + Ang.meshes + Logos.meshes + Brood.meshes + Wild.meshes + NerMeshes.meshes + Outpost.meshes.
+models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + District.meshes + HcpMeshes.meshes + Fuel.meshes + Terrain.meshes + Valley.meshes + ArmourMeshes.meshes + LineMeshes.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Walkers.meshes + Depots.meshes + DroneMeshes.meshes + NetworkLine.meshes + Specialists.meshes + Ang.meshes + Logos.meshes + Brood.meshes + Wild.meshes + ScoutMeshes.meshes + NerMeshes.meshes + Outpost.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable
