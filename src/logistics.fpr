@@ -53,7 +53,7 @@ scrapYield id = if Cd.heavy id then 2 else 0.
 
 # Republic Engineering Corps (2) repairs a friendly vehicle by +2 HP;
 # Southern Empire Salvage Crew (22) converts 1 scrap into +1 supply.
-isVehicle u = Bd.alive u and Bd.uKind u != 1 and (not (Cd.infantry u.id) or u.id == 10).
+isVehicle u = Bd.alive u and not (Cd.neutral u.id or Cd.decoy u.id) and Bd.uKind u != 1 and (not (Cd.infantry u.id) or u.id == 10).
 damagedVehicle u = isVehicle u and u.hp < Bd.uMax u.
 repairZone p tz tc =
   if damagedVehicle (Bd.slotOf p tz tc) then tz
@@ -67,3 +67,8 @@ canRecover m s fz fc tz tc =
     and canRecoverUnit u and (tz == 1 or tz == 2) and tc >= 0 and tc < 5
     and Int.abs (fc - tc) <= 1 and scrapAt p tz tc >= 1
     and (u.id == 22 or repairZone p tz tc != 0).
+
+# Iterate front then rear so human targeting and policy ties agree.
+targets m s z c =
+  L.filter (fn pos -> (tz,tc)=pos; canRecover m s z c tz tc)
+    (L.concatMap (fn row -> L.map (fn col -> (row,col)) [c - 1,c,c+1]) [1,2]).

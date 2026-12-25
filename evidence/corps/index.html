@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terra II · Recruits and specialists</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark;--ink:#f6f2e8;--gold:#f8c77a;--faint:#a8b7c6;--panel:#14212f}
+body {margin:0 auto;max-width:2280px;padding:clamp(16px,3vw,64px);background:#0b141e;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,.pair {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header {border-bottom:1px solid #304050;padding-bottom:16px}
+small,figcaption {font:600 12px ui-monospace,monospace;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+h1 {font-size:clamp(30px,3.9vw,60px);line-height:1;letter-spacing:-.045em;margin:24px 0 12px}
+p {color:var(--faint);margin:0}
+nav {margin:26px 0}
+a {color:var(--ink);text-underline-offset:.22em}
+button,select {font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3a4a5b;border-radius:6px;padding:9px 14px;cursor:pointer}
+button[aria-pressed=true] {background:var(--gold);color:#121c28;border-color:var(--gold)}
+button:hover,select:hover {border-color:var(--gold)}
+nav div {display:flex;gap:8px;flex-wrap:wrap}
+label {color:var(--faint)}
+select {margin-left:10px}
+figure {flex:1;min-width:0;margin:0}
+figure img {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:7px;margin-top:10px}
+figure a {cursor:zoom-in}
+figcaption {color:var(--faint)}
+figure:last-child figcaption {color:var(--gold)}
+#units {margin:18px 0;color:var(--ink)}
+footer {margin-top:32px;padding-top:18px;border-top:1px solid #304050;font-size:14px}
+footer div {display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:850px){.pair{display:grid;grid-template-columns:100%}nav{align-items:start}button,select{font-size:14px}}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.cards img {display:block;width:100%;aspect-ratio:16/9;border-radius:6px;margin-bottom:8px}
+.cards a {text-decoration:none;color:var(--faint);font-size:clamp(13px,1.25vw,18px)}
+.cards a:hover, .cards a.active {color:var(--gold)}
+.cards a.active img {outline:2px solid var(--gold)}
+@media(max-width:560px){.cards{grid-template-columns:1fr;gap:18px}}
+</style>
+<header><small>Terra II &nbsp; / &nbsp; Armour studies &nbsp; 03</small><a href="../../docs/concepts/infantry.png">View the concept art ↗</a></header>
+<main>
+<h1>Recruits and specialists</h1>
+<p>Identical slots, lighting and animation time. Open either frame at full 1920 × 1080 resolution.</p>
+<nav aria-label="Comparison controls">
+<div>
+<button type="button" id="rep" aria-pressed="true">Republic VI</button>
+<button type="button" id="emp" aria-pressed="false">Southern Empire</button>
+</div>
+<label>Camera<select id="lens">
+<option value="far">Formation from the front</option>
+<option value="near">Formation from behind</option>
+<option value="left">Left unit up close</option>
+<option value="guard">Centre unit up close</option>
+<option value="right">Right unit up close</option>
+<option value="board">Battlefield</option>
+<option value="aim">Cross-lane attack</option>
+</select></label>
+</nav>
+<div class="pair">
+<figure><figcaption>Before</figcaption><a href="before-empire-far.png"><img src="before-empire-far.png" alt="Original Republic formation"></a></figure>
+<figure><figcaption>After</figcaption><a href="after-empire-far.png"><img src="after-empire-far.png" alt="Revised Republic formation"></a></figure>
+</div>
+<p id="units" aria-live="polite"></p>
+<small>Card art · open for detail</small>
+<div class="cards"><a><img><span></span></a><a><img><span></span></a><a><img><span></span></a></div>
+</main>
+<footer><div><a href="split.png">In game · split HUD</a><a href="rail.png">In game · left rail</a></div>
+<a href="../line-infantry/index.html">Previous study · line infantry</a></footer>
+<script>
+const get=id=>document.getElementById(id);
+const names=[['Republic Conscript','Field Medic','Civil Defence Corps'],['Conscript Levy','Field Commissar','Grenadier Corps']];
+const factions=['republic','empire'];
+let army=0;
+function selectArmy(id){
+  army=id;
+  get('rep').setAttribute('aria-pressed',id===0);
+  get('emp').setAttribute('aria-pressed',id===1);
+  const view=get('lens').value;
+  // Filenames identify the near seat. A front view looks at the opposite army.
+  const close=['left','guard','right'].indexOf(view);
+  const front=view==='far'||close>=0;
+  const suffix=factions[front?1-id:id]+(view==='board'?'':'-'+view)+'.png';
+  const caption=close>=0?names[id][close]:(front||view==='near'?'Left to right · ':'Near row · ')+names[id].join(' / ');
+  get('units').textContent=caption;
+  document.querySelectorAll('.cards a').forEach((link,index)=>{
+    const unit=names[id][index];
+    const art='../../art/cards/'+unit.toLowerCase().replaceAll(' ','-')+'.png';
+    const image=link.querySelector('img');
+    link.href=art;
+    link.className=close===index?'active':'';
+    image.alt=unit+' card illustration';
+    image.src=art;
+    link.querySelector('span').textContent=unit;
+  });
+  document.querySelectorAll('figure').forEach((figure,index)=>{
+    const link=figure.querySelector('a'), image=figure.querySelector('img');
+    const version=index?'after':'before';
+    image.src=link.href=version+'-'+suffix;
+    image.alt=caption+' ('+version+')';
+  });
+}
+get('rep').onclick=()=>selectArmy(0);
+get('emp').onclick=()=>selectArmy(1);
+get('lens').onchange=()=>selectArmy(army);
+selectArmy(0);
+</script>
+</html>

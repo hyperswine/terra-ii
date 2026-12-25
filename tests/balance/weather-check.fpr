@@ -75,5 +75,10 @@ main =
     (V.weatherState (view 4)==V.weatherState (view 8) and List.len (V.weatherState (view 8))==List.len (V.doctrineState (view 8))+112);
   v=F.observe {twice | weatherAI=True} 0;
   _=expect "both AI tiers can select shelter" (G.climateValue (G.weights v 2) v (M.ARetreat 1 0)>0 and L.member (M.ARetreat 1 0) (T.plans v 3));
+  exposed=place {base | weatherAI=True,tno=6,turn=0,me={base.me | hand=Nil,stock=0}} {(unit 7) | hp=1,exposure=2};
+  choose=fn state -> view=F.observe state 0; G.choose (G.weights view 2) view;
+  hit=M.AAttack 1 1 0 3 0;
+  _=expect "take the open HQ shot then spend MP to shelter"
+    (choose exposed==hit and choose (F.step exposed 0 hit)==M.ARetreat 1 0);
   _=expect "end turn parity across planners and live rules" (S.gameRec (F.step twice 0 (M.AEnd 1))==S.gameRec (R.startTurn (R.endTurn twice 0) 1));
   print "weather checks passed".

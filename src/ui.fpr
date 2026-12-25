@@ -18,6 +18,7 @@ Mo = use "motion".
 Cd = use "cards".
 Doc = use "doctrine".
 Bd = use "board".
+Lg = use "logistics".
 Pl = use "palette".
 Hive = use "hive".
 Md = use "model".
@@ -128,6 +129,18 @@ hudCards m =
   Box [Row,Mid,Gap 6] [lbl 10 hudText "DECK", lbl 13 Pl.white "{List.len m.me.deck}",
       grow, lbl 10 hudText "HAND", lbl 13 Pl.white "{List.len m.me.hand}"].
 
+logisticsReadout m =
+  p=m.me;
+  req=if not (Lg.hasRequisition m) then Nil else
+    [lbl 10 (if Lg.canRequisition m p then Pl.yellow else hudText)
+      (if p.reqUsed!=0 then "REQUISITION USED" else if p.deck==Nil then "DECK EMPTY"
+       else if List.len p.hand>=7 then "HAND FULL" else "L   DRAW   {Lg.reqCost p} SUPPLY")];
+  if not (Lg.hasScrap m) then req else
+    cap=Lg.carryoverCap m p;
+    req + [lbl 10 hudText "KEEP {Int.min cap p.stock}/{cap}    SCRAP {Lg.totalScrap p}"].
+captureInfo m u =
+  amount=Lg.captureValue u.id;
+  if Lg.hasCapture m and amount>0 then [lbl 11 Pl.yellow "Capture +{amount} supply"] else Nil.
 hudEnv m =
   Box [Row, Mid, Gap 5] [lbl 10 hudText "ENV", lbl 14 (if m.env>=4 then Pl.yellow else Pl.white) (Bal.envText m)].
 forecast m =
@@ -165,7 +178,7 @@ corner m s =
     [Box [W 3,Bg (hudTint s)] Nil,
      Box [Col,W 191,Pad 9,Gap 5]
        ([hudTeam m s,hudReadout m s,hudMeter m s 173] + weatherReadout m s +
-        (if s==0 then [hudCards m] else Nil))].
+        (if s==0 then [hudCards m]+logisticsReadout m else Nil))].
 
 corners slots m =
   Box [Col,W uiW,H uiH]
@@ -183,9 +196,9 @@ railTeam m s =
     Box [Col,Gap 5] ([hudTeam m s,hudReadout m s,hudMeter m s 150]+weatherReadout m s).
 rail m =
   Box [Col,W 172,Pad 11,Gap 11,Round 8,Bga (14,24,37,824)]
-    [railTeam m 1,Box [H 1,Bg (245,312,364)] Nil,
+    ([railTeam m 1,Box [H 1,Bg (245,312,364)] Nil,
      Box [Row,Mid] [hudTurn m,grow,hudEnv m],forecast m,hudRaid m,
-     Box [H 1,Bg (245,312,364)] Nil,railTeam m 0,hudCards m].
+     Box [H 1,Bg (245,312,364)] Nil,railTeam m 0,hudCards m] + logisticsReadout m).
 leftSide slots m =
   Box [Col,W uiW,H uiH]
     [msgLine m,Box [Row,H (uiH - handBarH - 30),Pad 10,Gap 10]
@@ -233,7 +246,8 @@ cardPanel slots m cd =
 panelOf m (s, z, c) | s < 0 = spacer 1.
 panelOf m (s, z, c) = Box [Col] [panelFor m s z c (Bd.slotOf (Bd.sideOf m s) z c), grow].
 panelUnit m = case m.sel of
-    Md.SMove z c -> (0,z,c)
+    Md.SRecover z c -> (0,z,c)
+  | Md.SMove z c -> (0,z,c)
   | Md.SUnit z c -> (0, z, c)
   | Md.SAbil z c -> (0, z, c)
   | Md.STarget z c -> panelTarget m z c
@@ -259,10 +273,10 @@ panelFor m s z c u =
   armStr = if arm > 0 then "   armor -{arm}" else "";
   detail=Doc.description p.doctrine u.id;
   ef = if detail!="" then detail else Ef.cardEffLine u.id;
-  Box [Col, W 250, Pad 5, Gap 3, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (1000 - k)), Bord rim]
+  Box [Col, W 250, Pad 5, Gap 3, Round 12, Shadow, Bga (mixA Pl.glass Pl.glassLit (Mo.clampK (1000 - k))), Bord rim]
       [Box [Row, Pad 4, Gap 6, Round 8, Bg (Ca.bandOf cd), Mid]
            [fitTitle (Cd.cName cd) 165 34 16, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
-       Box [Col, Pad 2, Gap 2] (weatherInfo m s z c u +
+       Box [Col, Pad 2, Gap 2] (captureInfo m u + weatherInfo m s z c u +
            [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
             lbl 11 Pl.inkDim "MP {u.mp}/{Int.max u.mp (Cd.moveAllowance u.id)}   drain {Bd.drainAt p z c u}   call {Cd.cCost cd}{armStr}",
@@ -282,7 +296,8 @@ panelFor m s z c u =
               else spacer 1,
             panelHint m s z c,
             case m.sel of
-                Md.SMove z c -> helpLines [keyLine "arrows" "move / swap",keyLine "enter" "confirm",keyLine "esc" "cancel"]
+                Md.SRecover z c -> helpLines [keyLine "arrows" "choose scrap",keyLine "enter" "recover",keyLine "esc" "cancel"]
+              | Md.SMove z c -> helpLines [keyLine "arrows" "move / swap",keyLine "enter" "confirm",keyLine "esc" "cancel"]
               | Md.SAbil az ac -> helpLines [keyLine "arrows" "aim", keyLine "enter" "cast", keyLine "esc" "cancel"]
               | other -> panelHelp m s z u])].
 panelHint m 0 z c | m.hint != "" =
@@ -311,7 +326,8 @@ panelHelp m 0 2 u | u.cripple>0 and u.down==0 = helpLines [keyLine "R" "recall (
 panelHelp m 0 2 u | Cd.decoy u.id = helpLines [keyLine "-" "absorbs one attack"].
 panelHelp m 0 2 u | u.id==110 = helpLines [keyLine "B" "hide +1 / reveal +2",keyLine "R" "recall when visible"].
 panelHelp m 0 2 u | Cd.ner u.id and Bd.uKind u==1 = helpLines ([keyLine "B" "reveal / conceal"] + abilKey m u + [keyLine "R" "recall when visible"]).
-panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey m u + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
+panelHelp m 0 2 u | Bd.uKind u == 1 = helpLines (abilKey m u +
+  (if Lg.hasScrap m and Lg.canRecoverUnit u then [keyLine "J" "recover scrap"] else Nil) + [keyLine "R" "recall (1 MP)",keyLine "G" "move / swap"]).
 panelHelp m 0 2 u | u.down == 1 = helpLines [keyLine "B" "reveal when ready"].
 panelHelp m 0 2 u | Bd.uKind u==2 = helpLines [keyLine "O" "counter-fire",keyLine "B" "set face down",keyLine "V" "advance",keyLine "G" "move / swap",keyLine "R" "recall"].
 panelHelp m 0 2 u = helpLines ([keyLine "B" "set face down",keyLine "V" "advance",keyLine "R" "recall (1 MP)"] + abilKey m u + [keyLine "G" "move / swap",keyLine "esc" "back"]).
@@ -499,9 +515,9 @@ cards slots m l i = case l of
 ghost m i rest =
   (gi, gt) = m.gone;
   if gi == i and gt < 200
-    then stub (Int.max 1 (cardW - Mo.easeOut (gt * 1000 / 200) * cardW / 1000)) :: rest
+    then stub (Int.max 1 (cardW - Mo.easeOut (Mo.clampK (gt * 1000 / 200)) * cardW / 1000)) :: rest
     else rest.
-dealtW m i | i == List.len m.me.hand - 1 and m.dealt < 200 = Int.max 1 (Mo.easeOut (m.dealt * 1000 / 200) * cardW / 1000).
+dealtW m i | i == List.len m.me.hand - 1 and m.dealt < 200 = Int.max 1 (Mo.easeOut (Mo.clampK (m.dealt * 1000 / 200)) * cardW / 1000).
 dealtW m i = cardW.
 stub w =
   Box [Col, W w, H (cardH + 14)]
@@ -549,7 +565,7 @@ titleTree m =
               centred (lbl 12 Pl.inkDim (if m.weather==0 then "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended} HP   |   ENV damage {Bal.softEnv + Bal.envDelay m.extended}/{Bal.maxEnv + Bal.envDelay m.extended}"
                  else "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended}   |   ENV {Weather.thresholds m}   |   Y  {if m.weatherAI then "Weather AI" else "Frozen AI"}")) ::
               centred (lbl 12 (if m.arm==Md.reserveArm then Pl.yellow else Pl.inkDim)
-                "R  Round {Md.reserveRound} heavy reserves   /   {if m.arm==Md.reserveArm then "ON" else "OFF"}") ::
+                "R  Round {Md.reserveRound} heavy reserves   /   {if m.arm==Md.reserveArm then "ON" else "OFF"}     L  Logistics   /   {if m.logistics!=0 then "ON" else "OFF"}") ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
               [centred (lbl 12 Pl.inkDim "C  cards      K  keys      S  stats      M  music      Q  quit")]);
@@ -647,6 +663,7 @@ keymap =
    (1, "enter", "pick / confirm"), (1, "esc", "cancel, or pause"),
    (2, "A", "attack"), (2, "E", "unit ability"), (2, "O", "overwatch"), (2, "B", "flip rear combat unit"), (2, "R", "recall from rear"),
    (2, "G", "move / swap"), (2, "V", "advance"), (2, "C", "charge (artillery)"), (2, "F", "fire (artillery)"),
+   (2, "J", "recover scrap"), (3, "L", "logistics / draw"),
    (3, "space", "end the turn"), (3, "M", "music on / off"), (3, "H", "switch HUD"), (3, "K", "keys"),
    (3, "S", "stats"), (3, "C", "cards"), (3, "T", "terminal"),
    (3, "P / F1", "screenshot"), (3, "Q", "quit")].
@@ -821,5 +838,7 @@ keyLineW w k what =
   Box [Row, Gap 7, Mid]
       (Box [Row, W w, Pad 3, Round 5, Bg Pl.chip, Center, Mid] [lbl 11 Pl.ink k] ::
        [lbl 12 Pl.inkDim what]).
+mixC : (Int, Int, Int) -> (Int, Int, Int) -> Mo.Permille -> (Int, Int, Int) .
 mixC (r1, g1, b1) (r2, g2, b2) k = (r1 + (r2 - r1) * k / 1000, g1 + (g2 - g1) * k / 1000, b1 + (b2 - b1) * k / 1000).
+mixA : (Int, Int, Int, Int) -> (Int, Int, Int, Int) -> Mo.Permille -> (Int, Int, Int, Int) .
 mixA (r1, g1, b1, a1) (r2, g2, b2, a2) k = (r1 + (r2 - r1) * k / 1000, g1 + (g2 - g1) * k / 1000, b1 + (b2 - b1) * k / 1000, a1 + (a2 - a1) * k / 1000).

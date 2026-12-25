@@ -17,6 +17,7 @@ Cd = use "cards".
 Md = use "model".
 Doc = use "doctrine".
 Ru = use "rules".
+Lg = use "logistics".
 Ef = use "effects".
 Voice = use "factionsound".
 Ui = use "ui".
@@ -46,8 +47,11 @@ startAct m a = case a of
   | Md.AAttack s z c tz tc -> attackFrom m s z c tz tc
   | Md.AFire s c tz tc -> fire m s c tz tc
   | Md.ASpatial s z c az ac bz bc -> pause (Ru.spaceAct m s z c az ac bz bc) 420
-  | Md.ARequisition s -> pause (Ru.requisition m s) 250
-  | Md.ARecover s fz fc tz tc -> pause (Ru.recoverScrap m s fz fc tz tc) 250
+  # Mark stale orders refused so review never records a no-op as a decision.
+  | Md.ARequisition s -> if Lg.canRequisition m (Bd.sideOf m s)
+      then pause (Ru.requisition m s) 250 else Md.oops m "Requisition unavailable"
+  | Md.ARecover s fz fc tz tc -> if Lg.canRecover m s fz fc tz tc
+      then pause (Ru.recoverScrap m s fz fc tz tc) 250 else Md.oops m "Cannot recover this scrap"
   | Md.AAbil s fz fc tz tc -> castAbil m s fz fc tz tc.
 
 advance m dt =

@@ -47,13 +47,33 @@ Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms;
 
 **Neutral raids.** When [Scavengers, Raiders or Brutes](evidence/neutral-mobs.jpg) appear, the inspection panel shows [their card](evidence/neutral-raid-cards.png), the affected side and the column for 2.6 seconds. Move the cursor to return to inspection immediately. Play continues throughout the reveal. The [three creature models](evidence/neutral-models.jpg) turn toward the lane they raid. Scavengers bite, Raiders swipe with alternating claws and Brutes thrust their horns.
 
-The friendly HQ uses blue steel and cool glazing. The enemy HQ uses red steel and amber glazing. Smoke, fire and structural collapse show the three damage stages. [View both HQs at all four health states](evidence/hq-detail.png).
+[Battlefield rework report](docs/2026-12-25-BATTLEFIELD-REWORK.md) · A blue glow marks friendly HQs and units. Red marks the enemy. [Compare the four redesigned HQs](evidence/hq-study/comparison.png) to see how Republic VI, Southern Empire, Automaton Network and Hiveform keep their own materials on either side. Smoke, fire and structural collapse show the three damage stages. [Compare intact and heavily damaged HQs](evidence/hq-study/damage.png).
 
 Units track their targets, settle back into faction-specific idle poses, and show wear as they lose health. The Eternal Archangel tilts its halo as Smite charges. [Watch a tank aim and the Archangel cast Smite](evidence/battlefield-motion.gif).
 
 Infantry stagger back on impact and take a second step to recover. Destroyed armour throws its turret into a tumbling arc. Trucks erupt in a wider fireball and shed their canopy or equipment. [Watch one Smite hit all three](evidence/vehicle-destruction.gif).
 
-Armoured vehicles have bevelled hulls, stepped hatches and dark gun collars. Infantry wear curved helmet rims, and the Recon Section has an open roll cage and amber rear marker. The comparison shows the original field above and the revised models below. [View the battlefield comparison](evidence/unit-detail-comparison.png).
+Republic VI and Southern Empire infantry now wear the same faction colours as their heavy armour. The Republic Guard carries a curved energy shield, Recon Section wears an ochre scarf, and Storm Battalion has stepped red shoulders and a side cape. Compare [six vehicles and artillery pieces](evidence/motors/index.html), [six recruits and specialists](evidence/corps/index.html), [six line infantry models](evidence/line-infantry/index.html) and [four tanks and heavy reserves](evidence/armour-valley/index.html) from either seat. The [earlier battlefield study](evidence/unit-detail-comparison.png) shows the previous models.
+
+[Compare the four Automaton logistics units](evidence/net-logistics/index.html). The Supply Relay scans the horizon, the repair truck swings its crane, the handler turns with a crate and the maintenance tower rotates its service ring.
+
+[Compare the Automaton drones](evidence/net-drones/index.html). The Fleet banks in a group of three. The Lattice passes light between five spinning probes.
+
+[Compare the Automaton infantry](evidence/net-line/index.html). A pair of sentries, a three-machine baton formation and a lone strider share the same amber sensor design.
+
+[Compare the four Automaton specialists](evidence/net-special/index.html). The artillery disc, surveillance wing, linked crystal and cargo handler each have their own moving parts.
+
+[Compare the four Automaton heavies](evidence/net-heavy/index.html). The Network walkers share a cyan chest emitter. Siege Mainframe has its own four-legged chassis and twin rails.
+
+[Compare the last three Hiveform models](evidence/hive-last/index.html). Burrowers spin their jaws, Locusts bank in formation and Synaptic Clusters spread their luminous petals.
+
+[Compare the Hiveform packs](evidence/hive-pack/index.html). Individual runners, armoured roaches, spitters and scythe-bearing Ravagers move on separate clocks within each tile. Ravagers glow warmer after friendly losses.
+
+[Compare the four Hiveform structures](evidence/hive-roots/index.html). The Brood Pool breathes between dead trees, the Biomass Vat brightens when it earns extra supply, the Mutator fans out its leaves and the Genetic Splicer stretches luminous threads between its hooks.
+
+[Compare The Mother, Apex Dragonflier and Acid Rain Cluster](evidence/hive-crown/index.html) against their previous models and card illustrations. The Dragonflier banks on its return flight, and the Cluster fires from its central funnel.
+
+Hiveform heavies have distinct silhouettes and attacks. [Compare the three creatures](evidence/hive-heavy/index.html) from the front, behind or at play size. Roach Master grows extra side plates with Chitin Plating. Rift Behemoth has its own volcanic ridge and staggered claw strike.
 
 Nine infantry squads now wear fitted torso armour over tapered bodies, with raised harnesses, boots, pouches and linked ammunition. [Compare the original squads (top) with the updated field kit (bottom)](evidence/infantry-field-kit.png).
 
@@ -67,6 +87,22 @@ Trucks and tanks have distinct low idles. Human Continuity Project units ring wi
 
 
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, requisition or a mulligan.
+
+### Optional logistics
+
+Press **L** on the faction screen to toggle logistics for a new match.
+Both sides use the same rules. With no selection, **L** during your turn
+draws one card for 2 supply plus your hand size, once per turn. You need
+space in hand and a card in the deck. The HUD shows the price, supply
+you can keep and total scrap. Online depots raise the carryover limit.
+Destroying a marked logistics target awards its printed capture value.
+
+Heavy wrecks leave brass markers on their tile. Select a ready Engineering
+Corps or Salvage Crew and press **J**. Pick a highlighted pile with the
+arrows and press **Enter** to spend one scrap, or **Esc** to cancel.
+Crews reach their column and its neighbours on either friendly row.
+Engineers repair up to 2 HP on a damaged vehicle in the pile's column,
+preferring its tile. Salvage Crew gains 1 supply instead.
 
 ## Native build (no QOS)
 
@@ -137,7 +173,7 @@ Builds can take several minutes for the larger applications. Build/test commands
 
 `qos.toml` (manifest 2, `kind = "app"`) describes the game. `qos build` compiles it with the SDK's own compiler, prelude and modules, links the SDK's private app-side platform files and the FP-RISC runtime that matches that compiler, checks a second link displaced by 256 MiB, and writes `build/terra-ii.qa`. `qos run` creates `data/terra-ii.disk` if needed and starts the SDK's `qosp-gl`. The project carries no copy of QOS's platform code and no build scripts; `sol project.sol build | run | test` only sequences those commands and the Sol test harness.
 
-This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 2048`: the compiler's heap is bounded at 2 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
+This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 2560`. The compiler's heap is bounded at 2.5 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
 
 The SDK's `qos` command needs Python 3.11+, Clang and lld. macOS `sips` exports test PNGs; a shell and standard utilities provide FIFO and descriptor plumbing for the tests.
 

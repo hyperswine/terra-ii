@@ -12,6 +12,13 @@ Rotation = use "rotation".
 Weapon = use "weapons".
 Bases = use "headquarters".
 Um = use "unitmodels".
+Armour = use "armour".
+Logistics = use "networklogistics".
+Drones = use "networkdrones".
+Ranks = use "networkline".
+Spec = use "specialists".
+Walker = use "walkers".
+Line = use "lineinfantry".
 Ner = use "nerunits".
 Wr = use "wreck".
 Mo = use "motion".
@@ -19,6 +26,7 @@ Cd = use "cards".
 Hive = use "hive".
 Bal = use "balance".
 Bd = use "board".
+Lg = use "logistics".
 Pl = use "palette".
 Md = use "model".
 Ru = use "rules".
@@ -60,12 +68,13 @@ markEnts offset l es = case l of
         Ent "rock" (x - 520, 45, z + 380) 400 (240, 130, 220) (75, 68, 65, a) ::
         Ent "rock" (x + 480, 45, z - 340) 1900 (210, 115, 200) (65, 60, 58, a) :: es;
       es2 = case wreck of
-          Wr.Payload spec -> if t + offset < Wr.duration then wreckEnts es1 spec x z (t + offset) else es1
-        | Wr.Aircraft id -> if t + offset < Wr.airDuration then airWreck es1 id x z (t + offset) else es1
-        | Wr.Plain -> es1;
+          Wr.Aircraft id -> if t + offset < Wr.airDuration then airWreck es1 id x z (t + offset) else es1
+        | Wr.Plain -> es1
+        | vehicle -> if t + offset < Wr.duration then wreckEnts es1 vehicle x z (t + offset) else es1;
       markEnts offset r es2.
 
-wreckEnts es (hull,part,sc,mount,truck) x z t =
+wreckEnts es wreck x z t =
+  truck=case wreck of Wr.Armour 0 -> True | Wr.Payload (_,_,_,_,isTruck) -> isTruck | other -> False;
   d = if z > 0 then 1 else 0 - 1;
   hy = if z > 0 then 0 else 3142;
   side = if x > 0 then 0 - d else d;
@@ -75,9 +84,17 @@ wreckEnts es (hull,part,sc,mount,truck) x z t =
   alpha = Int.min 1000 ((Wr.duration - t) * 4);
   col = if z > 0 then (90,165,255,alpha) else (280,110,85,alpha);
   spin = (side * travel * 2, hy + travel * 4, side * travel * 3);
-  size = if part == "cube" then (540,200,380) else if part == "pressed_shell" then (510,115,405) else (sc,sc,sc);
-  debris = Ent hull (x, 0, z) (d * 60,hy,side * 105) (sc,sc,sc) col ::
-           Ent part (x + side * travel, mount + Wr.flight t, z + d * travel / 2) spin size (Um.matSteel col) :: es;
+  tilt=(d * 60,hy,side * 105);
+  tx=x + side * travel; tz=z + d * travel / 2;
+  debris = case wreck of
+      Wr.Armour id -> Armour.wreck es id ((x,0,z),tilt) (tx,Wr.flight t,tz) spin alpha
+    | Wr.Platform -> Spec.wreck es (x,0,z) tilt (tx,Wr.flight t,tz) spin col
+    | Wr.Walker id -> Walker.wreck es id (x,0,z) tilt (tx,Wr.flight t,tz) spin col
+    | Wr.Payload (hull,part,sc,mount,_) ->
+        size = if part == "cube" then (540,200,380) else if part == "pressed_shell" then (510,115,405) else (sc,sc,sc);
+        Ent hull (x,0,z) tilt (sc,sc,sc) col ::
+        Ent part (tx,mount + Wr.flight t,tz) spin size (Um.matSteel col) :: es
+    | other -> es;
   smoke = Ent "sphere" (x - side * t / 4, 550 + t, z) 0 (530+t,630+t,530+t)
               (180,165,155,Int.min (t * 2) (alpha / 2)) :: debris;
   if fire == 0 then smoke else
@@ -139,7 +156,7 @@ numEnts l es = case l of
       y = 2100 + k * 22 / 10;
       zz = z + 1500;
       w = textW s (cell * 9) + 3 * cell;
-      a = 1000 - Mo.easeIn k;
+      a = 1000 - Mo.easeIn (Mo.clampK k);
       es1 = Ent "cube" (x, y - 43 * cell / 10, zz - 60) 0 (w, 8 * cell, 60) (60, 30, 30, a * 85 / 100) :: es;
       numEnts r (txtC es1 s x (y + cell / 2) zz cell (1000, 980, 900, a)).
 
@@ -163,7 +180,9 @@ cursorRing m es | m.zone == 0 or m.title == 1 or m.over != 0 = es.
 cursorRing m es = targetRings m (cursorRingAt m es).
 # while aiming, every slot the attacker can hit wears a breathing red ring
 targetRings m es = case m.sel of
-    Md.SMove z c -> List.fold (fn acc pos -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
+    Md.SRecover z c -> List.fold (fn acc pos -> (tz,tc)=pos; (x,y,zz)=Bd.posOf 0 tz tc;
+      ring acc x zz 2000 2400 (300,960,920) 84) es (Lg.targets m 0 z c)
+  | Md.SMove z c -> List.fold (fn acc pos -> (tz,tc) = pos; (x,y,zz) = Bd.posOf 0 tz tc;
       if Ru.canMove m.me z c tz tc then ring acc x zz 2000 2400 (260,920,620) 84 else acc) es (Ru.moveSlots m.me z c)
   | Md.STarget az ac ->
     tiles=hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es));
@@ -245,9 +264,13 @@ trGo : _ -> _ -> _ -> _ -> _ -> (c : Int | measure (4 - c)) -> _ .
 trGo p es m s z c | c > 4 = es.
 trGo p es m s z c =
   (x, y, zz) = Bd.posOf s z c;
+  # One brass marker per scrap, offset so the stack stays visible under a unit.
+  n=if Lg.hasScrap m then Lg.scrapAt (Bd.sideOf m s) z c else 0;
+  piles=if n==0 then es else List.fold (fn acc i ->
+    Ent "cube" (x - 1000 + i*180,132,zz+1010) 0 (130,150,200) (1000,650,180) :: acc) es (Cd.range 1 n);
   trGo p (Ent "cube" (x, 30, zz) 0 (2100, 40, 2500) (tileCol p m s z c) ::
         Ent "cube" (x, 56, zz + 1220) 0 (2100, 20, 60) p.tileEdge ::
-        Ent "cube" (x - 1020, 56, zz) 0 (60, 20, 2500) p.tileEdge :: es) m s z (c + 1).
+        Ent "cube" (x - 1020, 56, zz) 0 (60, 20, 2500) p.tileEdge :: piles) m s z (c + 1).
 tileCol p m s z c | s == 1 and isAim m z c = breathe m Pl.danger (500, 250, 240).
 tileCol p m s z c | s == 0 and isSelected m z c = (560, 540, 340).
 tileCol p m 0 1 c = p.tileMine.
@@ -264,7 +287,8 @@ isCursor m z c = case m.sel of
   | Md.SNone -> m.zone == z and c == m.cur
   | s -> False.
 isSelected m z c = case m.sel of
-    Md.SMove uz uc -> uz == z and uc == c
+    Md.SRecover uz uc -> uz == z and uc == c
+  | Md.SMove uz uc -> uz == z and uc == c
   | Md.SUnit uz uc -> uz == z and uc == c
   | Md.STarget uz uc -> uz == z and uc == c
   | Md.SAbil uz uc -> uz == z and uc == c
@@ -297,27 +321,21 @@ facOf m s = m.enFac.
 hqEnts es m s =
   p = Bd.sideOf m s;
   (x, y, z) = Bd.hqPos s;
-  (fr, fg, fb) = Pl.facHqCol (facOf m s);
-  (sr, sg, sb) = if s == 0 then (170, 420, 830) else (850, 225, 175);
-  col = ((2 * sr + fr) / 3, (2 * sg + fg) / 3, (2 * sb + fb) / 3);
+  fac = facOf m s;
   stage = Bd.hqDamageAt m.extended p.hq;
-  (r, g, b) = col;
-  tint = 100 - stage * 17;
-  shell = (r * tint / 100, g * tint / 100, b * tint / 100);
-  hl = if s == 1 and isTargetHq m then breathe m (1000, 520, 420) shell else shell;
   d = Bd.dirOf s;
   height = if stage == 3 then 720 else 1000;
-  paint = fade hl 1000;
-  stone = Um.mixCol paint (785,755,715) (if stage == 3 then 260 else 620);
-  steel = Um.mixCol paint (310,355,390) 610;
-  lamp = if stage == 3 then steel else if s == 0 then (405,875,1010,1000) else (1060,655,355,1000);
   site = (x,z,0 - d,height);
-  detail = Bases.draw es (facOf m s) site paint stone steel lamp (m.ms + s * 641) stage;
+  ms = m.ms + s * 641;
+  (shell,stone,steel,lamp,trim,stripe) = Bases.materials fac s stage;
+  paint = if s==1 and isTargetHq m then Um.mixCol shell (1320,630,410) (350+Mo.tri 1100 m.ms/5) else shell;
+  ground = if p.hq>0 then Bases.perimeter es fac x z (teamTint s) m.ms else es;
+  core = Bases.draw ground fac site paint stone steel lamp ms stage;
+  detail = Bases.fittings core fac site steel lamp trim stripe;
   hy = if s == 0 then 0 else 3142;
-  fac = facOf m s;
   (ey,ez,ek) = if fac==5 then (555,973,612) else (700,880,860);
   emblem = Ent (facLogoMesh fac) (x + d * 450, ey * height / 1000, z + d * ez) hy (ek, ek * height / 1000, ek) (facLogoCol fac paint) :: detail;
-  hqWreckage emblem stage x z d height (m.ms + s * 641).
+  hqWreckage emblem stage x z d height ms.
 
 hqWreckage es 0 x z d height ms = es.
 hqWreckage es stage x z d height ms =
@@ -402,13 +420,28 @@ lunge 1 t from to =
 lunge k t from to = lerp from to (Mo.easeInOut (Mo.clampK (t * 1000 / Md.durOf 3))).
 lerp (ax, ay, az) (bx, by, bz) k = (ax + (bx - ax) * k / 1000, ay + (by - ay) * k / 1000, az + (bz - az) * k / 1000).
 
-# the unit's solids, scaled by its birth pop and its death shrink
+teamTint s = if s==0 then (45,485,1550) else (1570,115,97).
+
+# Ownership follows the visible seat even during the enemy turn. Stack soft
+# edges between tile and shadow, leaving the outer targeting strips clear.
+teamAura es s u x z k clock =
+  if not (Bd.alive u) or Hive.wild u then es else
+    (r,g,b)=teamTint s;
+    pulse=Mo.sinM (clock*3)/18;
+    pad=fn acc width h opacity ->
+      size=width*Int.min 1000 k/1000;
+      Ent "coin" (x,h,z) 0 (size,1000,size) (r,g,b,opacity) :: acc;
+    outer=pad es 2020 53 185;
+    glow=pad outer 1880 56 355;
+    pad glow 1740 59 (635+pulse).
+
+# The unit's solids scale with the deployment and destruction animations.
 unitEnts es m s z c u | u.born < 0 = es.
 unitEnts es m s z c u | u.dead == 1 and u.down == 0 and Wr.parts u.id != Wr.Plain = es.
 unitEnts es m s z c u =
   (x, y, zz) = unitPos m s z c;
-  k = if u.dead == 1 then Int.max 50 (1000 - Mo.easeIn (u.dt * 1000 / 420)) else 150 + Mo.backOut (Int.min 1000 (u.born * 1000 / 340)) * 850 / 1000;
-  lift = if u.born < 340 then (1000 - Mo.easeOut (u.born * 1000 / 340)) * 12 / 10 else 0;
+  k = if u.dead == 1 then Int.max 50 (1000 - Mo.easeIn (Mo.clampK (u.dt * 1000 / 420))) else 150 + Mo.backOut (Mo.clampK (u.born * 1000 / 340)) * 850 / 1000;
+  lift = if u.born < 340 then (1000 - Mo.easeOut (Mo.clampK (u.born * 1000 / 340))) * 12 / 10 else 0;
   hpLost = Int.max 0 (Bd.uMax u - u.hp);
   wear = Mo.clampK (hpLost * 1000 / Bd.uMax u);
   alpha = if u.dead == 1 then 1000 - Mo.easeIn (Mo.clampK (u.dt * 1000 / 420)) else 1000;
@@ -444,13 +477,36 @@ unitEnts es m s z c u =
   es1 = if u.down == 1 and not (s==0 and Cd.decoy u.id)
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
+    else if Cd.networkLogistics u.id then
+      Logistics.draw fittings u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.networkDrone u.id then
+      Drones.draw fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.networkInfantry u.id then
+      Ranks.draw fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.networkSpecialist u.id then
+      Spec.draw fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.networkWalker u.id then
+      Walker.draw fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if Cd.lineInfantry u.id then
+      Line.draw fittings m s z c u (ux,uy,uz) ty k ph wear light alpha
+    else if Cd.customArmour u.id then
+      Armour.draw fittings m s z c u (ux,uy,uz) d k ty ph wear light
+    else if u.id==87 or u.id==88 or u.id==92 then
+      Um.specialistPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if (u.id>=84 and u.id<=86) or u.id==89 then
+      Um.packPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if u.id==91 or u.id==93 or u.id==95 then
+      Um.crownPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
+    else if u.id==90 or u.id==94 or u.id==96 then
+      Um.titanPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
     else if Ner.custom u.id then Ner.draw fittings m s z c modelId ux uy uz d scale col ty ph
     else unitLogos (Um.unitModel fittings m s z c (Cd.visual modelId) (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col (accent m s u) ty m.ms ph) modelId (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col ty;
   coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 370 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1010 * k / 1000 else 1500 * k / 1000;
   es2 = if Hive.wild u and u.down==0 then coated else Ent "sphere" (x, 60, zz) 0 (shScale, 30, shScale) Pl.shadow :: coated;
   (sx, sy, sz) = Bd.posOf s z c;
-  es3 = unitTelegraphs es2 m s u sx sz d;
+  lit = teamAura es2 s u x zz k m.ms;
+  es3 = unitTelegraphs lit m s u sx sz d;
   hot = s == 0 and (isCursor m z c or isSelected m z c);
   if u.down == 1
     then (if u.mark>0 then Ent "sphere" (sx,970,sz) 0 (160,160,160) Pl.yellow :: es3 else es3)
@@ -579,7 +635,7 @@ stackSmoke es x y z ms ph i | i >= 3 = es.
 stackSmoke es x y z ms ph i =
   age = ((ms + ph + i * 520) % 1560 + 1560) % 1560;
   u = age * 1000 / 1560;
-  eu = Mo.easeOut u;
+  eu = Mo.easeOut (Mo.clampK u);
   px = x + (i - 1) * 220 + Mo.sinM (age * 3 + ph) * 110 / 1000;
   py = y + eu * 960 / 1000;
   pz = z + Mo.cosM (age * 2 + ph) * 90 / 1000;
@@ -605,7 +661,7 @@ signalRings es x y z col ms ph i | i >= 2 = es.
 signalRings es x y z col ms ph i =
   age = ((ms + ph + i * 900) % 1800 + 1800) % 1800;
   u = age * 1000 / 1800;
-  eu = Mo.easeOut u;
+  eu = Mo.easeOut (Mo.clampK u);
   r = 340 + eu * 920 / 1000;
   py = y + eu * 560 / 1000;
   signalRings (Ent "coin" (x, py, z) 0 (r, 1000, r) (Um.withA col (520 - u * 520 / 1000)) :: es) x y z col ms ph (i + 1).
@@ -636,7 +692,7 @@ dieselWisps es x y z d ms ph i | i >= 2 = es.
 dieselWisps es x y z d ms ph i =
   age = ((ms + ph + i * 680) % 1360 + 1360) % 1360;
   u = age * 1000 / 1360;
-  eu = Mo.easeOut u;
+  eu = Mo.easeOut (Mo.clampK u);
   px = x - d * 240 + Mo.sinM (age * 3 + ph) * 70 / 1000;
   py = y + 340 + eu * 620 / 1000;
   pz = z - d * (520 + eu * 260 / 1000);
@@ -688,7 +744,7 @@ turretYaw m s z c x zz =
         (True,0 - Bd.aimAt base s (x,0,zz) dest) else prev) (False,base) m.energyHits
     else (False,base);
   if aimed then heading
-  else if side == s and fz == z and fc == c and (kind == 1 or kind == 2 or (kind == 6 and u.id == 75))
+  else if side == s and fz == z and fc == c and (kind == 1 or kind == 2 or (kind == 6 and (u.id == 75 or u.id==91)))
     then 0 - Bd.aimAt base s (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s)
     else base - (idle * (1000 - w) + yaw * w) / 1000.
 
@@ -760,7 +816,10 @@ shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 2
     then shooter = Bd.slotOf (Bd.sideOf m s) 1 fc;
-      if shooter.id >= 40 then energyFlight es m s 1 fc tz tc t 2 else artDischarge (shell es (Bd.posOf s 1 fc) (Bd.tgtPos (1 - s) tz tc s) t) m s fc tz tc t
+      if shooter.id >= 40 then energyFlight es m s 1 fc tz tc t 2 else
+        # The flash, trail and projectile share the same point between the rails.
+        muzzle=Bd.muzzle m s fc (Bd.aimYaw m s fc tz tc);
+        artDischarge (shell es muzzle (Bd.tgtPos (1 - s) tz tc s) t) muzzle t
     else if kind == 5
       then cardFlight es m s fz tz tc t
       else if kind == 6
@@ -781,7 +840,8 @@ abilFx es m s fz fc tz tc t =
   es1 = Ent "coin" (cx, 95, cz) 0 (rad, 1000, rad) (r, g, b, al) :: es;
   if t < half and u.id==91 then
     (dx,dy,dz)=Bd.posOf (1-s) tz tc;
-    Weapon.flight es1 91 (cx,cy+735,cz) (dx,820,dz) 0 t half True
+    yaw=Bd.aimAt (Um.baseYaw (Bd.dirOf s)) s (cx,cy,cz) (dx,dy,dz);
+    Weapon.flight es1 91 (acidMouth (cx,cy,cz) yaw) (dx,820,dz) yaw t half True
   else if t < half then es1 else
     (tx, ty, targetZ) = Bd.posOf (1 - s) tz tc;
     shaft = if u.id == 75 then
@@ -799,12 +859,10 @@ abilHitRings l r g b k es = case l of
       abilHitRings rest r g b k
         (Ent "coin" (tx, 100, tzp) 0 (rad, 1000, rad) (r, g, b, al) ::
          Ent "sphere" (tx, 620 + k * 420 / 1000, tzp) 0 (260, 260, 260) (r, g, b, al) :: es).
-artDischarge es m s c tz tc t | t > 140 = es.
-artDischarge es m s c tz tc t =
-  yaw = Bd.aimYaw m s c tz tc;
-  (mx, my, mz) = Bd.muzzle m s c yaw;
+artDischarge es muzzle t | t > 140 = es.
+artDischarge es muzzle t =
   sz = 560 - t * 3;
-  Ent "sphere" (mx, my + 240, mz) 0 (sz, sz, sz) (860, 1380, 1500, 920 - t * 6) :: es.
+  Ent "sphere" muzzle 0 (sz, sz, sz) (860, 1380, 1500, 920 - t * 6) :: es.
 cardFlight es m s i z c t =
   k = Mo.easeInOut (Mo.clampK (t * 1000 / 380));
   side = Bd.sideOf m s;
@@ -826,8 +884,9 @@ shell es from to t =
   (x, y, z) = shellPos from to k;
   Ent "sphere" (x, y, z) 0 (420, 420, 420) (1500, 1280, 560) :: es3.
 shellPos from to k =
-  (x, y, z) = lerp from to k;
-  (x, 700 + 6 * k * (1000 - k) / 1000, z).
+  (tx,ty,tz) = to;
+  (x, y, z) = lerp from (tx,700,tz) k;
+  (x, y + 6 * k * (1000 - k) / 1000, z).
 shellTrail es from to k sz col | k <= 0 = es.
 shellTrail es from to k sz col =
   (x, y, z) = shellPos from to k;
@@ -854,11 +913,16 @@ projOf m es s row c tz tc t =
         then singleShot es from to yaw t
         else if id == 10 or id == 49
           then autoCannon es from to yaw t 0
-          else if id == 37 or id == 32 or id == 33 or id == 50 or id == 55 or id == 70 or id == 75
+          else if id == 32 or id == 33 or id == 50 or id == 55 or id == 70 or id == 75
             then twinShell es from to yaw t
             else if Bd.uSoft u == 1 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48
               then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0
               else tankShot es from to yaw t.
+
+# Match the central trumpet of battery() in bake-hive-models.py.
+acidMouth (x,y,z) yaw =
+  (fx,fz)=Mo.facing yaw;
+  (x+fx*331/1000,y+1126,z+fz*331/1000).
 
 energyFlight es m s row c tz tc t kind =
   u = Bd.slotOf (Bd.sideOf m s) row c;
@@ -870,7 +934,14 @@ energyFlight es m s row c tz tc t kind =
   (x,y,z) = origin;
   (fx,fz) = Mo.facing yaw;
   reach = if u.id==44 then 590 else if Cd.heavy u.id then 860 else 360;
-  from = if Cd.airWing u.id then Um.airPos (Um.hoverPos m.ms s row c) pos (Bd.dirOf s) t
+  from = if Cd.networkDrone u.id then
+      Drones.socket u.id (unitPos m s row c) (0 - yaw) (m.ms+Mo.phaseOf s row c) t
+    else if Cd.networkInfantry u.id then Ranks.socket u.id (unitPos m s row c) (0 - yaw) t
+    else if Cd.networkSpecialist u.id then
+      Spec.socket u.id (unitPos m s row c) (0 - yaw) (m.ms+Mo.phaseOf s row c) s row c tz tc t
+    else if Cd.networkWalker u.id then Walker.socket u.id (unitPos m s row c) yaw t
+    else if u.id==86 then Um.spitOrigin origin yaw
+    else if u.id==91 then acidMouth origin yaw else if Cd.airWing u.id then Um.airPos (Um.hoverPos m.ms s row c) pos (Bd.dirOf s) t
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
   Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
 
@@ -908,7 +979,7 @@ airBomb es from to d t =
   (tx, ty, tz) = to;
   bx = bx0 + (tx - bx0) * k / 1000;
   bz = bz0 + (tz - bz0) * k / 1000;
-  by = by0 - (by0 - 150) * Mo.easeIn k / 1000;
+  by = by0 - (by0 - 150) * Mo.easeIn (Mo.clampK k) / 1000;
   Ent "sphere" (bx, by, bz) 0 (240, 360, 240) (140, 150, 175) ::
   Ent "sphere" (bx, by + 220, bz) 0 (160, 160, 160) (1500, 920, 280, 760) :: es.
 

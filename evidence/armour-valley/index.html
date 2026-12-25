@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra II · Armour and terrain</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw 3vw;background:#0d151f;color:#fdf5de;font:16px/1.55 system-ui;max-width:2400px}
+h1{font-size:clamp(28px,3.6vw,54px);letter-spacing:-.04em;margin:.16em 0 .36em}small,figcaption{color:#e6ba73;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.12em}
+section,nav,footer{display:flex;gap:1.2vw;align-items:center}nav,footer{flex-wrap:wrap}nav{margin:25px 0}label{display:grid;gap:6px;font-size:14px}
+select{font:inherit;padding:10px;background:#172636;color:#fff;border:1px solid #506580;border-radius:6px}
+figure{flex:1;min-width:0;margin:0}img{width:100%;display:block;aspect-ratio:16/9;border-radius:6px;margin-top:10px}
+footer{margin-top:24px;border-top:1px solid #354458;padding:22px 0}p{color:#bdcada;margin:0}a{color:#ffdb91}audio{height:38px}
+@media(max-width:760px){section{display:grid;gap:18px}nav{gap:12px}}
+</style>
+<small>Terra II &nbsp; / &nbsp; Battlefield study &nbsp; / &nbsp; 24 Dec 2026</small>
+<h1>Armour in Slate Gorge</h1>
+<p>Same tiles, camera and light. Select a frame to open it at 1920 × 1080.</p>
+<nav>
+<label>Compare<select id="change"><option>All changes</option><option>Armour only</option><option>Terrain only</option></select></label>
+<label>Camera<select id="view"><option value="">Battlefield</option><option value="-far">Front view · far row</option><option value="-near">Rear view · near row</option></select></label>
+<label>Near side<select id="seat"><option value="republic">Republic VI</option><option value="empire">Southern Empire</option></select></label>
+</nav>
+<section>
+<figure><figcaption>Before</figcaption><a href="before-republic.png"><img src="before-republic.png" alt="Original battlefield"></a></figure>
+<figure><figcaption>After</figcaption><a href="valley-republic.png"><img src="valley-republic.png" alt="Revised battlefield"></a></figure>
+</section>
+<p id="caption" aria-live="polite"></p>
+<footer><div><small>Valley Watch</small><p>16-second interlude between battle scores</p></div>
+<audio controls preload="metadata" src="../../models/music/valley-watch.mp3"></audio>
+<a href="../../docs/2026-12-24-ARMOUR-STUDIES.md">Design notes</a></footer>
+<script>
+const get=id=>document.getElementById(id);
+function compare(){
+ const seat=get('seat').value, view=get('view').value;
+ const states=[['before','valley'],['before','paint'],['paint','valley']][get('change').selectedIndex];
+ const republic='Republic VI · Combined Arms Battalion and Citadel Battalion';
+ const empire='Southern Empire · Heavy Armour Division and Imperial Breaker';
+ const [near,far]=seat==='republic'?[republic,empire]:[empire,republic];
+ const caption=view===''?near+' (near)   /   '+far+' (far)':(view==='-far'?far:near);
+ get('caption').textContent=caption;
+ document.querySelectorAll('figure').forEach((figure,i)=>{
+   const url=states[i]+'-'+seat+view+'.png';
+   figure.querySelector('a').href=url;
+   const img=figure.querySelector('img');
+   img.alt=(i?'After · ':'Before · ')+caption;
+   img.src=url;
+ });
+}
+document.querySelector('nav').addEventListener('change',compare);
+compare();
+</script>
+</html>

@@ -1,0 +1,105 @@
+# Human line infantry. Keep feet planted during idle scans and move the
+# rifle, hands and sights together about a single shoulder-height pivot.
+Tr = use "terrain".
+Um = use "unitmodels".
+Paint = use "armour".
+Mo = use "motion".
+Md = use "model".
+Ent = Tr.Ent.
+
+stance id = if id==9 or id==26 then "line_scout"
+  else if id==4 or id==6 or id==7 or id==24 or id==29 then "line_light" else "line_heavy".
+
+# Field kit uses a small number of accent materials beyond the common
+# enamel. Only add layers present on that particular miniature.
+kit 4 = [("detail",(873,514,278)),("kit",(378,258,152)),("amber",(1420,635,81))].
+kit 5 = [("detail",(765,423,240)),("kit",(259,357,199))].
+kit 6 = [("detail",(972,644,402)),("kit",(365,389,233)),("amber",(1100,580,159)),("mark",(992,51,43))].
+kit 24 = [("detail",(825,474,265)),("kit",(368,214,111))].
+kit 29 = [("detail",(921,558,316)),("glove",(1104,1070,957))].
+kit other = Nil.
+
+# The barrier faces down the lane even when the defender turns to aim.
+# Use the same movement, growth and fade as its owner.
+gate es (x,y,z) k s surface =
+  yaw=if s==0 then 0 else 3142;
+  List.fold (fn out entry ->
+    (name,color)=entry;
+    Ent "line_gate_{name}" (x,y,z) yaw (k,k,k) (Paint.finish surface color) :: out)
+    es (Paint.enamel True 0).
+
+draw es m s z c u (x,y,zz) ty k ph wear light alpha =
+  id=u.id;
+  rep=id<20;
+  ms=m.ms+ph;
+  Md.An kind side row col tz tc t done=m.anim;
+  acting=side==s and row==z and col==c;
+  firing=kind==1 and acting;
+  signal=if acting and kind==6 then Um.recoilWave t 0 165 460 else 0;
+  raise=if firing then 1000 else Um.poseWeight m s z c;
+  kick=if firing then Um.recoilWave t 55 107 298 else 0;
+  breath=Mo.sinM (ms*3)*17/1000;
+  size=(k,k,k);
+  waist=(x,y+breath*k/1000,zz);
+  hips=if firing or raise>0 or u.flash>0 then ty else if s==0 then 0 else 3142;
+  # Swing from a low carry into the exact heading used by the tracer.
+  carry=if id==5 then 0 - 138 else if id==8 then 135 else if id==26 or id==9 then 443 else 322;
+  rest=carry*(1000 - raise)/1000;
+  aim=if id==6 then (0 - 187 + signal/2,ty,0)
+      else (0 - Int.abs rest + kick/14 + signal/3,ty - rest,0);
+  hands=(x,y+(1010+breath)*k/1000,zz);
+  surface=(wear/2,Int.min 560 (u.acidMs*2),if u.flash<0 then 0 - light*3 else light*3,alpha);
+  ink=Paint.finish surface;
+  mesh=fn out name pt rot color -> Ent name pt rot size (ink color) :: out;
+  legs=stance id;
+  # Reuse the vehicle enamel so a faction reads the same in either seat.
+  equipment=List.fold (fn out material ->
+    (name,rgb)=material;
+    mesh out "line{id}_body_{name}" waist (0,ty,0) rgb) es (kit id);
+  base=if id==5 then gate equipment (x,y,zz) k s surface else equipment;
+  body=List.fold (fn out material ->
+    (name,rgb)=material;
+    a=mesh out "line{id}_body_{name}" waist (0,ty,0) rgb;
+    b=if name=="stripe" then a else mesh a "line{id}_arms_{name}" hands aim rgb;
+    if name=="light" or name=="stripe" then b else mesh b "{legs}_{name}" (x,y,zz) (0,hips,0) rgb)
+    base (Paint.enamel rep (Mo.tri 2130 ms/7 + kick/5 + signal/2));
+  # Keep the medical star unobstructed. Put that badge on the scanner pack.
+  crown=if id==6 then
+    (x - Mo.sinM ty*448*k/1000000,y+(1158+breath)*k/1000,zz + Mo.cosM ty*448*k/1000000)
+    else (x+Mo.sinM ty*52*k/1000000,y+(1601+breath)*k/1000,zz - Mo.cosM ty*52*k/1000000);
+  badge=if rep then "logo_rep" else "logo_emp";
+  mark=(if id==6 then 108 else 175)*k/1000;
+  angle=if id==6 then 0 else 0 - 1571;
+  detail=Ent badge crown (angle,ty,0) (mark,mark,mark) (ink (1200,987,652)) :: body;
+  pivot=(x,y+(1150+breath)*k/1000,zz);
+  swing=if id==26 or id==8 then 0 else Mo.sinM (ms*4)/(if id==29 then 33 else 13);
+  drape=(swing,ty,0);
+  fabric=if id==9 then (1080,529,68) else if id==6 then (948,868,691)
+    else if id==5 then (278,323,161) else if rep then (71,161,324) else (594,53,56);
+  cloth=mesh detail "line{id}_cape_cloth" pivot drape fabric;
+  edge=if id==9 or id==8 then cloth else mesh cloth "line{id}_cape_edge" pivot drape (892,543,222);
+  if id==29 then
+    # The double-sided standard reads from both player seats.
+    sn=Mo.sinM ty; cs=Mo.cosM ty;
+    flag=fn side ->
+      depth=346 + side*64;
+      (x+(598*cs - depth*sn)*k/1000000,y+(1484+breath)*k/1000,
+       zz+(598*sn + depth*cs)*k/1000000);
+    w=301*k/1000;
+    crest=ink (1170,795,246);
+    Ent badge (flag 1) ty (w,w,w) crest ::
+    Ent badge (flag (0 - 1)) (ty+3142) (w,w,w) crest :: edge
+  else if id!=8 then edge else
+    # The rim is opaque. Only the field and its filaments pulse.
+    rails=mesh (mesh edge "line_guard_gold" waist (0,ty,0) (984,655,263))
+      "line_guard_iron" waist (0,ty,0) (85,92,128);
+    # Align the relief with the tangent of the curved shield. Its centre
+    # follows the same yaw and deployment scale as the opaque brass rim.
+    sn=Mo.sinM ty; cs=Mo.cosM ty;
+    seal=(x+(492*sn - 568*cs)*k/1000000,y+(869+breath)*k/1000,
+          zz - (568*sn+492*cs)*k/1000000);
+    stamp=353*k/1000;
+    marked=Ent badge seal (ty+2356) (stamp,stamp,stamp) (ink (1120,1310,1380)) :: rails;
+    glint=Mo.tri 811 ms;
+    Ent "line_guard_glass" waist (0,ty,0) size (190,864,1190,alpha*(375+glint/11)/1000) ::
+    Ent "line_guard_arc" waist (0,ty,0) size (521,1480,1730,alpha*(620+glint/3)/1000) :: marked.

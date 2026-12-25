@@ -39,7 +39,7 @@ goBack m = { m | screen = m.back }.
 # sel: SNone | SCard i | SPlace i z | SUnit z c | STarget z c (the attacker)
 # zone: the cursor's zone (0 hand, 1 my fwd, 2 my rear; under STarget 1 enemy
 # fwd, 2 enemy rear, 3 enemy HQ), cur: its index.
-Sel = Type (SNone | SSpace z c az ac | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c | SMove z c).
+Sel = Type (SNone | SSpace z c az ac | SCard i | SPlace i z | SUnit z c | STarget z c | SAbil z c | SMove z c | SRecover z c).
 
 # actions, queued and played one at a time
 Act = Type (ACall s i z c | ASpatial s z c az ac bz bc | AAttack s z c tz tc | AOver s z c | ARetreat s c

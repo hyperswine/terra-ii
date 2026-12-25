@@ -8,6 +8,48 @@ part es site mesh (lx,ly,lz) turn (w,t,depth) color =
   yaw = if f == 1 then turn else turn + 3142;
   Ent mesh (x + lx * f, ly * h / 1000, z + lz * f) yaw (w,t * h / 1000,depth) color :: es.
 
+Pl = use "palette".
+U = use "unitmodels".
+
+# Local enamel stays the same in a mirror match. Unmodified outposts
+# and sanctuaries retain their original seat-tinted finishes.
+refitted fac = fac==0 or fac==1 or fac==2 or fac==4.
+materials fac s stage =
+  tint=100 - stage*17;
+  coat=fn rgb -> (r,g,b)=rgb; (r*tint/100,g*tint/100,b*tint/100,1000);
+  if refitted fac then
+    (wall,roof,frame,light,edge,band)=case fac of
+        0 -> ((111,203,366),(945,726,452),(121,191,251),(192,1190,1550),(922,603,194),(111,203,366))
+      | 1 -> ((209,186,180),(648,584,521),(104,103,129),(1600,753,84),(991,698,353),(732,85,74))
+      | 2 -> ((264,412,567),(946,945,883),(51,80,120),(46,947,1460),(1480,534,34),(946,945,883))
+      | other -> ((105,282,237),(988,821,530),(102,179,146),(1370,618,93),(988,821,530),(94,282,248));
+    (coat wall,coat roof,coat frame,coat (if stage==3 then frame else light),coat edge,coat band)
+  else
+    (fr,fg,fb)=Pl.facHqCol fac;
+    (sr,sg,sb)=if s==0 then (170,420,830) else (850,225,175);
+    paint=coat ((2*sr+fr)/3,(2*sg+fg)/3,(2*sb+fb)/3);
+    stone=U.mixCol paint (785,755,715) (if stage==3 then 260 else 620);
+    steel=U.mixCol paint (310,355,390) 610;
+    lamp=if stage==3 then steel else if s==0 then (405,875,1010,1000) else (1060,655,355,1000);
+    (paint,stone,steel,lamp,stone,steel).
+
+# Plane uses half extents, coin uses full diameters. The rear tiles and
+# targeting strips sit above all three layers.
+perimeter es fac x z (r,g,b) clock =
+  layer acc w d h a =
+    if fac==4 then Ent "coin" (x,h,z) 0 (w*2,1000,d*2) (r,g,b,a) :: acc
+    else Ent "plane" (x,h,z) 0 (w,1000,d) (r,g,b,a) :: acc;
+  outer=layer es 2460 1460 30 185;
+  glow=layer outer 2340 1340 34 355;
+  layer glow 2240 1250 38 (635+Mo.sinM (clock*3)/18).
+
+fittings es fac site steel lamp trim stripe =
+  if not (refitted fac) then es else
+    List.fold (fn acc pair ->
+      (key,color)=pair;
+      part acc site "district{fac}_{key}" (0,0,0) 0 (1000,1000,1000) color)
+      es [("metal",steel),("light",lamp),("trim",trim),("stripe",stripe)].
+
 draw es fac site paint stone steel lamp ms stage =
   case fac of
       0 -> civic es site paint stone steel lamp
@@ -129,7 +171,7 @@ snag es site lx lz size lean =
 mire es site paint ms stage =
   # The creature's flanks rise ahead of its throat. Wounds shorten each breath.
   period = 3900 + stage * 440;
-  swell t = Mo.easeInOut (Mo.tri period t);
+  swell t = Mo.easeInOut (Mo.clampK ((Mo.tri (if period > 0 then period else 1) t + 1000) / 2));
   breath = swell ms * (245 - stage * 48) / 1000;
   throat = swell (ms + period - 330) * (155 - stage * 28) / 1000;
   mud = part es site "sphere" (0,58,0) 0 (4280,310,2200) (153,122,108);
@@ -138,14 +180,23 @@ mire es site paint ms stage =
   trees = snag (snag (snag bank site (-1500) 380 1150 1) site 1490 170 890 (-1))
     site 1140 720 640 1;
   mantle = part trees site "sphere" (-140,360 + breath / 2,95) 240
-    (2210 - breath,870 + breath * 2,1530 + breath / 2) (295,362,170);
+    (2210 - breath,870 + breath * 2,1530 + breath / 2) (107,309,269);
+  # Attach each dorsal plate to the same expanding mantle, so the seams
+  # and their amber nodes travel with the rear silhouette as it breathes.
+  ridge = List.fold (fn acc seg ->
+    (lz,level,w)=seg;
+    y=360+breath/2+(435+breath)*level/1000;
+    scale=w*(2210 - breath)/2200;
+    shell=part acc site "sphere" (-140,y - 75,lz) 0 (scale,230,326) (83,207,185);
+    part shell site "sphere" (-140,y+29,lz) 0 (137,67,150) (1250,617 - stage*129,91))
+    mantle [(-231,888,973),(52,992,1350),(344,935,1223),(615,721,853)];
   lobes = List.fold (fn acc side ->
     sac = part acc site "sphere" (-140 + side * 730,350 + breath / 3,65)
-      (side * 430) (870 + breath,530 + breath,1170) (395,280,218);
+      (side * 430) (870 + breath,530 + breath,1170) (142,224,179);
     part sac site "sphere" (-140 + side * 735,480 + breath / 2,-165)
-      (side * 390) (495,335 + breath / 2,675) paint) mantle [-1,1];
+      (side * 390) (495,335 + breath / 2,675) paint) ridge [-1,1];
   head = part lobes site "sphere" (-135,380 + throat,-470) 0
-    (950,665 + throat,890) (360,388,175);
+    (950,665 + throat,890) (156,352,282);
   eyes = List.fold (fn acc side ->
     socket = part acc site "sphere" (-135 + side * 255,457 + throat,-764) 0
       (260,215,220) (94,107,74);

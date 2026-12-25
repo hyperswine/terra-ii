@@ -1,0 +1,30 @@
+profile extbase.
+Mo = use "motion".
+U = use "unitmodels".
+Tr = use "terrain".
+Md = use "model".
+Ent = Tr.Ent.
+
+# Material groups share a bearing so the lights stay attached during deployment.
+part es name pos rot k col glow =
+  List.fold (fn acc layer ->
+    (key,rgb)=layer;
+    Ent "{name}_{key}" pos rot (k,k,k) (U.mixCol col rgb 910) :: acc)
+    es [("iron",(49,77,114)),("steel",(271,418,551)),("white",(933,952,922)),
+        ("cyan",(43,897+glow/4,1390)),("amber",(1540,595+glow/3,42))].
+
+# Support units work in place. Only the bearing turns, keeping wheels and feet planted.
+draw es u origin k yaw col clock =
+  (x,y,z)=origin;
+  id=u.id;
+  impact=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  sweep=Mo.sinM (clock*2);
+  cycle=Mo.sinM (clock*4);
+  glow=500+cycle/2;
+  (height,turn,pitch)=if id==40 then (544,sweep*3/4,cycle/12)
+    else if id==41 then (530,220+sweep/2,cycle/8)
+    else if id==42 then (692+cycle/18,sweep/3,cycle/9)
+    else (1430+cycle/11,clock*2%6283,0);
+  at=(x,y+(height - impact/11)*k/1000,z);
+  body=part es "depot{id}_base" origin (0,yaw,0) k col glow;
+  part body "depot{id}_head" at (pitch+impact/6,yaw+turn,impact/7) k col glow.

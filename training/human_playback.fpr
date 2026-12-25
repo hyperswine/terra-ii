@@ -27,6 +27,8 @@ order s [k,i,z,c,tz,tc] = case k of
   | 12 -> M.AEvolve s z c i
   | 14 -> M.ASpatial s z c (i/5) (i%5) tz tc
   | 13 -> M.AClear s z c tc
+  | 15 -> M.ARequisition s
+  | 16 -> M.ARecover s z c tz tc
   | other -> error "unknown replay action".
 order s other = error "invalid replay action".
 restore line =

@@ -13,6 +13,9 @@ Lg = use "logistics".
 F = use "fullactions".
 Sc = use "savecodec".
 L = use "std/list".
+Input = use "input".
+K = use "std/keys".
+G = use "actionpolicy".
 
 check name ok = if ok then print "ok {name}" else error "FAIL: {name}".
 
@@ -158,7 +161,35 @@ tSave =
     and Lg.scrapAt decW.me 1 2 == 3 and Lg.scrapAt decW.en 2 4 == 4;
   check "v11 logistics save/load round-trip (classic & weather)" (ok1 and ok2).
 
+# Drive the same keyboard path as a live game, including cancel and re-aim.
+press m code = (next,commands)=Input.key m code; next.
+tControls =
+  configured=press {Md.initModel | title=1,screen=Md.scrTitle} K.keyL;
+  started=Input.freshMatch configured 0 1 11 22;
+  _=check "title toggle persists into new match" (started.logistics==7 and (press configured K.keyL).logistics==0);
+  m={(blank 7) | screen=Md.scrPlay,title=0,sel=Md.SNone};
+  _=check "requisition hotkey and allowance" ((press m K.keyL).queue==[Md.ARequisition 0] and
+    (press (Ru.requisition m 0) K.keyL).queue==Nil);
+  eng={(unit 2 0) | ready=1};
+  ready=place {m | me=Lg.setScrap m.me 1 2 2,sel=Md.SUnit 2 1,zone=2,cur=1} 0 2 1 eng;
+  bad=place ready 0 1 2 {(unit 100 0) | hp=1};
+  _=check "neutral units and decoys cannot be repaired" (Lg.targets bad 0 2 1==Nil
+    and not (Lg.isVehicle (unit 111 0)) and Ru.recoverScrap bad 0 2 1 1 2==bad
+    and not (L.member (Md.ARecover 1 2 1 1 2) (F.legalActions (F.observe bad 0))));
+  repair=place ready 0 1 2 {(unit 11 0) | hp=1};
+  aimed=press repair K.keyJ;
+  cancelled=press aimed K.keyEsc;
+  _=check "recovery selection follows legal targets" (aimed.sel==Md.SRecover 2 1 and aimed.zone==1 and aimed.cur==2
+    and cancelled.sel==Md.SUnit 2 1 and cancelled.zone==2 and cancelled.cur==1
+    and (press (press aimed K.keyDown) K.keyEnter).queue==Nil
+    and (press aimed K.keyEnter).queue==[Md.ARecover 0 2 1 1 2]);
+  salvage=place ready 0 2 1 {(unit 22 0) | ready=1};
+  _=check "Salvage Crew targets empty wreck" ((press (press salvage K.keyJ) K.keyEnter).queue==[Md.ARecover 0 2 1 1 2]);
+  v=F.observe {m | me=Lg.setScrap {m.me | hand=[22]} 1 0 1} 0;
+  g=G.weights v 2;
+  check "prefer a deployable crew within reach of a wreck" (G.score g v (Md.ACall 1 0 2 1)>G.score g v (Md.ACall 1 0 2 2)).
 main =
+  _ = tControls;
   _ = tParity;
   _ = tRequisition;
   _ = tCapture;

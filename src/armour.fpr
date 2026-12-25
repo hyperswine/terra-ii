@@ -1,0 +1,55 @@
+# The hull and gun have independent pivots. Keep the six material layers on
+# each pivot together through aiming, impact and the turret's final flight.
+Tr = use "terrain".
+Um = use "unitmodels".
+Mo = use "motion".
+Cd = use "cards".
+Ent = Tr.Ent.
+
+# Opaque enamel belongs to the faction even when it plays in the far seat.
+# The board and status label still show team ownership. Only optics glow.
+paints id pulse =
+  enamel (id<20) pulse.
+
+enamel republic pulse =
+  if republic then
+    [("iron",(90,103,134)),("steel",(384,417,457)),("plate",(945,726,452)),
+     ("stripe",(111,203,366)),("gold",(922,603,194)),("light",(192,1190+pulse,1550))]
+  else
+    [("iron",(62,61,82)),("steel",(374,351,371)),("plate",(209,186,180)),
+     ("stripe",(732,85,74)),("gold",(991,698,353)),("light",(1600,753+pulse,84))].
+
+# Wear darkens the paint itself. Acid and the short hit/heal flash are
+# composited last so combat feedback survives even on the bright hulls.
+finish (wear,acid,flash,alpha) (r,g,b) =
+  chipped=Um.mixCol (r,g,b,alpha) (137,105,93) wear;
+  stained=if acid>0 then Um.mixCol chipped (730,1040,170) acid else chipped;
+  if flash==0 then stained else
+    Um.mixCol stained (if flash<0 then (650,1000,800) else (1000,1000,1000)) (Int.abs flash).
+
+assemble es id palette surface k (hp,hr) (tp,tr) =
+  size=(k,k,k);
+  List.fold (fn out material ->
+    (name,rgb)=material;
+    ink=finish surface rgb;
+    Ent "arm{id}h_{name}" hp hr size ink ::
+    Ent "arm{id}t_{name}" tp tr size ink :: out) es palette.
+
+draw es m s z c u (x,y,zz) d k ty ph wear light =
+  # Reserves share recoil timing with their parent, never their geometry.
+  parent=Cd.parent u.id;
+  pitch=Um.hullPitch m s z c parent;
+  kick=Um.turretKick m s z c parent;
+  (fx,fz)=Mo.facing (0 - ty);
+  # The canvas rocks with the suspension. It must never traverse with aim.
+  cargo=u.id==0;
+  sway=if cargo then Mo.sinM ((m.ms+ph)*6283/1540) else 0;
+  turret=(x - fx*kick/1000,y + (520+sway*13/1000)*k/1000,zz - fz*kick/1000);
+  rotation=if cargo then (0,Um.baseYaw d,sway*24/1000) else (pitch/2,ty,0);
+  pulse=Mo.tri 2250 (m.ms+ph)*112/1000 + kick;
+  surface=(wear/2,Int.min 560 (u.acidMs*2),if u.flash<0 then 0 - light*3 else light*3,1000);
+  assemble es u.id (paints u.id pulse) surface k
+    ((x,y,zz),(pitch,Um.baseYaw d,0)) (turret,rotation).
+
+wreck es id hull (x,y,z) spin alpha =
+  assemble es id (paints id 0) (805,0,0,alpha) 1000 hull ((x,y+520,z),spin).

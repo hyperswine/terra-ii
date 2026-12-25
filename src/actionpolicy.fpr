@@ -34,11 +34,19 @@ formation g m cd z c =
   else if Doc.empire p and p.momentum<2 then
     if id==21 then 0 - weight g 15 else if Cd.cKind cd==0 and z==1 then weight g 15 else 0
   else 0.
+# Position the single crew in each human deck before the first wreck.
+# A pile in reach is worth more than the usual central-column bonus.
+crewPlacement m id c =
+  if not (Lg.hasScrap m and (id==2 or id==22)) then 0 else
+    nearby=L.filter (fn k -> k>=0 and k<5) [c - 1,c,c+1];
+    wreck=L.any (fn k -> Lg.scrapAt m.en 1 k + Lg.scrapAt m.en 2 k > 0) nearby;
+    heavy=L.any (fn k -> u=Bd.slotOf m.en 1 k; Bd.alive u and Cd.heavy u.id) nearby;
+    24 + (if wreck then 70 else if heavy then 24 else 0).
 value g m (Md.ACall s i z c) =
   cd = Cd.cardOf (L.getWithDefault 0 i m.en.hand);
   rate = Bd.rate m m.en;
   # Mobile Convoy MkII delivers one additional supply every second turn.
-  formation g m cd z c + (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
+  crewPlacement m (Cd.cId cd) c + formation g m cd z c + (if m.enFac==4 then (if Cd.cId cd==82 or Cd.cId cd==83 then weight m.broodPolicy 0 else if Cd.cId cd>=93 then weight m.broodPolicy 1 else 0) else 0) + weight g 0 + weight g 1 * Cd.cAtk cd + (weight g 2 * (2 * Cd.cGen cd + Pr.bi (Cd.cId cd == 0 and Bal.delivery (Cd.cId cd))) * (if rate < 3 then 2 else 1)) / 2
   + (if z==2 and Cd.artillery (Cd.cId cd) and Bd.occ m.en 1 c then 22 else 0)
   - weight g 3 * (Ru.deploymentCost m.en cd z + 2 * Cd.cDrain cd)
   + weight g 4 * (2 - Int.abs (2 - c)) + (if Cd.ner (Cd.cId cd) then (if Cd.decoy (Cd.cId cd) and Bd.occ m.en 1 c then 21 else if z==2 and Cd.cKind cd==0 then 0 - 8 else 0) else if Cd.artillery (Cd.cId cd) then 0 - 11 else weight g 5) * Ru.callDown cd z
@@ -173,6 +181,14 @@ climateValue g m (Md.AAttack _ z c tz tc) =
   if tz!=3 and target.down==0 and W.exposed m m.me tz tc target and W.tier m>=3
     then weight g 21 else 0.
 climateValue g m _ = 0.
+# Firing spends readiness but leaves movement intact. Only postpone a
+# weather retreat for a free HQ shot, never through an enemy firing arc.
+freeShot m c =
+  u=Bd.slotOf m.en 1 c;
+  Ru.canAttack m 1 c u 3 c and Ru.effAtk m 1 1 c>0 and Ru.canMove m.en 1 c 2 c
+    and Ru.counterRisk m 1 c==0 and not (L.any (fn k ->
+      k>=0 and k<5 and Ru.watching (Bd.slotOf m.me 1 k)) [c - 1,c,c+1]).
+score g m (Md.ARetreat s c) | m.weather!=0 and List.len g>=23 and climateValue g m (Md.ARetreat s c)>0 and freeShot m c = 0.
 score g m a = value g m a +
   (if m.weather!=0 and List.len g>=23 then climateValue g m a else 0).
 

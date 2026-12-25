@@ -39,4 +39,7 @@ action (Md.AAbil _ z c tz tc) = [8,0,z,c,tz,tc].
 action (Md.AEvolve _ z c bit) = [12,bit,z,c,z,c].
 action (Md.ASpatial _ z c az ac bz bc) = [14,az*5+ac,z,c,bz,bc].
 action (Md.AClear _ z c tc) = [13,0,z,c,1,tc].
+# Keep the original tags and six-field replay format stable.
+action (Md.ARequisition _) = [15,0,0,0,0,0].
+action (Md.ARecover _ z c tz tc) = [16,0,z,c,tz,tc].
 action other = error "unexpected policy action".

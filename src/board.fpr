@@ -106,6 +106,10 @@ muzzle m s c yaw =
   u = slotOf (sideOf m s) 1 c;
   (x, y, z) = posOf s 1 c;
   (fx, fz) = Mo.facing yaw;
-  if uSoft u == 1
+  if Cd.customArmour u.id then reach=Cd.barrel u.id;
+    (x + fx * reach / 1000,760,z + fz * reach / 1000)
+  else if Cd.rifleReach u.id>0 then reach=Cd.rifleReach u.id;
+    (x + fx * reach / 1000,1010,z + fz * reach / 1000)
+  else if uSoft u == 1
     then (x + fx * 720 / 1000, 860, z + fz * 720 / 1000)
     else (x + fx * 2200 / 1000, 1090, z + fz * 2200 / 1000).

@@ -139,7 +139,33 @@ airWing id = id == 13 or id == 36 or id == 53 or id == 73 or id == 92 or id == 9
 reserveIds = [16,37,56,77,96,119].
 reserveFor f = L.getWithDefault 16 f reserveIds.
 reserve id = L.member id reserveIds.
-# Reuse each parent miniature and illustration without inheriting skills.
+# Reserves inherit illustrations and recoil timing. Dedicated armour uses
+# its own geometry and muzzle reach (millitiles from the turret axis).
+barrel 10 = 1050.
+barrel 11 = 1230.
+barrel 12 = 1320.
+barrel 16 = 1360.
+barrel 30 = 1220.
+barrel 31 = 1374.
+barrel 32 = 1160.
+barrel 33 = 1180.
+barrel 37 = 1310.
+barrel id = 0.
+# The convoy carries a detachable canvas bed in place of a weapon.
+networkLogistics id = id>=40 and id<=43.
+networkDrone id = id==44 or id==45.
+networkInfantry id = id==46 or id==47 or id==49.
+networkSpecialist id = id==48 or id==52 or id==53 or id==54.
+networkWalker id = id==50 or id==51 or id==55 or id==56.
+customArmour id = id==0 or barrel id > 0.
+# Lengths match the rifle pivot in scripts/bake-line.py.
+rifleReach id | id==9 or id==26 = 1160.
+rifleReach id | id==7 or id==8 or id==25 or id==28 = 865.
+rifleReach id | id==4 or id==5 or id==24 or id==27 = 865.
+rifleReach 29 = 758.
+rifleReach other = 0.
+# The medic uses the infantry pose with a scanner in place of a weapon.
+lineInfantry id = id==6 or rifleReach id>0.
 parent 16 = 11.
 parent 37 = 33.
 parent 56 = 55.

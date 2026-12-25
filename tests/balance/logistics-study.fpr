@@ -14,23 +14,32 @@ L = use "std/list".
 
 step pair =
   (m, d) = pair; s = m.turn;
-  a = Sys.arena (fn _ -> G.choose (G.weights m 2) (F.observe m s));
+  # Count legal opportunities separately from decisions to use them.
+  (a,opportunity) = Sys.arena (fn _ ->
+    view=F.observe m s;
+    legal=F.legalActions view;
+    (G.best (G.weights m 2) view legal,
+     L.any (fn move -> case move of Md.ARecover _ _ _ _ _ -> True | other -> False) legal));
+  p=Bd.sideOf m s;
+  crew=L.any (fn u -> Lg.canRecoverUnit u and Bd.alive u) p.rear;
   ending = case a of Md.AEnd _ -> True | other -> False;
   isReq = case a of Md.ARequisition _ -> True | other -> False;
   isRec = case a of Md.ARecover _ _ _ _ _ -> True | other -> False;
   resolved = F.resolve m s a;
   next = if ending then { (Ru.startTurn resolved (1 - s)) | queue = Nil } else resolved;
-  stats = { d | n = d.n + 1, reqs = d.reqs + Pr.bi isReq, recs = d.recs + Pr.bi isRec };
+  stats = { d | n = d.n + 1, choices=d.choices+Pr.bi opportunity,
+    crews=d.crews+Pr.bi crew, nearby=d.nearby+Pr.bi (crew and Lg.totalScrap p>0),
+    reqs = d.reqs + Pr.bi isReq, recs = d.recs + Pr.bi isRec };
   if d.n > 800 or (next == m and m.over == 0) then error "stalled logistics trial" else
     (next.over == 0, ({ next | log = Nil, sfx = Nil, fx = Nil, puffs = Nil, marks = Nil, nums = Nil, energyHits = Nil, raidStrikes = Nil }, stats)).
 
 game logBits seed x y =
   deal = fn f -> 8675309 + seed * 1973 + f * 997;
   start = { (Md.trialMatch 5 2 2 x y (deal x) (deal y)) | logistics = logBits };
-  d = { n = 0, reqs = 0, recs = 0 };
+  d = { n = 0, choices=0, crews=0, nearby=0, reqs = 0, recs = 0 };
   (m, t) = Sys.loop (Ru.startTurn start 0, d) step;
   scrapLeft = Lg.totalScrap m.me + Lg.totalScrap m.en;
-  print "{logBits},{seed},{x},{y},{m.over},{m.tno},{t.n},{t.reqs},{t.recs},{scrapLeft}".
+  print "{logBits},{seed},{x},{y},{m.over},{m.tno},{t.n},{t.reqs},{t.recs},{scrapLeft},{t.choices},{t.crews},{t.nearby}".
 
 runArm logBits first last =
   _ = L.map (fn seed -> L.map (fn x -> L.map (fn y ->
@@ -38,6 +47,7 @@ runArm logBits first last =
   Unit.
 
 main =
-  _ = print "logistics,deal,first,second,winner,round,actions,reqs,recovers,scrapLeft";
-  _ = L.map (fn bits -> runArm bits 600 601) [0, 1, 2, 4, 7];
+  _ = print "logistics,deal,first,second,winner,round,actions,reqs,recovers,scrapLeft,choices,crew,withPile";
+  arms=if Sys.args Unit==["recovery"] then [4,7] else [0,1,2,4,7];
+  _ = L.map (fn bits -> runArm bits 600 601) arms;
   Unit.

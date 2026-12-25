@@ -61,6 +61,8 @@ canonical v (M.AEnd _) = M.AEnd 1.
 canonical v a = M.actionForSide 1 a.
 
 describe v (M.ASpatial _ z c az ac bz bc) = "Spatial {slot z c}: {slot az ac} to {slot bz bc}".
+describe v (M.ARequisition _) = "Requisition a card".
+describe v (M.ARecover _ z c tz tc) = "Recover scrap at {slot tz tc} from {slot z c}".
 describe v (M.AEnd _) = "End turn".
 describe v (M.ACall _ i z c) = "Deploy {C.cName (C.cardOf (L.getWithDefault 0 i v.en.hand))} to {slot z c}".
 describe v a =

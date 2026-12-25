@@ -15,6 +15,7 @@ Pr = use "prelude".
 L = use "std/list".
 Cd = use "cards".
 Bd = use "board".
+Lg = use "logistics".
 Hive = use "hive".
 Md = use "model".
 Sv = use "save".
@@ -75,6 +76,8 @@ titleKey m k | k==K.keyW =
   # Offer the most useful trial curve first. The control is still the default.
   profileId=L.getWithDefault 0 m.weather [5,2,3,4,6,1,0];
   (Md.cue {m | weather=profileId,phaseOffset=0,pressure=0,weatherAI=False,cont=0} Table.toggle,Nil).
+titleKey m k | k==K.keyL =
+  (Md.cue {m | logistics=if m.logistics==0 then Lg.allBits else 0,cont=0} Table.toggle,Nil).
 titleKey m k | k==K.keyR =
   (Md.cue {m | arm=if m.arm==Md.reserveArm then 5 else Md.reserveArm,cont=0} Table.toggle,Nil).
 titleKey m 32 = (Md.cue {m | arm=if m.arm==0 then 5 else 0,cont=0} Table.toggle,Nil).
@@ -91,6 +94,14 @@ overKey m k = (m, Nil).
 
 playKey m k | k == K.keyEsc and idleSel m = pauseGame m.
 playKey m k | m.turn != 0 = ({ m | msg = "enemy turn" }, Nil).
+# Changing hand length during placement could invalidate the selected card.
+playKey m k | k == K.keyL and Lg.hasRequisition m =
+  p=m.me;
+  if not (idleSel m) then (Md.oops m "Finish or cancel your selection first",Nil)
+  else if Lg.canRequisition m p then ({m | queue=[Md.ARequisition 0],msg=""},Nil)
+  else (Md.oops m (if p.reqUsed!=0 then "Already requisitioned this turn"
+    else if p.deck==Nil then "Deck empty" else if List.len p.hand>=7 then "Hand full"
+    else "Requisition needs {Lg.reqCost p} supply"),Nil).
 playKey m k | k == K.keyS = ({ m | auto = 1 - m.auto, msg = "auto snapshots {1 - m.auto}" }, Nil).
 playKey m k | k == K.keySpace = (Md.cue { m | queue = [Md.AEnd 0], sel = Md.SNone, msg = "end of turn" } Table.turnOver, Nil).
 playKey m k | k == K.keyE = case m.sel of
@@ -110,7 +121,7 @@ playKey m k | k == K.keyEnter = (confirm m, Nil).
 playKey m k | (k >= K.key6 and k <= K.key9)
            or k == K.keyX or k == K.keyB or k == K.keyG
            or k == K.keyA or k == K.keyO or k == K.keyR
-           or k == K.keyC or k == K.keyF or k == K.keyV = (unitKey m k, Nil).
+           or k == K.keyJ or k == K.keyC or k == K.keyF or k == K.keyV = (unitKey m k, Nil).
 playKey m k = (m, Nil).
 
 idleSel m = case m.sel of Md.SNone -> True | s -> False.
@@ -139,7 +150,7 @@ begin m =
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.trialMatch m.arm m.difficulty m.extended f0 f1 s0 s1;
-  { m2 | weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
+  { m2 | logistics=m.logistics,weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
          landscape = Rotation.advance m.landscape, mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 
@@ -212,7 +223,8 @@ cardsFac m d =
 # ---- selection state machine -----------------------------------------------------------
 # Esc returns to where the selection started (attacker's slot, placed card, or none).
 cancel m = case m.sel of
-    Md.SMove z c -> { m | sel = Md.SUnit z c, zone = z, cur = c, msg = "" }
+    Md.SRecover z c -> {m | sel=Md.SUnit z c,zone=z,cur=c,msg=""}
+  | Md.SMove z c -> { m | sel = Md.SUnit z c, zone = z, cur = c, msg = "" }
   | Md.STarget z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
   | Md.SSpace z c az ac -> {m | sel=Md.SNone,zone=z,cur=c,msg=""}
   | Md.SAbil z c -> { m | sel = Md.SNone, zone = z, cur = c, msg = "" }
@@ -228,7 +240,8 @@ moveCur m c = { m | cur = Int.max 0 (Int.min (curMax m) c) }.
 # Zones stack bottom to top: hand 0, my rear 2, my forward 1; under STarget:
 # enemy forward 1, enemy rear 2, enemy HQ 3.
 moveZone m d = case m.sel of
-    Md.SMove z c -> { m | zone = (if d > 0 then 1 else 2) }
+    Md.SRecover z c -> {m | zone=if d>0 then 1 else 2}
+  | Md.SMove z c -> { m | zone = (if d > 0 then 1 else 2) }
   | Md.STarget z c -> { m | zone = Int.max 1 (Int.min 3 (m.zone + d)), cur = Int.min 4 m.cur }
   | Md.SSpace z c az ac -> {m | zone=3 - m.zone}
   | Md.SAbil z c -> u=Bd.slotOf m.me z c;
@@ -256,6 +269,10 @@ confirm m = case m.sel of
     Md.SNone -> chosen=pick m; if chosen.sel==Md.SNone then chosen else Md.cue chosen Table.pick
   | Md.SCard i -> m
   | Md.SPlace i z -> { m | queue = [Md.ACall 0 i z m.cur], sel = Md.SNone, zone = z }
+  | Md.SRecover z c ->
+      if Lg.canRecover m 0 z c m.zone m.cur
+      then {m | queue=[Md.ARecover 0 z c m.zone m.cur],sel=Md.SNone,zone=z,cur=c,msg=""}
+      else Md.oops m "Choose a highlighted scrap pile"
   | Md.SMove z c -> moveOrder m z c m.zone m.cur
   | Md.SUnit z c -> unitKey m K.keyA
   | Md.STarget z c -> aim m z c
@@ -291,6 +308,7 @@ unitHelp m 2 u | Bd.uKind u==2 and u.down==0 = "O counter-fire   V advance   B c
 unitHelp m 2 u | Cd.airWing u.id = (if u.id==104 then "Recon" else "A sortie") + "   R recall{abilTag m u}".
 unitHelp m 2 u | Cd.ner u.id and Bd.uKind u==1 = "B reveal / conceal{abilTag m u}".
 unitHelp m 2 u | Cd.decoy u.id = "Decoy: absorbs an attack automatically".
+unitHelp m 2 u | Lg.hasScrap m and Lg.canRecoverUnit u = "J recover scrap   R recall{abilTag m u}".
 unitHelp m 2 u | Bd.uKind u == 1 = "rear support: R recall{abilTag m u}".
 unitHelp m 2 u | u.down == 1 = "B reveal when ready".
 unitHelp m 2 u = "rear: B conceal  R recall  V advance{abilTag m u}".
@@ -326,6 +344,14 @@ unitAct m z c k | k == K.keyX =
 unitAct m z c k | k == K.keyB =
   if Ru.canFlip m.me z c then { m | queue = [Md.AFlip 0 c], sel = Md.SNone }
   else Md.oops m "flip requires a ready non-support unit in the rear".
+unitAct m z c k | k == K.keyJ and Lg.hasScrap m =
+  u=Bd.slotOf m.me z c;
+  case Lg.targets m 0 z c of
+    (tz,tc) :: rest -> {m | sel=Md.SRecover z c,zone=tz,cur=tc,
+      msg=if u.id==22 then "Recover +1 supply. Choose scrap and press Enter" else "Repair up to 2 HP. Choose scrap and press Enter"}
+  | Nil -> Md.oops m (if not (Lg.canRecoverUnit u) then "Select Engineering Corps or Salvage Crew"
+      else if u.ready!=1 or u.jam!=0 or u.cripple!=0 or u.down!=0 then "Crew unavailable"
+      else if u.id==2 then "Need nearby scrap with a damaged vehicle in its column" else "No scrap within one column").
 unitAct m z c k | k == K.keyG =
   if L.any (fn pos -> (tz, tc) = pos; Ru.canMove m.me z c tz tc) (Ru.moveSlots m.me z c)
     then { m | sel = Md.SMove z c, zone = z, cur = c, msg = "Move or swap: arrows, then Enter" }

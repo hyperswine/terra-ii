@@ -395,18 +395,8 @@ unitModel es m s z c 75 kind soft x y z0 d k col acc ty ms ph =
   Ent "ang_archangl" (x, y + hv, z0) ty (k * 102 / 100, k * 102 / 100, k * 102 / 100) (mixCol col (885,810,870) 820) :: es1.
 # Hive Brood (80-95) -- each registered material group shares a local origin.
 # Wings and limbs articulate in mirrored pairs, keeping the attack aligned with its target.
-unitModel es m s z c 80 kind soft x y z0 d k col acc ty ms ph =
-  swell=Mo.easeInOut (Mo.tri 3900 (ms+ph));
-  at=(x,y,z0);
-  breath=(k - k*swell/24000,k+k*swell/4400,k);
-  fixed=(k,k,k);
-  Ent "hive80_mark" at ty breath (144,157,82) ::
-  Ent "hive80_eyes" at ty breath (975,695,175) ::
-  Ent "hive80_gills" at ty breath (mixCol col (708,420,115) 900) ::
-  Ent "hive80_mantle" at ty breath (mixCol col (352,458,147) 875) ::
-  Ent "hive80_wood" at ty fixed (282,208,136) ::
-  Ent "hive80_pool" at ty fixed (173,306,150) ::
-  Ent "hive80_mud" at ty fixed (151,132,98) :: es.
+unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | id>=80 and id<=83 =
+  rootPose es m s z c id (x,y,z0) d k col (ms+ph).
 unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   u=Bd.slotOf (Bd.sideOf m s) z c;
   Md.An act side row lane tz tc t done=m.anim;
@@ -731,7 +721,7 @@ hullPitch m s z c id =
 turretKick m s z c id =
   Md.An kind as fz fc tz tc t done = m.anim;
   if as == s and fz == z and fc == c and kind == 1
-    then if id == 11 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71
+    then if id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71
       then 240 * recoilWave t 60 105 400 / 1000
       else if id == 10
         then 110 * (recoilWave t 45 75 130 + recoilWave t 135 165 220 + recoilWave t 225 255 320) / 1000
@@ -849,3 +839,340 @@ wildPose es u (x,y,z) d k col clock dx t =
     Ent "wild{id}_{name}" shoulder rot size (if bird then copper else fur) ::
     Ent "wild{id}_{name}Ivory" shoulder rot size ivory :: out;
   arm (arm base (0 - 1) "left") 1 "right".
+
+# Hiveform heavy bodies use authored sizes, including the reserve. Preserve
+# the true card ID here even when gameplay and card art use its parent.
+titanPose es m s z c u (x,y,zz) k ty col clock =
+  id=u.id;
+  jaw=id==94;
+  rift=id==96;
+  Md.An kind side row lane tz tc age done=m.anim;
+  t=if side==s and row==z and lane==c and (kind==1 or kind==6) then age else 0;
+  wind=recoilWave t 0 84 183;
+  blow=recoilWave t 86 (if rift then 237 else 180) 493;
+  hurt=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  fall=if u.dead==1 then Mo.clampK (u.dt*1000/410) else 0;
+  pulse=Mo.sinM (clock*6283/(if rift then 3100 else if jaw then 2030 else 2410));
+  breath=pulse/34 - wind/16 + hurt/18 - fall/4;
+  thrust=blow/(if jaw then 8 else 6) - wind/12 - hurt/10;
+  (fx,fz)=Mo.facing (0 - ty);
+  offset=fn up forward -> (x+fx*forward*k/1000000,y+up*k/1000,zz+fz*forward*k/1000000);
+  root=offset breath thrust;
+  frame=((wind - blow)/9+hurt/7,ty,fall/3);
+  size=(k,k,k);
+  # Leave the team marker to the board. Keep wear, hit and acid visible.
+  ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 593 else if u.acidMs>0 then 720 else 924);
+  shell=ink (if rift then (222,182,239) else if jaw then (94,282,248) else (194,331,307));
+  rim=ink (if rift then (521,252,160) else (837,502,221));
+  bone=ink (988,821,530);
+  hide=ink (109,99,109);
+  glow=ink (if rift then (1590,415+pulse/6,68) else if Hive.has u 2 then (1390,580,99)
+    else if Hive.has u 8 then (212,1185,1050) else if jaw then (747,1190+pulse/5,97)
+    else (1550,946+pulse/5,106));
+  base=Ent "titan{id}_feet" (x,y,zz) (0,ty,0) size shell ::
+       Ent "titan{id}_toes" (x,y,zz) (0,ty,0) size bone ::
+       Ent "titan{id}_hide" root frame size hide ::
+       Ent "titan{id}_plate" root frame size shell ::
+       Ent "titan{id}_rim" root frame size rim ::
+       Ent "titan{id}_ivory" root frame size bone ::
+       Ent "titan{id}_glow" root frame size glow :: es;
+  plated=if jaw and Hive.has u 1 then Ent "titan94_chitin" root frame size bone :: base else base;
+  spores=if Hive.has u 4 then risingMotes plated x (y+k) zz (mixCol col (740,940,390) 850) clock 0 440 0 else plated;
+  # Close the mandibles together, punch with both fists, or rake with
+  # staggered claws. Each moving edge shares its limb's exact transform.
+  List.fold (fn out pair ->
+    (sign,name)=pair;
+    rake=if rift and sign==1 then recoilWave t 154 302 526 else blow;
+    lift=if jaw then breath else pulse/52+wind/6+rake/15+hurt/8;
+    reach=if jaw then thrust else thrust+rake/6;
+    open=if jaw then 42+pulse/21+wind/4 - blow/11 else sign*pulse/54;
+    rot=(if jaw then (wind - blow)/9 else wind/8 - rake/22,ty+sign*open,fall/3);
+    at=offset lift reach;
+    Ent "titan{id}_{name}" at rot size shell ::
+    Ent "titan{id}_{name}Edge" at rot size (if id==90 then rim else bone) :: out)
+    spores [(0 - 1,"left"),(1,"right")].
+
+# The crown, abdomen and paired wings move on independent clocks. Keep
+# the shared evolution signals visible on both apex silhouettes.
+crownPose es m s z c u (x,y,zz) k ty col clock =
+  id=u.id;
+  Md.An kind side row lane tz tc age done=m.anim;
+  active=side==s and row==z and lane==c and (kind==1 or kind==2 or kind==6);
+  strike=if active then recoilWave age 0 138 419 else 0;
+  hurt=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 81 374 else 0;
+  fall=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
+  pulse=Mo.sinM (clock*6283/(if id==93 then 2970 else 1730));
+  at=(x,y,zz);
+  size=(k,k,k);
+  wide=if Hive.has u 1 then k*115/100 else k;
+  ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 580 else if u.acidMs>0 then 700 else 936);
+  shell=ink (if id==95 then (83,322,306) else (158,277,185));
+  gold=ink (941,588,228);
+  bone=ink (988,846,613);
+  hide=ink (139,101,105);
+  glow=ink (if Hive.has u 2 then (1430,412,81) else if Hive.has u 8 then (164,1203,1105)
+    else if id==93 then (1240,775+pulse/5,139) else (769,1270+pulse/5,98));
+  base=if Hive.has u 4 then risingMotes es x (y+k) zz (mixCol col (740,940,390) 850) clock 0 440 0 else es;
+  if id==91 then
+    # Contract the sacs at discharge and let the tubes spring back.
+    tubes=(hurt/11,ty,fall/4);
+    stretch=k+k*(pulse/21 - strike/6)/1000;
+    bag=(k,stretch,k);
+    gun=(k,k - k*strike/9200,k);
+    Ent "crown91_hide" at tubes size hide ::
+    Ent "crown91_rim" at tubes gun gold ::
+    Ent "crown91_shell" at tubes gun shell ::
+    Ent "crown91_sac" at tubes bag (ink (924,402,82)) ::
+    Ent "crown91_glow" at tubes bag glow ::
+    Ent "crown91_acid" at tubes gun glow :: base
+  else if id==93 then
+    frame=(hurt/8 - strike/8,ty,fall/3);
+    chest=(k,k+k*pulse/24000,k);
+    collar=(hurt/8 - strike/6,ty,pulse/27);
+    flare=(k+k*(pulse/20+strike/7)/1000,k+k*pulse/24000,k);
+    Ent "crown93_legs" at (0,ty,0) size shell ::
+    Ent "crown93_shell" at frame (wide,k+k*pulse/24000,k) shell ::
+    Ent "crown93_hide" at frame chest hide ::
+    Ent "crown93_gold" at frame chest gold ::
+    Ent "crown93_pearl" at frame chest (ink (963,730,501)) ::
+    Ent "crown93_glow" at frame chest glow ::
+    Ent "crown93_mask" at frame chest bone ::
+    Ent "crown93_eyes" at frame chest hide ::
+    Ent "crown93_fan" at collar flare (ink (465,837,188)) ::
+    Ent "crown93_ribs" at collar flare gold :: base
+  else
+    # The flight path owns translation. Bank with its tangent, beating
+    # the hind pair slightly behind the forewings around the same thorax.
+    flying=active and kind==1;
+    (pitch,heading,roll)=if flying then
+      (p,a,r)=airRot (Bd.posOf s z c) (Bd.tgtPos (1-s) tz tc s) s (Bd.dirOf s) age;
+      (p,0 - a,r)
+      else (pulse/20+hurt/6,ty,fall/2);
+    pivot=(x,y+357*k/1000,zz);
+    frame=(pitch,heading,roll);
+    tail=(pitch+pulse/9,heading+Mo.sinM (clock*5)/7,roll);
+    body=Ent "crown95_hide" pivot frame size hide ::
+         Ent "crown95_shell" pivot frame (wide,k,k) shell ::
+         Ent "crown95_gold" pivot frame size gold ::
+         Ent "crown95_ivory" pivot frame size bone ::
+         Ent "crown95_glow" pivot frame size glow ::
+         Ent "crown95_tail" pivot tail size shell ::
+         Ent "crown95_rings" pivot tail size gold :: base;
+    List.fold (fn out pair ->
+      (name,sign,lag)=pair;
+      flap=Mo.sinM (clock*6283/308 - lag);
+      wings=(pitch,heading,roll+sign*(123+flap*(if flying then 490 else 314)/1000));
+      tint=ink (492+flap/6,849,579 - flap/7);
+      Ent "crown95_{name}" pivot wings size tint ::
+      Ent "crown95_{name}Silk" pivot wings size (ink (889,938,454+flap/5)) ::
+      Ent "crown95_{name}Vein" pivot wings size (ink (412,261,119)) :: out)
+      body [("lFront",0 - 1,0),("lBack",0 - 1,864),("rFront",1,0),("rBack",1,864)].
+
+# Structures stay rooted instead of following the combat idle bearing. The
+# deployment and collapse scale belongs to the whole organism, including soil.
+rootPose es m s z c id at d k col clock =
+  player=Bd.sideOf m s;
+  u=Bd.slotOf player z c;
+  yaw=baseYaw d;
+  fixed=(0,yaw,0);
+  size=(k,k,k);
+  hurt=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 84 426 else 0;
+  pulse=Mo.sinM (clock*6283/(if id==80 then 3320 else if id==81 then 1910 else if id==82 then 2700 else 1540));
+  ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 515 else if u.acidMs>0 then 710 else 928);
+  rock=(hurt/10,yaw,0);
+  swell=fn amount -> k+k*amount/1000;
+  breathe=(k,swell (pulse/12 - hurt/5),k);
+  wood=ink (305,173,102);
+  shell=ink (104,298,244);
+  rim=ink (875,568,254);
+  sap=ink (743,1140+pulse/5,152);
+  if id==80 then
+    wave=swell (pulse/13+hurt/10);
+    skin=ink (364,492,109);
+    Ent "root80_mud" at fixed size (ink (189,139,78)) ::
+    Ent "root80_pool" at fixed size (ink (103,266,177)) ::
+    Ent "root80_wave" at fixed (wave,k,wave) (ink (396,690+pulse/6,247)) ::
+    Ent "root80_bark" at fixed size wood ::
+    Ent "root80_moss" at fixed size skin ::
+    Ent "root80_mantle" at fixed breathe skin ::
+    Ent "root80_brow" at fixed breathe skin ::
+    Ent "root80_eyes" at fixed breathe (ink (1550,803+pulse/5,45)) ::
+    Ent "root80_mark" at fixed breathe (ink (62,69,42)) ::
+    Ent "root80_gills" at fixed breathe (ink (912,415,75)) ::
+    Ent "root80_crest" at fixed breathe (ink (615,745,191)) :: es
+  else
+    ground=Ent "root{id}_soil" at fixed size (ink (111,149,99)) ::
+           Ent "root{id}_root" at fixed size wood ::
+           Ent "root{id}_vein" at fixed size (if id==81 then rim else sap) :: es;
+    if id==81 then
+      # Use actual production, including extended match delays and sabotage.
+      bonus=z==2 and Bd.unitGeneration m player u>1;
+      amber=ink (if bonus then (1480,892+pulse/5,116) else (972,457+pulse/8,53));
+      Ent "root81_shell" at fixed size shell ::
+      Ent "root81_rim" at fixed size rim ::
+      Ent "root81_sap" at rock breathe (if bonus then sap else rim) ::
+      Ent "root81_heart" at rock breathe amber ::
+      Ent "root81_amber" at rock breathe (withA (ink (1348,636,110)) 413) :: ground
+    else if id==82 then
+      core=Ent "root82_shell" at rock size shell ::
+           Ent "root82_rim" at rock size rim ::
+           Ent "root82_core" at rock breathe sap :: ground;
+      List.fold (fn out pair ->
+        (side,sign)=pair;
+        open=(hurt/9,yaw,sign*(pulse/12 - hurt/6));
+        Ent "root82_{side}" at open size (ink (221,607,275)) ::
+        Ent "root82_{side}Tip" at open size (ink (619,902+pulse/9,231)) ::
+        Ent "root82_{side}Rib" at open size shell :: out)
+        core [("west",0 - 1),("east",1)]
+    else
+      # The pincers and their filaments flex as one continuous mesh.
+      pinch=(swell (0 - pulse/14),swell (pulse/14 - hurt/6),k);
+      Ent "root83_claw" at rock pinch shell ::
+      Ent "root83_bone" at rock pinch (ink (978,780,494)) ::
+      Ent "root83_thread" at rock pinch (ink (1220,1390+pulse/4,488)) ::
+      Ent "root83_embryo" at fixed breathe (ink (414,690,127)) ::
+      Ent "root83_core" at fixed breathe sap :: ground.
+
+# Each animal is instanced separately. Side, forward, scale, local yaw and
+# strike delay describe the formation in the leader's coordinate system.
+packSlots 84 = [(0,437,871,0,0),(0 - 585,0 - 62,637,218,51),
+                (582,0 - 115,664,0 - 230,95),(0,0 - 556,545,91,136)].
+packSlots 85 = [(0,286,893,0,0),(0 - 579,0 - 344,718,260,92),(587,0 - 341,710,0 - 248,46)].
+packSlots 86 = [(0,143,1000,0,0),(0 - 616,0 - 424,746,148,72)].
+packSlots other = [(0,209,962,0,0),(0 - 569,0 - 513,554,194,75),(561,0 - 510,557,0 - 190,126)].
+
+# The first Spitter is centred and faces its target at release. Match the
+# mouth in pack_animal, without following the recoil of subsequent frames.
+spitOrigin (x,y,z) yaw =
+  (fx,fz)=Mo.facing yaw;
+  (x+fx*797/1000,y+1060,z+fz*797/1000).
+
+packPose es m s z c u (x,y,zz) k ty col clock =
+  id=u.id;
+  Md.An kind side row lane tz tc age done=m.anim;
+  own=side==s and row==z and lane==c;
+  moving=own and kind==3;
+  attacking=own and kind==1;
+  scythe=id==89;
+  # Use the same capped casualty count as the Ravager's current attack.
+  rage=if scythe then (Bd.sideOf m s).fallen else 0;
+  hit=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 84 405 else 0;
+  fall=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
+  ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 541 else if u.acidMs>0 then 721 else 923);
+  hide=ink (123,107,107);
+  bone=ink (1000,851,557);
+  plate=ink (if id==85 then (720,291,105) else if id==84 then (146,393,318)
+              else if id==86 then (422,310,170) else (80,335,316));
+  trim=ink (if id==85 then (993,649,221) else if id==84 then (924,747,415) else (908,513,163));
+  (fx,fz)=Mo.facing (0 - ty);
+  List.fold (fn out slot ->
+    (across,forward,scale,turn,lag)=slot;
+    phase=clock+lag*11;
+    breath=Mo.sinM (phase*6283/(if id==84 then 1190 else 1920));
+    step=Mo.sinM (phase*6283/(if moving then 245 else 970));
+    t=if attacking then age - lag else 0;
+    strike=recoilWave t 0 (if id==84 then 108 else 156) 364;
+    stride=if id==84 then strike/3 else if id==85 then strike/9 else if id==86 then 0 - strike/10 else strike/4;
+    lead=forward+stride;
+    a=k*scale/1000;
+    height=if id==84 then strike/8 else if scythe then strike/16 else 0;
+    at=(x+(fx*lead - fz*across)*k/1000000,y+a*height/1000,zz+(fz*lead+fx*across)*k/1000000);
+    yaw=ty+turn+(if attacking then 0 else step/29);
+    pitch=hit/7 - strike/(if id==86 then 6 else 10);
+    frame=(pitch,yaw,fall/3);
+    size=(a,a,a);
+    torso=(a,a+a*(if attacking and id==86 then 0 else breath/19)/1000,a);
+    glow=ink (615+rage*437,1280+breath/6 - rage*338,97);
+    body=Ent "pack{id}_hide" at frame torso hide ::
+         Ent "pack{id}_plate" at frame torso plate ::
+         Ent "pack{id}_trim" at frame torso trim ::
+         Ent "pack{id}_ivory" at frame torso bone ::
+         Ent "pack{id}_glow" at frame torso glow :: out;
+    List.fold (fn acc part ->
+      (name,sign)=part;
+      gait=step/(if moving then 6 else 35);
+      legs=(hit/10,yaw+sign*gait,fall/3);
+      limbs=Ent "pack{id}_{name}" at legs size plate :: acc;
+      if not scythe then limbs else
+        slash=recoilWave t (if sign==1 then 62 else 0) (if sign==1 then 216 else 144) 378;
+        blade=(pitch - slash/8,yaw+sign*(breath/18 - slash/4),fall/3);
+        Ent "pack89_{name}Arm" at blade size plate ::
+        Ent "pack89_{name}Fang" at blade size bone :: limbs)
+      body [("left",0 - 1),("right",1)]) es (packSlots id).
+
+# One formation per card. Anchor the escorts to the current flight bearing
+# so a returning wing never leaves its smaller fliers in the departure lane.
+specialistPose es m s z c u (x,y,zz) k ty col clock =
+  id=u.id;
+  Md.An kind side row lane tz tc age done=m.anim;
+  active=side==s and row==z and lane==c and kind==1;
+  hit=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 84 405 else 0;
+  fall=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
+  ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 541 else if u.acidMs>0 then 721 else 935);
+  shell=ink (105,282,237);
+  dark=ink (118,78,68);
+  gold=ink (969,604,180);
+  bone=ink (1000,845,571);
+  (pitch,yaw,roll)=if active and id==92 then
+    (p,a,r)=airRot (Bd.posOf s z c) (Bd.tgtPos (1-s) tz tc s) s (Bd.dirOf s) age;
+    (p,0 - a,r)
+    else (hit/6,ty,fall/3);
+  (fx,fz)=Mo.facing (0 - yaw);
+  slots=if id==92 then [(0,259,823,0),(0 - 662,0 - 485,407,62),(667,0 - 531,401,119)]
+    else [(0,254,965,0),(0 - 599,0 - 442,544,76),(587,0 - 481,563,127)];
+  List.fold (fn out slot ->
+    (across,forward,scale,lag)=slot;
+    t=clock+lag*7;
+    pulse=Mo.sinM (t*3);
+    strike=if active then recoilWave (age - lag) 0 146 383 else 0;
+    a=k*scale/1000;
+    size=(a,a,a);
+    lead=forward+(if id==87 then strike/4 else 0);
+    ax=x+(fx*lead - fz*across)*k/1000000;
+    az=zz+(fz*lead+fx*across)*k/1000000;
+    glow=ink (767+strike/3,1225+pulse/5,110);
+    if id==87 then
+      # Keep the rear segments in the earth while the jaw lunges out.
+      at=(ax,y+a*(483+pulse/18+strike/6 - hit/6 - fall/2)/1000,az);
+      tilt=617+pulse/12 - strike/3+hit/4;
+      frame=(tilt,yaw+across/4,0);
+      drill=(tilt,yaw+across/4,t%6283+strike*2);
+      Ent "wild87_hide" at frame size dark ::
+      Ent "wild87_shell" at frame size shell ::
+      Ent "wild87_lime" at frame size glow ::
+      Ent "wild87_pit" at frame size (ink (50,24,20)) ::
+      Ent "wild87_bronze" at drill size gold ::
+      Ent "wild87_bone" at drill size bone ::
+      Ent "wild87_rust" at drill size (ink (664,212,63)) :: out
+    else if id==88 then
+      # Stretch only the canopy. The toes stay planted as the signal opens.
+      at=(ax,y,az);
+      frame=(0,yaw,0);
+      w=a+a*(pulse/18+strike/5)/1000;
+      h=a+a*(pulse/24 - hit/5 - fall/2)/1000;
+      bloom=(w,h,w);
+      sway=(0,yaw+pulse/8+strike/3,0);
+      Ent "wild88_bark" at frame (a,h,a) shell ::
+      Ent "wild88_sap" at frame (a,h,a) glow ::
+      Ent "wild88_leaf" at frame bloom (ink (367,574,91)) ::
+      Ent "wild88_silk" at frame bloom glow ::
+      Ent "wild88_gold" at frame bloom bone ::
+      Ent "wild88_thread" at sway bloom gold ::
+      Ent "wild88_spark" at sway bloom (ink (1392,1392,551)) ::
+      Ent "wild88_heart" at frame bloom (ink (1512,705+strike/2,60)) :: out
+    else
+      at=(ax,y+k*(361+pulse/15)/1000,az);
+      frame=(pitch+pulse/22,yaw,roll);
+      body=Ent "wild92_hide" at frame size dark ::
+        Ent "wild92_shell" at frame size shell ::
+        Ent "wild92_trim" at frame size gold ::
+        Ent "wild92_bone" at frame size bone ::
+        Ent "wild92_eye" at frame size glow :: out;
+      flap=Mo.sinM (t*6283/229);
+      List.fold (fn acc pair ->
+        (name,sign)=pair;
+        wing=(pitch+pulse/22,yaw,roll+sign*(112+flap/(if active then 2 else 3)));
+        Ent "wild92_{name}Sun" at wing size (ink (1280,803+flap/6,253)) ::
+        Ent "wild92_{name}Amber" at wing size (ink (918,432,82)) ::
+        Ent "wild92_{name}Rim" at wing size dark :: acc)
+        body [("left",0 - 1),("right",1)]) es slots.

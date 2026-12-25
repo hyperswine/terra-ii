@@ -1,0 +1,78 @@
+profile extbase.
+# Render the four Network heavy chassis from their own card ids. The reserve
+# shares its parent's illustration, but has a separate four-footed rig.
+U = use "unitmodels".
+Mo = use "motion".
+Md = use "model".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+# The chest and its socket move together. Use the same recoil displacement
+# for the charge flash and both laser pulses, even when aiming diagonally.
+compression id t = U.recoilWave t 0 115 384 / (if id==56 then 7 else 12).
+socket id (x,y,z) yaw t =
+  (fx,fz)=Mo.facing yaw;
+  (x+fx*430/1000,y+1060 - compression id t,z+fz*430/1000).
+
+# Paint names are also the material groups emitted by bake-network.py.
+group es id key at rot k paint names =
+  List.fold (fn acc name ->
+    Ent "walker{id}_{key}_{name}" at rot (k,k,k) (paint name) :: acc) es names.
+feet es id at rot k paint =
+  group es id "base" at rot k paint (if id==56 then ["iron","steel","white","cyan","gold"]
+    else ["iron","steel","white","cyan"]).
+torso es id at rot k paint =
+  group es id "body" at rot k paint (if id==56 or id==55 then ["iron","steel","white","cyan"]
+    else ["iron","steel","white","cyan","gold"]).
+sensor es id at rot k paint =
+  group es id "head" at rot k paint (if id==56 then ["iron","steel","white","gold","cyan"]
+    else ["iron","steel","white","gold"]).
+arm es id side at rot k paint =
+  group es id side at rot k paint (if id==56 or (id==51 and side=="right")
+    then ["iron","steel","white","gold","cyan"] else ["iron","steel","white","gold"]).
+
+draw es m s row lane u (x,y,z) k yaw col clock =
+  id=u.id;
+  Md.An kind side r c tz tc age done=m.anim;
+  own=side==s and r==row and c==lane;
+  firing=own and (kind==1 or kind==2);
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 78 388 else 0;
+  t=if firing then age else 0;
+  kick=U.recoilWave t 0 115 384;
+  scan=Mo.sinM (clock*(if id==51 then 4 else 2));
+  pulse=Mo.sinM (clock*5);
+  paint=fn name ->
+    rgb=if name=="iron" then (72,94,128) else if name=="steel" then (284,377,452)
+      else if name=="white" then (if id==55 then (605,688,742) else (925,928,862))
+      else if name=="cyan" then (63,946+kick/2,1370+pulse/6)
+      else (1550,729+pulse/7,52);
+    U.mixCol col rgb (if u.flash!=0 then 537 else if u.acidMs>0 then 689 else 941);
+  bob=if firing then 0 - compression id t else scan/32 - hit/7;
+  pivot=y+bob*k/1000;
+  body=(x,pivot,z);
+  base=feet es id (x,y,z) (0,yaw,0) k paint;
+  upper=torso base id body (0,yaw,0) k paint;
+  turn=if firing then 0 else scan/(if id==51 then 3 else 6);
+  top=sensor upper id body (0,yaw+turn,0) k paint;
+  (fx,fz)=Mo.facing (0 - yaw);
+  List.fold (fn out pair ->
+    (name,sign)=pair;
+    # Slide the two dorsal assemblies in sequence. Biped arms swing about
+    # shoulder height so their fingers can move without sliding the feet.
+    slide=if id==56 then U.recoilWave t (if sign==1 then 49 else 0) 143 389/5 else 0;
+    mount=(x - fx*slide*k/1000000,pivot+1140*k/1000,z - fz*slide*k/1000000);
+    swing=if id==56 then 0 else if id==51 and sign==1 then pulse/11 - kick/4
+      else if id==55 and sign==1 then scan/8+kick/2
+      else if own and kind==3 then sign*Mo.sinM (clock*17)/3 else sign*scan/13+kick/3;
+    arm out id name mount (swing - hit/6,yaw,0) k paint)
+    top [("left",0 - 1),("right",1)].
+
+# Reuse the live geometry when the chassis breaks apart. Only the sensor
+# head detaches, keeping the legs and most of the mass on the impact tile.
+wreck es id (x,y,z) tilt (tx,ty,tz) spin col =
+  paint=fn name -> U.mixCol col (if name=="iron" then (51,63,72) else (263,284,315)) 745;
+  base=feet es id (x,y,z) tilt 1000 paint;
+  upper=torso base id (x,y,z) tilt 1000 paint;
+  left=arm upper id "left" (x,1140,z) tilt 1000 paint;
+  right=arm left id "right" (x,1140,z) tilt 1000 paint;
+  sensor right id (tx,ty,tz) spin 1000 paint.

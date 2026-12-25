@@ -1,0 +1,122 @@
+"""Network walkers. One mesh per rigid material group, local forward -Z."""
+from pathlib import Path
+from runpy import run_path
+
+tools = run_path(str(Path(__file__).with_name("bake-armour.py")))
+Sculpt, box, plate = (tools[k] for k in ("Sculpt", "box", "plate"))
+OUTPUT = Path(__file__).resolve().parents[1] / "models/units/walkers.fpr"
+
+
+def walker(card):
+    slim, claw, siege = card == 51, card == 55, card == 56
+    base, chest, head = Sculpt(), Sculpt(), Sculpt()
+    arms = [Sculpt(), Sculpt()]
+    width = {50:365, 51:245, 55:403, 56:503}[card]
+    # Heavy knees bend in opposite directions. The siege chassis has four
+    # load paths to the ground and a wide, low bearing instead of hips.
+    box(base,"iron",0,0,width-35,196,551,903,.14,64)
+    for s,arm in zip((-1,1),arms):
+        for end in ((-1,1) if siege else (1,)):
+            x = s*(710 if siege else 405 if claw else 197 if slim else 310)
+            z = end*555 if siege else s*151 if claw else s*71
+            r = 95 if slim else 167
+            box(base,"iron",x,z-58,r+25,217,16,108,.1,51)
+            box(base,"white",x,z-113,r,170,95,189,.21,45)
+            knee=(x,471,z-90)
+            base.limb("iron",(x,120,z,83),(*knee,r-8),(s*(width-116),757,0,r-19),ribs=8)
+            base.limb("steel",(x,178,z,r),(*knee,r+9),ribs=8)
+            box(base,"white",x,z-146,r-20,89,233,555,.21,35)
+            box(base,"cyan",x,z-236,22,10,275,471)
+            base.pod("iron",x+s*(r-8),464,z-96,51,92,92)
+            base.pod("cyan",x+s*(r+28),464,z-96,19,47,47)
+            if siege:
+                base.limb("white",(s*340,680,end*185,122),(x,495,z,151),ribs=8)
+                box(base,"gold",x,z-266,90,15,115,152)
+        # Asymmetry makes the grappling arm identifiable from either seat.
+        reach = 847 if claw and s==1 else width+164
+        shoulder=width+52
+        if siege:
+            # Recoiling dorsal rails above the central firing aperture.
+            x=s*372
+            box(arm,"iron",x,10,157,865,1089,1360,.09,70)
+            box(arm,"white",x,287,187,548,1240,1510,.16,89)
+            box(arm,"steel",x,-690,139,256,1170,1411,.13,54)
+            box(arm,"cyan",x,-957,89,15,1220,1333)
+            for j in range(5):
+                box(arm,"iron",x,156+j*103,121,27,1501,1519)
+            box(arm,"gold",x,-293,142,51,1397,1464)
+            continue
+        hand_y=1220 if slim and s==1 else 624 if claw else 512
+        hand_z=-599 if slim or claw else -351
+        elbow=(s*reach,824,10 if not claw else -154)
+        hand=(s*reach,hand_y,hand_z)
+        radius=81 if slim else 117
+        arm.limb("iron",(s*shoulder,1140,0,radius),(*elbow,radius-15),(*hand,radius-25),ribs=8)
+        arm.pod("steel",*elbow,radius+16,radius+16,radius+16)
+        arm.limb("white",(*elbow,radius+30),(*hand,radius),ribs=8)
+        arm.pod("iron",*hand,radius+3,76,102)
+        for j in (-1,0,1):
+            u=s*reach+72*j
+            f=226 if claw and s==1 else 116
+            arm.limb("steel",(u,hand_y,hand_z,34),(u+j*50,hand_y+40,hand_z-f,38),
+                     (u+j*35,hand_y-71,hand_z-f-66,12))
+        if slim and s==1:
+            arm.pod("cyan",s*reach,hand_y+108,hand_z-61,66,66,66)
+        arm.pod("gold",s*reach+s*radius,824,elbow[2],28,57,57)
+    box(chest,"iron",0,0,width,244,773,1266,.12,78)
+    box(chest,"steel",0,44,width+12,224,845,1002,.12,71)
+    for s in (-1,1):
+        # Split ceramic breastplate framing the common central laser socket.
+        plate(chest,"white",[(s*x,z) for x,z in [(89,-308),(width,-244),
+              (width+31,89),(111,161)]],966,1300,.13,(0,-57))
+        x=s*(width+77)
+        box(chest,"steel",x,4,128,204,1004,1244,.15,50)
+        if claw:
+            plate(chest,"white",[(s*a,z) for a,z in [(267,-264),(611,-154),
+                (800,432),(381,290)]],1150,1444,.14)
+            box(chest,"cyan",s*536,141,28,119,1441,1451)
+        elif not siege:
+            box(chest,"white",x,0,121 if slim else 178,233,1132,1339,.19,67)
+            box(chest,"gold",x,-223,81,21,1166,1225)
+        box(chest,"iron",s*(width-96),322,106,118,831,1328,.1,42)
+        for j in range(3):
+            box(chest,"cyan",s*(width-96),261+j*57,75,11,1323,1337)
+    box(chest,"iron",0,-309,123,88,920,1188,.15,39)
+    chest.pod("cyan",0,1060,-397,90,90,39)
+    # The sensor bar on 51 extends past both sides of the narrow torso.
+    w=342 if slim else 213 if siege else 154
+    z=-301 if claw else -122
+    h=1500 if slim else 1376
+    box(head,"iron",0,z+107,91,88,1184,h+55)
+    box(head,"steel",0,z,w,204,h-75,h+96,.17,56)
+    box(head,"white",0,z+30,w+16,208,h+44,h+151,.17,48)
+    box(head,"iron",0,z-191,w-15,46,h-54,h+61,.1,20)
+    head.pod("gold",0,h,z-238,103 if slim else 75,53,34)
+    if siege:
+        for s in (-1,1):
+            box(head,"cyan",s*133,z-235,28,15,h-24,h+28)
+    elif not slim:
+        box(head,"iron",0,z+129,89,75,h+150,h+167)
+    return base,chest,head,*arms
+
+
+def main():
+    lines=["# Generated by scripts/bake-network.py. Arms pivot at shoulder height."]
+    names=[]
+    for card in (50,51,55,56):
+        parts=walker(card)
+        for key,mesh,pivot in zip(("base","body","head","left","right"),parts,(0,0,0,1140,1140)):
+            for paint,faces in mesh.parts.items():
+                name=f"walker{card}_{key}_{paint}"
+                names.append(name)
+                chunks=[" ".join(str(round(v)) for face in faces[i:i+12]
+                                 for x,y,z in face for v in (x,y-pivot,z))
+                        for i in range(0,len(faces),12)]
+                lines.append(name+' = '+'\n  + '.join('"'+s+' "' for s in chunks)+'.')
+                assert all(abs(x)<1200 and abs(z)<1200 for face in faces for x,y,z in face)
+    lines.append('meshes = ['+',\n  '.join(f'("{n}",{n})' for n in names)+'].')
+    OUTPUT.write_text('\n'.join(lines)+'\n')
+
+
+if __name__=="__main__":
+    main()

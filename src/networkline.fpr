@@ -1,0 +1,77 @@
+profile extbase.
+# One card owns the whole formation. Keep the lead sensor and outgoing
+# beam on a shared mount when the unit turns across lanes or recoils.
+Mo = use "motion".
+U = use "unitmodels".
+Md = use "model".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+leader 46 = (0 - 354,239,940).
+leader 47 = (0,386,864).
+leader other = (0,0,1090).
+escorts 46 = [(389,0 - 217,902,73)].
+escorts 47 = [(0 - 566,0 - 367,757,47),(566,0 - 367,757,94)].
+escorts other = Nil.
+
+mount (x,y,z) yaw k (dx,dz,scale) =
+  (fx,fz)=Mo.facing (0 - yaw);
+  ((x+(fx*dz - fz*dx)*k/1000000,y,z+(fz*dz+fx*dx)*k/1000000),scale*k/1000).
+dip t = U.recoilWave t 0 109 384/14.
+socket id at yaw age =
+  ((x,y,z),k)=mount at yaw 1000 (leader id);
+  reach=(if id==46 then 395 else if id==47 then 437 else 526)*k/1000;
+  (fx,fz)=Mo.facing (0 - yaw);
+  (x+fx*reach/1000,y+(1300 - dip age)*k/1000,z+fz*reach/1000).
+
+part es id key at frame size paint names =
+  List.fold (fn out name ->
+    Ent "rank{id}_{key}_{name}" at frame size (paint name) :: out) es names.
+
+draw es m s row c u origin k yaw col clock =
+  id=u.id;
+  Md.An kind side r lane tz tc age done=m.anim;
+  own=side==s and r==row and c==lane;
+  firing=own and kind==1;
+  moving=side==s and kind==3 and (own or (tz==row and tc==c));
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 93 414 else 0;
+  (dx,dz,scale)=leader id;
+  List.fold (fn out slot ->
+    (across,forward,size,lag)=slot;
+    (at,a)=mount origin yaw k (across,forward,size);
+    (x,y,z)=at;
+    tick=clock+lag*11;
+    scan=Mo.sinM (tick*3);
+    t=if firing then Int.max 0 (age - lag) else 0;
+    lock=U.recoilWave t 0 132 479;
+    # Compliance marches in lockstep. The two line sentries alternate.
+    gait=if moving then Mo.sinM (clock*15+(if id==46 and lag!=0 then 3142 else 0)) else 0;
+    bob=if firing then 0 - dip t else scan/48 - hit/10 + Int.abs gait/24;
+    body=(x,y+bob*a/1000,z);
+    dimensions=(a,a,a);
+    frame=(0,yaw,0);
+    paint=fn name ->
+      rgb=if name=="iron" then (69,90,118) else if name=="steel" then (308,422,510)
+        else if name=="ivory" then (899,931,910)
+        else if name=="cyan" then (61,896+scan/8,1350)
+        else if name=="hot" then (1600,1270,496)
+        else (1510,641+lock/2+scan/7,36);
+      U.mixCol col rgb (if u.flash!=0 then 529 else if u.acidMs>0 then 677 else 943);
+    trunk=part out id "body" body frame dimensions paint ["iron","steel","ivory","cyan"];
+    turn=if firing then 0 else scan/(if id==49 then 4 else 6);
+    head=part trunk id "eye" body (0,yaw+turn,0) dimensions paint ["iron","steel","ivory","cyan","amber","hot"];
+    base=if id==49 then part head id "trail" at frame dimensions paint ["amber"] else head;
+    List.fold (fn acc pair ->
+      (key,sign)=pair;
+      stride=sign*gait/3;
+      hip=(x,y+(700+Int.max 0 (sign*gait/9))*a/1000,z);
+      feet=part acc id "{key}Leg" hip (stride,yaw,0) dimensions paint ["iron","ivory","cyan"];
+      if id==49 then feet else
+        # The staff, gripping hand and forearm pivot together at the shoulder.
+        lift=if id==47 and sign==1 then lock*7/10 else lock/6;
+        swing=lift - stride+sign*scan/24 - hit/5;
+        shoulder=(x,y+(1058+bob)*a/1000,z);
+        inks=if id==46 then ["iron","ivory","steel"] else if sign==1 then ["iron","ivory","amber","hot"] else ["iron","ivory"];
+        part feet id "{key}Arm" shoulder (swing,yaw,0) dimensions paint inks)
+      base [("l",0 - 1),("r",1)])
+    es ((dx,dz,scale,0)::escorts id).

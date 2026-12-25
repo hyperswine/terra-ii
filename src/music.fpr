@@ -20,25 +20,42 @@ shared = [0,1,2,3,4].
 eligible title near far =
   if title != 0 then shared
   else shared + L.filter (fn id -> id == 5 + near or id == 5 + far) [5,6,7,8].
-initial rng = { pool=shared, rng=rng, track=0 - 1, bag=Nil, deadline=0, volume=0 }.
+initial rng = { pool=shared, rng=rng, track=0 - 1, bag=Nil, deadline=0, volume=0, gain=0, valley=False }.
 
 # Keep an eligible recording playing across menus and rematches. Never
 # resume the previous battle's exclusive music after a mute or a restart.
 selectPool st pool =
   if pool == st.pool then st
   else if L.member st.track pool then { st | pool=pool, bag=Nil }
-  else { st | pool=pool, bag=Nil, track=0 - 1, deadline=0 }.
+  else { st | pool=pool, bag=Nil, track=0 - 1, deadline=0, valley=False }.
 
 next st now =
   (rng, id, bag) = Rotation.draw st.pool st.rng st.track st.bag;
   (path, duration) = entry id;
-  { st | rng=rng, track=id, bag=bag, deadline=now + duration }.
+  { st | rng=rng, track=id, bag=bag, deadline=now + duration, valley=False, gain=st.volume }.
+
+# The interlude occupies the one decoder, outside the shuffle bag. Remember
+# the last real song for the no-repeat rule at a bag boundary.
+interlude = ("models/music/valley-watch.mp3",16000).
+playing st = if st.valley then interlude else entry st.track.
+advance st now battle =
+  if battle and not st.valley and st.track>=0 then
+    (path,length)=interlude;
+    {st | valley=True,deadline=now+length,gain=st.volume}
+  else next st now.
+
+# The native mixer treats zero as a decoder release. Approach silence in
+# 80 ms steps and switch recordings only at the real end of the song.
+level st now battle =
+  remaining=st.deadline - now;
+  if not battle or st.volume==0 or st.valley or remaining>=1600 then st.volume
+  else Int.max 1 (st.volume * (remaining/80) / 20).
 
 # QOS releases the decoder on mute. Unmuting restarts the same track.
 setVolume st now volume =
-  if volume <= 0 then { st | volume=0, deadline=0 }
-  else if st.track < 0 then { (next st now) | volume=volume }
+  if volume <= 0 then { st | volume=0, gain=0, deadline=0, valley=False }
+  else if st.track < 0 then { (next st now) | volume=volume,gain=volume }
   else if st.volume == 0 then
     (path, duration) = entry st.track;
-    { st | volume=volume, deadline=now + duration }
-  else { st | volume=volume }.
+    { st | volume=volume, gain=volume, deadline=now + duration }
+  else { st | volume=volume,gain=volume }.

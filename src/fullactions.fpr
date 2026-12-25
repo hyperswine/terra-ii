@@ -64,7 +64,7 @@ unitActions m (z,c) =
         L.map (fn last -> (bz,bc)=last; Md.ASpatial 1 z c az ac bz bc) (Ru.destinations m 1 z c az ac)) (if u.id==70 then [(z,c)] else slots);
     recovers = if not (Lg.hasScrap m and Lg.canRecoverUnit u) then Nil else
       L.map (fn pos -> (tz, tc) = pos; Md.ARecover 1 z c tz tc)
-        (L.filter (fn pos -> (tz, tc) = pos; Lg.canRecover m 1 z c tz tc) slots);
+        (Lg.targets m 1 z c);
     options + front + abilities m u z c + spatial + recovers +
       (if m.ecology and Hive.apex u.id then L.map (fn bit -> Md.AEvolve 1 z c bit) (L.filter (Hive.canEvolve m.en u) Hive.bits) else Nil) +
       (if m.ecology and z==1 and m.env>=Bal.softEnv then L.map (fn tc -> Md.AClear 1 z c tc) (L.filter (Hive.canClear m 1 z c) cols) else Nil).

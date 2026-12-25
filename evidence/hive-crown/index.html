@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra II · Hiveform apex units and artillery</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101713;color:#eef1e8;margin:auto;max-width:2050px;padding:clamp(14px,3vw,58px);font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0;border-bottom:1px solid #405044}
+small,figcaption{font:600 13px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#b9df72}
+h1{font-size:clamp(34px,4vw,68px);letter-spacing:-.05em;margin:20px 0 0}
+a{color:inherit;text-underline-offset:4px}
+p{color:#c4ccbf;margin:6px 0 22px}
+button,select{background:#1d2a22;border:1px solid #526456;border-radius:7px;font:inherit;padding:9px 14px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#bfdf82;color:#17250d}
+button:hover{border-color:#bfdf82}
+.pair{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0 10px}
+figure{margin:0}figcaption{margin-bottom:9px}figure:first-child figcaption{color:#adbba9}
+img,video{display:block;width:100%;border-radius:7px;aspect-ratio:16/9;object-fit:cover}
+video{max-width:1100px}
+.art{max-width:1580px;grid-template-columns:repeat(3,minmax(0,1fr))}
+footer{margin-top:32px;border-top:1px solid #405044;border-bottom:0}
+@media(max-width:740px){.pair{grid-template-columns:1fr}}
+</style>
+<header><small>Terra II &nbsp; / &nbsp; Armour studies &nbsp; 06</small><a href="../hive-heavy/index.html">Hiveform heavies ↗</a></header>
+<h1>Hiveform apex units and artillery</h1>
+<p>Slate Gorge · Turn 7 · Identical positions, lighting and animation time. Open either image at 1080p.</p>
+<nav aria-label="Battlefield cameras">
+<button data-view="opponent-far">Front</button>
+<button data-view="hive-near">Rear</button>
+<button data-view="opponent-left">The Mother</button>
+<button data-view="opponent-guard">Apex Dragonflier</button>
+<button data-view="opponent-right">Acid Rain Cluster</button>
+<button data-view="hive">Battlefield</button>
+<button data-view="hive-aim">Attack</button>
+</nav>
+<div class="pair" id="compare">
+<figure><figcaption>Before</figcaption><a href="before-opponent-far.png"><img src="before-opponent-far.png" alt="Original Hiveform apex units and artillery"></a></figure>
+<figure><figcaption>After</figcaption><a href="after-opponent-far.png"><img src="after-opponent-far.png" alt="Updated Hiveform apex units and artillery"></a></figure>
+</div>
+<p id="description" aria-live="polite"></p>
+<section hidden id="motion">
+<h2>In motion</h2>
+<p>The Mother flares her crown, the Dragonflier flies a sortie and the Cluster casts Acid Rain. Each then reacts to a hit.</p>
+<video controls muted playsinline preload="metadata" onloadedmetadata="document.getElementById('motion').hidden=false" src="field-actions.mp4"></video>
+</section>
+<h2>Card references</h2>
+<p>The stills line up all three creatures for comparison. In motion, the Dragonflier launches from the rear and returns to its perch.</p>
+<div class="pair art">
+<figure><figcaption>The Mother</figcaption><a href="../../art/cards/the-mother.png"><img src="../../art/cards/the-mother.png" alt="The Mother illustration"></a></figure>
+<figure><figcaption>Apex Dragonflier</figcaption><a href="../../art/cards/apex-dragonflier.png"><img src="../../art/cards/apex-dragonflier.png" alt="Apex Dragonflier illustration"></a></figure>
+<figure><figcaption>Acid Rain Cluster</figcaption><a href="../../art/cards/acid-rain-cluster.png"><img src="../../art/cards/acid-rain-cluster.png" alt="Acid Rain Cluster illustration"></a></figure>
+</div>
+<footer><small>Game captures</small><a href="split.png">Split HUD</a><a href="rail.png">Left rail HUD</a></footer>
+<script>
+const buttons=document.querySelectorAll('button');
+const notes={
+  'opponent-left':'The Mother · A pale mask and a ribbed green fan rise above two rows of pearl-coloured brood.',
+  'opponent-guard':'Apex Dragonflier · The trailing wings beat slightly behind the leading pair.',
+  'opponent-right':'Acid Rain Cluster · Three toothed funnels draw from amber sacs that contract during discharge.'
+};
+function show(button){
+  const key=button.dataset.view;
+  for(const item of buttons)item.setAttribute('aria-pressed',item===button);
+  document.querySelectorAll('#compare a').forEach((link,i)=>{
+    const label=i?'after':'before';
+    link.firstChild.src=link.href=label+'-'+key+'.png';
+    link.firstChild.alt=button.textContent+' · '+label;
+  });
+  document.getElementById('description').textContent=notes[key]||'Left to right · The Mother, Apex Dragonflier and Acid Rain Cluster';
+}
+for(const button of buttons)button.onclick=()=>show(button);
+show(buttons[0]);
+</script>
+</html>

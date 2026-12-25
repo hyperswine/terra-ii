@@ -53,6 +53,8 @@ profileFor m = Bi.profileOf (Rotation.visible m.landscape).
 buildMap p =
   groundBase p
     + meadowPatches p
+    + hummocks p
+    + understory p 196 Nil
     + supplyRoads p
     + riverChannel p 0 31 Nil
     + bridges p
@@ -250,10 +252,10 @@ grassTufts p = buildTufts (tuftSpecs p) Nil.
 dynamics m es =
   p = profileFor m;
   es1 = waterSurface p 0 31 es;
-  es2 = riverShimmer p m.ms 0 14 es1;
+  es2 = riverShimmer p m.ms 0 29 es1;
   es3 = treeShadows (treeSpecs p) es2;
   es4 = cloudShadows m es3;
-  base=clouds m es4;
+  base=wind m p (clouds m es4);
   ph=active m;
   if ph==0 then base else
     t=Weather.tier m;
@@ -300,11 +302,11 @@ riverShimmer p ms i n es =
   span = 36000;
   off = (ms * 2 / 3 + i * (span / n)) % span;
   x = off - 18000;
-  lane = ((i * 73) % 5 - 2) * 190;
+  lane = ((i * 73) % 5 - 2) * 190 + Mo.sinM (ms*3 + i*1700)*57/1000;
   z = riverZ x + lane;
   yaw = riverYaw x;
-  len = 480 + (i % 3) * 180;
-  riverShimmer p ms (i + 1) n (Ent "cube" (x, 30, z) yaw (len, 6, 75) p.foam :: es).
+  len = 290 + (i % 3) * 185 + Mo.sinM (ms*4+i*2213)/9;
+  riverShimmer p ms (i + 1) n (Ent "cube" (x, 35, z) yaw (len, 6, 44) p.foam :: es).
 
 # Soft dark ground shadows under each tree
 treeShadows : (l : List _ | measure l) -> _ -> _ .
@@ -389,3 +391,54 @@ planks p i x es | i <= 0 = es.
 planks p i x es =
   z = riverZ x + i * 150 - 975;
   planks p (i - 1) x (Ent "cube" (x, 75, z) 0 (1180, 14, 132) (if i % 3 == 0 then p.woodDark else p.wood) :: es).
+
+# Each mound is one connected surface with a shallow trough between crests.
+# Keep the skirts off the level lanes (|x| < 6000) and the central HQ pads.
+hummocks p =
+  sites=[(7820,3020,1580,896,804),(7880,5810,1250,825,609),
+         (4800,8120,484,1170,486),(7740,8700,778,1100,915),
+         (10980,3420,2980,1350,1194),(12200,7500,910,1660,1442),
+         (5310,11350,400,1710,1180)];
+  List.fold (fn out side -> List.fold (fn bank end -> List.fold (fn es site ->
+    (dx,dz,yaw,sc,h)=site;
+    pt=(side*dx,17,end*dz);
+    rot=yaw*side*end + (if side<0 then 3142 else 0);
+    size=(sc,h*(23+p.height)/36,sc);
+    Ent "fold_foot" pt rot size p.meadowDark ::
+    Ent "fold_crest" pt rot size p.meadowLight ::
+    Ent "fold_sedge" pt rot size p.grassDeep :: es) bank sites) out [1,0 - 1]) Nil [1,0 - 1].
+
+# Cache the mass of the meadow on the static tier. Small, root-anchored
+# groups along the water and the two road verges carry the motion.
+understory : _ -> (i : Int | measure i) -> _ -> _ .
+understory p i es | i<=0 = es.
+understory p i es =
+  h=(i*991 + i*i*211 + p.height*187)%9929;
+  v=(i*1291 + h*19)%9973;
+  flank=i%3==0;
+  x=(if i%2==0 then 1 else 0 - 1)*(if flank then 6660+h%4800 else 2450+h%5230);
+  z=(if i%4<2 then 1 else 0 - 1)*(if flank then 1940+v%5210 else 6760+v%3070);
+  col=if i%5==0 then p.grassBright else if i%3==0 then p.grassDeep else p.meadowLight;
+  understory p (i - 1) (Ent "bent_grass" (x,17,z) h (590+v%651,465+h%834,800) col :: es).
+
+# Propagate a gust along the river instead of rocking every reed in unison.
+wind m p es =
+  force=if stormy m then 285 else 153;
+  gust=fn acc spot ->
+    (x,z,sc,reed)=spot;
+    wave=Mo.sinM (m.ms*2 - x/3 + z/4) + Mo.sinM (m.ms*5 + z)/3;
+    tilt=force*(wave+440)/1000;
+    Ent (if reed then "reed_fan" else "bent_grass") (x,34,z)
+      (tilt/4,0,tilt) (sc,sc,sc) (if x%3==0 then p.grassBright else p.grassDeep) :: acc;
+  List.fold gust es windySpots.
+
+windySpots =
+  List.fold (fn acc side ->
+    banks=List.fold (fn out x ->
+      (x,riverZ x + side*(848+Int.abs (x%173)),472+Int.abs (x%262),True) :: out)
+      acc [0 - 8050,0 - 7200,0 - 6160,0 - 3530,0 - 3120,0 - 2040,0 - 1390,
+           1260,1750,2620,3400,3760,5960,6800,7680];
+    List.fold (fn out z ->
+      (side*(6400+Int.abs (z%312)),z,843+Int.abs (z%340),False) :: out)
+      banks [0 - 6020,0 - 4630,0 - 3070,0 - 1830,2090,3460,4570,5980,6970])
+    Nil [1,0 - 1].

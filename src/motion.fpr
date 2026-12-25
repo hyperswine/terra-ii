@@ -1,25 +1,44 @@
 # ---- motion: easing, integer trig and the clock's waves (milli units) ----------------
 # k in 0..1000 in, 0..1000 out; angles in milli-radians.
 
+Permille = Refine (k : Int | k >= 0 and k <= 1000).
+Period = Refine (p : Int | p > 0).
+HalfWave = Refine (r : Int | r >= 0 and r <= 3142).
+
 # ---- easing (milli): the difference between a thing moving and a thing
 # ARRIVING.  k in 0..1000 -> 0..1000.
+easeOut : Permille -> Int .
 easeOut k = 1000 - (1000 - k) * (1000 - k) / 1000.
+
+easeIn : Permille -> Int .
 easeIn k = k * k / 1000.
+
+easeInOut : Permille -> Int .
 easeInOut k = k * k * (3000 - 2 * k) / 1000000.
+
 # a back-out: overshoots by ~10% and settles (the summon pop, the banner)
+backOut : Permille -> Int .
 backOut k =
   t = k - 1000;
   t2 = t * t / 1000;
   1000 + t2 * (2702 * t / 1000 + 1702) / 1000.
-clampK k = Int.max 0 (Int.min 1000 k).
+
+clampK : Int -> Permille .
+clampK k | k < 0 = 0.
+clampK k | k > 1000 = 1000.
+clampK k = k.
 
 # ---- integer trig (milli-radians): Bhaskara's sine; atanM is below ------
+sinM : Int -> Int .
 sinM x =
-  r = ((x % 6283) + 6283) % 6283;
+  r0 = ((x % 6283) + 6283) % 6283;
+  r = if r0 < 0 then 0 else if r0 > 6282 then 6282 else r0;
   if r > 3142
     then 0 - bhaskara (r - 3142)
     else bhaskara r.
+
 # the half wave, r in 0..3142
+bhaskara : HalfWave -> Int .
 bhaskara r = 16 * r * (3142 - r) * 1000 / (5 * 3142 * 3142 - 4 * r * (3142 - r)).
 cosM x = sinM (x + 1571).
 # the direction a yaw faces, milli: yaw 0 is -z (the player's front)
@@ -30,9 +49,12 @@ facing yaw = (0 - sinM yaw, 0 - cosM yaw).
 # same span with holds -- 35% at each end, 15% moving between -- the
 # "look here, then there" of a scanning turret or a soldier squaring up.
 # phaseOf: a hash of the slot, so neighbours never move in step.
+tri : Period -> Int -> Int .
 tri p t =
   x = ((t % p) + p) % p * 2000 / p;
   1000 - Int.abs (x - 1000).
+
+sweep : Period -> Int -> Int .
 sweep p t =
   x = ((t % p) + p) % p * 1000 / p;
   if x < 350

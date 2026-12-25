@@ -138,15 +138,19 @@ cues seed n l = case l of
   | riff :: r -> Game.sound riff (seed + n * 37) :: cues seed (n + List.len riff) r.
 
 musicCmd st =
-  (path, duration) = Music.entry st.track;
-  Game.music path st.volume.
+  (path, duration) = Music.playing st;
+  Game.music path st.gain.
 tuned now m =
   pool = Music.eligible m.title m.myFac m.enFac;
   (st, cmds) = volumes now (Music.selectPool m.soundtrack pool) (L.reverse m.mus);
-  if st.volume > 0 and now >= st.deadline and m.qt == 0 then
-    next = Music.next st now;
+  battle=m.title==0 and m.over==0 and m.screen==Md.scrPlay;
+  if st.volume > 0 and (now>=st.deadline or (st.valley and m.title!=0)) and m.qt==0 then
+    next = Music.advance st now battle;
     ({ m | soundtrack=next, mus=Nil }, cmds + [musicCmd next])
-  else ({ m | soundtrack=st, mus=Nil }, cmds).
+  else
+    gain=Music.level st now battle;
+    adjusted={st | gain=gain};
+    ({ m | soundtrack=adjusted, mus=Nil }, if gain==st.gain then cmds else cmds + [musicCmd adjusted]).
 volumes : Int -> _ -> (vs : List Int | measure vs) -> _ .
 volumes now st vs = case vs of
     Nil -> (st, Nil)

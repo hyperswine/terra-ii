@@ -9,7 +9,7 @@ Game = use "std/game".
 T = use "ambienttones".
 
 truck id = id == 0 or id == 2 or id == 22 or id == 41.
-tank id = id == 10 or id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71.
+tank id = id == 16 or id == 37 or id == 10 or id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71.
 # Give each army a separate moment in the 23-beat river loop.
 signature 3 = (0,T.repIdle).
 signature 15 = (0,T.repIdle).
@@ -41,8 +41,12 @@ pulse now m =
   beat = m.ambientBeat;
   (family,phrase) = signature beat;
   (cab,tracks,present) = army family m.me (army family m.en (False,False,False));
+  # The interlude already contains river and birds. Leave room for the
+  # distant answer while keeping vehicles and combat audible throughout.
+  field=m.soundtrack.valley;
   calls = if beat == 2 or beat == 13 then T.reeds else Nil;
   water = if beat == 0 or beat == 7 or beat == 18 then T.ripples else Nil;
   chime = if present and m.anim == Md.noAn and m.raidStrikes == Nil and m.sfx == Nil then phrase else Nil;
-  bed = T.river + (if cab then T.truck else Nil) + (if tracks then T.tank else Nil) + water + calls + chime;
-  ({m | ambientDue=now+800, ambientBeat=(beat+1) % 23}, [Game.sound bed beat]).
+  bed = (if field then Nil else T.river + water + calls) +
+    (if cab then T.truck else Nil) + (if tracks then T.tank else Nil) + chime;
+  ({m | ambientDue=now+800, ambientBeat=(beat+1) % 23}, if bed==Nil then Nil else [Game.sound bed beat]).

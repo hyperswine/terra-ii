@@ -8,7 +8,7 @@ from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/terra2-native/terra2/replays-v1"
 NAMES = ("End turn", "Deploy", "Advance", "Retreat", "Attack", "Charge", "Fire",
-         "Toggle overwatch", "Ability", "Move", "Recall", "Flip", "Evolve", "Clear raid", "Spatial")
+         "Toggle overwatch", "Ability", "Move", "Recall", "Flip", "Evolve", "Clear raid", "Spatial", "Requisition", "Recover scrap")
 
 
 def records(path):
@@ -92,7 +92,7 @@ def describe(action):
     kind, param, z, c, tz, tc = action
     def slot(row, col):
         return "HQ" if row == 3 else f"{'front' if row == 1 else 'rear'} {col+1}"
-    if kind == 0:
+    if kind in (0, 15):
         return NAMES[kind]
     if kind == 1:
         return f"Deploy hand card {param+1} to {slot(tz, tc)}"
@@ -196,7 +196,8 @@ def main():
             for e in events:
                 if e["tag"] == "D":
                     header = list(map(int, game["board"].split("|")[1].split()[1:]))
-                    schema = "terra-human-weather-v1" if game["rules"] == "terra-ii-weather-v1" else "terra-human-v1"
+                    schema = {"terra-ii-weather-v1": "terra-human-weather-v1",
+                              "terra-ii-logistics-v1": "terra-human-logistics-v1"}.get(game["rules"], "terra-human-v1")
                     rows.append(dict(schema=schema, rules=game["rules"], game=number, result=result,
                                      difficulty=header[20], extended=header[21], first_side=header[13],
                                      **{k:v for k,v in e.items() if k not in ("tag", "raw")}))

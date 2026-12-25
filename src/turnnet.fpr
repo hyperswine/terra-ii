@@ -7,6 +7,8 @@ weight row i =
 nonzero xs = L.filter (fn pair -> (_,v)=pair; v!=0) (L.indexed xs).
 dot row active scale =
   L.fold (fn sum pair -> (i,v)=pair; sum+v*weight row (i+1)) (scale*weight row 0) active.
+PosInt = Refine (n : Int | n > 0).
+layer : List String -> List (Int, Int) -> PosInt -> List Int .
 layer rows active scale = L.map (fn row -> Int.max 0 (dot row active scale / (8*scale))) rows.
 score inputs =
   first=layer W.first (nonzero inputs) 16;

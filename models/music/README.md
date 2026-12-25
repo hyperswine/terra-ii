@@ -23,11 +23,18 @@ the eligible set starts a fresh shuffle and lets an eligible track finish.
 Pause halves the volume. M toggles playback and unmuting restarts the
 current track if it still qualifies.
 
+During active battles, the current score fades over its final 1.6 seconds.
+[Valley Watch](valley-watch.mp3) fills the following 16 seconds with water,
+birds, low strings and a distant wolf. The recording takes over the usual
+river and bird sounds while vehicles and combat stay audible. It uses the
+music volume and leaves the shuffle order unchanged. The title screen
+skips the interlude. The two recordings in this mix were generated with Sound.
+
 The [original three scores](../../design/terrain-studies/README.md) and
 [six orchestral scores](../../design/doctrine-music/) use NeoMusic.
 Six older inactive recordings remain here for reference.
 
 Run `qos run` from the Terra II project root. From elsewhere, set
 `FPR_ASSETS` to the absolute project root. For a standalone build, put
-the nine MP3s declared in `src/terra2.fpr` in `models/music/` beside the
+the ten MP3s declared in `src/terra2.fpr` in `models/music/` beside the
 .qa file.

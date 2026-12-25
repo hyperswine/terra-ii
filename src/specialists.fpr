@@ -1,0 +1,109 @@
+profile extbase.
+# Network specialist rigs. Keep the moving parts and their emission points
+# together so a beam follows a translating turret or banking aircraft.
+U = use "unitmodels".
+Mo = use "motion".
+Md = use "model".
+B = use "board".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+group es id part at rot scale paint materials =
+  List.fold (fn acc name ->
+    Ent "spec{id}_{part}_{name}" at rot scale (paint name) :: acc) es materials.
+
+# Native meshes face -Z. Mo.facing uses the opposite bearing convention.
+offset (x,y,z) yaw h distance =
+  (fx,fz)=Mo.facing (0 - yaw);
+  (x+fx*distance/1000,y+h,z+fz*distance/1000).
+kick t = U.recoilWave t 36 151 446.
+nodeHeight clock = 954+Mo.sinM (clock*3)/13.
+bank s row c tz tc age =
+  (p,a,r)=U.airRot (B.posOf s row c) (B.tgtPos (1-s) tz tc s) s (B.dirOf s) age;
+  (p,0 - a,r).
+socket id at yaw clock s row c tz tc t =
+  if id==52 then offset (offset at yaw 0 (0 - kick t/7)) yaw 967 709
+  else if id==48 then offset at yaw (816 - kick t/12) 545
+  else if id==54 then offset at yaw (nodeHeight clock) 0
+  else
+    (pitch,heading,roll)=bank s row c tz tc t;
+    offset at heading (Mo.sinM pitch*587/1000) (Mo.cosM pitch*587/1000).
+
+legs es id (x,y,z) yaw k paint stride =
+  List.fold (fn acc pair ->
+    (key,sign)=pair;
+    lift=Int.max 0 (sign*stride/8);
+    mount=offset (x,y,z) yaw lift (sign*stride/9);
+    group acc id key mount (0,yaw,0) (k,k,k) paint ["iron","white","steel","cyan"])
+    es [("a",1),("b",0 - 1)].
+
+# The light on each wire follows the same sag as the baked conductor.
+node es (x,y,z) k paint clock pulse hit =
+  size=(k,k,k);
+  frame=(0,0,0);
+  h=nodeHeight clock - hit/7;
+  mid=y+h*k/1000;
+  base=group es 54 "base" (x,y,z) frame size paint ["iron","white","steel","cyan"];
+  links=group base 54 "links" (x,y,z) frame (k,k*h/954,k) paint ["cyan"];
+  core=Ent "sphere" (x,mid,z) 0 (k/3+pulse*k/4000,k/3,k/3+pulse*k/4000) (paint "sun") :: links;
+  gap=(38+pulse/5)*k/1000;
+  spin=clock%6283;
+  top=group core 54 "gem" (x,mid+gap,z) (0,spin,0) size paint ["white","steel","cyan"];
+  crystal=group top 54 "gem" (x,mid - gap,z) (3142,0 - spin,0) size paint ["white","steel","cyan"];
+  List.fold (fn acc pair ->
+    (dx,dz)=pair;
+    f=(clock+dx*57+dz*83+1000)%1000;
+    dy=171*Mo.sinM (3142*f/1000)/1000;
+    p=(x+dx*686*k*f/1000000,mid - dy*h*k/954000,z+dz*565*k*f/1000000);
+    Ent "sphere" p 0 (k/11,k/11,k/11) (paint "sun") :: acc)
+    crystal [(1,1),(1,0 - 1),(0 - 1,1),(0 - 1,0 - 1)].
+
+draw es m s row c u (x,y,z) k yaw col clock =
+  id=u.id;
+  Md.An kind side r lane tz tc age done=m.anim;
+  own=side==s and r==row and c==lane;
+  firing=own and (kind==1 or kind==2);
+  t=if firing then age else 0;
+  pulse=if own and kind==6 then U.recoilWave age 0 205 458 else kick t;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 78 390 else 0;
+  wave=Mo.sinM (clock*4);
+  paint=fn name ->
+    rgb=if name=="iron" then (69,93,126) else if name=="steel" then (292,408,521)
+      else if name=="white" then (888,924,919) else if name=="cyan" then (60,956+wave/6,1380)
+      else if name=="sun" then (if id==54 then (589,1460,1570) else (1600,1230,438))
+      else (1530,745+pulse/2,57);
+    U.mixCol col rgb (if u.flash!=0 then 513 else if u.acidMs>0 then 690 else 947);
+  at=(x,y,z);
+  size=(k,k,k);
+  if id==54 then node es at k paint clock pulse hit
+  else if id==53 then
+    (p,a,r0)=if firing then bank s row c tz tc age else U.wingRest (U.baseYaw (B.dirOf s)) m.ms (Mo.phaseOf s row c);
+    hull=group es id "hull" at (p+hit/6,a,r0+hit/4) size paint ["iron","steel","white","cyan","gold","sun"];
+    if not firing then hull else
+      List.fold (fn acc d ->
+        trail=offset at a (0 - Mo.sinM p*d/1000) (0 - Mo.cosM p*d/1000);
+        Ent "sphere" trail (p,a,r0) (140,89,362) (100,1290,1560,910 - d/2) :: acc)
+        hull [478,754]
+  else
+    stride=if own and kind==3 then Mo.sinM (clock*18) else 0;
+    fixed=if id==52 then U.baseYaw (B.dirOf s) else yaw;
+    feet=legs es id at fixed k paint stride;
+    if id==52 then
+      base=group feet id "base" at (0,fixed,0) size paint ["iron","cyan"];
+      scan=if firing then 0 else wave/4;
+      cap=offset at yaw (0 - hit/9) (0 - pulse/7);
+      group base id "cap" cap (0,yaw+scan,0) size paint ["iron","steel","white","gold","cyan"]
+    else
+      body=(x,y - pulse/12,z);
+      core=group feet id "core" body (0,yaw,0) size paint ["iron","steel","white","gold","cyan"];
+      lift=(92+wave/11+pulse/7)*k/1000;
+      claw=group core id "claw" (x,y+lift,z) (0,yaw,0) size paint ["iron","steel","white","gold","cyan"];
+      group claw id "ring" (x,y+1292*k/1000,z) (wave/9,clock*3%6283,hit/5) size paint ["gold","cyan"].
+
+# Keep the four supports behind when the gun housing separates.
+wreck es at tilt target spin col =
+  paint=fn name -> U.mixCol col (if name=="iron" then (56,74,99) else (314,387,430)) 728;
+  (p,a,r)=tilt;
+  feet=legs es 52 at a 1000 paint 0;
+  base=group feet 52 "base" at tilt (1000,1000,1000) paint ["iron","cyan"];
+  group base 52 "cap" target spin (1000,1000,1000) paint ["iron","steel","white","gold","cyan"].

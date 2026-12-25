@@ -1,0 +1,83 @@
+profile extbase.
+# Fleet wings bank separately. The probe lattice passes a light along
+# four links, always ending at the current position of the lead optic.
+Mo = use "motion".
+U = use "unitmodels".
+Md = use "model".
+W = use "weapons".
+Tr = use "terrain".
+Ent = Tr.Ent.
+
+offset (x,y,z) yaw across up forward =
+  (fx,fz)=Mo.facing (0 - yaw);
+  (x+(fx*forward - fz*across)/1000,y+up,z+(fz*forward+fx*across)/1000).
+
+# Both rendering and laser projection sample this mount at the same clock.
+lead id origin yaw clock t k =
+  hover=Mo.sinM (clock*4);
+  kick=U.recoilWave t 0 132 415;
+  h=(if id==44 then 982 else 856)+hover/10 - kick/12;
+  reach=(if id==44 then 328 else 497) - kick/7;
+  offset origin yaw 0 (h*k/1000) (reach*k/1000).
+socket id origin yaw clock t =
+  at=lead id origin yaw clock t 1000;
+  offset at yaw 0 0 (if id==44 then 379 else 385).
+
+drone es id at rot k col pulse =
+  List.fold (fn acc pair ->
+    (name,rgb)=pair;
+    Ent "drone{id}_{name}" at rot (k,k,k) (U.mixCol col rgb 908) :: acc)
+    es [("iron",(51,80,120)),("steel",(264,412,567)),("white",(946,945,883)),
+        ("amber",(1480,534+pulse/4,34)),("hot",(1660,1202+pulse/6,410)),
+        ("cyan",(46,947+pulse/4,1460))].
+
+link es from to f k =
+  (x,y,z)=from;
+  (tx,ty,tz)=to;
+  dx=tx-x; dy=ty-y; dz=tz-z;
+  flat=Int.max 1 (W.hypot dx dz);
+  length=W.hypot flat dy;
+  yaw=if dz>=0 then Mo.atanM dx dz else 3142 - Mo.atanM dx (0 - dz);
+  mid=W.point from to 500;
+  Ent "sphere" (W.point from to f) 0 (k/11,k/11,k/11) (690,1580,1720) ::
+  Ent "cube" mid (0 - Mo.atanM dy flat,0 - yaw,0) (k/42,k/42,length) (57,1007,1394,793) :: es.
+
+draw es m s row c u origin k yaw col clock =
+  Md.An kind side r lane tz tc age done=m.anim;
+  own=side==s and r==row and c==lane;
+  firing=own and kind==1;
+  t=if firing then age else 0;
+  hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
+  wave=Mo.sinM (clock*3);
+  turn=if firing then yaw else yaw+wave/7;
+  kick=U.recoilWave t 0 132 415;
+  id=u.id;
+  paint=if u.flash!=0 then U.mixCol col (1540,1160,1080) 645 else col;
+  pivot=lead id origin yaw clock t k;
+  bank=if id==44 then wave/7 else clock*2%6283;
+  body=drone es id pivot (0,turn,bank+hit/2) (if id==44 then k else k*89/100) paint kick;
+  if id==44 then
+    List.fold (fn acc sign ->
+      phase=clock+sign*371;
+      sway=Mo.sinM (phase*5);
+      flap=Mo.sinM (phase*4);
+      spread=684+sway/13+kick/11 - hit/8;
+      place=offset origin yaw (sign*spread*k/1000) ((733+flap/6)*k/1000)
+        ((0 - 346+sway/7+kick/5)*k/1000);
+      rot=(flap/11,yaw+sign*(166 - kick/6),sway/4+sign*(kick/4 - hit/3));
+      drone acc id place rot (k*55/100) paint (500+sway/2)) body [0 - 1,1]
+  else
+    # A pair of linked probes on either flank forms a shallow, moving V.
+    List.fold (fn acc sign ->
+      phase=clock+sign*211;
+      wave1=Mo.sinM (phase*4);
+      wave2=Mo.sinM (phase*5);
+      mid=offset origin yaw (sign*(573+wave2/16)*k/1000)
+        ((783+wave1/7 - hit/6)*k/1000) ((48+wave2/9+kick/6)*k/1000);
+      back=offset origin yaw (sign*(735+wave1/9)*k/1000)
+        ((1125+wave2/8+hit/9)*k/1000) ((0 - 583+wave1/9)*k/1000);
+      f=(phase+1000)%1000;
+      path=link (link acc back mid f k) mid pivot ((f+500)%1000) k;
+      inner=drone path id mid (0,yaw+wave1/6,0 - phase*2%6283) (k*51/100) paint f;
+      drone inner id back (0,yaw+wave2/6,phase*3%6283) (k*395/1000) paint (1000 - f))
+      body [0 - 1,1].

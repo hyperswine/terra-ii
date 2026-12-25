@@ -117,6 +117,8 @@ key v (M.AOver _ z c) = (14,c,z).
 key v (M.AEnd _) = (7,0,0).
 key v (M.AEvolve _ z c bit) = (12,c,bit).
 key v (M.AClear _ z c tc) = (13,c,tc).
+key v (M.ARequisition _) = (16,0,0).
+key v (M.ARecover _ z c tz tc) = (17,z*5+c,tz*5+tc).
 key v other = (8,0,0).
 
 ended (M.AEnd _) = True.

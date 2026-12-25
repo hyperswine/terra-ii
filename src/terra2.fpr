@@ -38,6 +38,7 @@
 #: music ../models/music/the-long-standard-bgm.mp3
 #: music ../models/music/a-dissent-of-one-bgm.mp3
 #: music ../models/music/a-light-left-on-bgm.mp3
+#: music ../models/music/valley-watch.mp3
 profile extbase.
 
 Mvu = use "std/mvu".
@@ -49,13 +50,22 @@ Tank = use "../models/tank/tank".
 Inf = use "../models/infantry/infantry".
 Truck = use "../models/truck/truck".
 Hq = use "../models/hq/district".
+District = use "../models/hq/details".
 Fuel = use "../models/fuel/fuel".
 Terrain = use "../models/terrain/terrain".
+Valley = use "../models/terrain/valley".
 Rep = use "../models/units/republic".
+ArmourMeshes = use "../models/units/armour".
+LineMeshes = use "../models/units/line".
 AirDebris = use "../models/units/airdebris".
 Gunship = use "../models/units/gunship".
 Emp = use "../models/units/empire".
 Net = use "../models/units/network".
+Depots = use "../models/units/networklogistics".
+DroneMeshes = use "../models/units/networkdrones".
+NetworkLine = use "../models/units/networkline".
+Specialists = use "../models/units/specialists".
+Walkers = use "../models/units/walkers".
 Ang = use "../models/units/angels".
 Outpost = use "../models/hq/ner".
 NerMeshes = use "../models/units/ner".
@@ -73,7 +83,7 @@ Inp = use "input".
 Gm = use "game".
 
 models : List (String, String) .
-models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + Fuel.meshes + Terrain.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Ang.meshes + Logos.meshes + Brood.meshes + Wild.meshes + NerMeshes.meshes + Outpost.meshes.
+models = AirDebris.meshes + Fittings.meshes + Art.meshes + Tank.meshes + Inf.meshes + Truck.meshes + Hq.meshes + District.meshes + Fuel.meshes + Terrain.meshes + Valley.meshes + ArmourMeshes.meshes + LineMeshes.meshes + Rep.meshes + Emp.meshes + [("emp_gunship",Gunship.emp_gunship)] + Net.meshes + Walkers.meshes + Depots.meshes + DroneMeshes.meshes + NetworkLine.meshes + Specialists.meshes + Ang.meshes + Logos.meshes + Brood.meshes + Wild.meshes + NerMeshes.meshes + Outpost.meshes.
 
 # ---- the game ----------------------------------------------------------------------------
 # init, update and subs are game.fpr: pure functions over the model, playable

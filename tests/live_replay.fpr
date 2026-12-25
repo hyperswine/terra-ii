@@ -8,6 +8,7 @@ A = use "../src/actions".
 B = use "../src/board".
 C = use "../src/cards".
 L = use "std/list".
+Lg = use "../src/logistics".
 check yes msg = if yes then Unit else error msg.
 game level =
   original=M.initWithMode level 0 0 1 11 17;
@@ -30,4 +31,20 @@ game level =
   over=R.finished shot (A.advance shot 10000);
   _=check (over.over==1 and over.reviewTotal==2 and over.reviewRows==call.reviewRows) "HQ action was misclassified";
   L.fold write Unit (L.reverse over.recs).
-main = _=game 2; game 3.
+# Exercise both new journal tags while search sees both actions as legal.
+logistics level =
+  base=M.initWithMode level 0 0 1 11 17;
+  ready=fn id -> {(B.mkU (C.cardOf id) 0) | ready=1,mp=1};
+  board=B.setSlot (B.setSlot base.me 2 1 (ready 2)) 1 2 {(ready 11) | hp=1};
+  side=Lg.setScrap {board | stock=8,hand=[0],deck=[4,5]} 1 2 2;
+  start=S.openReplay {base | title=0,screen=M.scrPlay,turn=0,tno=2,me=side,en={base.en | hq=1},logistics=7,weather=5,replayId=level} "new";
+  draw=A.advance (R.dispatch start (M.ARequisition 0)) 10000;
+  _=check (draw.reviewTotal==1 and draw.me.hand==[0,4] and draw.me.stock==5) "requisition missing";
+  _=check ((R.dispatch draw (M.ARequisition 0)).reviewTotal==1) "recorded duplicate draw";
+  repair=A.advance (R.dispatch draw (M.ARecover 0 2 1 1 2)) 10000;
+  _=check (repair.reviewTotal==2 and (B.slotOf repair.me 1 2).hp==3) "recovery missing";
+  shot=R.dispatch repair (M.AAttack 0 1 2 3 2);
+  over=R.finished shot (A.advance shot 10000);
+  _=check (over.over==1 and over.reviewTotal==3) "logistics game unfinished";
+  L.fold (fn unused entry -> (url,line)=entry; if url==S.journalUrl then print line else Unit) Unit (L.reverse over.recs).
+main = if Sys.args Unit==["logistics"] then _=logistics 2; logistics 3 else _=game 2; game 3.

@@ -288,13 +288,21 @@ shuffleCheck : _ -> _ -> (n : Int | measure n) -> Bool .
 shuffleCheck m seen n | n <= 0 = True.
 shuffleCheck m seen n =
   before = m.soundtrack;
-  (after, cmds) = Gm.tuned before.deadline m;
+  (boundary,first) = Gm.tuned before.deadline m;
+  bridge=boundary.soundtrack;
+  (file,len)=Music.interlude;
+  field=m.title==0 and m.screen==Md.scrPlay;
+  ok=if not field then not bridge.valley else
+    bridge.valley and bridge.bag==before.bag and bridge.rng==before.rng and
+    bridge.deadline==before.deadline+len and
+    (case Game.effects (Game.batch first) of [Game.EMusic name vol] -> name==file and vol==450 | _ -> False);
+  (after, cmds) = if field then Gm.tuned bridge.deadline boundary else (boundary,first);
   st = after.soundtrack;
   (path, duration) = Music.entry st.track;
   prior = if before.bag == Nil then Nil else seen;
   good = List.member st.track st.pool and st.track != before.track and not (List.member st.track prior) and
          List.length st.bag + List.length prior + 1 == List.length st.pool and
-         st.deadline == before.deadline + duration and
+         ok and not st.valley and st.deadline == before.deadline + duration + (if field then len else 0) and
          (case Game.effects (Game.batch cmds) of [Game.EMusic file vol] -> file == path and vol == 450 | _ -> False);
   good and shuffleCheck after (st.track :: prior) (n - 1).
 hudLayouts u =
@@ -367,6 +375,15 @@ playlist u =
     (List.all (fn a -> List.all (fn b -> matchTracks m a b) factions) factions);
   playing = { on.soundtrack | pool=[0,1,2,3,4,5,6], track=5, bag=[6,1] };
   battle = { on | title=0, screen=Md.scrPlay, music=1, myFac=0, enFac=1, soundtrack=playing };
+  (soft,_) = Gm.tuned (playing.deadline - 800) battle;
+  (between,_) = Gm.tuned playing.deadline soft;
+  (held,_) = Gm.tuned (playing.deadline+200) (Md.tune {between | screen=Md.scrPause} 225);
+  (cut,_) = Gm.tuned (playing.deadline+300) (Md.tune between 0);
+  (still,events) = Gm.tuned (playing.deadline+23000) cut;
+  _=check "playlist: tail fades, pause preserves interlude, music off stays silent"
+    (soft.soundtrack.gain==225 and between.soundtrack.valley and held.soundtrack.valley and
+     held.soundtrack.deadline==between.soundtrack.deadline and held.soundtrack.gain==225 and
+     still.soundtrack.volume==0 and not still.soundtrack.valley and events==Nil);
   (swap, _) = Gm.tuned 1100 { battle | myFac=1, enFac=0 };
   (menu, _) = Inp.toTitle swap;
   (left, cmds) = Gm.tuned 1200 menu;
@@ -568,6 +585,14 @@ ambientLayers u =
   (next, cmd) = Amb.pulse 1000 board;
   _ = check "ambience: audible fleet, river and angel chord share one pulse"
     (case cmd of [Mvu.Perform (Game.ESound tones seed)] -> tones == Tones.river + Tones.truck + Tones.tank + Tones.angels | other -> False);
+  # A recorded river replaces the procedural one for just the interlude.
+  bridge={m.soundtrack | valley=True};
+  (_, fleet)=Amb.pulse 1000 {board | soundtrack=bridge};
+  (_, bank)=Amb.pulse 1000 {m | soundtrack=bridge,ambientBeat=2};
+  _=check "ambience: interlude keeps engines and faction sounds without doubling nature"
+    (bank==Nil and (case fleet of
+        [Mvu.Perform (Game.ESound tones seed)] -> tones==Tones.truck + Tones.tank + Tones.angels
+      | other -> False));
   (same, quiet) = Amb.pulse 1799 next;
   (paused, stop) = Amb.pulse 1800 {next | screen=Md.scrPause};
   _ = check "ambience: no retrigger before deadline or while paused" (quiet == Nil and stop == Nil);
