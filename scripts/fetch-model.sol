@@ -127,9 +127,9 @@ writeModuleNow path text =
   scratch = tempDir "fetch-model";
   w = need (Stream.openWrite "{scratch}/out" (Bytes.len bytes + 1));
   (result, w2) = Stream.writeChunk bytes w;
-  _ = need (Stream.closeWrite w2);
-  _ = need result;
-  _ = need (Fs.copyPublishNow "{scratch}/out" path 65536 True);
+  need (Stream.closeWrite w2) >>
+  need result >>
+  need (Fs.copyPublishNow "{scratch}/out" path 65536 True) >>
   Unit.
 
 pull : String -> String -> String -> F64 -> F64 -> Unit .
@@ -156,7 +156,7 @@ pull asset name out height cell =
             "# {List.len tris} triangles reduced to {n} by {cells} clusters of {cell} m; {F64.str height} milli units tall",
             ""];
   body = "{name} = " + String.join "\n  + " (chunks words) + ".";
-  _ = writeModuleNow out (String.join "\n" (header + [body, "", "meshes = (\"{name}\", {name}) :: Nil.", ""]));
+  writeModuleNow out (String.join "\n" (header + [body, "", "meshes = (\"{name}\", {name}) :: Nil.", ""]));
   print "{asset} by {authors}: {List.len tris} triangles -> {n} ({cells} clusters) -> {out}".
 
 >! case args Unit of

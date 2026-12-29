@@ -65,17 +65,17 @@ buildNative u =
   srcs = ["native/gamehost.c"] + List.map (fn n -> "native/hal/{n}.c") ["gfx", "hostlog", "evdev_raw", "mice_raw", "snd_raw"];
   cflags = ["-Inative/hal", "-DQOSP_GFX", "-DFPR_DESKTOP_GL"] + snd + archC + glfwC;
   root = String.trim (C.command ["pwd", "-P"]);
-  _ = C.command ["/bin/mkdir", "-p", "build"];
-  _ = C.live ["/bin/echo", "Building Terra II (FP-RISC game and native host). This can take a couple of minutes."];
+  _ = C.command ["/bin/mkdir", "-p", "build"] >>
+      C.live ["/bin/echo", "Building Terra II (FP-RISC game and native host). This can take a couple of minutes."];
   _ = C.live (["/usr/bin/env", "FPR_PATH={root}/native"] + compiler root + ["build", "src/terra2.fpr", "-o", "build/terra2", "--harts", "1"]
              + flagged "--with" srcs + flagged "--cflag" cflags + flagged "--link" (glfwL + sys));
   root.
 
 runNative root =
-  _ = C.check "No native executable. Run sol project.sol build native first." ((C.observe ["test", "-x", "build/terra2"]) == ProcessResult 0 "" "");
-  _ = C.live ["/bin/echo", "Starting Terra II..."];
+  _ = C.check "No native executable. Run sol project.sol build native first." ((C.observe ["test", "-x", "build/terra2"]) == ProcessResult 0 "" "") >>
+      C.live ["/bin/echo", "Starting Terra II..."];
   # music and saves are found from the project: FPR_ASSETS, data/terra2-native
-  _ = C.live ["/usr/bin/env", "FPR_ASSETS={root}", "FPR_GAME_DATA={root}/data/terra2-native", "build/terra2"];
+  C.live ["/usr/bin/env", "FPR_ASSETS={root}", "FPR_GAME_DATA={root}/data/terra2-native", "build/terra2"] >>
   Unit.
 
 >! case args Unit of
