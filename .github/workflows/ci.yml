@@ -1,7 +1,12 @@
 # Intent: prove on every push and pull request that Terra II still builds
-# with the toolchain qos.toml pins, and that the game still plays a match
-# with no window (tests/headless). The window check in tests/check.sol and
-# the native build need a display and GLFW, so they stay local.
+# with the SDK qos.toml pins, and that the game still plays a match with no
+# window (tests/headless). The window check in tests/check.sol and the
+# native build need a display and GLFW, so they stay local.
+#
+# The job runs on Linux ARM64 in Debian trixie: the macOS SDK needs a newer
+# macOS than the hosted runners offer, the x86-64 SDK refuses kind = "app"
+# builds, and the SDK's libraries are trixie's. The install steps follow
+# the fresh-install job in qos's linux-sdk.yml.
 name: ci
 
 on:
@@ -18,39 +23,53 @@ permissions:
   contents: read
 
 env:
-  # Keep these equal to RELEASE.md and the [sdk] version in qos.toml.
-  FPR_VERSION: "0.24.0"
+  # Keep equal to the [sdk] version in qos.toml and tests/headless/qos.toml.
   QOS_VERSION: "0.9.8"
+  MANAGER_URL: https://github.com/hyperswine/fprisc/releases/download/fprmeta-v0.3.0/fprmeta-0.3.0-linux-arm64.tar.gz
+  MANAGER_SHA256: 9020bc46a1371bbb049a58ff25d22358a60dc6f1b66221cd6d5641772474a66d
 
 jobs:
   build-and-headless:
     name: QOS Portable build and headless game
-    runs-on: macos-15
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash  # with pipefail, so a failing command is not hidden by a pipe
     steps:
+      - name: Install what the SDK needs
+        shell: sh
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash git ca-certificates curl openssh-client clang lld libgit2-1.9 libarchive13t64 libegl1 libgl1 libglfw3 libasound2t64 libnuma1
+
       - uses: actions/checkout@v4
 
-      - name: The workflow and qos.toml name the same SDK
+      - name: The workflow and both qos.toml files name the same SDK
         run: |
-          grep -q "^version = \"$QOS_VERSION\"" tests/headless/qos.toml
           sed -n '/^\[sdk\]/,$p' qos.toml | grep -q "^version = \"$QOS_VERSION\""
+          sed -n '/^\[sdk\]/,$p' tests/headless/qos.toml | grep -q "^version = \"$QOS_VERSION\""
 
-      - name: Install the toolchain managers
-        run: brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
-
-      - name: Install FP-RISC and the QOS Portable SDK
+      - name: Install the QOS Portable SDK from the signed index
         run: |
-          fprmeta install "$FPR_VERSION"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o manager.tar.gz "$MANAGER_URL"
+          echo "$MANAGER_SHA256  manager.tar.gz" | sha256sum -c -
+          tar xzf manager.tar.gz
+          manager=$(find "$PWD" -path '*/bin/fprmeta' -type f -print -quit)
+          mkdir launchers
+          for name in qosmeta qos; do ln -s "$manager" "launchers/$name"; done
+          echo "$PWD/launchers" >> "$GITHUB_PATH"
+          export PATH="$PWD/launchers:$PATH"
           qosmeta install "$QOS_VERSION"
-          fpr --version
-          qos --version
+          qos --version | grep "QOS Portable $QOS_VERSION"
 
       - name: Build the game
         run: qos build
 
       - name: Build and play the headless game
         working-directory: tests/headless
-        shell: bash  # with pipefail, so a failing `qos run` is not hidden by tee
         run: |
           qos build
           qos run --disk "$RUNNER_TEMP/terra-ii-headless-disk" 2>&1 | tee "$RUNNER_TEMP/headless.log"
