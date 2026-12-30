@@ -394,7 +394,7 @@ shows the same lineup on both sides.
 | Eternal Archangel (75) | Standing armour, radial wing blades and a halo that contracts during Smite |
 | Throne of Dawn (77) | Seated figure, twin sceptres and a rotating sun wheel on a floating dais |
 
-The reserve keeps the Archangel card illustration. The [mesh generator](../scripts/bake-hcp.py)
+The [Throne of Dawn illustration](../art/cards/throne-of-dawn.png) shows the seated regent and sun wheel. The [mesh generator](../scripts/bake-hcp.sol)
 gives the reserve a separate model. The [renderer](../src/hcp.fpr) also
 reuses the Seraph wings and Dominion chapel as debris. The old meshes
 remain in the tree. The [sanctuary](../src/headquarters.fpr) now has
@@ -415,9 +415,7 @@ under fire because the Pylon has no attack of its own.
 | The Revelator (74) | Two lights float above open hands. A violet visor and segmented collar stand out against the pleated robe. |
 | Forcefield Pylon (76) | Three buttresses surround a suspended prism. Its field drops when the Pylon goes offline. |
 
-The Pylon shares the Ministry of Sanctuary card illustration. The new
-battlefield model uses the same arched supports around a distinct central
-crystal. Its local glow indicates force-point generation eligibility.
+The [Forcefield Pylon illustration](../art/cards/forcefield-pylon.png) shows the same three arched supports and suspended crystal as the battlefield model. Its local glow indicates force-point generation eligibility.
 It does not imply area protection or change any combat rules.
 
 ## Seventeenth playable pass, HCP infantry
@@ -471,7 +469,7 @@ in the close-ups and retained in the two live HUD captures.
 | Analyst Jack (106) | The tall collar frames a wide console with rising cyan terrain contours. |
 | Headquarters | Armored shoulders surround a marked entrance. The five dish drives stall under heavy damage while the satellite and patrol drone continue moving. |
 
-The [field kit generator](../scripts/bake-scouts.py) uses the original crew
+The [field kit generator](../scripts/bake-scouts.sol) uses the original crew
 pivots. The older aircraft remains in the NER mesh library. The outpost
 retains its moving equipment and gains a separate layer of fixed fittings
 that follows the damaged building height.
@@ -497,7 +495,7 @@ The preview applies Jam shortly before impact so the two states can be compared.
 
 [Compare cards 111–114](../evidence/ner3/index.html) at the same instant on Slate Gorge. The Dummy Emplacement breaks up into cyan fragments around a physical tripod. The projection follows the same visibility rules as the model. Shade Operatives wear violet hoods and amber masks under a veil that fades as they shoot. Ghost Marksmen use cyan helmet optics and long, gold-banded suppressors to give the two pairs different silhouettes from above.
 
-The Pulse Battery shows charge along its fork. The barrel recoils along its aim while the outriggers stay planted. The reserve uses the same assembly. These changes leave game rules and card values intact.
+The Pulse Battery shows charge along its fork. The barrel recoils along its aim while the outriggers stay planted. Horizon Bastion retains the moving fork and adds two planted radar towers with violet armour and cyan optics. These changes leave game rules and card values intact.
 
 ## Twenty-second playable pass, NER aviation and installations
 
@@ -505,7 +503,7 @@ The Pulse Battery shows charge along its fork. The barrel recoils along its aim 
 
 Dead Drop uses a bright diamond under the stone lid and floating strips on the data stack. ECM Mast projects thin arcs above its buttresses to keep the board visible. Jamming the mast cuts the arcs and rising rings until service returns. The physical spire stays visible.
 
-This completes the 16 NER catalogue models and their outpost. The reserve shares the Pulse Battery design. The original meshes remain available. The game rules are unchanged.
+This completes the 16 NER catalogue models and their outpost. The [reserve portrait](../art/cards/horizon-bastion.png) shows its paired radar towers. The original meshes remain available. The game rules are unchanged.
 
 ## Check at play size
 

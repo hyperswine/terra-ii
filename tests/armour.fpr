@@ -631,7 +631,7 @@ scoutTest id =
   idle=draw 0 u M.noAn;
   far=draw 1 u M.noAn;
   down=draw 1 {u | down=1} M.noAn;
-  shot=draw 0 u (M.An (if id==113 then 2 else if id==105 or id==112 or id==114 or id==115 then 1 else 6) 0 row 2 1 3 180 0);
+  shot=draw 0 u (M.An (if id==113 or id==119 then 2 else if id==105 or id==112 or id==114 or id==115 then 1 else 6) 0 row 2 1 3 180 0);
   _=expect "NER {id} field kit registered on both seats and hidden face down"
     (L.all (fn key ->
       name="field{id}_{key}";
@@ -665,12 +665,16 @@ scoutTest id =
   else if id==111 then expect "Only the owner sees the concealed decoy projection"
     (List.len (matches "fieldProjection_light" (draw 0 {u | down=1} M.noAn))==1
       and matches "fieldProjection_light" down==Nil)
+  else if id==119 then expect "Horizon Bastion towers stay planted while the fork recoils"
+    (matches "field119_metal" idle==matches "field119_metal" shot
+      and matches "field113_metal" idle!=matches "field113_metal" shot
+      and ink "field113_light" idle!=ink "field113_light" (draw 0 {u | chg=1} M.noAn))
   else expect "NER {id} kit moves with action and impact"
     (matches "field{id}_metal" idle!=matches "field{id}_metal" shot
       and matches "field{id}_metal" idle!=matches "field{id}_metal" (draw 0 {u | flash=410} M.noAn));
   # The barrel moves independently of the supports. Charge is visible before firing.
   if id==113 then expect "Pulse Battery braces stay planted and charge lights the fork"
-    (List.len (matches "fieldFeet_metal" idle)==1
+    (matches "field119_metal" idle==Nil and List.len (matches "fieldFeet_metal" idle)==1
       and matches "fieldFeet_metal" idle==matches "fieldFeet_metal" shot
       and ink "field113_light" idle!=ink "field113_light" (draw 0 {u | chg=1} M.noAn))
   else if id==112 then expect "Shade veil responds to fire and stays private"
@@ -708,7 +712,7 @@ main =
       sign=if yaw>0 then 1 else 0 - 1;
       Int.abs (x - sign*883)<5 and Int.abs (z - sign*426)<5 and Int.abs (y - 517)<5)
       [1571,0 - 1571]);
-  _=L.map scoutTest [103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118];
+  _=L.map scoutTest [103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119];
   _=outpostTest (M.initMatch 5 5 11 17);
   _=L.map specialistHcpTest [60,61,62,63,64,65,66,67,68,69,72,73,74,76];
   _=L.map hcpTest [70,71,75,77];

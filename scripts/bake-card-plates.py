@@ -97,6 +97,9 @@ def oval(image, ink, x, y, rx, ry):
 
 # Indices 4, 8 and 9 are shared with the enamel faction crest.
 POSTERS = {
+    76: "forcefield-pylon",
+    77: "throne-of-dawn",
+    119: "horizon-bastion",
     36: "imperial-gunship",
     0: "mobile-convoy-mkii", 6: "field-medic", 9: "recon-section",
     25: "ironclad-infantry", 53: "continuous-surveillance-wing", 74: "the-revelator",
@@ -191,6 +194,9 @@ POSTER_INKS = (
 
 # Preserve each illustration's light and shadow colors in the 16-ink plate.
 CARD_INKS = {
+    76: "edc2a2 cf9a9a df8d6c ae8ec1 4a3153 d6844f e6d5ff 9482c1 ac69da f5d690 ac789b b9766c a06998 a76956 8a585e 75424c".split(),
+    77: "f3c286 eaa66e ea9683 cf9375 4a344d c78267 b178b3 b1788a eac060 ffdf9c 926089 815482 6d467a 5c386b 512d5e 39214a".split(),
+    119: "7b9bd0 5c7bd4 7869aa 3666bb 715495 3f5393 43daff 2d56a3 4d4588 eb9b36 4b3176 2b2e63 21386e 1d305f 19274d 171e43".split(),
     80: "d8e4b3 b7ca9e 98aca0 84957e 152516 6c7c65 59684c 344940 649749 ccef83 9b992f e8be51 78791f 525620 373c17 1c2112".split(),
     81: "c8b28f af9a7d b18955 898680 152516 a76f2f 837057 6f6b61 649749 ccef83 825426 64523c 555144 504330 4a351f 2f281b".split(),
     82: "d8d99a b9ba8e ada692 92a07d 152516 8e927c 86856f 727e63 649749 ccef83 676e55 616144 4e5a40 41462d 323e28 202615".split(),

@@ -238,4 +238,14 @@ main =
   _ = tCarryover;
   _ = tScrap;
   _ = tSave;
+  # Trace the save/resume edge of tests/srs/requisition.srs with a live draw.
+  spent = F.step (blank Lg.reqBit) 0 (Md.ARequisition 1);
+  resumed = Sc.loadGame (Md.initMatch 0 1 1 2) (Sc.gameRec spent);
+  other = Ru.startTurn resumed 1;
+  own = Ru.startTurn other 0;
+  _ = check "resuming and starting the opponent turn preserve the spent allowance"
+    (resumed.cont == 1 and not (Lg.canRequisition resumed resumed.me)
+      and Lg.canRequisition resumed { resumed.me | reqUsed = 0 }
+      and other.me.reqUsed == 1 and own.me.reqUsed == 0
+      and Lg.canRequisition own { own.me | stock = Lg.reqCost own own.me });
   print "logistics checks passed".

@@ -1,0 +1,3 @@
+# Negative control: a broken resume forgets the spent allowance.
+import "requisition.srs".
+spent Count saved --> ready Count live. [brokenResume]

@@ -496,6 +496,20 @@ canopy =
       S.limbRibs "light" 4.0 (List.map (fn (r, y, w) -> (r * Num.cos a, y, r * Num.sin a, w)) [(0.0, 1966.0, 8.0), (366.0, 1910.0, 12.0), (711.0, 1710.0, 10.0), (956.0, 1401.0, 4.0)]) m)) m;
   m.
 
+# Fixed flanking radar bastions with swept crowns and forward-facing optical slits.
+bastion : S.Sculpt .
+bastion = S.each sides (fn side m ->
+  x=side*540.0;
+  m=P.loft "metal" [(x,40.0,180.0,194.0,370.0),(x,240.0,200.0,169.0,298.0)] m;
+  m=P.loft "stripe" [(x,238.0,200.0,172.0,302.0),(x+side*82.0,815.0,284.0,158.0,218.0),
+    (x+side*114.0,1010.0,326.0,98.0,133.0)] m;
+  m=bar "trim" (x,238.0,-108.0) (x+side*82.0,821.0,60.0) 51.0 28.0 m;
+  m=P.block "light" (x+side*82.0) 819.0 60.0 177.0 53.0 34.0 m;
+  # Wide optical arrays cant outward at the rear, clear of the moving fork.
+  tip=x+side*142.0;
+  m=P.loft "metal" [(tip,1001.0,328.0,80.0,86.0),(tip,1175.0,371.0,251.0,126.0)] m;
+  P.loft "light" [(tip,1175.0,371.0,222.0,99.0),(tip,1190.0,371.0,206.0,87.0)] m) S.empty.
+
 out = "models/units/scouts.fpr".
 
 # Every model by mesh prefix with its pivot height, in the order the file lists them.
@@ -510,7 +524,7 @@ models = [
   ("field114", pair_kit False, 421.0),
   ("field115", wing_panels, 0.0), ("field116", receiver, 0.0),
   ("field117", vault, 0.0), ("fieldPackets", packets, 0.0),
-  ("field118", spire, 0.0), ("fieldCanopy", canopy, 0.0)].
+  ("field118", spire, 0.0), ("fieldCanopy", canopy, 0.0), ("field119", bastion, 0.0)].
 
 # The models that are light alone: projections, traces and canopies.
 glows = ["fieldRelief", "fieldTrace", "fieldProjection", "fieldVeil", "fieldPackets", "fieldCanopy"].
