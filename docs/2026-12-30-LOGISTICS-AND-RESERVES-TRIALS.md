@@ -28,8 +28,8 @@ Two findings matter more than any single decision.
 - **Requisition is a Republic mechanic.** Republic VI is the only faction
   that runs short of cards, so it makes about two thirds of all
   requisitions and gains 6 to 7 wins per 100 games. No price in the trial
-  changes that. Logistics should stay optional until Republic is adjusted
-  or the owner accepts the shift.
+  changes that. The owner accepted this shift on 30 December 2026, so it
+  does not block logistics. Logistics is still an option chosen with **L**.
 - **The published reserves numbers no longer reproduce.** The faction
   rework and the balance pass changed the rules after
   `evidence/reserves-v1` was recorded. Of its 1,920 games, 427 now play out
