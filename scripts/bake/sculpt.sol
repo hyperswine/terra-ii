@@ -27,6 +27,11 @@ add mat faces m = case (faces, m) of
       then Sculpt (List.map (fn (name, batches) -> if name == mat then (name, faces :: batches) else (name, batches)) parts)
       else Sculpt (List.concat [parts, [(mat, [faces])]]).
 
+# Move the triangles of one group to the end of another and drop the first group.
+merged : String -> String -> Sculpt -> Sculpt .
+merged from into m = case m of Sculpt parts ->
+  add into (facesOf from m) (Sculpt (List.filter (fn (name, _) -> name != from) parts)).
+
 # The groups with their triangles in the order they were added.
 groups : Sculpt -> List (String, List ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64))) .
 groups m = case m of Sculpt parts -> List.map (fn (name, batches) -> (name, List.concat (L.reverse batches))) parts.
@@ -79,6 +84,21 @@ item items at = case List.drop (if at < 0.0 then List.len items + Num.round at e
     found :: _ -> found
   | [] -> error "no item {Num.round at} in a list of {List.len items}".
 
+# Whether a number is one of those listed.
+oneOf : F64 -> List F64 -> Bool .
+oneOf value listed = List.any (fn one -> one == value) listed.
+
+# The items from a position on, and those before a position: Python's xs[n:] and xs[:n].
+from : F64 -> List a -> List a .
+from start items = List.drop (Num.round start) items.
+
+upTo : F64 -> List a -> List a .
+upTo stop items = List.take (if stop < 0.0 then List.len items + Num.round stop else Num.round stop) items.
+
+# A list with one more item at its end: the bakers' append.
+push : a -> List a -> List a .
+push item items = List.concat [items, [item]].
+
 # The value listed for a key: the bakers' small lookup tables.
 pick : F64 -> List (F64, a) -> a .
 pick key table = case List.filter (fn (k, _) -> k == key) table of
@@ -100,11 +120,12 @@ ordered pair = case pair of (a, b) -> if b < a then (b, a) else pair.
 
 # Remainder of whole numbers, with the sign of the divisor as in Python.
 mod : F64 -> F64 -> F64 .
-mod a b = F64.ofInt (Num.round a % Num.round b).
+mod a b = if whole a == a and whole b == b then F64.ofInt (Num.round a % Num.round b) else error "mod of a fraction: {F64.str a} by {F64.str b}".
 
-# Whole-number division rounding down, as Python's //.
+# Whole-number division rounding down, as Python's //. The bakers only divide whole numbers
+# this way; a fraction stops the bake instead of being rounded quietly.
 floorDiv : F64 -> F64 -> F64 .
-floorDiv a b = F64.ofInt (Num.round a / Num.round b).
+floorDiv a b = if whole a == a and whole b == b then F64.ofInt (Num.round a / Num.round b) else error "floorDiv of a fraction: {F64.str a} by {F64.str b}".
 
 # Python's sum: from zero, left to right.
 sum : List F64 -> F64 .
@@ -191,6 +212,10 @@ limb mat nodes m = limbRibs mat 6.0 nodes m.
 # The mean of a ring of points, each coordinate summed in order.
 centre : List (F64, F64, F64) -> (F64, F64, F64) .
 centre ring = (sum (List.map xOf ring) / len ring, sum (List.map yOf ring) / len ring, sum (List.map zOf ring) / len ring).
+
+# Combine two points coordinate by coordinate.
+both : (F64 -> F64 -> F64) -> (F64, F64, F64) -> (F64, F64, F64) -> (F64, F64, F64) .
+both f a b = case (a, b) of ((ax, ay, az), (bx, by, bz)) -> (f ax bx, f ay by, f az bz).
 
 # A point with a radius: Python's (*point, radius).
 node : (F64, F64, F64) -> F64 -> (F64, F64, F64, F64) .
