@@ -29,7 +29,8 @@ Two findings matter more than any single decision.
   that runs short of cards, so it makes about two thirds of all
   requisitions and gains 6 to 7 wins per 100 games. No price in the trial
   changes that. The owner accepted this shift on 30 December 2026, so it
-  does not block logistics. Logistics is still an option chosen with **L**.
+  does not block logistics. New matches now start with logistics on, and
+  **L** on the faction screen turns it off.
 - **The published reserves numbers no longer reproduce.** The faction
   rework and the balance pass changed the rules after
   `evidence/reserves-v1` was recorded. Of its 1,920 games, 427 now play out

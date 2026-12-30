@@ -6,6 +6,9 @@
   (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). Every
   faction now fields its reserve in 65% to 83% of sides. Automaton
   Network managed 41% before.
+- **Logistics on by default.** A new match starts with requisition,
+  capture, depot storage and scrap. **L** on the faction screen turns them
+  off. Saved matches keep their rules.
 - **Logistics decisions.** Paired trials kept the requisition price, the
   once-a-turn cap, immediate uncapped capture and scrap without decay. In
   a logistics match the Level 2 opponent now values captures more highly.

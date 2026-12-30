@@ -1338,6 +1338,8 @@ neutralVisibility unused =
 
 main =
   menu=Md.initModel;
+  (boot,bootTasks)=Gm.init 0;
+  _=check "a new game starts with logistics on" (boot.logistics==7 and menu.logistics==0);
   _=check "Doctrine default and Pylon catalogue" (menu.arm==5 and List.length (Md.catalogue menu 3)==17);
   (classic,_)=Inp.titleKey menu 32;
   original=Inp.freshMatch classic 3 1 122 183;

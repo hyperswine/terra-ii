@@ -103,10 +103,11 @@ Trucks and tanks have distinct low idles. Human Continuity Project units ring wi
 
 The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, requisition or a mulligan.
 
-### Optional logistics
+### Logistics
 
-Press **L** on the faction screen to toggle logistics for a new match.
-Both sides use the same rules. With no selection, **L** during your turn
+New matches start with logistics on. Press **L** on the faction screen to
+turn it off or on for a new match. Saved matches keep the rules they
+started with. Both sides use the same rules. With no selection, **L** during your turn
 draws one card for 2 supply plus your hand size, once per turn. You need
 space in hand and a card in the deck. The HUD shows the price, supply
 you can keep and total scrap. Online depots raise the carryover limit.
