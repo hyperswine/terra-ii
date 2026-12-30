@@ -14,7 +14,7 @@ socket id (x,y,z) yaw t =
   (fx,fz)=Mo.facing yaw;
   (x+fx*430/1000,y+1060 - compression id t,z+fz*430/1000).
 
-# Paint names are also the material groups emitted by bake-network.py.
+# Paint names are also the material groups emitted by bake-network.sol.
 group es id key at rot k paint names =
   List.fold (fn acc name ->
     Ent "walker{id}_{key}_{name}" at rot (k,k,k) (paint name) :: acc) es names.
