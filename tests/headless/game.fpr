@@ -4,6 +4,7 @@
 # (docs/2026-11-12-GAME-MVU.md, step 6).
 profile extbase.
 
+K = use "std/keys".
 Mvu = use "std/mvu".
 Game = use "std/game".
 AC = use "std/actor".
@@ -1340,6 +1341,18 @@ main =
   menu=Md.initModel;
   (boot,bootTasks)=Gm.init 0;
   _=check "a new game starts with logistics on" (boot.logistics==7 and menu.logistics==0);
+  savedOff=Sv.loadGame boot (Sv.gameRec {menu | tno=3});
+  (resumeOff,_)=Inp.titleKey savedOff K.keyEnter;
+  (newOn,_)=Inp.titleKey savedOff K.keyN;
+  (picked,_)=Inp.titleKey savedOff K.keyRight;
+  (off,_)=Inp.titleKey savedOff K.keyL;
+  (newOff,_)=Inp.titleKey off K.keyEnter;
+  (back,_)=Inp.toTitle newOff;
+  (stillOff,_)=Inp.titleKey back K.keyN;
+  _=check "a legacy snapshot continues without logistics and a new deal uses the boot default"
+    (savedOff.cont==1 and resumeOff.logistics==0 and newOn.logistics==7 and picked.cont==0 and picked.logistics==7);
+  _=check "explicit logistics opt-out survives returning to the title"
+    (off.cont==0 and newOff.logistics==0 and stillOff.logistics==0);
   _=check "Doctrine default and Pylon catalogue" (menu.arm==5 and List.length (Md.catalogue menu 3)==17);
   (classic,_)=Inp.titleKey menu 32;
   original=Inp.freshMatch classic 3 1 122 183;

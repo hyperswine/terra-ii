@@ -123,7 +123,7 @@ summary seat first last tier specs =
   totals = L.fold (fn acc deal ->
     (seed, x, y) = deal;
     rows = L.map (fn spec -> (bits, trial) = spec; Sys.arena (fn _ -> result seat bits trial tier seed x y)) arms;
-    control = (L.getWithDefault (result seat 0 0 tier seed x y) 0 rows).over;
+    control = case rows of r :: _ -> r.over | Nil -> error "missing control arm";
     L.map (fn pair -> (i, r) = pair; add (L.getWithDefault blank i acc) r control x y) (L.indexed rows))
     (L.map (fn spec -> blank) arms) deals;
   _ = L.map (fn pair ->

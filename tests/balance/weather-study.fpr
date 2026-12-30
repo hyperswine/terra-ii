@@ -40,7 +40,7 @@ step seat candidate pair =
   a=Sys.arena (fn _ ->
     base=G.frozenWeights m 2;
     g=if s==seat then G.withClimate base (genes candidate) else base;
-    G.choose g (F.observe m s));
+    G.choose g (F.observe {m | weatherAI=s==seat} s));
   us=Sys.timeUs Unit - before;
   ending=case a of M.AEnd _ -> True | other -> False;
   resolved=F.resolve m s a;

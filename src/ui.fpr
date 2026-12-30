@@ -564,8 +564,11 @@ titleTree m =
               centred (lbl 14 Pl.yellow "E  {Bal.modeName m.extended}     H  {Md.hudName m}     D  {if m.arm==0 then "Classic" else "Doctrine"}     W  {Weather.name m.weather}") ::
               centred (lbl 12 Pl.inkDim (if m.weather==0 then "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended} HP   |   ENV damage {Bal.softEnv + Bal.envDelay m.extended}/{Bal.maxEnv + Bal.envDelay m.extended}"
                  else "HQ {Bal.hqFor m.extended} HP   |   Units +{Bal.unitBonus m.extended}   |   ENV {Weather.thresholds m}   |   Y  {if m.weatherAI then "Weather AI" else "Frozen AI"}")) ::
-              centred (lbl 12 (if m.arm==Md.reserveArm then Pl.yellow else Pl.inkDim)
-                "R  Round {Md.reserveRound} heavy reserves   /   {if m.arm==Md.reserveArm then "ON" else "OFF"}     L  Logistics   /   {if m.logistics!=0 then "ON" else "OFF"}") ::
+              centred (Box [Row,Gap 18,Mid]
+                [lbl 12 (if m.arm==Md.reserveArm then Pl.yellow else Pl.inkDim)
+                   "R  Round {Md.reserveRound} heavy reserves   /   {if m.arm==Md.reserveArm then "ON" else "OFF"}",
+                 lbl 12 (if Lg.forNewGame m!=0 then Pl.yellow else Pl.inkDim)
+                   "L  Logistics{if m.cont==1 then " (new)" else ""}   /   {if Lg.forNewGame m!=0 then "ON" else "OFF"}"]) ::
               centred (lbl 20 blink (if m.cont == 1 then "ENTER  continue turn {m.tno}      N  new game" else "press ENTER")) ::
               spacer 4 ::
               [centred (lbl 12 Pl.inkDim "C  cards      K  keys      S  stats      M  music      Q  quit")]);

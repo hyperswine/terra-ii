@@ -3,16 +3,20 @@
 ## Unreleased
 
 - **Reserve costs.** Citadel Battalion costs 8 (was 6), Siege Mainframe 4
-  (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). Every
-  faction now fields its reserve in 65% to 83% of sides. Automaton
-  Network managed 41% before.
+  (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). In the original
+  Level 2 validation without logistics, factions deployed their reserve in
+  65% to 83% of sides. Automaton Network managed 41% before. On fresh deals with logistics on, the
+  range was 53% to 79%. Reserves remain optional.
 - **Logistics on by default.** A new match starts with requisition,
   capture, depot storage and scrap. **L** on the faction screen turns them
-  off. Saved matches keep their rules.
+  off. Continue keeps saved rules. New Game uses the session choice even
+  when an older save is waiting. Reserves and logistics light up independently.
 - **Logistics decisions.** Paired trials kept the requisition price, the
   once-a-turn cap, immediate uncapped capture and scrap without decay. In
-  a logistics match the Level 2 opponent now values captures more highly.
-- Both are reported in the
+  a logistics match Levels 1 and 2 and the Level 3 search prior value
+  captures more highly. Logistics no longer enables weather scoring when
+  Weather AI is off.
+- See the
   [30 December trials](docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
 
 ## 1.0.0 · 30 December 2026
