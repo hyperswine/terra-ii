@@ -27,6 +27,29 @@ add mat faces m = case (faces, m) of
       then Sculpt (List.map (fn (name, batches) -> if name == mat then (name, faces :: batches) else (name, batches)) parts)
       else Sculpt (List.concat [parts, [(mat, [faces])]]).
 
+# Every triangle raised by a height.
+lifted : F64 -> Sculpt -> Sculpt .
+lifted height m = case m of Sculpt parts ->
+  Sculpt (List.map (fn (name, batches) -> (name, List.map (fn faces -> lowered (0.0 - height) faces) batches)) parts).
+
+# Every triangle raised by a height, except in the groups named.
+liftedExcept : List String -> F64 -> Sculpt -> Sculpt .
+liftedExcept fixed height m = case m of Sculpt parts ->
+  Sculpt (List.map (fn (name, batches) -> if among name fixed then (name, batches) else (name, List.map (fn faces -> lowered (0.0 - height) faces) batches)) parts).
+
+# A group under a new name, moved to the end of the groups.
+renamed : String -> String -> Sculpt -> Sculpt .
+renamed from to m = case m of Sculpt parts ->
+  Sculpt (List.concat [List.filter (fn (name, _) -> name != from and name != to) parts, [(to, [facesOf from m])]]).
+
+# The groups of another sculpt put over this one: a group that exists is replaced where it
+# stands, a new one goes to the end.
+updated : Sculpt -> Sculpt -> Sculpt .
+updated extra m = each (groups extra) (fn (name, faces) into -> case into of Sculpt parts ->
+    if List.any (fn (own, _) -> own == name) parts
+    then Sculpt (List.map (fn (own, batches) -> if own == name then (own, [faces]) else (own, batches)) parts)
+    else Sculpt (List.concat [parts, [(name, [faces])]])) m.
+
 # Move the triangles of one group to the end of another and drop the first group.
 merged : String -> String -> Sculpt -> Sculpt .
 merged from into m = case m of Sculpt parts ->
@@ -84,6 +107,10 @@ item items at = case List.drop (if at < 0.0 then List.len items + Num.round at e
     found :: _ -> found
   | [] -> error "no item {Num.round at} in a list of {List.len items}".
 
+# Whether a name is one of those listed.
+among : String -> List String -> Bool .
+among name listed = List.any (fn one -> one == name) listed.
+
 # Whether a number is one of those listed.
 oneOf : F64 -> List F64 -> Bool .
 oneOf value listed = List.any (fn one -> one == value) listed.
@@ -98,6 +125,10 @@ upTo stop items = List.take (if stop < 0.0 then List.len items + Num.round stop 
 # A list with one more item at its end: the bakers' append.
 push : a -> List a -> List a .
 push item items = List.concat [items, [item]].
+
+# A list walked forwards (1) or backwards (-1): Python's xs[::step] for the mirrored sides.
+stride : F64 -> List a -> List a .
+stride step items = if step == 1.0 then items else if step == -1.0 then L.reverse items else error "stride takes 1 or -1, not {F64.str step}".
 
 # The value listed for a key: the bakers' small lookup tables.
 pick : F64 -> List (F64, a) -> a .
