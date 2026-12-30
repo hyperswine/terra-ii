@@ -48,7 +48,7 @@ tParity =
 tRequisition =
   m0 = blank Lg.reqBit;
   # hand = [3, 4] -> cost = 2 + 2 = 4; stock = 10 -> 6, hand len 3, deck len 2, reqUsed = 1
-  ok1 = Lg.reqCost m0.me == 4 and Lg.canRequisition m0 m0.me
+  ok1 = Lg.reqCost m0 m0.me == 4 and Lg.canRequisition m0 m0.me
     and L.member (Md.ARequisition 1) (F.legalActions (F.observe m0 0));
   m1 = F.step m0 0 (Md.ARequisition 1);
   ok2 = m1.me.stock == 6 and List.len m1.me.hand == 3 and List.len m1.me.deck == 2 and m1.me.reqUsed == 1;
@@ -188,7 +188,49 @@ tControls =
   v=F.observe {m | me=Lg.setScrap {m.me | hand=[22]} 1 0 1} 0;
   g=G.weights v 2;
   check "prefer a deployable crew within reach of a wreck" (G.score g v (Md.ACall 1 0 2 1)>G.score g v (Md.ACall 1 0 2 2)).
+# 7. Trial variants (m.lgTrial). Each changes one rule and nothing when it is 0.
+tTrials =
+  req = blank Lg.reqBit;
+  price = fn t -> Lg.reqCost { req | lgTrial = t } req.me;
+  okPrice = price 0 == 4 and price 1 == 3 and price 2 == 5 and price 512 == 6 and price 2048 == 6;
+  lowOnly = { req | lgTrial = 3 };
+  okLow = Lg.canRequisition { lowOnly | me = { lowOnly.me | hand = [3, 4] } } { lowOnly.me | hand = [3, 4] }
+    and not (Lg.canRequisition { lowOnly | me = { lowOnly.me | hand = [3, 4, 5] } } { lowOnly.me | hand = [3, 4, 5] });
+  many = { req | lgTrial = 4, me = { req.me | stock = 20 } };
+  again = F.step many 0 (Md.ARequisition 1);
+  # 2 + 2 cards, then 2 + 3 cards + 2 for the second draw of the turn.
+  okMany = again.me.stock == 16 and Lg.canRequisition again again.me and Lg.reqCost again again.me == 7
+    and (Ru.startTurn again 0).me.reqUsed == 0;
+  cap = blank Lg.capBit;
+  depots = place (place cap 1 2 0 (unit 21 0)) 1 2 1 (unit 1 0);
+  late = Ru.slay { depots | lgTrial = 8 } 1 2 0;
+  okLate = late.me.stock == 10 and late.me.capDue == 3
+    and (Ru.startTurn late 0).me.stock == Int.min 10 (Lg.carryoverCap late late.me) + Bd.rate late late.me + 3
+    and (Ru.startTurn late 0).me.capDue == 0;
+  capped = Ru.slay (Ru.slay { depots | lgTrial = 16 } 1 2 0) 1 2 1;
+  okCapped = capped.me.stock == 12 and (Ru.slay (Ru.startTurn capped 1) 1 2 1).me.stock >= capped.me.stock;
+  heavy = place (blank (Lg.capBit + Lg.scrapBit)) 1 1 2 (unit 33 0);
+  paid = Ru.slay { heavy | lgTrial = 32 } 1 1 2;
+  plain = Ru.slay heavy 1 1 2;
+  okHeavy = paid.me.stock == 11 and Lg.totalScrap paid.en == 0 and plain.me.stock == 10 and Lg.scrapAt plain.en 1 2 == 2;
+  scrap = blank Lg.scrapBit;
+  pile = { scrap | en = Lg.setScrap scrap.en 1 2 2 };
+  crew = place pile 0 2 1 { (unit 22 0) | ready = 1 };
+  okEnemy = not (Lg.canRecover crew 0 2 1 3 2) and Lg.canRecover { crew | lgTrial = 64 } 0 2 1 3 2
+    and L.member (Md.ARecover 1 2 1 3 2) (F.legalActions (F.observe { crew | lgTrial = 64 } 0));
+  looted = F.step { crew | lgTrial = 64 } 0 (Md.ARecover 1 2 1 3 2);
+  okLoot = looted.me.stock == crew.me.stock + 1 and Lg.scrapAt looted.en 1 2 == 1;
+  mine = { scrap | me = Lg.setScrap scrap.me 1 2 2, lgTrial = 128 };
+  okDecay = Lg.scrapAt (Ru.startTurn { mine | tno = 3 } 0).me 1 2 == 1
+    and Lg.scrapAt (Ru.startTurn { mine | tno = 3, lgTrial = 0 } 0).me 1 2 == 2;
+  _ = check "trial requisition prices, low-hand rule and repeated draws" (okPrice and okLow and okMany);
+  _ = check "trial delayed and capped capture" (okLate and okCapped);
+  _ = check "trial heavy reward replaces scrap" okHeavy;
+  _ = check "trial enemy-side salvage" (okEnemy and okLoot);
+  check "trial scrap decay in even rounds" okDecay.
+
 main =
+  _ = tTrials;
   _ = tControls;
   _ = tParity;
   _ = tRequisition;

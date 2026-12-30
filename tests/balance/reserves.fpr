@@ -9,6 +9,7 @@ G = use "actionpolicy".
 F = use "fullactions".
 Memory = use "cardmemory".
 L = use "std/list".
+String = use "std/string".
 
 expect name ok = if ok then Unit else error name.
 check f =
@@ -52,29 +53,71 @@ step pair =
   called=case a of M.ACall _ i z c -> C.reserve (L.getWithDefault 0 i p.hand) | other -> False;
   fired=case a of M.AAttack _ z c tz tc -> C.reserve (B.slotOf p z c).id | other -> False;
   legal=L.any (fn id -> C.reserve id and L.any (fn c -> R.canPlace p (C.cardOf id) 1 c) [0,1,2,3,4]) p.hand;
+  # Why a held reserve stays in hand: no supply for it, or no empty front tile.
+  held=L.any C.reserve p.hand;
+  afford=L.any (fn id -> C.reserve id and p.stock>=R.deploymentCost p (C.cardOf id) 1) p.hand;
+  room=held and L.any (fn c -> not (B.occ p 1 c)) [0,1,2,3,4];
   resolved=F.resolve m s a;
   next=if ending then {(R.startTurn resolved (1 - s)) | queue=Nil} else resolved;
   side=if s==0 then d.a else d.b;
   t={side | reached=side.reached or m.tno>=M.reserveRound,legal=side.legal or legal,
-     called=side.called or called,fired=side.fired or fired};
+     called=side.called or called,fired=side.fired or fired,
+     afford=side.afford or afford,room=side.room or room};
   stats=if s==0 then {d | a=t,n=d.n+1} else {d | b=t,n=d.n+1};
   if d.n>800 or (next==m and m.over==0) then error "stalled trial" else
     (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil,raidStrikes=Nil},stats)).
 
-game tier seed x y arm =
+integer s = case String.toInt s of Ok n -> n | Err e -> error "expected an integer, got {s}".
+play tier seed x y arm =
   deal=fn f -> 8675309+seed*1973+f*997;
   start=M.trialMatch arm 2 tier x y (deal x) (deal y);
-  side={reached=False,legal=False,called=False,fired=False};
-  (m,t)=Sys.loop (R.startTurn start 0,{a=side,b=side,n=0}) step;
-  print "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired}".
+  side={reached=False,legal=False,called=False,fired=False,afford=False,room=False};
+  Sys.loop (R.startTurn start 0,{a=side,b=side,n=0}) step.
+game tier seed x y arm =
+  (m,t)=play tier seed x y arm;
+  print "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired},{t.a.afford},{t.b.afford},{t.a.room},{t.b.room}".
 
-main = case Sys.args Unit of
-  ["study"] ->
-    _=print "tier,deal,first,second,arm,winner,round,reached0,reached1,legal0,legal1,called0,called1,fired0,fired1";
+study first last =
+    _=print "tier,deal,first,second,arm,winner,round,reached0,reached1,legal0,legal1,called0,called1,fired0,fired1,afford0,afford1,room0,room1";
     factions=C.range 0 5;
     _=L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
       if x==y then Unit else
         _=L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm];
-        Unit) factions) factions) (C.range 500 503)) [0,1,2,3];
-    Unit
+        Unit) factions) factions) (C.range first last)) [0,1,2,3];
+    Unit.
+# ---- totals ---------------------------------------------------------------------------
+# One row per faction over every length: how often its sides reached the
+# delivery round, could ever pay for the reserve, had a legal placement,
+# called it and attacked with it, and its wins without and with reserves.
+bi b = if b then 1 else 0.
+tally acc f won side =
+  row=L.getWithDefault [0,0,0,0,0,0,0] f acc;
+  next=L.map (fn pair -> (v,n)=pair; v+n) (L.zip row [1,bi won,bi side.reached,bi side.afford,bi side.legal,bi side.called,bi side.fired]);
+  L.map (fn pair -> (k,old)=pair; if k==f then next else old) (L.indexed acc).
+summary first last =
+  factions=C.range 0 5;
+  deals=L.concatMap (fn tier -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else [(tier,seed,x,y)]) factions) factions) (C.range first last)) [0,1,2,3];
+  empty=L.map (fn f -> [0,0,0,0,0,0,0]) factions;
+  (control,trial,all)=L.fold (fn acc deal ->
+    (c,t,o)=acc; (tier,seed,x,y)=deal;
+    (cw,cr)=Sys.arena (fn _ -> (m,d)=play tier seed x y 5; (m.over,m.tno));
+    (tw,tr,a,b)=Sys.arena (fn _ -> (m,d)=play tier seed x y M.reserveArm; (m.over,m.tno,d.a,d.b));
+    none={reached=False,legal=False,called=False,fired=False,afford=False,room=False};
+    (tally (tally c x (cw==1) none) y (cw==2) none,
+     tally (tally t x (tw==1) a) y (tw==2) b,
+     L.map (fn pair -> (v,n)=pair; v+n) (L.zip o [1,bi (cw==1),bi (tw==1),bi (cw!=tw),cr,tr])))
+    (empty,empty,[0,0,0,0,0,0]) deals;
+  _=print "faction,sides,controlWins,reserveWins,reached,couldPay,legal,called,attacked";
+  _=L.map (fn f ->
+    c=L.getWithDefault Nil f control; t=L.getWithDefault Nil f trial;
+    at=fn xs i -> L.getWithDefault 0 i xs;
+    print "{C.facName f},{at t 0},{at c 1},{at t 1},{at t 2},{at t 3},{at t 4},{at t 5},{at t 6}") factions;
+  print "games,controlFirstWins,reserveFirstWins,changedWinners,controlRounds,reserveRounds\n{String.join "," (L.map (fn n -> "{n}") all)}".
+
+# "study" alone replays deals 500-503; "study FIRST LAST" plays other deals.
+main = case Sys.args Unit of
+    ["study"] -> study 500 503
+  | ["study", first, last] -> study (integer first) (integer last)
+  | ["summary", first, last] -> summary (integer first) (integer last)
   | _ -> _=L.map check (C.range 0 5); Unit.

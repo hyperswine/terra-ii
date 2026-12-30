@@ -1,5 +1,17 @@
 # Terra II release notes
 
+## Unreleased
+
+- **Reserve costs.** Citadel Battalion costs 8 (was 6), Siege Mainframe 4
+  (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). Every
+  faction now fields its reserve in 65% to 83% of sides. Automaton
+  Network managed 41% before.
+- **Logistics decisions.** Paired trials kept the requisition price, the
+  once-a-turn cap, immediate uncapped capture and scrap without decay. In
+  a logistics match the Level 2 opponent now values captures more highly.
+- Both are reported in the
+  [30 December trials](docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
+
 ## 1.0.0 · 30 December 2026
 
 The first tagged release. `terra-ii.qa` is built with QOS Portable SDK 0.9.8

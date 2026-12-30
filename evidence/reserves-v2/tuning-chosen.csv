@@ -1,0 +1,9 @@
+faction,sides,controlWins,reserveWins,reached,couldPay,legal,called,attacked
+Republic VI,1600,906,994,1599,1388,1302,1293,1236
+Southern Empire,1600,1053,974,1599,1140,1095,1090,1020
+Automaton Network,1600,923,835,1598,1321,1299,1288,1236
+Human Continuity Project,1600,566,591,1595,1247,1228,1225,1172
+Hiveform,1600,662,684,1596,1295,1270,1269,1186
+Northeastern Reconnaissance,1600,690,722,1599,1082,1051,1047,990
+games,controlFirstWins,reserveFirstWins,changedWinners,controlRounds,reserveRounds
+4800,2378,2477,705,67264,65980

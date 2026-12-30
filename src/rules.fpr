@@ -64,8 +64,8 @@ clearMob m s z c tc =
 requisition m s =
   p = Bd.sideOf m s;
   if not (Lg.canRequisition m p) then m else
-    cost = Lg.reqCost p;
-    paid = { p | stock = p.stock - cost, reqUsed = 1 };
+    cost = Lg.reqCost m p;
+    paid = { p | stock = p.stock - cost, reqUsed = p.reqUsed + 1 };
     (p2, m2) = draw (Bd.setSide m s paid) s paid;
     Md.note m2 "{Md.sideName s}: Emergency requisition (-{cost} supply)".
 
@@ -73,14 +73,17 @@ recoverScrap m s fz fc tz tc =
   if not (Lg.canRecover m s fz fc tz tc) then m else
     p = Bd.sideOf m s;
     u = Bd.slotOf p fz fc;
-    p1 = Lg.setScrap p tz tc (Lg.scrapAt p tz tc - 1);
-    m1 = spend (Bd.setSide m s p1) s fz fc;
+    taken = if tz == 3 then
+        foe = Bd.sideOf m (1 - s);
+        Bd.setSide m (1 - s) (Lg.setScrap foe 1 tc (Lg.scrapAt foe 1 tc - 1))
+      else Bd.setSide m s (Lg.setScrap p tz tc (Lg.scrapAt p tz tc - 1));
+    m1 = spend taken s fz fc;
     if u.id == 22 then
       p2 = Bd.sideOf m1 s;
       gained = Bd.setSide m1 s { p2 | stock = p2.stock + 1 };
       Md.note { gained | supplyMade = Md.setValue gained.supplyMade s (Md.sideValue gained.supplyMade s + 1) } "Salvage Crew: recovered +1 supply from scrap"
     else
-      rz = Lg.repairZone (Bd.sideOf m1 s) tz tc;
+      rz = Lg.repairZone (Bd.sideOf m1 s) (Lg.ownRow tz) tc;
       if rz == 0 then m1 else healUnit m1 s rz tc 2.
 
 spawnMob m s =
@@ -154,15 +157,16 @@ startTurnEconomy before s openingSupply shortfallOn =
   p = Bd.sideOf m s;
   eng = repairBonus p;
   enemy=Bd.sideOf m (1 - s);
-  refreshed = { p | participants=0,grantUsed=0,paid=0,fallen=0,earned=0,spliced=0,evolved=0,reqUsed=0,fwd = L.map (fn u -> if u.id==112 then {u | down=0,rdy=0} else u) (readyRow p.fwd), rear = repairRow (readyRow p.rear) (1 + eng) };
+  due = p.capDue;
+  refreshed = { (Lg.decayed m p) | participants=0,grantUsed=0,paid=0,fallen=0,earned=0,spliced=0,evolved=0,reqUsed=0,capDue=0,capGot=0,fwd = L.map (fn u -> if u.id==112 then {u | down=0,rdy=0} else u) (readyRow p.fwd), rear = repairRow (readyRow p.rear) (1 + eng) };
   p1 = if Doc.republic p then republicStart refreshed else if Doc.hcp p then
     restore=fn u -> if u.id==67 and Doc.eligible u then repairOne u 1 else u;
     {refreshed | fwd=L.map restore refreshed.fwd,rear=L.map restore refreshed.rear}
     else refreshed;
-  m1 = Bd.setSide (Bd.setSide m (1 - s) {enemy | fallen=0}) s p1;
+  m1 = Bd.setSide (Bd.setSide m (1 - s) {enemy | fallen=0,capGot=0}) s p1;
   r = Bd.rate m1 p1;
   bonus = if s != m.firstSide and m.tno == 1 then openingSupply else 0;
-  balance = Int.min p1.stock (Lg.carryoverCap m1 p1) + r;
+  balance = Int.min p1.stock (Lg.carryoverCap m1 p1) + r + due;
   stock2 = Int.max 0 balance + bonus;
   charged = if shortfallOn and balance < 0 then applyShortfall m1 s (0 - balance) Nil else m1;
   grantText = if bonus > 0 then " (opening +{bonus})" else "";
@@ -706,7 +710,7 @@ deathWith m s z c raiseEnv playerKill =
   spliced = if not (Hive.wild u) and p.spliced==0 and Hive.rearHas p 83 then {(Hive.gain p 1) | spliced=1} else p;
   loss=if Hive.wild u then spliced else {spliced | fallen=Int.min 2 (spliced.fallen+1),
     respawns=spliced.respawns+Pr.bi (u.id==84),deck=if u.id==84 then spliced.deck + [84] else spliced.deck};
-  scrapGain = if Lg.hasScrap m and not (Hive.wild u) then Lg.scrapYield u.id else 0;
+  scrapGain = if Lg.hasScrap m and not (Hive.wild u) and not (Lg.heavyReward m and playerKill) then Lg.scrapYield u.id else 0;
   loss2 = Lg.addScrap loss z c scrapGain;
   fallen = Bd.setSide (loseEyes m s u) s (Bd.setSlot loss2 z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
@@ -717,10 +721,13 @@ deathWith m s z c raiseEnv playerKill =
   crossed=List.len (L.filter (fn n -> m.env<n and env>=n) [4,8,12,16]);
   m2=L.fold (fn state side -> owner=Bd.sideOf state side;
     if crossed>0 and Hive.rearHas owner 82 then Bd.setSide state side (Hive.gain owner crossed) else state) fallen [0,1];
-  capVal = if Lg.hasCapture m and playerKill and not (Hive.wild u) then Lg.captureValue u.id else 0;
+  captor = Bd.sideOf m2 (1 - s);
+  capRaw = if Lg.hasCapture m and playerKill and not (Hive.wild u)
+    then Lg.captureValue u.id + (if Lg.heavyReward m and Cd.heavy u.id then 1 else 0) else 0;
+  capVal = Lg.captureGrant m captor capRaw;
   mCap = if capVal > 0 then
-    captor = Bd.sideOf m2 (1 - s);
-    Md.note { (Bd.setSide m2 (1 - s) { captor | stock = captor.stock + capVal }) | supplyMade = Md.setValue m2.supplyMade (1 - s) (Md.sideValue m2.supplyMade (1 - s) + capVal) } "Captured logistics: +{capVal} supply"
+    credited = if Lg.delayedCapture m then { captor | capDue = captor.capDue + capVal } else { captor | stock = captor.stock + capVal };
+    Md.note { (Bd.setSide m2 (1 - s) { credited | capGot = captor.capGot + capVal, capTotal = captor.capTotal + capVal }) | supplyMade = Md.setValue m2.supplyMade (1 - s) (Md.sideValue m2.supplyMade (1 - s) + capVal) } "Captured logistics: +{capVal} supply"
     else m2;
   wreck = if u.down == 0 then Wr.parts u.id else Wr.Plain;
   sound = if Hive.wild u and u.down==0 then Voice.collapse u.id

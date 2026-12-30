@@ -90,7 +90,7 @@ initWithBroodDeck level tier f0 f1 s0 s1 brood =
   (h0, r0) = Pr.split d0 5 Nil;
   (h1, r1) = Pr.split d1 5 Nil;
   { # match & rules configuration
-    weather=0,phaseOffset=0,pressure=0,weatherAI=False,logistics=0,extended=tier, difficulty=level, ecology=True, shortfall=True,
+    weather=0,phaseOffset=0,pressure=0,weatherAI=False,logistics=0,lgTrial=0,extended=tier, difficulty=level, ecology=True, shortfall=True,
     # Classic is the simulation baseline. initModel selects Doctrine at boot.
     arm=0,supportTrial=False, offensiveKill=False,
     broodDeck=brood, broodPolicy=Difficulty.broodWeights level,
