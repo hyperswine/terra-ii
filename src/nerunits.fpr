@@ -1,4 +1,4 @@
-# NER miniatures. Mesh names and waist pivots match scripts/bake-ner-models.py.
+# NER miniatures. Mesh names and waist pivots match scripts/bake-ner-models.sol.
 # The shared scene supplies deployment, movement, hit and death transforms.
 Md = use "model".
 Cd = use "cards".

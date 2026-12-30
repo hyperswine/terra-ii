@@ -4,7 +4,7 @@
 #
 #   empty |> pod "shell" 0.0 236.0 40.0 370.0 165.0 409.0 |> each sides (fn s m -> ...)
 #
-# It replaces the Sculpt class, shield and place of scripts/bake-hive-models.py. Every
+# It is the Sculpt class, shield and place of the earlier Python bakers, in Sol. Every
 # expression keeps the order of operations of the Python it replaces, because the bakers
 # round to whole millitiles and many vertices sit exactly on a half.
 L = use "std/list".
@@ -122,6 +122,25 @@ from start items = List.drop (Num.round start) items.
 upTo : F64 -> List a -> List a .
 upTo stop items = List.take (if stop < 0.0 then List.len items + Num.round stop else Num.round stop) items.
 
+# A number times itself.
+sq : F64 -> F64 .
+sq x = x * x.
+
+# A number with its fraction dropped, toward zero.
+trunc : F64 -> F64 .
+trunc x = if x >= 0.0 then F64.ofInt (Num.floor x) else 0.0 - F64.ofInt (Num.floor (0.0 - x)).
+
+# The items from one position up to, not including, another; a negative end counts from
+# the end of the list.
+slice : F64 -> F64 -> List a -> List a .
+slice start stop items = upTo ((if stop < 0.0 then len items + stop else stop) - start) (from start items).
+
+# The value listed for a pair of numbers.
+pickPair : (F64, F64) -> List ((F64, F64), a) -> a .
+pickPair key table = case key of (first, second) -> case List.filter (fn ((a, b), _) -> a == first and b == second) table of
+    (_, value) :: _ -> value
+  | [] -> error "no entry for ({Num.round first}, {Num.round second})".
+
 # A list with one more item at its end: the bakers' append.
 push : a -> List a -> List a .
 push item items = List.concat [items, [item]].
@@ -188,6 +207,10 @@ wholePoint p = case p of (x, y, z) -> (whole x, whole y, whole z).
 
 samePoint : (F64, F64, F64) -> (F64, F64, F64) -> Bool .
 samePoint a b = case (a, b) of ((ax, ay, az), (bx, by, bz)) -> ax == bx and ay == by and az == bz.
+
+# Whether three points are all different.
+distinct : (F64, F64, F64) -> (F64, F64, F64) -> (F64, F64, F64) -> Bool .
+distinct a b c = not (samePoint a b or samePoint a c or samePoint b c).
 
 # A triangle rounded to whole millitiles, or nothing when rounding made two corners meet.
 solid : ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64)) -> List ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64)) .
@@ -284,6 +307,10 @@ within : F64 -> List ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64)) -> Bool
 within limit faces =
   inside = (fn p -> case p of (x, _, z) -> abs x < limit and abs z < limit);
   List.all (fn (a, b, c) -> inside a and inside b and inside c) faces.
+
+# Whether every corner of every group lies within a limit of the vertical axis.
+allWithin : F64 -> Sculpt -> Bool .
+allWithin limit m = List.all (fn (_, faces) -> within limit faces) (groups m).
 
 # The lowest corner height among triangles.
 lowest : List ((F64, F64, F64), (F64, F64, F64), (F64, F64, F64)) -> F64 .

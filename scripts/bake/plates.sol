@@ -1,5 +1,5 @@
 # Intent: bevelled plates and boxes shared by the vehicle, walker and drone bakers. It
-# replaces plate and box of scripts/bake-armour.py with the same arithmetic.
+# is plate and box of the earlier Python armour baker, with the same arithmetic.
 S = use "sculpt".
 L = use "std/list".
 

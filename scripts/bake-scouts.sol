@@ -317,7 +317,7 @@ phantom =
 
 pair_kit : Bool -> S.Sculpt .
 pair_kit shade =
-  # Match the two independent crew placements from bake-ner-models.py.
+  # Match the two independent crew placements from bake-ner-models.sol.
   # Each upper kit starts at its own waist, then shares the squad pivot.
   pair = S.empty;
   poses = (if shade then [(-260.0, -225.0, 0.88, 0.17), (363.0, 269.0, 0.7, -0.32)] else [(-348.0, -148.0, 0.79, 0.06), (309.0, 262.0, 0.86, -0.06)]);

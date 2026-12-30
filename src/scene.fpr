@@ -940,7 +940,7 @@ projOf m es s row c tz tc t =
               then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0
               else tankShot es from to yaw t.
 
-# Match the central trumpet of battery() in bake-hive-models.py.
+# Match the central trumpet of battery() in bake-hive-models.sol.
 acidMouth (x,y,z) yaw =
   (fx,fz)=Mo.facing yaw;
   (x+fx*331/1000,y+1126,z+fz*331/1000).
