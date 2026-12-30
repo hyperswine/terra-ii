@@ -1,6 +1,16 @@
 # Terra II release notes
 
-## Unreleased · 25 December 2026
+## 1.0.0 · 30 December 2026
+
+The first tagged release. `terra-ii.qa` is built with QOS Portable SDK 0.9.8
+(FP-RISC 0.24.0). Install it on a Main disk with
+`qos disk add MAIN.disk terra-ii.qa`, or build and play a checkout with
+`sol project.sol run`.
+
+### Tooling
+
+- **Scripts in Sol.** Three balance reports and fourteen mesh bakers moved
+  from Python to Sol. New scripts are written in Sol only.
 
 ### Battlefield visuals
 

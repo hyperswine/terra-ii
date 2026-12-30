@@ -27,13 +27,12 @@ AA batteries intercept in their own and adjacent target columns. Use **O** on re
 
 ## Install and run
 
-Requires QOS Portable SDK 0.7.0 or later in the 0.7 series, which carries FP-RISC 0.19.0. Tested on macOS ARM64.
+Requires QOS Portable SDK 0.9.8 and FP-RISC 0.24.0, the versions `qos.toml` pins and the release notes name. Tested on macOS ARM64.
 
 ```sh
 brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
-fprmeta install  # provides sol
-curl -fLO https://github.com/hyperswine/qos/releases/download/desktop-v0.7.0/qos-portable-0.7.0-macos-arm64.tar.gz
-qosmeta install --archive qos-portable-0.7.0-macos-arm64.tar.gz --sha256 81a1f793ec0fd49a76dfa8a835da431aa038d5a49026cd4e75239f8d88bedc5a
+fprmeta install 0.24.0  # provides fpr and sol
+qosmeta install 0.9.8
 git clone https://github.com/hyperswine/terra-ii.git
 cd terra-ii
 sol project.sol run
