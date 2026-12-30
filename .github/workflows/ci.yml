@@ -1,0 +1,58 @@
+# Intent: prove on every push and pull request that Terra II still builds
+# with the toolchain qos.toml pins, and that the game still plays a match
+# with no window (tests/headless). The window check in tests/check.sol and
+# the native build need a display and GLFW, so they stay local.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Keep these equal to RELEASE.md and the [sdk] version in qos.toml.
+  FPR_VERSION: "0.24.0"
+  QOS_VERSION: "0.9.8"
+
+jobs:
+  build-and-headless:
+    name: QOS Portable build and headless game
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The workflow and qos.toml name the same SDK
+        run: |
+          grep -q "^version = \"$QOS_VERSION\"" tests/headless/qos.toml
+          sed -n '/^\[sdk\]/,$p' qos.toml | grep -q "^version = \"$QOS_VERSION\""
+
+      - name: Install the toolchain managers
+        run: brew install hyperswine/tap/fprmeta hyperswine/tap/qosmeta
+
+      - name: Install FP-RISC and the QOS Portable SDK
+        run: |
+          fprmeta install "$FPR_VERSION"
+          qosmeta install "$QOS_VERSION"
+          fpr --version
+          qos --version
+
+      - name: Build the game
+        run: qos build
+
+      - name: Build and play the headless game
+        working-directory: tests/headless
+        shell: bash  # with pipefail, so a failing `qos run` is not hidden by tee
+        run: |
+          qos build
+          qos run --disk "$RUNNER_TEMP/terra-ii-headless-disk" 2>&1 | tee "$RUNNER_TEMP/headless.log"
+          grep -q "terra2 game: done" "$RUNNER_TEMP/headless.log"
+          ! grep -q "FAIL" "$RUNNER_TEMP/headless.log"
