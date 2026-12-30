@@ -38,7 +38,8 @@ cd terra-ii
 sol project.sol run
 ```
 
-The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
+The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK. Every push and pull request runs the QOS Portable build and the headless game test on GitHub ([workflow](.github/workflows/ci.yml)).
+
 
 Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row ground combat or artillery unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. New matches shuffle Blackpine, Rustfall and Slate Gorge. Resuming keeps the same battlefield. The [soundtrack](models/music/README.md) shuffles five shared tracks plus the themes of the factions in battle. Either side qualifies, and mirror matches include the theme once. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
