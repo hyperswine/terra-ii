@@ -1,0 +1,200 @@
+# Intent: decide the open logistics questions of
+# docs/2026-12-18-LOGISTICS-AND-ENVIRONMENT-REWORK.md with paired games
+# instead of intuition. Every arm plays the same shuffled decks from both
+# seats with the frozen Level 2 controller, so a difference between two
+# arms on one row key is caused by the rule alone.
+#
+#   logistics-trials arms FIRST LAST TIER BITS:TRIAL...
+#       one CSV row per game. BITS is m.logistics (1 requisition, 2 capture,
+#       4 storage and scrap) and TRIAL is m.lgTrial (src/logistics.fpr).
+#       Both seats use the frozen Level 2 weights, with no logistics tail.
+#   logistics-trials summary FIRST LAST TIER BITS:TRIAL...
+#       one row per arm with totals over the same games. "flips" counts
+#       games whose winner differs from the first arm listed (the control).
+#   logistics-trials factions FIRST LAST TIER BITS:TRIAL...
+#       one row per arm and faction: requisitions, starved starts, waste.
+#   logistics-trials shipped FIRST LAST TIER BITS:TRIAL...
+#       as summary, with the weights the game ships (G.weights), which
+#       add the selected logistics tail in a logistics match.
+#   logistics-trials train FIRST LAST TIER
+#       the combined rules with one seat scored by the frozen weights plus
+#       a candidate logistics tail, and the other by the frozen weights.
+#       One row of totals per candidate.
+#   logistics-trials test FIRST LAST TIER CANDIDATE
+#       the same contest for the frozen policy and one candidate.
+#
+# Counters are per seat: 0 moved first, 1 second.
+profile extbase.
+
+Md = use "model".
+G = use "actionpolicy".
+F = use "fullactions".
+Bd = use "board".
+Ru = use "rules".
+Lg = use "logistics".
+Cd = use "cards".
+Pr = use "prelude".
+L = use "std/list".
+String = use "std/string".
+
+integer s = case String.toInt s of Ok n -> n | Err e -> error "expected an integer, got {s}".
+
+# Signed candidates for the five logistics weights: requisition, capture
+# value, salvage, repair, crew placement. Candidate 0 is the frozen policy.
+genes 1 = [12,0,0,0,0].
+genes 2 = [0 - 12,0,0,0,0].
+genes 3 = [0,10,0,0,0].
+genes 4 = [0,0 - 6,0,0,0].
+genes 5 = [0,0,16,0,0].
+genes 6 = [0,0,0,16,0].
+genes 7 = [0,0,0,0,24].
+genes 8 = [0,0,0,0,0 - 24].
+genes 9 = [24,0,0,0,0].
+genes 10 = [12,10,16,16,24].
+genes 11 = [0 - 12,10,16,16,0].
+genes 12 = [0,20,0,0,0].
+genes _ = [0,0,0,0,0].
+candidates = Cd.range 0 12.
+
+zero = { reqs=0, recs=0, starved=0, empty=0, turns=0, hand=0, waste=0 }.
+
+# seat is the side scored with the candidate tail, or 2 for neither.
+# seat 3 scores both sides with the weights the game ships.
+frozen m = (if m.weather != 0 and m.weatherAI then G.withClimate (G.frozenWeights m 2) G.weatherGenes else G.frozenWeights m 2).
+step seat tail pair =
+  (m, d) = pair; s = m.turn;
+  base = frozen m;
+  g = if seat == 3 then G.weights m 2 else if s == seat then G.withLogistics base tail else base;
+  a = Sys.arena (fn _ -> view = F.observe m s; G.best g view (F.legalActions view));
+  p = Bd.sideOf m s;
+  fresh = d.last != s;
+  ending = case a of Md.AEnd _ -> True | other -> False;
+  isReq = case a of Md.ARequisition _ -> True | other -> False;
+  isRec = case a of Md.ARecover _ _ _ _ _ -> True | other -> False;
+  resolved = F.resolve m s a;
+  next = if ending then { (Ru.startTurn resolved (1 - s)) | queue = Nil } else resolved;
+  cards = List.len p.hand;
+  # Supply above the carryover limit when the turn ends is lost.
+  lost = if ending then Int.max 0 ((Bd.sideOf resolved s).stock - Lg.carryoverCap resolved (Bd.sideOf resolved s)) else 0;
+  old = if s == 0 then d.a else d.b;
+  t = { old | reqs = old.reqs + Pr.bi isReq, recs = old.recs + Pr.bi isRec,
+        turns = old.turns + Pr.bi fresh, hand = old.hand + (if fresh then cards else 0),
+        starved = old.starved + Pr.bi (fresh and cards <= 1), empty = old.empty + Pr.bi (fresh and cards == 0),
+        waste = old.waste + lost };
+  stats = if s == 0 then { d | a = t, n = d.n + 1, last = s } else { d | b = t, n = d.n + 1, last = s };
+  if d.n > 1200 or (next == m and m.over == 0) then error "stalled logistics trial" else
+    (next.over == 0, ({ next | log = Nil, sfx = Nil, fx = Nil, puffs = Nil, marks = Nil, nums = Nil, energyHits = Nil, raidStrikes = Nil }, stats)).
+
+play bits trial tier seed x y seat tail =
+  deal = fn f -> 8675309 + seed * 1973 + f * 997;
+  start = { (Md.trialMatch 5 2 tier x y (deal x) (deal y)) | logistics = bits, lgTrial = trial };
+  Sys.loop (Ru.startTurn start 0, { a = zero, b = zero, n = 0, last = 2 }) (step seat tail).
+
+side t p = "{t.reqs},{t.recs},{p.capTotal},{t.turns},{t.hand},{t.starved},{t.empty},{t.waste},{Pr.bi (p.deck == Nil)},{p.stock}".
+
+game bits trial tier seed x y =
+  (m, d) = play bits trial tier seed x y 2 Nil;
+  print "{bits},{trial},{tier},{seed},{x},{y},{m.over},{m.tno},{d.n},{side d.a m.me},{side d.b m.en},{Lg.totalScrap m.me + Lg.totalScrap m.en}".
+
+# ---- totals per arm -----------------------------------------------------------------------
+blank = { games=0, firstWins=0, flips=0, rounds=0, reqs=0, reqGames=0, recs=0, cap=0, capWinner=0, capLoser=0,
+          turns=0, hand=0, starved=0, empty=0, waste=0, deckOut=0, scrapLeft=0, wins=[0,0,0,0,0,0] }.
+result seat bits trial tier seed x y =
+  (m, d) = play bits trial tier seed x y seat Nil;
+  a = d.a; b = d.b;
+  { over = m.over, rounds = m.tno, reqs = a.reqs + b.reqs, recs = a.recs + b.recs,
+    cap = m.me.capTotal + m.en.capTotal,
+    capWinner = (if m.over == 1 then m.me.capTotal else m.en.capTotal),
+    turns = a.turns + b.turns, hand = a.hand + b.hand, starved = a.starved + b.starved, empty = a.empty + b.empty,
+    waste = a.waste + b.waste, deckOut = Pr.bi (m.me.deck == Nil) + Pr.bi (m.en.deck == Nil),
+    scrapLeft = Lg.totalScrap m.me + Lg.totalScrap m.en }.
+add t r control x y =
+  f = if r.over == 1 then x else y;
+  { games = t.games + 1, firstWins = t.firstWins + Pr.bi (r.over == 1), flips = t.flips + Pr.bi (r.over != control),
+    rounds = t.rounds + r.rounds, reqs = t.reqs + r.reqs, reqGames = t.reqGames + Pr.bi (r.reqs > 0), recs = t.recs + r.recs,
+    cap = t.cap + r.cap, capWinner = t.capWinner + r.capWinner, capLoser = t.capLoser + r.cap - r.capWinner,
+    turns = t.turns + r.turns, hand = t.hand + r.hand, starved = t.starved + r.starved, empty = t.empty + r.empty,
+    waste = t.waste + r.waste, deckOut = t.deckOut + r.deckOut, scrapLeft = t.scrapLeft + r.scrapLeft,
+    wins = Pr.setAt t.wins f (L.getWithDefault 0 f t.wins + 1) }.
+summary seat first last tier specs =
+  arms = L.map arm specs;
+  deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  totals = L.fold (fn acc deal ->
+    (seed, x, y) = deal;
+    rows = L.map (fn spec -> (bits, trial) = spec; Sys.arena (fn _ -> result seat bits trial tier seed x y)) arms;
+    control = (L.getWithDefault (result seat 0 0 tier seed x y) 0 rows).over;
+    L.map (fn pair -> (i, r) = pair; add (L.getWithDefault blank i acc) r control x y) (L.indexed rows))
+    (L.map (fn spec -> blank) arms) deals;
+  _ = L.map (fn pair ->
+    (i, t) = pair; (bits, trial) = L.getWithDefault (0, 0) i arms;
+    print "{tier},{bits},{trial},{t.games},{t.firstWins},{t.flips},{t.rounds},{t.reqs},{t.reqGames},{t.recs},{t.cap},{t.capWinner},{t.capLoser},{t.turns},{t.hand},{t.starved},{t.empty},{t.waste},{t.deckOut},{t.scrapLeft},{String.join "," (L.map (fn n -> "{n}") t.wins)}") (L.indexed totals);
+  Unit.
+
+# Totals per faction for one arm: who runs short of cards, who requisitions,
+# and who loses supply to the carryover limit.
+factions first last tier specs =
+  deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  _ = print "tier,logistics,trial,faction,sides,wins,reqs,turns,handAtStart,starvedStarts,wasted";
+  _ = L.map (fn spec ->
+    (bits, trial) = arm spec;
+    put = fn acc f won t -> L.map (fn pair -> (k, old) = pair;
+      if k != f then old else L.map (fn two -> (v, n) = two; v + n) (L.zip old [1, won, t.reqs, t.turns, t.hand, t.starved, t.waste])) (L.indexed acc);
+    totals = L.fold (fn acc deal ->
+      (seed, x, y) = deal;
+      (over, a, b) = Sys.arena (fn _ -> (m, d) = play bits trial tier seed x y 2 Nil; (m.over, d.a, d.b));
+      put (put acc x (Pr.bi (over == 1)) a) y (Pr.bi (over == 2)) b)
+      (L.map (fn f -> [0, 0, 0, 0, 0, 0, 0]) (Cd.range 0 5)) deals;
+    L.map (fn pair -> (f, row) = pair;
+      print "{tier},{bits},{trial},{Cd.facName f},{String.join "," (L.map (fn n -> "{n}") row)}") (L.indexed totals)) specs;
+  Unit.
+
+# One candidate's seat in one game: did it win, and what it requisitioned and recovered.
+duel tier seed x y seat candidate =
+  (m, d) = play Lg.allBits 0 tier seed x y seat (genes candidate);
+  mine = if seat == 0 then d.a else d.b;
+  (Pr.bi (m.over == seat + 1), mine.reqs, mine.recs).
+# Totals per candidate against the frozen policy on the same deals and
+# seats. "gained" and "lost" count games whose result differs from the
+# frozen policy's own game in that seat (candidate 0).
+contest first last tier chosen =
+  deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x == y then Nil else [(seed, x, y, 0), (seed, x, y, 1)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  totals = L.fold (fn acc deal ->
+    (seed, x, y, seat) = deal;
+    rows = L.map (fn c -> Sys.arena (fn _ -> duel tier seed x y seat c)) chosen;
+    (base, _, _) = L.getWithDefault (0, 0, 0) 0 rows;
+    L.map (fn pair -> (old, row) = pair; (g, w, up, down, rq, rc) = old; (won, reqs, recs) = row;
+      (g + 1, w + won, up + Pr.bi (won > base), down + Pr.bi (won < base), rq + reqs, rc + recs)) (L.zip acc rows))
+    (L.map (fn c -> (0, 0, 0, 0, 0, 0)) chosen) deals;
+  _ = print "tier,candidate,weights,games,wins,gained,lost,reqs,recovers";
+  _ = L.map (fn pair -> (c, t) = pair; (g, w, up, down, rq, rc) = t;
+    print "{tier},{c},{String.join " " (L.map (fn n -> "{n}") (genes c))},{g},{w},{up},{down},{rq},{rc}") (L.zip chosen totals);
+  Unit.
+
+pairs first last body =
+  _ = L.map (fn seed -> L.map (fn x -> L.map (fn y ->
+    if x == y then Unit else Sys.arena (fn _ -> body seed x y)) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  Unit.
+
+arm spec = case String.split ":" spec of
+    [b, t] -> (integer b, integer t)
+  | _ -> error "an arm is BITS:TRIAL, got {spec}".
+
+main = case Sys.args Unit of
+    "arms" :: first :: last :: tier :: specs ->
+      _ = print "logistics,trial,tier,deal,first,second,winner,round,actions,req0,rec0,cap0,turns0,hand0,starved0,empty0,waste0,deckOut0,stock0,req1,rec1,cap1,turns1,hand1,starved1,empty1,waste1,deckOut1,stock1,scrapLeft";
+      pairs (integer first) (integer last) (fn seed x y ->
+        _ = L.map (fn spec -> (bits, trial) = arm spec; game bits trial (integer tier) seed x y) specs;
+        Unit)
+  | "summary" :: first :: last :: tier :: specs ->
+      _ = print "tier,logistics,trial,games,firstWins,flips,rounds,reqs,reqGames,recovers,captured,capturedByWinner,capturedByLoser,turns,handAtStart,starvedStarts,emptyStarts,wasted,decksOut,scrapLeft,republic,empire,network,hcp,hiveform,ner";
+      summary 2 (integer first) (integer last) (integer tier) specs
+  | "shipped" :: first :: last :: tier :: specs ->
+      _ = print "tier,logistics,trial,games,firstWins,flips,rounds,reqs,reqGames,recovers,captured,capturedByWinner,capturedByLoser,turns,handAtStart,starvedStarts,emptyStarts,wasted,decksOut,scrapLeft,republic,empire,network,hcp,hiveform,ner";
+      summary 3 (integer first) (integer last) (integer tier) specs
+  | "factions" :: first :: last :: tier :: specs -> factions (integer first) (integer last) (integer tier) specs
+  | ["train", first, last, tier] -> contest (integer first) (integer last) (integer tier) candidates
+  | ["test", first, last, tier, candidate] -> contest (integer first) (integer last) (integer tier) [0, integer candidate]
+  | _ -> error "usage: logistics-trials arms|summary|shipped|factions FIRST LAST TIER BITS:TRIAL... | train FIRST LAST TIER | test FIRST LAST TIER CANDIDATE".

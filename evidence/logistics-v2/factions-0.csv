@@ -1,0 +1,19 @@
+tier,logistics,trial,faction,sides,wins,reqs,turns,handAtStart,starvedStarts,wasted
+0,0,0,Republic VI,1000,578,0,10057,34064,2345,14173
+0,0,0,Southern Empire,1000,587,0,9506,52771,64,505
+0,0,0,Automaton Network,1000,560,0,9824,46988,311,1148
+0,0,0,Human Continuity Project,1000,386,0,9741,50041,334,1452
+0,0,0,Hiveform,1000,416,0,9357,45717,158,468
+0,0,0,Northeastern Reconnaissance,1000,473,0,9828,38411,920,2296
+0,1,0,Republic VI,1000,645,2420,10263,38938,878,6514
+0,1,0,Southern Empire,1000,568,99,9472,52831,17,209
+0,1,0,Automaton Network,1000,549,233,9854,47734,106,374
+0,1,0,Human Continuity Project,1000,371,278,9658,50470,18,535
+0,1,0,Hiveform,1000,403,86,9335,45832,80,271
+0,1,0,Northeastern Reconnaissance,1000,464,518,9842,39749,436,747
+0,7,0,Republic VI,1000,647,2517,9993,37199,1060,5533
+0,7,0,Southern Empire,1000,574,185,9193,49196,47,121
+0,7,0,Automaton Network,1000,551,268,9471,44845,122,142
+0,7,0,Human Continuity Project,1000,359,280,9325,48406,15,217
+0,7,0,Hiveform,1000,399,139,9043,43472,96,216
+0,7,0,Northeastern Reconnaissance,1000,470,687,9565,38441,380,674

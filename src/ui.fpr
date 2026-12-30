@@ -134,7 +134,7 @@ logisticsReadout m =
   req=if not (Lg.hasRequisition m) then Nil else
     [lbl 10 (if Lg.canRequisition m p then Pl.yellow else hudText)
       (if p.reqUsed!=0 then "REQUISITION USED" else if p.deck==Nil then "DECK EMPTY"
-       else if List.len p.hand>=7 then "HAND FULL" else "L   DRAW   {Lg.reqCost p} SUPPLY")];
+       else if List.len p.hand>=7 then "HAND FULL" else "L   DRAW   {Lg.reqCost m p} SUPPLY")];
   if not (Lg.hasScrap m) then req else
     cap=Lg.carryoverCap m p;
     req + [lbl 10 hudText "KEEP {Int.min cap p.stock}/{cap}    SCRAP {Lg.totalScrap p}"].

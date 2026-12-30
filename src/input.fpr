@@ -101,7 +101,7 @@ playKey m k | k == K.keyL and Lg.hasRequisition m =
   else if Lg.canRequisition m p then ({m | queue=[Md.ARequisition 0],msg=""},Nil)
   else (Md.oops m (if p.reqUsed!=0 then "Already requisitioned this turn"
     else if p.deck==Nil then "Deck empty" else if List.len p.hand>=7 then "Hand full"
-    else "Requisition needs {Lg.reqCost p} supply"),Nil).
+    else "Requisition needs {Lg.reqCost m p} supply"),Nil).
 playKey m k | k == K.keyS = ({ m | auto = 1 - m.auto, msg = "auto snapshots {1 - m.auto}" }, Nil).
 playKey m k | k == K.keySpace = (Md.cue { m | queue = [Md.AEnd 0], sel = Md.SNone, msg = "end of turn" } Table.turnOver, Nil).
 playKey m k | k == K.keyE = case m.sel of

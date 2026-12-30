@@ -175,7 +175,7 @@ loadGame2 m ls =
   get = fn i -> L.getWithDefault 0 i g;
   tier = if (version == "terra2 7" or version == "terra2 8") and get 21 >= 0 and get 21 <= 3 then get 21 else 0;
   level = if version == "terra2 8" and get 20 == 3 then 3 else if (version == "terra2 6" or version == "terra2 7") and get 20 == 2 then 2 else 1;
-  { m | logistics=0,weather=0,phaseOffset=0,pressure=0,weatherAI=False,arm=0,supportTrial=False,offensiveKill=False,landscape = Rotation.restore m.landscape (L.drop 23 g), searchStep = 0, searchMemory = (loadLedger ls 12, loadLedger ls 13), extended = tier, difficulty = level, broodDeck = Md.deckFor level 4, broodPolicy = Difficulty.broodWeights level, dealKnown = get 10, dealNear = get 11, dealFar = get 12, firstSide = get 13,
+  { m | logistics=0,lgTrial=0,weather=0,phaseOffset=0,pressure=0,weatherAI=False,arm=0,supportTrial=False,offensiveKill=False,landscape = Rotation.restore m.landscape (L.drop 23 g), searchStep = 0, searchMemory = (loadLedger ls 12, loadLedger ls 13), extended = tier, difficulty = level, broodDeck = Md.deckFor level 4, broodPolicy = Difficulty.broodWeights level, dealKnown = get 10, dealNear = get 11, dealFar = get 12, firstSide = get 13,
         firstHit = (get 14, get 15), firstHeavy = (get 16, get 17), supplyMade = (get 18, get 19),
         me = rebase (restoreMatchSide version tier p0), en = rebase (restoreMatchSide version tier p1), seed = L.getWithDefault m.seed 0 g, turn = L.getWithDefault 0 1 g, tno = L.getWithDefault 0 2 g, env = L.getWithDefault 0 3 g, envThirds = Int.max 0 (Int.min 2 (get 22)),
         called = L.getWithDefault 0 4 g, lostU = L.getWithDefault 0 5 g, kills = L.getWithDefault 0 6 g, dmg = L.getWithDefault 0 7 g,
@@ -247,7 +247,7 @@ intsFromGo line i n field rem =
 
 sideOfLines sl dl hl fl rl =
   sv = lineInts sl;
-  { doctrine=0,momentum=0,participants=0,grantUsed=0,reqUsed=0,scrap=L.repeat 10 0,spentHide=L.drop 50 sv,hqMark=L.getWithDefault 0 48 sv,paid=L.getWithDefault 0 49 sv,hq = L.getWithDefault Bd.hqMax 0 sv, stock = L.getWithDefault 0 1 sv, respawns = L.getWithDefault 0 37 sv, fallen = L.getWithDefault 0 16 sv, gene = L.getWithDefault 0 2 sv, earned = L.getWithDefault 0 3 sv, spliced = L.getWithDefault 0 4 sv, evolved = L.getWithDefault 0 5 sv, deck = lineInts dl, hand = lineInts hl,
+  { doctrine=0,momentum=0,participants=0,grantUsed=0,reqUsed=0,capDue=0,capGot=0,capTotal=0,scrap=L.repeat 10 0,spentHide=L.drop 50 sv,hqMark=L.getWithDefault 0 48 sv,paid=L.getWithDefault 0 49 sv,hq = L.getWithDefault Bd.hqMax 0 sv, stock = L.getWithDefault 0 1 sv, respawns = L.getWithDefault 0 37 sv, fallen = L.getWithDefault 0 16 sv, gene = L.getWithDefault 0 2 sv, earned = L.getWithDefault 0 3 sv, spliced = L.getWithDefault 0 4 sv, evolved = L.getWithDefault 0 5 sv, deck = lineInts dl, hand = lineInts hl,
     fwd = withEvos (unitsOf (lineInts fl) 5) (L.drop 6 sv) (L.drop 17 sv) (L.drop 27 sv) (L.drop 38 sv), rear = withEvos (unitsOf (lineInts rl) 5) (L.drop 11 sv) (L.drop 22 sv) (L.drop 32 sv) (L.drop 43 sv) }.
 
 withEvos row masks cripple bonuses denial = L.map (fn pair -> (i, u) = pair; bits=L.getWithDefault 0 i denial; { u | jam=bits%2,sabotage=bits/2%2,hide=bits/4%3,eye=bits/12%11,mark=bits/132,cripple = L.getWithDefault 0 i cripple, bonus = L.getWithDefault (0 - 999) i bonuses, evo = L.getWithDefault 0 i masks }) (L.indexed row).

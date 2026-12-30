@@ -1,0 +1,3 @@
+tier,logistics,trial,games,firstWins,flips,rounds,reqs,reqGames,recovers,captured,capturedByWinner,capturedByLoser,turns,handAtStart,starvedStarts,emptyStarts,wasted,decksOut,scrapLeft,republic,empire,network,hcp,hiveform,ner
+0,0,0,3000,1396,0,29929,0,0,0,0,0,0,58313,267992,4132,3,20042,13,0,578,587,560,386,416,473
+0,7,0,3000,1346,292,28507,3395,1343,97,15102,12607,2495,55530,258335,1607,4,4484,20,4035,649,556,551,364,414,466

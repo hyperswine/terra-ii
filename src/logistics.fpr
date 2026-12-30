@@ -20,9 +20,36 @@ hasCapture m = (m.logistics / 2) % 2 == 1.
 hasScrap m = (m.logistics / 4) % 2 == 1.
 
 # ---- 1. Emergency requisition ----------------------------------------------------------
-reqCost p = 2 + List.len p.hand.
+# ---- Trial variants ----------------------------------------------------------------------
+# m.lgTrial selects a variant of the rules above for paired studies
+# (tests/balance/logistics-trials.fpr). 0 is the shipped rules. It is not
+# saved and no key sets it: a variant becomes a rule only by editing the
+# defaults here after a trial.
+#   lgTrial % 4   requisition price: 0 = 2 + hand, 1 = 1 + hand, 2 = 3 + hand,
+#                 3 = 2 + hand but only with two cards or fewer in hand
+#   4             any number of requisitions a turn, each 2 dearer than the last
+#   8             captured supply arrives at the captor's next income
+#   16            at most 2 captured supply for one side between turn starts
+#   32            a player-killed Heavy pays its killer 1 supply and leaves no scrap
+#   64            crews may also take scrap from the enemy front row in reach
+#   128           every pile loses 1 scrap at its owner's start in even rounds
+#   256 * k       k = 1..7 more supply on every requisition
+#   2048          each card in hand adds 2 to the price instead of 1
+trialBit m k = (m.lgTrial / k) % 2 == 1.
+priceVariant m = m.lgTrial % 4.
+unlimitedReq m = trialBit m 4.
+delayedCapture m = trialBit m 8.
+cappedCapture m = trialBit m 16.
+heavyReward m = trialBit m 32.
+enemySalvage m = trialBit m 64.
+scrapDecay m = trialBit m 128.
+
+reqBase m = if priceVariant m == 1 then 1 else if priceVariant m == 2 then 3 else 2.
+reqExtra m = (m.lgTrial / 256) % 8.
+reqCost m p = reqBase m + reqExtra m + (if trialBit m 2048 then 2 else 1) * List.len p.hand + (if unlimitedReq m then 2 * p.reqUsed else 0).
 canRequisition m p =
-  hasRequisition m and p.reqUsed == 0 and p.stock >= reqCost p
+  hasRequisition m and (unlimitedReq m or p.reqUsed == 0) and p.stock >= reqCost m p
+    and (priceVariant m != 3 or List.len p.hand <= 2)
     and p.deck != Nil and List.len p.hand < 7.
 
 # ---- 2. Captured logistics -------------------------------------------------------------
@@ -50,6 +77,14 @@ addScrap p z c amt = if amt <= 0 then p else setScrap p z c (scrapAt p z c + amt
 totalScrap p = L.fold (fn n x -> n + x) 0 p.scrap.
 
 scrapYield id = if Cd.heavy id then 2 else 0.
+# What a capture pays after the per-turn cap, given what the captor already took.
+captureGrant m captor raw = if cappedCapture m then Int.max 0 (Int.min raw (2 - captor.capGot)) else raw.
+decayed m p = if scrapDecay m and m.tno % 2 == 0 then { p | scrap = L.map (fn x -> Int.max 0 (x - 1)) p.scrap } else p.
+# Zone 3 names the enemy front row, which only the enemy-salvage trial opens.
+pileAt m s tz tc =
+  if tz == 3 then (if enemySalvage m then scrapAt (Bd.sideOf m (1 - s)) 1 tc else 0)
+  else scrapAt (Bd.sideOf m s) tz tc.
+ownRow tz = if tz == 3 then 1 else tz.
 
 # Republic Engineering Corps (2) repairs a friendly vehicle by +2 HP;
 # Southern Empire Salvage Crew (22) converts 1 scrap into +1 supply.
@@ -64,11 +99,11 @@ canRecover m s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
   hasScrap m and Bd.alive u and u.down == 0 and u.ready == 1 and u.jam == 0 and u.cripple == 0
-    and canRecoverUnit u and (tz == 1 or tz == 2) and tc >= 0 and tc < 5
-    and Int.abs (fc - tc) <= 1 and scrapAt p tz tc >= 1
-    and (u.id == 22 or repairZone p tz tc != 0).
+    and canRecoverUnit u and (tz == 1 or tz == 2 or tz == 3) and tc >= 0 and tc < 5
+    and Int.abs (fc - tc) <= 1 and pileAt m s tz tc >= 1
+    and (u.id == 22 or repairZone p (ownRow tz) tc != 0).
 
 # Iterate front then rear so human targeting and policy ties agree.
 targets m s z c =
   L.filter (fn pos -> (tz,tc)=pos; canRecover m s z c tz tc)
-    (L.concatMap (fn row -> L.map (fn col -> (row,col)) [c - 1,c,c+1]) [1,2]).
+    (L.concatMap (fn row -> L.map (fn col -> (row,col)) [c - 1,c,c+1]) (if enemySalvage m then [1,2,3] else [1,2])).
