@@ -23,6 +23,8 @@ Policy = use "../../src/actionpolicy".
 Value = use "../../src/turnnet".
 Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
+Art = use "../../src/cardart".
+Plates = use "../../src/cardplates".
 Ui = use "../../src/ui".
 S2 = use "mods/scene2d".
 Rotation = use "../../src/rotation".
@@ -1336,7 +1338,22 @@ neutralVisibility unused =
     (hp cg 1 1==defender.hp - 1 and hp ci 1 1==defender.hp - 1 and hp cg 2 2==gun.hp and
      hp ci 2 2==cheap.hp and cg.hq==m.en.hq and hp fg 1 1==defender.hp and hp fg 2 2==gun.hp - 1).
 
+# Includes Doctrine cards, optional reserves, and neutral encounters.
+checkCatalogue u =
+  ids=List.concat (List.map Cd.facIds [0,1,2,3,4,5]) + [76,100,101,102] + Cd.reserveIds;
+  _=List.map (fn id ->
+    source=Art.artId id;
+    data=Plates.plate source;
+    check "card {id} has complete artwork from {source}"
+      (Cd.cName (Cd.cardOf id)!="?" and data!="" and Art.completePlate data
+       and (id==source or Plates.plate id==""))) ids;
+  _=check "card plates reject partial records" (not (Art.completePlate "123456"));
+  check "Pylon, Throne and Bastion have distinct portraits"
+    (List.all (fn (id,parent) -> Art.artId id==id and Plates.hasPoster id
+       and Plates.plate id!=Plates.plate parent) [(76,61),(77,75),(119,113)]).
+
 main =
+  _=checkCatalogue Unit;
   menu=Md.initModel;
   _=check "Doctrine default and Pylon catalogue" (menu.arm==5 and List.length (Md.catalogue menu 3)==17);
   (classic,_)=Inp.titleKey menu 32;

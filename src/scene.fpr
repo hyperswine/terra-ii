@@ -520,7 +520,7 @@ unitEnts es m s z c u =
       Um.crownPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
     else if u.id==90 or u.id==94 or u.id==96 then
       Um.titanPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
-    else if Ner.custom u.id then Ner.draw fittings m s z c modelId ux uy uz d scale col ty ph
+    else if Ner.custom u.id then Ner.draw fittings m s z c u.id ux uy uz d scale col ty ph
     else unitLogos (Um.unitModel fittings m s z c (Cd.visual modelId) (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col (accent m s u) ty m.ms ph) modelId (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col ty;
   coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 370 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1010 * k / 1000 else 1500 * k / 1000;

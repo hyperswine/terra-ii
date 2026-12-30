@@ -66,10 +66,12 @@ draw es m side row column id x y z d k col ty ph =
       unit=Bd.slotOf (Bd.sideOf m side) row column;
       mast base (x,y,z) yaw k col clock (unit.jam==0)
   else if id==111 then dummy es (x,y,z) (Um.baseYaw d) k col team clock
-  else if id==113 then
+  else if id==113 or id==119 then
     unit=Bd.slotOf (Bd.sideOf m side) row column;
     kick=if acting and (kind==2 or kind==1) then Um.recoilWave t 0 140 420 else 0;
-    battery es (x,y,z) (Um.baseYaw d) ty k col team unit.chg pulse kick
+    # Keep the reserve's two radar towers planted as the common fork traverses.
+    base=if id==119 then kit es "field119" (x,y,z) (Um.baseYaw d) k col pulse False True else es;
+    battery base (x,y,z) (Um.baseYaw d) ty k col team unit.chg pulse kick
   else if id==110 then
     unit=Bd.slotOf (Bd.sideOf m side) row column;
     relay es (x,y,z) (Um.baseYaw d) k col clock pulse (Doc.online unit)

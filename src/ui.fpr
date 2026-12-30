@@ -359,7 +359,7 @@ rememberArt (S2.Sl key x y h fg w vp fs) old acc =
   k = (id, w);
   if x >= uiW or x+w <= 0 or lookupArt k acc != Nil then acc else
     prior = lookupArt k old;
-    local = if prior != Nil then prior else Ca.artwork (if id==76 then 61 else Cd.parent id) w (artHeight (w > cardW) + 20);
+    local = if prior != Nil then prior else Ca.artwork id w (artHeight (w > cardW) + 20);
     (k, local) :: acc.
 rememberArt other old acc = acc.
 

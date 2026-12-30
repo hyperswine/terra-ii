@@ -22,6 +22,16 @@ says the native build was "tested with 0.24.0-dev". Whether that compiler
 accepts refined constructor fields was not tested; the fprisc probes used
 `3b9ebdbb`.
 
+## Implementation follow-up
+
+The card decoder now checks five-character record alignment once per plate.
+FP-RISC 0.24 rejects a remainder expression in a parameter precondition, so
+alignment is an ordinary entry check. The decoder uses numeric preconditions
+for a non-negative offset and a crop below half the 92-pixel plate width.
+The headless catalogue test checks direct artwork and the four explicit
+reserve aliases. Board access still accepts out-of-range columns: the terminal
+inspector passes user-entered coordinates directly to `slotOf`.
+
 ## 2. Suggested sites
 
 ### 2.1 `src/board.fpr:43-44`, `slotOf` and `setSlot`
