@@ -40,7 +40,14 @@ refresh the copies:
 sol project.sol sync-native /path/to/qos
 ```
 
-`sync-native` copies the listed files and rewrites `SOURCE`. A fix made only
+`sync-native` copies the listed files and rewrites `SOURCE`. To see first
+which copies would change, and change nothing:
+
+```sh
+sol project.sol sync-native --dry-run /path/to/qos
+```
+
+A fix made only
 here is lost at the next sync, and a fix made only in qos (the mesh table
 that grows, 2 December 2026) is missing here until one.
 
