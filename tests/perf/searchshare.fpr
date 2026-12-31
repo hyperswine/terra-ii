@@ -2,7 +2,7 @@
 # search on one (turnplans.choose): every decision of whole matches is made
 # both ways, the two must agree, and the time each took is added up.
 #   FPR_PATH=native:src fpr build tests/perf/searchshare.fpr -o build/searchshare --harts 2
-#   build/searchshare            # 12 matches; FPR_HARTS=1 makes both ways the same code
+#   build/searchshare            # 12 matches; requires at least two harts
 profile extbase.
 M = use "../../src/model".
 G = use "../../src/actionpolicy".
@@ -36,6 +36,7 @@ game tier x y =
   t.differ.
 
 main =
+  _=if Sys.harts Unit < 2 then error "parallel search check requires two harts" else Unit;
   _=print "harts,{Sys.harts Unit}";
   _=print "tier,first,second,winner,round,decisions,differ,oneCoreUs,twoCoresUs,peakOneUs,peakTwoUs";
   differ=L.fold (fn n job -> (tier,x,y)=job; n+Sys.arena (fn _ -> game tier x y)) 0

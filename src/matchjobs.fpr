@@ -1,0 +1,16 @@
+# Expensive, independent simulations only. Keep the schedule's order.
+# FP-RISC 0.24 parMap uses a single lane below 256 jobs. Split small
+# schedules once, without changing the runtime policy for ordinary lists.
+profile extbase.
+L = use "std/list".
+
+map : (a -> b | pure) -> List a -> List b .
+map run jobs =
+  n = List.len jobs;
+  if n < 2 or Sys.harts Unit < 2 then L.map run jobs
+  else if n >= 256 then L.parMap run jobs
+  else
+    (first, second) = L.splitAt (n / 2) jobs;
+    chunk = fn xs -> L.map run xs;
+    (right, left) = par2 ((hartId 0 + 1) % Sys.harts Unit) chunk second chunk first;
+    L.append left right.

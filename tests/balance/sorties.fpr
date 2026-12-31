@@ -6,6 +6,7 @@ R = use "rules".
 F = use "fullactions".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 D = use "difficulty".
 B = use "board".
 X = use "fullfeatures".
@@ -32,6 +33,6 @@ main =
   jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x==y then Nil else [(level,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range 0 15)) [1,2];
   # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
-  rows=L.parMap (fn job -> (level,seed,x,y)=job; Sys.arena (fn u -> match level seed x y)) jobs;
+  rows=Jobs.map (fn job -> (level,seed,x,y)=job; Sys.arena (fn u -> match level seed x y)) jobs;
   _=L.map (fn row -> print row) rows;
   Unit.

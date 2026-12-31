@@ -1,0 +1,9 @@
+profile extbase.
+Jobs = use "matchjobs".
+L = use "std/list".
+check n =
+  xs = L.range 0 (n - 1);
+  run = fn x -> (x, x * x);
+  if Jobs.map run xs != L.map run xs then error "match order or result changed for {n} jobs"
+  else print "ok {n} jobs".
+main = _ = L.map check [0,1,2,3,64,255,256]; 0.

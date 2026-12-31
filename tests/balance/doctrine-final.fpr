@@ -5,6 +5,7 @@ R = use "rules".
 F = use "fullactions".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 B = use "board".
 H = use "cardmemory".
 T = use "turnplans".
@@ -43,7 +44,7 @@ main =
   # always printed in: all of Level 2, then all of Level 3.
   jobs=L.concatMap (fn tier -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x==y then Nil else [(tier,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range 500 507)) [0,1,2,3];
-  rows=L.parMap (fn job -> (tier,seed,x,y)=job;
+  rows=Jobs.map (fn job -> (tier,seed,x,y)=job;
     L.map (fn level -> if level==3 and seed!=500 then Nil else
       L.map (fn arm -> Sys.arena (fn u -> game level tier seed x y arm)) [0,5]) [2,3]) jobs;
   _=L.map (fn k -> L.map (fn each -> L.map (fn row -> print row) (L.getWithDefault Nil k each)) rows) [0,1];

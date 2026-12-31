@@ -35,6 +35,7 @@ Lg = use "logistics".
 Cd = use "cards".
 Pr = use "prelude".
 L = use "std/list".
+Jobs = use "matchjobs".
 String = use "std/string".
 
 integer s = case String.toInt s of Ok n -> n | Err e -> error "expected an integer, got {s}".
@@ -123,7 +124,7 @@ summary seat first last tier specs =
   # The games of a deal are played on whichever core is free (FPR_HARTS of
   # them); the totals are added up afterwards in deal order, so they are the
   # same on any number of cores.
-  played = L.parMap (fn deal ->
+  played = Jobs.map (fn deal ->
     (seed, x, y) = deal;
     L.map (fn spec -> (bits, trial) = spec; Sys.arena (fn _ -> result seat bits trial tier seed x y)) arms) deals;
   totals = L.fold (fn acc pair ->
@@ -148,7 +149,7 @@ factions first last tier specs =
     (bits, trial) = arm spec;
     put = fn acc f won t -> L.map (fn pair -> (k, old) = pair;
       if k != f then old else L.map (fn two -> (v, n) = two; v + n) (L.zip old [1, won, t.reqs, t.turns, t.hand, t.starved, t.waste])) (L.indexed acc);
-    played = L.parMap (fn deal ->
+    played = Jobs.map (fn deal ->
       (seed, x, y) = deal;
       Sys.arena (fn _ -> (m, d) = play bits trial tier seed x y 2 Nil; (m.over, d.a, d.b))) deals;
     totals = L.fold (fn acc pair ->
@@ -170,7 +171,7 @@ duel tier seed x y seat candidate =
 contest first last tier chosen =
   deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x == y then Nil else [(seed, x, y, 0), (seed, x, y, 1)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
-  played = L.parMap (fn deal ->
+  played = Jobs.map (fn deal ->
     (seed, x, y, seat) = deal;
     L.map (fn c -> Sys.arena (fn _ -> duel tier seed x y seat c)) chosen) deals;
   totals = L.fold (fn acc rows ->
@@ -188,7 +189,7 @@ contest first last tier chosen =
 pairs first last body =
   deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
-  rows = L.parMap (fn deal -> (seed, x, y) = deal; body seed x y) deals;
+  rows = Jobs.map (fn deal -> (seed, x, y) = deal; body seed x y) deals;
   _ = L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.
 

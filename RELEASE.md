@@ -26,11 +26,15 @@
   cores where the machine has them, and chooses the same actions: 2.15 ms a
   decision instead of 3.80 ms on an M4 (`tests/perf/searchshare.fpr`). The
   native build now has two harts.
-- **Balance studies on several cores.** Twelve of the studies in
-  `tests/balance` play their games through `parMap` and print the same
-  output as before. Build one with `--harts 8`; `FPR_HARTS` chooses how many
-  it uses. FP-RISC 0.24 gives one core to every 128 jobs and keeps a list
-  under 256 jobs on one core, so short runs are no faster.
+- **Small parallel studies.** Eleven balance drivers and the computed
+  league policies now split 2–255 independent jobs between two harts when
+  available. Larger schedules keep FP-RISC's chunked parallel map. Output
+  stays in schedule order. Interactive league policies remain serial.
+- **Native sync.** Preview and apply check the complete source list before
+  staging. Apply exchanges the prepared directory and its revision record
+  together. See [native setup](native/README.md) for platform requirements.
+- **Parallel checks.** CI compares Level 3 decisions and league results
+  across one and two harts. The Level 3 probe rejects single-hart runs.
 
 ## 1.0.0 · 30 December 2026
 

@@ -9,6 +9,7 @@ G = use "actionpolicy".
 F = use "fullactions".
 Memory = use "cardmemory".
 L = use "std/list".
+Jobs = use "matchjobs".
 String = use "std/string".
 Plans = use "turnplans".
 Net = use "turnnet".
@@ -87,14 +88,16 @@ matrix level first last =
   _=expect "expected level 2 or 3 and a non-empty deal range" ((level==2 or level==3) and first<=last);
   _=print "level,tier,deal,first,second,logistics,arm,winner,round,actions,afford0,afford1,called0,called1";
   factions=C.range 0 5;
-  _=L.map (fn seed -> L.map (fn tier -> L.map (fn x -> L.map (fn y ->
-    if x==y then Unit else
-      _=L.map (fn bits -> L.map (fn arm -> Sys.arena (fn _ ->
-        (m,d)=playWith level bits tier seed x y arm;
-        _=expect "unfinished match" (m.over==1 or m.over==2);
-        print "{level},{tier},{seed},{x},{y},{bits},{arm},{m.over},{m.tno},{d.n},{d.a.afford},{d.b.afford},{d.a.called},{d.b.called}"))
-        [5,M.reserveArm]) [0,Lg.allBits];
-      Unit) factions) factions) [0,1,2,3]) (C.range first last);
+  deals=L.concatMap (fn seed -> L.concatMap (fn tier -> L.concatMap (fn x ->
+    L.concatMap (fn y -> if x==y then Nil else [(seed,tier,x,y)]) factions) factions)
+    [0,1,2,3]) (C.range first last);
+  rows=Jobs.map (fn deal -> (seed,tier,x,y)=deal;
+    L.concatMap (fn bits -> L.map (fn arm -> Sys.arena (fn _ ->
+      (m,d)=playWith level bits tier seed x y arm;
+      _=expect "unfinished match" (m.over==1 or m.over==2);
+      "{level},{tier},{seed},{x},{y},{bits},{arm},{m.over},{m.tno},{d.n},{d.a.afford},{d.b.afford},{d.a.called},{d.b.called}"))
+      [5,M.reserveArm]) [0,Lg.allBits]) deals;
+  _=L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.
 
 game tier seed x y arm =
@@ -109,7 +112,7 @@ study first last =
     # Played on several cores, a deal's four lengths together so that every
     # core gets its share of the long games; printed afterwards a length at a
     # time, in deal order.
-    rows=L.parMap (fn deal -> (seed,x,y)=deal;
+    rows=Jobs.map (fn deal -> (seed,x,y)=deal;
       L.map (fn tier -> L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm]) [0,1,2,3]) deals;
     _=L.map (fn tier -> L.map (fn each -> L.map (fn row -> print row) (L.getWithDefault Nil tier each)) rows) [0,1,2,3];
     Unit.
@@ -131,7 +134,7 @@ summary first last =
   # Each deal's two games are played on whichever core is free (FPR_HARTS of
   # them); the totals are added up afterwards in deal order, so they are the
   # same on any number of cores.
-  played=L.parMap (fn deal ->
+  played=Jobs.map (fn deal ->
     (tier,seed,x,y)=deal;
     (Sys.arena (fn _ -> (m,d)=play tier seed x y 5; (m.over,m.tno)),
      Sys.arena (fn _ -> (m,d)=play tier seed x y M.reserveArm; (m.over,m.tno,d.a,d.b)))) deals;

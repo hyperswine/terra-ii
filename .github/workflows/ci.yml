@@ -75,3 +75,60 @@ jobs:
           qos run --disk "$RUNNER_TEMP/terra-ii-headless-disk" 2>&1 | tee "$RUNNER_TEMP/headless.log"
           grep -q "terra2 game: done" "$RUNNER_TEMP/headless.log"
           ! grep -q "FAIL" "$RUNNER_TEMP/headless.log"
+
+  parallel-equivalence:
+    name: Parallel search, small schedules and native sync
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install native compiler dependencies
+        shell: sh
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash git ca-certificates curl gcc libc6-dev clang lld libgit2-1.9 libarchive13t64 libnuma1 libegl1 libgl1 libglfw3 libasound2t64
+      - uses: actions/checkout@v4
+      - name: Install FP-RISC 0.24.0 for ARM64
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o compiler.tar.gz https://github.com/hyperswine/fprisc/releases/download/v0.24.0/fprisc-0.24.0-linux-arm64.tar.gz
+          echo "b115fc07dfc5fc3e09e745267f1794629ab2ec9e3a60799388d37d64d06a03fd  compiler.tar.gz" | sha256sum -c -
+          mkdir compiler
+          tar xzf compiler.tar.gz -C compiler
+          compiler=$(find "$PWD/compiler" -path '*/bin/fpr' -print -quit)
+          test -x "$compiler"
+          dirname "$compiler" >> "$GITHUB_PATH"
+      - name: Reject incomplete sync and exercise atomic publication
+        run: sol tests/sync-native.sol
+      - name: Check actual two-hart search and ordered match output
+        env:
+          FPR_PATH: native:src
+        run: |
+          mkdir -p build
+          fpr build tests/perf/searchshare.fpr -o build/searchshare --harts 2
+          if FPR_HARTS=1 build/searchshare > build/single.log 2>&1; then exit 1; fi
+          grep -q 'requires two harts' build/single.log
+          FPR_HARTS=2 build/searchshare | tee build/search.csv
+          grep -q '^harts,2$' build/search.csv
+          grep -q '^every decision agrees$' build/search.csv
+          fpr build tests/perf/schedules.fpr -o build/schedules --harts 2
+          fpr build training/leagueprobe.fpr -o build/league --harts 2
+          for h in 1 2; do
+            FPR_HARTS=$h build/schedules
+            FPR_HARTS=$h build/league 0 64 0 1 > "build/league-$h"
+          done
+          test "$(grep -c '^end ' build/league-1)" -eq 64
+          cmp build/league-1 build/league-2
+      - name: Check weather and logistics isolation
+        env:
+          FPR_PATH: native:src
+        run: |
+          for suite in weather-check logistics-check reserves; do
+            fpr build "tests/balance/$suite.fpr" -o "build/$suite" --harts 2
+            "build/$suite"
+          done
+          FPR_HARTS=2 build/reserves matrix 2 4000 4000 > build/reserve-sample.csv
+          head -481 evidence/logistics-reserves/level2.csv | cmp - build/reserve-sample.csv
