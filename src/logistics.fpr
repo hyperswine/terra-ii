@@ -59,12 +59,15 @@ canRequisition m p =
 # ---- 2. Captured logistics -------------------------------------------------------------
 # Printed capture value for logistics structures/convoys; 0 for combat/heavy/air.
 captureValue id | L.member id [0, 41, 80] = 1.
+captureValue 125 = 1.
+captureValue 120 = 2.
+captureValue 121 = 2.
 captureValue 21 = 3.
 captureValue id | L.member id [1, 15, 20, 23, 40, 42, 43, 60, 61, 63, 81, 82, 110] = 2.
 captureValue id = 0.
 
 # ---- 3. Storage carryover & persistent battlefield scrap -------------------------------
-isStorageDepot id = L.member id [1, 15, 20, 21, 40, 42, 60, 61, 80, 81, 110].
+isStorageDepot id = L.member id [1, 15, 20, 21, 40, 42, 60, 61, 80, 81, 110, 120, 121].
 depotCount p = List.len (L.filter (fn u -> Doc.online u and isStorageDepot u.id) p.rear).
 carryoverCap m p = 3 + (if hasScrap m then Int.min 4 (2 * depotCount p) else 0).
 
@@ -80,7 +83,8 @@ setScrap p z c v =
 addScrap p z c amt = if amt <= 0 then p else setScrap p z c (scrapAt p z c + amt).
 totalScrap p = L.fold (fn n x -> n + x) 0 p.scrap.
 
-scrapYield id = if Cd.heavy id then 2 else 0.
+tracksScrap m = hasScrap m or m.myFac==6 or m.enFac==6.
+scrapYield id = if Cd.heavy id then 2 else if L.member id [126,130,131] then 1 else 0.
 # What a capture pays after the per-turn cap, given what the captor already took.
 captureGrant m captor raw = if cappedCapture m then Int.max 0 (Int.min raw (2 - captor.capGot)) else raw.
 decayed m p = if scrapDecay m and m.tno % 2 == 0 then { p | scrap = L.map (fn x -> Int.max 0 (x - 1)) p.scrap } else p.

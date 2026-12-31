@@ -60,7 +60,11 @@ canonical v (M.AFire _ c 3 tc) = M.AFire 1 c 3 c.
 canonical v (M.AEnd _) = M.AEnd 1.
 canonical v a = M.actionForSide 1 a.
 
-describe v (M.ASpatial _ z c az ac bz bc) = "Spatial {slot z c}: {slot az ac} to {slot bz bc}".
+describe v (M.ASpatial _ z c az ac bz bc) =
+  u=B.slotOf v.en z c;
+  target=(if R.spaceSide 1 u az==0 then "enemy " else "") + slot (R.recRow az) ac;
+  tail=if u.id==131 then (if bz==1 then " left" else " right") else if az==bz and ac==bc then "" else " to {slot bz bc}";
+  "{R.spaceName u.id} {slot z c}: {target}{tail}".
 describe v (M.ARequisition _) = "Requisition a card".
 describe v (M.ARecover _ z c tz tc) = "Recover scrap at {slot tz tc} from {slot z c}".
 describe v (M.AEnd _) = "End turn".

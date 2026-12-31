@@ -1,0 +1,12 @@
+-- Sixteen seconds of flowing water above a low, slowly drifting drone.
+tempo 120
+tuning 12 at C4
+sound current = noise
+sound deep = tone sine
+sound wash = noise
+instrument flow = current gain 0.036
+instrument bass = deep gain 0.052
+instrument foam = wash gain 0.019
+flow: 0:8 0:7 0:10 0:7
+bass: pitch (0 -> -0.4) [-27:16] pitch (-0.4 -> 0) [-27:16]
+foam: _:3 0:4 _:4 0:2 _:5 0:5 _:3 0:3 _:3

@@ -2,12 +2,11 @@
 
 **Date:** 2026-12-31
 
-**Status:** Design proposal. Nothing here is built. The open questions in §12
-are for the owner to decide before work starts.
+**Status:** Experimental R0–R3 build. R4 is deferred. The [balance report](../evidence/recreators/README.md) records the original design, alternatives and remaining acceptance misses.
 
 **Scope:** Faction identity, the rules its verbs follow, the Improvisation
 doctrine, a 30-card deck in the current card model, engine changes, AI and
-balance work, phasing, acceptance criteria and open questions.
+balance work, phasing, acceptance criteria and decisions.
 
 This follows the [intent document](2026-12-05-RECREATORS-FACTION-INTENT.md) of
 5 December. That document was written before Doctrine, movement points for
@@ -44,13 +43,13 @@ Doctrine name: **Improvisation** (design aggregation §4.3).
 | Stat changes are permanent, with no limit | Permanent, but **one tuning per unit** (§3.2) | A repeatable +1 ATK is the unbounded growth that Contraption Tier was dropped for |
 | Wrecks as targets ("RULES.md leaves destroyed units tilted in their slots") | Verbs act on **scrap piles**, which the logistics rules already track per tile (§4) | Wrecks are not game state: a destroyed unit's slot empties and the wreck is drawn for a few seconds. RULES.md has no such rule |
 | Salvage Line copies an enemy wreck at half stats | Assembly Line builds a generic **Salvage Frame** from scrap | "Faction-locked cards only" is a settled rule. A copy of an NER card would also hand the Recreators denial |
-| Scrap Press pays the unit's full cost | Pays **printed cost minus 1** | A face-down call costs 1 less, so full cost made supply from nothing |
+| Scrap Press pays the unit's full cost | Pays **max(0, printed cost minus 1)** | A face-down call costs 1 less, so full cost made supply from nothing |
 | Calibration Rig: enemy −1 DEF, lethal or not undecided | Enemy **−1 ATK**, floor 0 | Not lethal, symmetric with the ally branch, and health keeps one meaning |
 | Winch Rig, Tow Crawler and Breaker Ram as three position cards | Winch Rig and Breaker Ram, each with a job ordinary movement cannot do (§5) | Every unit now moves and swaps with MP, and HCP pushes and throws |
 | 22 candidate verb cards, no deck | 16 cards, 30 copies, with generators, anti-air artillery, an aircraft, a heavy and a reserve (§6) | Every deck needs these to work under today's rules |
 | Jury-Rig Crew repairs a wreck to 1 HP | Dropped | For 1 supply it returned a 5-cost Heavy at full ATK |
 | Exact-value and meta cards (Precision Cutter, Leveller, Polarity Inverter, Lead Crew, Reverse Engineer and others) | Held for a later fork expansion, each with the fix it needs (§10) | Each has a defect as written. The first deck should measure the core before these are added |
-| "Level 3 whole-turn search makes the faction playable" | Each verb gets a Level 2 policy term (§8) | Level 3 branches on three opening actions and completes each turn with the Level 2 policy. It does not search a whole turn |
+| "Level 3 whole-turn search makes the faction playable" | Each verb gets a Level 2 policy term (§9) | Level 3 branches on three opening actions and completes each turn with the Level 2 policy. It does not search a whole turn |
 
 Kept from the intent: one verb per card, verbs touch only what the game
 already has, effects resolve immediately, no randomness, visible information
@@ -89,7 +88,7 @@ the held cards in §10 need it.
 
 ### 3.4 Targets
 
-Verbs target face-up units only. Neutral mobs and the Dummy Emplacement
+Only Press may target a face-down friendly unit. Other unit targets must be face up. Neutral mobs and the Dummy Emplacement
 cannot be targeted. A verb with a reach uses "within one column", the reach
 attacks and recovery already use.
 
@@ -104,7 +103,7 @@ Improvisation makes three changes, all for the Recreator side only:
 1. **Scrap is tracked in every match that has a Recreator side**, whatever the
    logistics setting. The opponent's scrap abilities still follow the
    logistics setting.
-2. **A destroyed Recreator Hard unit leaves 1 scrap.** A Recreator Heavy
+2. **Only Spring Drone, Patchwork Walker and Breaker Ram yield 1 scrap. Supports, aircraft, artillery and infantry yield zero.** A Recreator Heavy
    leaves 2, as any Heavy does. The Salvage Frame leaves none.
 3. **Recreator verbs reach scrap on the enemy front row** within one column,
    as well as their own two rows. This is the enemy-side salvage rule that
@@ -123,8 +122,8 @@ Six active verbs and Refit. "S" is the supply cost on top of the unit's action.
 | Verb | Card | S | Target | Effect |
 |---|---|---:|---|---|
 | **Hoist** | Winch Rig | 0 | another own unit, then an empty own tile that unit may occupy | Moves it there. Costs the moved unit no MP, works on a unit with 0 MP, and keeps an artillery charge. Overwatch and counter-fire are cleared, as for any move. Does not trigger enemy overwatch |
-| **Overclock** | Overclock Bench | 1 | the own unit in front of the Bench or beside it, which has already acted this turn | It becomes ready again and takes 1 damage, which armour and Heavy resistance do not reduce. A unit can receive one readiness grant a turn (the allowance the Empire's grants already share). Aircraft cannot be overclocked |
-| **Press** | Scrap Press | 0 | another own unit, face up or face down | Destroys it. Gain supply equal to its cost minus 1. It leaves scrap as its death normally would. It raises no ENV and pays no capture |
+| **Overclock** | Overclock Bench | 1 | the own unit in front of the Bench or beside it, which has already acted this turn | It becomes ready again and takes 1 damage, which armour and Heavy resistance do not reduce. A target must have spent an action this turn, be unjammed and operational and have received no grant this turn. Calls and moves never qualify. Lethal damage kills the target before another action. Aircraft cannot be overclocked |
+| **Press** | Scrap Press | 0 | another own unit, face up or face down | Destroys it. Gain max(0, printed cost − 1) supply. It leaves scrap as its death normally would. It raises no ENV and pays no capture |
 | **Reassemble** | Assembly Line | 0 | a scrap pile of 2 or more in reach, then an empty own forward tile within one column | Spends 2 scrap and places a Salvage Frame there. Enemy overwatch reacts as to a call |
 | **Calibrate** | Calibration Crew | 1 | an untuned unit within one column, either side, either row | Own unit: +1 ATK. Enemy unit: −1 ATK, floor 0. The unit is tuned (§3.2) |
 | **Ram** | Breaker Ram | 1 | an enemy forward unit within one column, then left or right | If the next tile that way is empty, the unit moves there and its overwatch is cleared. If the tile is occupied or off the board, it takes 2 damage instead. A mark follows a pushed unit |
@@ -152,22 +151,24 @@ of the match length. Copies sum to 30.
 
 ### 6.1 Cards
 
+These are the five-card trial values adopted after the first pass. Relative to the initial proposal, Parts Caravan gains 1 DEF and 1 GEN, Overclock Bench costs 1 less and gains 1 DEF and 1 GEN, Tinker Militia gains 1 ATK and 1 DEF, Calibration Crew gains 1 ATK and Gauge Battery costs 1 less and gains 1 ATK and 1 DEF. All 30 copy positions are unchanged.
+
 | Id | Card | Stats | Copies | Role and text |
 |---:|---|---|---:|---|
-| 120 | Parts Caravan | 2 / 0 / 3 / 1 / 0 / 1 / 0 | 3 | delivery generator (the starter convoy rule) |
+| 120 | Parts Caravan | 2 / 0 / 4 / 2 / 0 / 1 / 0 | 3 | delivery generator (the starter convoy rule) |
 | 121 | Workshop | 3 / 0 / 4 / 2 / 0 / 1 / 0 | 2 | generator |
 | 122 | Scrap Press | 2 / 0 / 4 / 0 / 0 / 1 / 0 | 2 | **Press** |
 | 123 | Winch Rig | 2 / 0 / 3 / 0 / 0 / 1 / 0 | 2 | **Hoist** |
-| 124 | Overclock Bench | 3 / 0 / 3 / 0 / 0 / 1 / 0 | 1 | **Overclock** |
+| 124 | Overclock Bench | 2 / 0 / 4 / 1 / 0 / 1 / 0 | 1 | Generator. **Overclock** |
 | 125 | Assembly Line | 3 / 0 / 3 / 1 / 0 / 1 / 0 | 1 | generator. **Reassemble** |
 | 126 | Spring Drone | 1 / 1 / 1 / 0 / 0 / 0 / 0 | 2 | Hard, 2 MP. Disposable construct that leaves 1 scrap |
-| 127 | Tinker Militia | 1 / 1 / 2 / 0 / 0 / 0 / 1 | 3 | plain infantry |
+| 127 | Tinker Militia | 1 / 2 / 3 / 0 / 0 / 0 / 1 | 3 | plain infantry |
 | 128 | Rivet Gang | 2 / 2 / 3 / 0 / 0 / 0 / 1 | 2 | plain infantry |
-| 129 | Calibration Crew | 2 / 1 / 3 / 0 / 0 / 0 / 1 | 2 | infantry. **Calibrate** |
+| 129 | Calibration Crew | 2 / 2 / 3 / 0 / 0 / 0 / 1 | 2 | infantry. **Calibrate** |
 | 130 | Patchwork Walker | 3 / 2 / 4 / 0 / 0 / 0 / 0 | 3 | Hard vehicle, 2 MP. **Refit** to Polished Walker |
 | 131 | Breaker Ram | 3 / 2 / 4 / 0 / 0 / 0 / 0 | 2 | Hard vehicle, 2 MP. **Ram** |
 | 132 | Mining Crab | 4 / 3 / 6 / 0 / 1 / 0 / 0 | 1 | Heavy. **Refit** to Deep-Core Crab |
-| 133 | Gauge Battery | 4 / 3 / 2 / 0 / 1 / 2 / 0 | 2 | anti-air artillery |
+| 133 | Gauge Battery | 3 / 4 / 3 / 0 / 1 / 2 / 0 | 2 | anti-air artillery |
 | 134 | Geared Survey Wing | 3 / 2 / 2 / 0 / 1 / 0 / 0 | 1 | air wing. The prototype's cheap Clockwork Scout, without recon |
 | 135 | Master Lucas | 5 / 2 / 5 / 0 / 0 / 0 / 1 | 1 | commander. While he is face up, Refit costs 1 less |
 
@@ -191,7 +192,7 @@ difference. Recalling a refitted unit returns the scrap-side card.
 
 | | Cards | Distinct | GEN ≥ 1 | Artillery | Air | Heavy in deck |
 |---|---:|---:|---:|---:|---:|---:|
-| Recreators (proposed) | 30 | 16 | 6 | 2 | 1 | 1, or up to 4 after Refits |
+| Recreators (experimental) | 30 | 16 | 7 | 2 | 1 | 1, or up to 4 after Refits |
 | Southern Empire | 30 | 17 | 6 | 2 | 1 | several |
 | Hiveform | 30 | 16 | 7 | 2 | 2 | 3 |
 
@@ -203,8 +204,8 @@ Notes on the numbers:
   It is also the first thing to check in the R0 baseline (§9).
 - **No aura.** The other commanders carry an attack aura. Lucas's discount
   keeps the faction's strength in verbs.
-- **Hard bodies at low ATK.** Seven cards are Hard, so the ENV-8 band hurts
-  the faction less than it hurts infantry decks, and its casualties raise ENV
+- **Hard bodies at low ATK.** 22 copies across 12 designs have soft=0, including structures, so the ENV-8 band hurts
+  the faction less than it hurts infantry decks, and its Hard casualties raise ENV
   by thirds. Low attack pays for that.
 
 ### 6.4 Logistics values
@@ -255,7 +256,7 @@ replace with measured values:
 
 ## 8. Engine changes
 
-Phase R0 needs only data:
+R0 includes explicit Difficulty.trainedDeck 6 and hidden-deal checks at all three levels. The fallback gives HCP. Register the following data:
 
 - `cardOf 120..139`, `deckRec`, and `facName`, `facShort`, `facDeck` and
   `facIds` for faction 6, with `numFactions = 7`;
@@ -268,16 +269,16 @@ Later phases add mechanics:
 
 | Mechanic | Where | Shape |
 |---|---|---|
-| Scrap for a Recreator side | `logistics.fpr`, the death path in `rules.fpr` | scrap tracked when either side is faction 6; 1 scrap for a Recreator Hard unit; enemy front row in reach for Recreator verbs, which the `enemySalvage` trial already implements for all sides |
+| Scrap for a Recreator side | `logistics.fpr`, the death path in `rules.fpr` | scrap tracked when either side is faction 6; 1 scrap for 126, 130 and 131 only; enemy front row in reach for Recreator verbs, which the `enemySalvage` trial already implements for all sides |
 | Tuning | unit record | `tuned : Int`, cleared by recall with the rest of the unit |
-| Refit | new action beside Evolve | `ARefit s z c`: spend the action and the price, replace the id, adjust `atk` and `hp` |
+| Refit | self-target spatial action | `ASpatial s z c z c z c`: spend the action and the price, replace the id, adjust `atk` and `hp` |
 | Two-target verbs (Hoist, Reassemble, Ram) | the `ASpatial` action HCP already uses | first target, then a destination |
-| One-target verbs (Overclock, Press, Calibrate) | the existing `AAbil` action | new shapes and payloads below |
-| Readiness grant | the existing `granted` flag | Overclock shares the Empire's one-grant allowance |
+| One-target verbs (Overclock, Press, Calibrate) | ASpatial | repeat the target for one-click resolution. Rows 3 and 4 encode enemy front and rear for Calibrate, row 3 enemy scrap for Reassemble |
+| Readiness grant | `acted` and `granted` flags | Only a spent, surviving, unjammed unit that took an action this turn qualifies. Calls and movement never qualify. One grant per unit, independent of Empire participation |
 | Salvage Frame | the call path | placed like the Mother's Swarmlings, from no card |
 | Lucas's discount | Refit price | one conditional term |
 
-New entries in `effects.fpr`, kept as a small closed set so cards stay data
+Spatial validators and resolution in rules, kept as a small closed set so cards stay data
 and the AI can enumerate them:
 
 - **Shapes:** a unit of either side within one column; an own unit in front
@@ -288,22 +289,17 @@ and the AI can enumerate them:
 Saves, replays and features:
 
 - the save codec gains `tuned` and the new ids, with a new snapshot version;
-- replays get a new rules tag, and Refit takes action tag 17;
-- the recorded state vector and the value network keep their widths. An
-  optional `publicfeatures.recreatorState` exposes tuning and scrap in reach
-  per slot, as `doctrineState` does for Doctrine.
+- replays get a new rules tag, and Refit reuses spatial tag 14;
+- the base state vector and the value network keep their widths. The v12 snapshot and `terra-ii-recreators-v1` decision journal include scrap, acted and tuned flags with logistics on or off. The journal extends the observation, leaving the trained vector unchanged.
 
 ## 9. AI
 
-- **Each verb needs a Level 2 policy term.** Level 3 picks among three
-  opening actions and lets the Level 2 policy finish the turn, so a verb the
-  policy does not score is never used, at any level. The terms carry the
+- **Each verb needs a Level 2 policy term.** Level 3 picks among up to three
+  opening actions and lets the Level 2 policy finish the turn, so low-ranked verbs rarely reach search. The terms carry the
   ordering: Overclock scores only for a unit that has acted and still has a
   target; Hoist scores by the lane, cover or reach it changes; Press scores
   for a unit expected to die or a support the rear no longer has room for.
-- **Branching.** A Winch Rig can offer about 80 Hoists (up to 9 units and 9
-  empty tiles). Prune destinations that change no lane, cover or reach fact
-  before they reach the action list. Measure Level 3 decision time against
+- **Branching.** With n other units, Hoist offers at most n × (9 − n) ≤ 20 moves. Preserve every legal move. Rank or prune only in AI search. Measure Level 3 decision time against
   today's 2.15 ms mean and 6.6 ms peak (`tests/perf/searchshare.fpr`).
 - **Opponent behaviour to check.** A good opponent should kill the Overclock
   Bench and Winch Rig, deny scrap by standing its own Salvage Crew near it,
@@ -354,14 +350,17 @@ Acceptance criteria:
 - **Identity shows up in play.** Recreators use more abilities per game than
   any other faction, and at least four of the six active verbs are each used
   in a quarter of games or more.
-- **Refit matters.** The faction's win rate is clearly lower in games where
-  no unit is refitted.
+- **Refit matters.** Compare enabled and disabled Refit on identical deals and seats. Report paired outcomes and uncertainty.
 - **Median game length** stays within the current band.
 - **Level 3 decision time** stays within twice today's mean and peak.
 
-## 12. Open questions for the owner
+### 11.1 First pass results
 
-Decided here, and easy to reverse:
+The experimental deck won 55/96 at Level 2 and 51/96 at Level 3 on the fresh seed block. Level 3 averaged 2.600 ms with a 5.306 ms peak. With ordinary Doctrine and logistics enabled instead of the reserve trial, it won 54/96 and 49/96 respectively. Level 3 averaged 2.650 ms with a 6.102 ms peak. Four-action economy checks found no gain in supply plus remaining refund value on the tested boards. Refit had no net win lift and only Overclock and Calibrate met the quarter-game use threshold. Level 2 games ended one round earlier at the median than controls. Keep these balance questions open. See the [trial matrices, limits and reproduction steps](../evidence/recreators/README.md).
+
+## 12. Decisions after review
+
+Initial rules for the experimental deck follow.
 
 1. **Verb timing: activated, not on call** (§3.1).
 2. **Scrap, not wrecks** (§4).
@@ -373,28 +372,10 @@ Decided here, and easy to reverse:
 5. **A salvaged machine is a generic Salvage Frame**, never an enemy card.
 6. **Calibrate lowers ATK, not health.**
 
-Not decided:
-
-7. **Does Press raise ENV?** Proposed: no, because the unit is dismantled, not
-   lost in combat. The alternative keeps ENV rules uniform and makes Press
-   feed an opposing Hiveform's Mutator.
-8. **Does a pushed or hoisted unit keep its artillery charge?** Proposed: yes
-   for both. Clearing it on a push would be a second route to NER's EMP.
-9. **Should Ram's damage be 2 on a Heavy?** Heavy resistance halves it to 1 as
-   written. A Ram that ignores resistance would be the faction's one answer
-   to reserves.
-10. **Classic rules.** Doctrine can be switched off at faction select.
-    Proposed: Improvisation's scrap rules always apply to the Recreators,
-    because Refit and Reassemble need them.
-11. **Does Improvisation scrap apply when logistics is off?** Proposed: yes
-    for the Recreator side only (§4 point 1). The alternative is to grey out
-    the logistics toggle in Recreator matches.
-12. **Eleven support copies for five rear slots** (§6.3). Keep as pressure, or
-    move Calibration Crew's pattern to more verbs so they sit forward?
-13. **Aircraft and Overclock.** Excluded here. Allowing it would let the
-    Survey Wing sortie twice a turn.
-14. **A second air card,** as the Hiveform has, or stay at one?
-15. **Names.** Ids 120 to 139 and faction number 6 are free. In-game title
-    "The Recreators", with "Junkers" as the common name?
-16. **Art and models.** Twenty cards need plates and battlefield models.
-    Reused meshes first, as the Hiveform did, or wait for originals?
+7. Press raises no ENV and awards no capture. A Frame cannot refund supply.
+8. Hoist and Ram preserve charge and clear overwatch. Heavy resistance applies to Ram.
+9. Always track scrap in Recreators games, including Classic and logistics off. Keep normal recovery and carryover gated. Persist both piles and all unit flags in snapshots and replay starts.
+10. Compare 11, 9 and 7 supports with identical seeds, opponents and seats. Record rear saturation, stranded supports, Press, supply, game length and win rate.
+11. Keep one aircraft and exclude aircraft from Overclock.
+12. Use The Recreators (Junkers), faction 6, with reused meshes and plates initially.
+13. Refit spends its own pile first, then nearby friendly piles in row and column order, then supply. Reassemble measures both distances from the Assembly Line. Frames enter spent.

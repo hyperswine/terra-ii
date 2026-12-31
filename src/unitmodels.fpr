@@ -598,6 +598,12 @@ wingSkin es "ang_celwing" x y z rot sc col =
 wingSkin es "net_survwing" x y z rot sc col =
   Ent "sphere" (x,y + 186 * sc / 1000,z) rot (280 * sc / 1000,195 * sc / 1000,610 * sc / 1000) (1120,670,145) ::
   Ent "net_survwing" (x,y,z) rot (sc,sc,sc) (mixCol col (250,410,470) 755) :: es.
+wingSkin es "rec134" x y z rot sc col =
+  List.fold (fn acc pair ->
+    (key,rgb)=pair;
+    Ent "rec134_{key}" (x,y,z) rot (sc,sc,sc) (mixCol col rgb 890) :: acc)
+    es [("iron",(93,119,148)),("teal",(71,384,390)),("coat",(958,294,65)),
+        ("glass",(110,995,1130)),("gold",(995,662,173)),("ivory",(992,882,641))].
 wingSkin es "emp_gunship" x y z rot sc col =
   bridge = Ent "pressed_shell" (x,y+395*sc/1000,z) rot (360*sc/1000,105*sc/1000,490*sc/1000) (mixCol col (790,410,235) 850) :: es;
   Ent "emp_gunship" (x,y,z) rot (sc,sc,sc) (mixCol col (430,350,370) 740) :: bridge.
@@ -1176,3 +1182,49 @@ specialistPose es m s z c u (x,y,zz) k ty col clock =
         Ent "wild92_{name}Amber" at wing size (ink (918,432,82)) ::
         Ent "wild92_{name}Rim" at wing size dark :: acc)
         body [("left",0 - 1),("right",1)]) es slots.
+
+# Recreators models face the opposite seat. Travel is in mesh
+# units so the suspended parts shrink with the body on entry and exit.
+recreator es id (x,y,z) d bearing k col clock =
+  # The spring stretches from the floor. Only its rigid upper shell translates.
+  bounce=if id==126 then Mo.sinM (clock*7)/8 else 0;
+  layer acc key rise rgb = (
+    offset=if id==126 and key!="iron" and key!="teal" and key!="coil" then bounce else rise;
+    height=if key=="coil" then k + bounce*k/804 else k;
+    # Both layers of the ram move as one along local forward.
+    travel=if id==131 and (key=="plate" or key=="stripe") then (Mo.tri 2300 clock + 1000)/22 else 0;
+    Ent "rec{id}_{key}" (x,y+offset*k/1000,z+d*travel*k/1000) (if id==133 then bearing else baseYaw d) (k,height,k) (mixCol col rgb 860) :: acc);
+  iron=(93,119,148);
+  enamel=(958,294,65);
+  brass=(995,662,173);
+  body=List.fold (fn acc pair ->
+    (key,rgb)=pair;
+    layer acc key 0 rgb) es [("coat",enamel),("gold",brass),("iron",iron),
+      ("teal",(71,384,390)),("glass",(138,1150+Mo.tri 2600 clock/7,1370))];
+  if id==122 then
+    stroke=Mo.tri 2800 clock * 110 / 1000 - 110;
+    layer (layer body "jaw" stroke enamel) "die" stroke iron
+  else if id==123 then
+    rise=Mo.sinM (clock*2)/9;
+    layer (layer body "line" rise iron) "hook" rise brass
+  else if id==124 then
+    layer body "arc" 0 (530,1260+Mo.tri 180 clock/3,1660)
+  else if id==125 then
+    layer body "ram" (Mo.tri 2200 clock/10) brass
+  else if id==126 then
+    spring=layer body "coil" 0 brass;
+    rim=layer spring "band" 0 iron;
+    layer rim "glint" 0 (1500,1560,1600)
+  else if id==127 then layer body "skin" 0 (764,433,253)
+  else if id==129 then
+    crew=layer body "skin" 0 (764,433,253);
+    layer crew "glint" 0 (1380,1580,1600)
+  else if id==131 then
+    plate=layer body "plate" 0 enamel;
+    layer plate "stripe" 0 iron
+  else if id==133 then layer body "dial" 0 (1000,899,688)
+  else if id==136 then layer body "ivory" 0 (999,941,788)
+  else if id==135 then
+    face=layer body "skin" 0 (827,469,278);
+    layer face "ivory" 0 (992,947,852)
+  else body.

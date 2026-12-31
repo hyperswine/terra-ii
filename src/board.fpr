@@ -15,10 +15,10 @@ Mo = use "motion".
 # mp is movement remaining this turn.  flash/born/dead/dt are purely
 # visual (ms). Positive flash marks damage, negative marks healing.
 
-noU = { exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
+noU = { acted=0,tuned=0,exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = 0, id = 0 - 1, hp = 0, atk = 0, mode = 0, ready = 0, down = 0, rdy = 0,
         chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 900, dead = 0, dt = 0 }.
 mkU c down = mkExtended 0 c down.
-mkExtended tier c down = { exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
+mkExtended tier c down = { acted=0,tuned=0,exposure=0,offense=0,granted=0,cut=0,fp=0,barrier=0,fpGain=0,ward=0,mark=0,eye=0,hide=0,jam=0,sabotage=0,cripple=0,evo=0, bonus = Bal.unitBonus tier, id = Cd.cId c, hp = Cd.cDef c + Bal.unitBonus tier, atk = Cd.cAtk c, mode = 0, ready = 0, down = down, rdy = 0,
                chg = 0, vet = 0, age = 0, mp = 0, acidMs=0, flash = 0, born = 0, dead = 0, dt = 0 }.
 alive u = u.id >= 0 and u.dead == 0.
 uCard u = Cd.cardOf u.id.
@@ -106,7 +106,11 @@ muzzle m s c yaw =
   u = slotOf (sideOf m s) 1 c;
   (x, y, z) = posOf s 1 c;
   (fx, fz) = Mo.facing yaw;
-  if Cd.customArmour u.id then reach=Cd.barrel u.id;
+  if Cd.recreator u.id then
+    reach=if u.id==126 then 380 else if uSoft u==1 then 660 else if u.id==133 then 1260 else 890;
+    height=if u.id==126 then 840 else if uSoft u==1 then 915 else if u.id==139 then 1450 else 1020;
+    (x + fx * reach / 1000,height,z + fz * reach / 1000)
+  else if Cd.customArmour u.id then reach=Cd.barrel u.id;
     (x + fx * reach / 1000,760,z + fz * reach / 1000)
   else if Cd.rifleReach u.id>0 then reach=Cd.rifleReach u.id;
     (x + fx * reach / 1000,1010,z + fz * reach / 1000)

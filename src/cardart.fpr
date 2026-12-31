@@ -92,7 +92,7 @@ localSpans data i rem w h crop id acc =
        S2.opaque (plateInk id (flags % 16))) :: acc else acc;
   localSpans data (i+5) (rem - 1) w h crop id rest.
 
-# Parent artwork is intentional for these four reserves only.
+# Only legacy reserves reuse existing art.
 artId 16 = 11.
 artId 37 = 33.
 artId 56 = 55.

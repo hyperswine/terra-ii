@@ -47,4 +47,16 @@ logistics level =
   over=R.finished shot (A.advance shot 10000);
   _=check (over.over==1 and over.reviewTotal==3) "logistics game unfinished";
   L.fold (fn unused entry -> (url,line)=entry; if url==S.journalUrl then print line else Unit) Unit (L.reverse over.recs).
-main = if Sys.args Unit==["logistics"] then _=logistics 2; logistics 3 else _=game 2; game 3.
+recreators level =
+  base=M.initAtLevel level 6 1 11 17;
+  ready=fn id -> {(B.mkU (C.cardOf id) 0) | ready=1,mp=1};
+  side=B.setSlot (B.setSlot {base.me | stock=8} 1 1 (ready 129)) 1 2 (ready 130);
+  foe=B.setSlot base.en 2 1 (ready 24);
+  start=S.openReplay {base | title=0,screen=M.scrPlay,turn=0,tno=2,
+    me=Lg.setScrap side 1 2 2,en=foe,replayId=level} "new";
+  tune=A.advance (R.dispatch start (M.ASpatial 0 1 1 4 1 4 1)) 10000;
+  end=A.advance (R.dispatch tune (M.ASpatial 0 1 2 1 2 1 2)) 10000;
+  _=check (end.reviewTotal==2 and (B.slotOf end.en 2 1).tuned==1 and (B.slotOf end.me 1 2).id==136) "missing spatial replay";
+  L.fold (fn unused entry -> (url,line)=entry; if url==S.journalUrl then print line else Unit) Unit (L.reverse end.recs).
+
+main = if Sys.args Unit==["recreators"] then _=recreators 2; recreators 3 else if Sys.args Unit==["logistics"] then _=logistics 2; logistics 3 else _=game 2; game 3.

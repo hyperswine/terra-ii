@@ -38,7 +38,7 @@ bake root name = do
 main :: IO ()
 main = do
   [root] <- getArgs
-  parts <- forM ["truck","tank","angels","river","ripples","reeds",
+  parts <- forM ["truck","tank","angels","river","ripples","recIdle","recWalker","recDrill","recFrame","recEngine","recRatchet",
                  "repIdle","empIdle","netIdle",
                  "repAttack","repAbility","empAttack","empAbility",
                  "netAttack","netAbility","angAttack","angAbility","metalHit","airShort","laserHit","gravityHit",

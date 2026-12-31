@@ -68,6 +68,7 @@ facLight 1 = redLight.
 facLight 2 = cyanLight.
 facLight 4 = (690,970,395).
 facLight 5 = (570,990,840).
+facLight 6 = (1000,690,395).
 facLight f = goldLight.
 
 facDark 0 = blueDark.
@@ -75,6 +76,7 @@ facDark 1 = redDark.
 facDark 2 = cyanDark.
 facDark 4 = (100,280,105).
 facDark 5 = (35,215,200).
+facDark 6 = (330,160,70).
 facDark f = goldDark.
 
 facHqCol 0 = (400, 480, 660).

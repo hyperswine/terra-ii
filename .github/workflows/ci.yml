@@ -122,11 +122,11 @@ jobs:
           done
           test "$(grep -c '^end ' build/league-1)" -eq 64
           cmp build/league-1 build/league-2
-      - name: Check weather and logistics isolation
+      - name: Check weather, logistics, reserves and Recreators
         env:
           FPR_PATH: native:src
         run: |
-          for suite in weather-check logistics-check reserves; do
+          for suite in weather-check logistics-check reserves recreators-check; do
             fpr build "tests/balance/$suite.fpr" -o "build/$suite" --harts 2
             "build/$suite"
           done

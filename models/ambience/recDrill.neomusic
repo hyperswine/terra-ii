@@ -1,0 +1,12 @@
+-- Auger accelerates, chatters on rock and stalls.
+tempo 120
+tuning 12 at C4
+sound auger = tone saw
+sound shaft = tone triangle
+sound scrape = noise
+instrument saw = auger gain 0.105
+instrument triangle = shaft gain 0.21
+instrument noise = scrape gain 0.18
+saw: pitch (-10 -> 4) [-11:2/3] pitch (4 -> -17) [-11:1/2]
+triangle: pitch (0 -> 7) [-27:2/3] pitch (0 -> -9) [-20:1/2]
+noise: _:1/4 0:1/12 _:1/12 0:1/12 _:1/16 0:1/12 _:1/24 0:1/12 _:1/32 0:1/5

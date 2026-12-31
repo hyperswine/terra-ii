@@ -145,7 +145,7 @@ logisticsReadout m =
     [lbl 10 (if Lg.canRequisition m p then Pl.yellow else hudText)
       (if p.reqUsed!=0 then "REQUISITION USED" else if p.deck==Nil then "DECK EMPTY"
        else if List.len p.hand>=7 then "HAND FULL" else "L   DRAW   {Lg.reqCost m p} SUPPLY")];
-  if not (Lg.hasScrap m) then req else
+  if not (Lg.tracksScrap m) then req else
     cap=Lg.carryoverCap m p;
     req + [lbl 10 hudText "KEEP {Int.min cap p.stock}/{cap}    SCRAP {Lg.totalScrap p}"].
 captureInfo m u =
@@ -287,7 +287,7 @@ panelFor m s z c u =
       [Box [Row, Pad 4, Gap 6, Round 8, Bg (Ca.bandOf cd), Mid]
            [fitTitle (Cd.cName cd) 165 34 16, grow, lbl 11 (mixC Pl.white (Ca.bandOf cd) 300) who],
        Box [Col, Pad 2, Gap 2] (captureInfo m u + weatherInfo m s z c u +
-           [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{vetTag u}{readyTag u}",
+           [tE 12 Pl.inkDim 226 "{Md.zoneName z} {c + 1}   {mode}{if u.tuned==1 then " TUNED" else ""}{vetTag u}{readyTag u}",
             Box [Row, Gap 8] (statChips m s z c cd u),
             lbl 11 Pl.inkDim "MP {u.mp}/{Int.max u.mp (Cd.moveAllowance u.id)}   drain {Bd.drainAt p z c u}   call {Cd.cCost cd}{armStr}",
             if u.bonus<Bal.unitBonus m.extended and Hive.fighter u then tE 11 Pl.yellow 226 "UNPAID: reduced maximum HP" else spacer 1,
@@ -374,7 +374,7 @@ lookupArt key xs = case xs of
     Nil -> Nil
   | (k, spans) :: rest -> if key == k then spans else lookupArt key rest.
 rememberArt (S2.Sl key x y h fg w vp fs) old acc =
-  id = (key % 256) / 2;
+  id = (key % 512) / 2;
   k = (id, w);
   if x >= uiW or x+w <= 0 or lookupArt k acc != Nil then acc else
     prior = lookupArt k old;
@@ -389,9 +389,9 @@ cachedFace slot art xs = case xs of
 
 drawFace (S2.Sl key x y h fg w vp fs) art | x >= uiW or x + w <= 0 = Nil.
 drawFace (S2.Sl key x y h fg w vp fs) art =
-  id = (key % 256) / 2;
+  id = (key % 512) / 2;
   large = w > cardW;
-  cd = Doc.trialCard (key / 1024) (Cd.cardOf id);
+  cd = Doc.trialCard (key / 2048) (Cd.cardOf id);
   fac = id / 20;
   titleH = if large then 42 else 33;
   artH = artHeight large;
@@ -402,7 +402,7 @@ drawFace (S2.Sl key x y h fg w vp fs) art =
   wash = hudWash vp x y w h titleH artH ink 0 ((h + 1) / 2) Nil;
   foil = if Ca.isElite cd then Pl.goldLight else Pl.facLight fac;
   glint = titleGlint (5 + (id * 7) % 13) foil vp x y w (titleH - 7) 24 Nil;
-  hud = faceLabels (key / 256) cd large (key % 2 == 1) (w - 6) titleH artH;
+  hud = faceLabels (key / 512) cd large (key % 2 == 1) (w - 6) titleH artH;
   (labels,emptySlots) = S2.fin (S2.node (S2.C2 Nil Nil vp) hud (x + 3) y 35);
   (lr,lg,lb) = Pl.facLight fac;
   crest = uiLogo fac (x + 12) (y + titleH + artH + 11) (if large then 15 else 13) 180 (lr,lg,lb,960);
@@ -429,7 +429,7 @@ faceHeight : Int -> (xs : List _ | measure xs) -> _ -> _ -> _ -> Int -> Int -> I
 faceHeight tier xs cd large afford inside titleH artH = case xs of
     Nil -> (w, h) = S2.measure (faceLabels tier cd large afford (inside - 6) titleH artH); h
   | S2.Sl key x y h fg w vp fs :: rest ->
-      if key / 2 == tier * 128 + Cd.cId cd and w == inside then h
+      if key / 2 == tier * 256 + Cd.cId cd and w == inside then h
       else faceHeight tier rest cd large afford inside titleH artH
   | other :: rest ->
       faceHeight tier rest cd large afford inside titleH artH.
@@ -442,7 +442,7 @@ printedCard tier slots cd large afford selected =
   titleH = if large then 42 else 33;
   artH = artHeight large;
   faceH = faceHeight tier slots cd large afford inside titleH artH;
-  face = S2.Slot [W inside,H faceH,S2.Sc faceH] (tier * 256 + id * 2 + (if afford then 1 else 0)) inside;
+  face = S2.Slot [W inside,H faceH,S2.Sc faceH] (tier * 512 + id * 2 + (if afford then 1 else 0)) inside;
   edge = if selected then Pl.yellow else if Ca.isElite cd then Pl.goldDim else Pl.facLight fac;
   (metal, corner) = frameFinish fac;
   attrs = [Col, W w, Pad 4, Gap 2, Round corner, Shadow, Bg metal, Bord edge];
@@ -450,6 +450,8 @@ printedCard tier slots cd large afford selected =
     [face, Box [Row, H 26, Gap 4, Mid] (Ca.statBadges (if Cd.neutral id then 0 else Bal.unitBonus (tier%4)) cd)].
 
 # One printed face at two sizes. The inspection copy adds rules under the art.
+ruleLines tier cd | Ru.recVerb (Cd.cId cd) =
+  [lbl 12 Pl.ink (printedRole tier cd),lbl 11 Pl.ink (workshopHint (Cd.cId cd))].
 ruleLines tier cd | Cd.reserve (Cd.cId cd) =
   [lbl 12 Pl.ink (printedRole tier cd),lbl 12 Pl.ink (Ef.passiveDesc (Cd.cId cd))].
 ruleLines tier cd | Cd.precision (Cd.cId cd) = [lbl 12 Pl.ink "LOCK: double damage once/turn"].
@@ -463,7 +465,7 @@ ruleLines tier cd =
   aura = Ef.passiveDesc id;
   passive = if aura == "" then Nil else [lbl 12 Pl.ink aura];
   case Ef.abilOf id of
-      Ef.NoAbil -> if Bal.delivery id then [lbl 12 Pl.ink "Rear: +1 supply each turn.", lbl 12 Pl.ink "Extra +1 on turns 2, 4, 6... after call."] + passive else if aura == "" then [lbl 12 Pl.ink (printedRole tier cd)] else passive
+      Ef.NoAbil -> if Bal.delivery id then [lbl 12 Pl.ink "Rear: +{Cd.cGen cd} supply each turn.", lbl 12 Pl.ink "Extra +1 on turns 2, 4, 6... after call."] + passive else if aura == "" then [lbl 12 Pl.ink (printedRole tier cd)] else passive
     | Ef.Abil nm sh Ef.EfMark co d -> [lbl 12 Pl.ink d]
     | Ef.Abil nm sh Ef.EfStrike co d -> [lbl 11 Pl.ink "4 SUP: LOCK kill <=5 / cripple"]
     | Ef.Abil nm sh (Ef.EfDeny status) co d -> [lbl 12 Pl.ink "{nm}: {Ef.denialName status} ({co} supply)"]
@@ -477,6 +479,9 @@ ruleLines tier cd =
           | Ef.ShAlly -> ["Restore {amt} HP to one ally."];
         [lbl 13 Pl.ink "{nm}  /  {cost} supply"] + L.map (fn line -> lbl 12 Pl.ink line) details + passive.
 
+printedRole tier cd | Ru.refittable (Cd.cId cd) = "Refit   E   2 scrap or supply".
+printedRole tier cd | Cd.cId cd==135 = "Refits cost 1 less while visible.".
+printedRole tier cd | Ru.recVerb (Cd.cId cd) = "{Ru.recName (Cd.cId cd)}   E   {Ru.recCost (Cd.cId cd)} supply".
 printedRole tier cd | Cd.reserve (Cd.cId cd) = "Round {Md.reserveRound} reserve. Front only.".
 printedRole tier cd | Bal.delivery (Cd.cId cd) = "Rear: +1 GEN, +1 every 2 turns.".
 printedRole tier cd | Cd.cKind cd == 1 and Cd.cGen cd > 0 = "In rear: generates {Cd.cGen cd} supply.".
@@ -571,7 +576,7 @@ titleTree m =
                 [factionChoice "PLAYER" m.myFac, lbl 12 Pl.yellow "VS", factionChoice "ENEMY" m.enFac];
   logo = Box [Col, W 648, Pad 26, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (centred (lbl 64 Pl.yellow "TERRA II") ::
-              centred (lbl 14 Pl.inkDim "a positional card game  |  6 factions") ::
+              centred (lbl 14 Pl.inkDim "a positional card game  |  {Cd.numFactions} factions") ::
               spacer 4 ::
               centred matchup ::
               centred (lbl 11 Pl.inkDim "left/right  your faction      up/down  enemy faction") ::
@@ -623,7 +628,7 @@ cardsTree m =
   code=Md.doctrineFor m.arm fac;
   ids=Md.catalogue m fac;
   cd = Doc.trialCard code (Cd.cardOf (L.getWithDefault 0 i ids));
-  tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac,facTab 4 fac,facTab 5 fac];
+  tabs = Box [Row, Gap 8, Mid] [facTab 0 fac, facTab 1 fac, facTab 2 fac, facTab 3 fac,facTab 4 fac,facTab 5 fac,facTab 6 fac];
   card = Box [Col, W 900, Pad 14, Gap 10, Round 18, Shadow, Bga Pl.glass, Bord Pl.yellow]
              (Box [Row, Mid] [lbl 30 Pl.yellow "CARDS", grow, lbl 12 Pl.inkDim "up/down  faction      left/right  card      esc  back"] ::
               tabs ::
@@ -801,6 +806,7 @@ factionStamp 1 = Box [Col, W 14, H 12, Center, Mid]
 factionStamp 2 = Box [Row, W 15, Gap 2, Mid]
   [Box [W 3,H 8,Bg Pl.white] Nil, Box [W 3,H 4,Bg Pl.white] Nil, Box [W 3,H 8,Bg Pl.white] Nil].
 factionStamp 4 = Box [Row, Pad 3, Gap 2, Round 6, Bg (Pl.facDark 4)] [lbl 14 (Pl.facLight 4) "Y"].
+factionStamp 6 = lbl 12 (Pl.facLight 6) "[*]".
 factionStamp 5 = lbl 12 (Pl.facLight 5) "[+]".
 factionStamp f = Box [W 13,H 13,Pad 3,Round 6,Bg Pl.white] [Box [W 7,H 7,Round 3,Bg (Pl.facDark f)] Nil].
 
@@ -864,3 +870,11 @@ mixC : (Int, Int, Int) -> (Int, Int, Int) -> Mo.Permille -> (Int, Int, Int) .
 mixC (r1, g1, b1) (r2, g2, b2) k = (r1 + (r2 - r1) * k / 1000, g1 + (g2 - g1) * k / 1000, b1 + (b2 - b1) * k / 1000).
 mixA : (Int, Int, Int, Int) -> (Int, Int, Int, Int) -> Mo.Permille -> (Int, Int, Int, Int) .
 mixA (r1, g1, b1, a1) (r2, g2, b2, a2) k = (r1 + (r2 - r1) * k / 1000, g1 + (g2 - g1) * k / 1000, b1 + (b2 - b1) * k / 1000, a1 + (a2 - a1) * k / 1000).
+
+workshopHint 122 = "Scrap ally for cost less one".
+workshopHint 123 = "Move ally to a free tile".
+workshopHint 124 = "Ready spent ally, lose 1 HP".
+workshopHint 125 = "2 scrap builds a 2/2 Frame".
+workshopHint 129 = "ATK +1 ally or -1 foe, once".
+workshopHint 131 = "Push or hit blocked foe".
+workshopHint id = "+2 ATK and HP, scrap first".

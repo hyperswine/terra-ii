@@ -16,11 +16,19 @@ ability p (E.Abil name shape kind cost desc) =
   # One readiness use. Area effects have a two-target expectation.
   targets = if E.isAoeShape shape then 2 else 1;
   # Provisional one-turn denial price, pending NER calibration.
-  gross = case kind of E.EfHeal n -> p 4 (P.heal * n * targets) | E.EfDmg n -> 10 * P.damage * n * targets
+  gross = case kind of E.EfGrant -> 0 | E.EfHeal n -> p 4 (P.heal * n * targets) | E.EfDmg n -> 10 * P.damage * n * targets
     | E.EfMark -> 10 * P.denial
     | E.EfStrike -> 50 * P.damage
     | E.EfDeny status -> 10 * P.denial * targets;
   Int.max 0 (gross - 10 * P.activation * cost).
+# Starting prices per use. Refit is accounted for separately on the
+# polished side. Press is a transfer, not an additional stat.
+verb 123 = 2.
+verb 124 = 6.
+verb 125 = 8.
+verb 129 = 3.
+verb 131 = 4.
+verb id = 0.
 parts adjusted faction cd =
   p = D.price adjusted faction;
   id = C.cId cd;
@@ -31,7 +39,7 @@ parts adjusted faction cd =
     + aura p (E.auraOf id);
   # Tentative prices in tenths: recurring GENE, ENV protection, and the option to evolve.
   brood = if id==82 then 40 + p 5 2 else if id==83 or id==91 then 40 else if id>=93 and id<=95 then 30 else 0;
-  active = brood + ability p (E.abilOf id);
+  active = p 6 (verb id) + brood + ability p (E.abilOf id);
   drawback = 10 * P.drain * C.cDrain cd;
   # Keep a one-credit floor; report only the applied discount.
   discount = Int.min drawback (Int.max 0 (combat + logistics + traits + active - 10));
