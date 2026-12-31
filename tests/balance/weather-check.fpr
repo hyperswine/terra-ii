@@ -76,6 +76,13 @@ main =
   v=F.observe {twice | weatherAI=True} 0;
   _=expect "both AI tiers can select shelter" (G.climateValue (G.weights v 2) v (M.ARetreat 1 0)>0 and L.member (M.ARetreat 1 0) (T.plans v 3));
   exposed=place {base | weatherAI=True,tno=6,turn=0,me={base.me | hand=Nil,stock=0}} {(unit 7) | hp=1,exposure=2};
+  # Padding for logistics must never opt the scorer into weather tactics.
+  retreat=M.ARetreat 1 0;
+  _=expect "weather retreat score is independent of logistics for both priors"
+    (L.all (fn level -> L.all (fn ai ->
+      score=fn bits -> obs=F.observe {exposed | logistics=bits,weatherAI=ai} 0;
+        G.score (G.weights obs level) obs retreat;
+      score 0==score 7 and (if ai then score 7==0 else score 7>0)) [False,True]) [1,2]);
   choose=fn state -> view=F.observe state 0; G.choose (G.weights view 2) view;
   hit=M.AAttack 1 1 0 3 0;
   _=expect "take the open HQ shot then spend MP to shelter"

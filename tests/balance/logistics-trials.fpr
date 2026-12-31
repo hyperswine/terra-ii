@@ -130,7 +130,7 @@ summary seat first last tier specs =
     (deal, rows) = pair; (seed, x, y) = deal;
     # The first arm is the control. (A default for a missing one would be
     # worked out every time, which was one more whole game for each deal.)
-    control = case rows of r :: _ -> r.over | Nil -> 0;
+    control = case rows of r :: _ -> r.over | Nil -> error "missing control arm";
     L.map (fn pair -> (i, r) = pair; add (L.getWithDefault blank i acc) r control x y) (L.indexed rows))
     (L.map (fn spec -> blank) arms) (L.zip deals played);
   _ = L.map (fn pair ->

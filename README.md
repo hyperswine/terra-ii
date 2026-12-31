@@ -102,12 +102,15 @@ Listen for a quiet radio check from Republic VI, a bellows and vent from Souther
 Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
 
 
-The upstream V1 rules and existing exclusions are retained. This extraction does not add card texts, the Unsupplied rule, requisition or a mulligan.
+Card texts, the Unsupplied rule and a mulligan remain outside this version.
 
-### Optional logistics
+### Logistics
 
-Press **L** on the faction screen to toggle logistics for a new match.
-Both sides use the same rules. With no selection, **L** during your turn
+New matches start with logistics on. Press **L** on the faction screen to
+turn it off or on for a new match. With a save waiting, **Enter** continues
+its original rules. **N** starts a fresh deal using the logistics choice
+shown for new games, even when the save predates logistics. Changing the
+selection leaves Continue, as with other match options. Both sides use the same rules. With no selection, **L** during your turn
 draws one card for 2 supply plus your hand size, once per turn. You need
 space in hand and a card in the deck. The HUD shows the price, supply
 you can keep and total scrap. Online depots raise the carryover limit.

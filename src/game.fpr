@@ -28,6 +28,7 @@ Ru = use "rules".
 Ui = use "ui".
 Inp = use "input".
 Sv = use "save".
+Lg = use "logistics".
 Review = use "review".
 
 # Tick: 40 ms of game time.  KeyIn / Wheel: the player.  The rest are answers
@@ -37,7 +38,10 @@ Review = use "review".
 Msg = Type (Tick | KeyIn k | Wheel dy | GotProfile r | GotGame r | Wrote id r | Checked id r | GotHint rev res).
 
 tickMs = 40.
-init flags = ({ Md.initModel | fsOn=0 - 1, landscape=Rotation.initial flags, soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
+# A new match starts with logistics on (docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
+# L on the title screen turns it off. Md.initModel stays without it, so
+# balance studies and loaded saves keep their own rules.
+init flags = ({ Md.initModel | logistics=Lg.allBits, nextLogistics=Lg.allBits, fsOn=0 - 1, landscape=Rotation.initial flags, soundtrack=Music.initial flags }, Sv.loadTasks GotProfile GotGame).
 
 # Tests advance a logical clock. The live runner supplies monotonic time so
 # slow frames and paused game animations do not extend an audio track.
