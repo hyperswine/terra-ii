@@ -207,7 +207,7 @@ Builds can take several minutes for the larger applications. Build/test commands
 
 `qos.toml` (manifest 2, `kind = "app"`) describes the game. `qos build` compiles it with the SDK's own compiler, prelude and modules, links the SDK's private app-side platform files and the FP-RISC runtime that matches that compiler, checks a second link displaced by 256 MiB, and writes `build/terra-ii.qa`. `qos run` creates `data/terra-ii.disk` if needed and starts the SDK's `qosp-gl`. The project carries no copy of QOS's platform code and no build scripts; `sol project.sol build | run | test` only sequences those commands and the Sol test harness.
 
-This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 2560`. The compiler's heap is bounded at 2.5 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
+This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 4096`. The compiler's heap is bounded at 4 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
 
 The SDK's `qos` command needs Python 3.11+, Clang and lld. macOS `sips` exports test PNGs; a shell and standard utilities provide FIFO and descriptor plumbing for the tests.
 
