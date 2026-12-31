@@ -22,4 +22,4 @@ native/mods/scene2d.fpr <- programs/mods/scene2d.fpr
 native/mods/fontm.fpr <- programs/mods/fontm.fpr
 native/mods/coreutil.fpr <- programs/mods/coreutil.fpr
 native/mods/gameclock.fpr <- programs/mods/gameclock.fpr
-Selective update: native/mods/gamerun.fpr from qos cae228f3eabe946b44ccd35d8c02e45659e98964
+Selective update: native/mods/gamerun.fpr from qos d95c8df4839d74b8858f34007f2dae7cc0b0f939

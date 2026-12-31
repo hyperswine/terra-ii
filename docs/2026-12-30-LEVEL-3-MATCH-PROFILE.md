@@ -49,3 +49,18 @@ The decision trace below hashes UTF-8 rows of the form `round step [action field
 `556249643d52d55dd0671511d9bccc0c174f40e12f46dda3c7ae5a347c9ba10f`
 
 The per-run data includes both run orders, counts and measured wall times. [Download the CSV](2026-12-30-LEVEL-3-MATCH-PROFILE.csv).
+
+## 31 December: transitions with effects
+
+The nonempty effects counted above still copied the game's state: about 16 MB while cards are on screen, 16 ms for each update that played a sound, printed a line or saved. The native runner now folds over a transition's effects instead of taking them round a `Sys.loop`. The change and its measurements are in the QOS record, `docs/2026-12-31-NATIVE-RUNNER-EFFECTS.md` in the qos repository.
+
+A scripted Level 3 match of four turns, with a fixed deal, ran in a 1920 × 1080 window on the same M4 with FP-RISC 0.24.0. Old and new code were in one binary and the runs alternated, two of each. The game printed the same moves in all four.
+
+| Native, frame to frame | Before | After |
+|---|---:|---:|
+| Median | 18.1 ms | 18.1 ms |
+| 99th percentile | 40.7–41.1 ms | 26.4–26.5 ms |
+| Longest | 45.8–84.2 ms | 28.1–28.2 ms |
+| Frames over 33 ms | 68–72 | 0 |
+
+These numbers do not compare with the tables above, which cover only the enemy's turns of another deal. The frame loop still copies the whole state every eighth frame, about 7 ms each time while cards are on screen.
