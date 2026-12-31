@@ -6,7 +6,9 @@
 the Recreators and the constraints a later proposal must respect. It is not a
 proposal: it has no final deck, no ids, no budget column and no phasing. A
 full proposal, in the format of
-[the Hiveform proposal](2026-12-04-HIVEFORM-FACTION-PROPOSAL.md), comes later.
+[the Hiveform proposal](2026-12-04-HIVEFORM-FACTION-PROPOSAL.md), followed on
+31 December: [Recreators proposal](2026-12-31-RECREATORS-FACTION-PROPOSAL.md).
+Where the two differ, the proposal is current.
 
 **Scope:** Faction identity, design rules, verb families, deterministic
 branching effects, a candidate card pool, likely engine and AI implications,
