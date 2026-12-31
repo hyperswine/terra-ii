@@ -1,0 +1,40 @@
+# How big is what the desktop loop carries from frame to frame? The runner
+# copies that state when it frees a stretch of frames' garbage, so its size is
+# a cost of every such copy (docs/2026-12-30-LEVEL-3-MATCH-PROFILE.md).
+#
+# Each part is built inside Sys.arena, which copies its result out and frees
+# the rest; the heap's growth across the call is the size of the copy.
+#   FPR_PATH=native:src fpr build tests/perf/statesize.fpr -o build/statesize && build/statesize
+profile extbase.
+
+Game = use "std/game".
+Gm = use "../../src/game".
+Ui = use "../../src/ui".
+Md = use "../../src/model".
+
+app = Game.app Gm.init Gm.update Gm.subs (fn m -> Game.layers 0 0).
+feed : _ -> (xs : List _ | measure xs) -> _ .
+feed m xs = case xs of Nil -> m | i :: more -> (next, es) = Game.step app i m; feed next more.
+ticks : (n : Int | measure n) -> List _ .
+ticks n | n <= 0 = Nil.
+ticks n = Game.Elapsed Gm.tickMs :: ticks (n - 1).
+
+# A match a few seconds in: the title left behind and the first hand dealt.
+dealt u = (m, es) = Game.start app 0; feed m (Game.Key 28 :: ticks 120).
+
+size name build =
+  before = heapUsed Unit;
+  made = Sys.arena build;
+  _ = print "{name},{heapUsed Unit - before}";
+  made.
+
+main =
+  _ = print "part,bytes";
+  m = size "game" dealt;
+  tree = size "tree" (fn _ -> Ui.uiTree Nil m);
+  (hud, faces) = size "hud and faces" (fn _ -> Ui.layout tree m Ui.emptyFaces);
+  _ = size "hud" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; h);
+  _ = size "faces.art" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; f.art);
+  _ = size "faces.rendered" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; f.rendered);
+  _ = print "screen,{m.screen},title,{m.title},hand,{List.len m.me.hand}";
+  0.

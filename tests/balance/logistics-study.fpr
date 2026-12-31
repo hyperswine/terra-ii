@@ -39,11 +39,14 @@ game logBits seed x y =
   d = { n = 0, choices=0, crews=0, nearby=0, reqs = 0, recs = 0 };
   (m, t) = Sys.loop (Ru.startTurn start 0, d) step;
   scrapLeft = Lg.totalScrap m.me + Lg.totalScrap m.en;
-  print "{logBits},{seed},{x},{y},{m.over},{m.tno},{t.n},{t.reqs},{t.recs},{scrapLeft},{t.choices},{t.crews},{t.nearby}".
+  "{logBits},{seed},{x},{y},{m.over},{m.tno},{t.n},{t.reqs},{t.recs},{scrapLeft},{t.choices},{t.crews},{t.nearby}".
 
 runArm logBits first last =
-  _ = L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x == y then Unit else Sys.arena (fn _ -> game logBits seed x y)) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  jobs = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows = L.parMap (fn job -> (seed, x, y) = job; Sys.arena (fn _ -> game logBits seed x y)) jobs;
+  _ = L.map (fn row -> print row) rows;
   Unit.
 
 main =

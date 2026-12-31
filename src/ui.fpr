@@ -57,17 +57,27 @@ cardW = 148.
 cardH = 181.
 handBarH = 215.
 handInner = uiW - 20.
-emptyFaces = { slots=Nil, entries=Nil, rendered=Nil, art=Nil }.
+# What the card faces on screen are kept as between layouts. `rendered` is the
+# faces as drawn, last slot's first, followed by `after` (what is drawn over
+# them); `counts` says how many entities each slot's face is, so a face can be
+# found in `rendered` again. The faces are held this once and nowhere else: the
+# desktop loop's state is copied whole every few frames, and a hand of cards is
+# megabytes (tests/perf/statesize.fpr measures it).
+emptyFaces = { slots=Nil, counts=Nil, rendered=Nil, after=Nil, art=Nil }.
 
 # ---- entry points: layout, screen dispatch & scroll -----------------------------------
 
 layout tree m previous =
   (ents, slots) = S2.buildW (uiW, uiH) tree;
   picking = m.title == 1 and m.screen == Md.scrTitle;
-  faces = refreshFaces (if picking then Nil else slots) previous;
-  printed = ents + (if picking then L.fold titleInsignia Nil slots else faces.rendered + screenLogos m);
-  all = if m.screen == Md.scrPause then printed + pauseEnts m else printed;
-  ((all, S2.camAt uiH), faces).
+  over = if picking then L.fold titleInsignia Nil slots else screenLogos m;
+  after = if m.screen == Md.scrPause then over + pauseEnts m else over;
+  faces = refreshFacesUnder after (if picking then Nil else slots) previous;
+  ((ents, S2.camAt uiH), faces).
+
+# The whole overlay of a frame: the layout's own entities, then the card faces
+# and what is drawn over them. Only the first list's cells are made anew.
+drawn hud faces = (ents, cam) = hud; (L.append ents faces.rendered, cam).
 
 uiTree slots m | m.screen == Md.scrTerm = termTree m.
 uiTree slots m | m.screen == Md.scrCards = cardsTree m.
@@ -335,13 +345,22 @@ panelHelp m s z u = spacer 1.
 
 # ---- printed card faces & layout cache ------------------------------------------------
 
-refreshFaces slots previous | slots == previous.slots = previous.
-refreshFaces slots previous =
+refreshFaces slots previous = refreshFacesUnder Nil slots previous.
+refreshFacesUnder after slots previous | slots == previous.slots and after == previous.after = previous.
+refreshFacesUnder after slots previous =
   art = L.fold (fn acc slot -> rememberArt slot previous.art acc) Nil slots;
-  entries = L.map (fn slot -> (slot, cachedFace slot art previous.entries)) slots;
+  old = if slots == Nil then Nil else facesIn (L.reverse (L.zip previous.slots previous.counts)) previous.rendered;
+  entries = L.map (fn slot -> (slot, cachedFace slot art old)) slots;
   # The original painter prepends each face, so later slots draw first.
-  rendered = flattenFaces entries Nil;
-  { slots=slots, entries=entries, rendered=rendered, art=art }.
+  rendered = flattenFaces entries after;
+  { slots=slots, counts=L.map (fn pair -> (slot, face) = pair; List.len face) entries, rendered=rendered, after=after, art=art }.
+
+# The faces of an earlier layout, cut back out of what it drew: `rendered`
+# starts with the last slot's face, so the slots come here last first.
+facesIn : (xs : List _ | measure xs) -> _ -> _ .
+facesIn xs drawn = case xs of
+    Nil -> Nil
+  | (slot, n) :: rest -> (face, more) = L.splitAt n drawn; (slot, face) :: facesIn rest more.
 
 flattenFaces : (xs : List _ | measure xs) -> _ -> _ .
 flattenFaces xs acc = case xs of

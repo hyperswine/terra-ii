@@ -26,9 +26,12 @@ match level seed x y =
   deal=fn f -> 8675309+seed*1973+f*997;
   m=M.initAtLevel level x y (deal x) (deal y);
   (end,n,called,flights,rear,watches)=Sys.loop (R.startTurn m 0,0,0,0,0,0) (step level);
-  print "{level},{seed},{x},{y},{end.over},{end.tno},{n},{called},{flights},{rear},{watches}".
+  "{level},{seed},{x},{y},{end.over},{end.tno},{n},{called},{flights},{rear},{watches}".
 main =
   _=print "level,seed,first,second,winner,round,actions,air_calls,sorties,rear_strikes,watches";
-  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x==y then Unit else Sys.arena (fn u -> match level seed x y)) (C.range 0 5)) (C.range 0 5)) (C.range 0 15)) [1,2];
+  jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else [(level,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range 0 15)) [1,2];
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows=L.parMap (fn job -> (level,seed,x,y)=job; Sys.arena (fn u -> match level seed x y)) jobs;
+  _=L.map (fn row -> print row) rows;
   Unit.

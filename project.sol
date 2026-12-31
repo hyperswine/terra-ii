@@ -106,7 +106,9 @@ buildNative u =
   root = String.trim (C.command ["pwd", "-P"]);
   _ = C.command ["/bin/mkdir", "-p", "build"] >>
       C.live ["/bin/echo", "Building Terra II (FP-RISC game and native host). This can take a couple of minutes."];
-  _ = C.live (["/usr/bin/env", "FPR_PATH={root}/native"] + compiler root + ["build", "src/terra2.fpr", "-o", "build/terra2", "--harts", "1"]
+  # Two harts: the game runs on the first, and Level 3's search puts half of
+  # its sampled worlds on the second (src/turnplans.fpr, chooseShared).
+  _ = C.live (["/usr/bin/env", "FPR_PATH={root}/native"] + compiler root + ["build", "src/terra2.fpr", "-o", "build/terra2", "--harts", "2"]
              + flagged "--with" srcs + flagged "--cflag" cflags + flagged "--link" (glfwL + sys));
   root.
 
