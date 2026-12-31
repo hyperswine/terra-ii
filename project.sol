@@ -28,49 +28,75 @@ copies = List.map (fn n -> ("hal/unix/{n}", "native/hal/{n}")) hostFiles
           ("native/mods/gamerun.fpr", "native/mods/gamerun.fpr"), ("native/mods/sfx.fpr", "native/mods/sfx.fpr")]
        + List.map (fn n -> ("programs/mods/{n}.fpr", "native/mods/{n}.fpr")) ["scene2d", "fontm", "coreutil", "gameclock"].
 
-# What sync-native does to this checkout goes through Host, so the entry can
-# choose between doing it and describing it. `ask` is a question put to the
-# host (does the runner exist, which revision is it): both handlers really
-# ask it, so a dry run reports the true revision. The checker counts any
-# process as irreversible, which is why `ask` cannot be declared `observe`.
+# Both handlers validate the same inputs and revision before publication.
 Host = Effect {
   ask : List String -> String | irreversible,
-  makeDirs : List String -> Unit | irreversible,
-  copy : String -> String -> Unit | irreversible,
-  save : String -> String -> Unit | irreversible
+  publish : String -> String -> Unit | irreversible
 }.
 
-# Answers the qos revision it read, for the entry to report.
 sync : String -> String | effect Host, IO.
 sync qos =
-  found = perform Host.ask ["/bin/sh", "-c", "test -f \"$0/native/mods/gamerun.fpr\" && echo yes || echo no", qos];
-  _ = C.check "{qos} has no native game runner (native/mods/gamerun.fpr)" (found == "yes");
-  _ = perform Host.makeDirs ["native/hal", "native/mods"];
-  _ = Fx.each (fn pair -> (from, to) = pair; perform Host.copy "{qos}/{from}" to) copies;
+  _ = Fx.each (fn pair -> (from, to) = pair;
+    path = "{qos}/{from}";
+    found = perform Host.ask ["/bin/sh", "-c", "test -f \"$1\" && test -r \"$1\" && echo yes || echo no", "check", path];
+    C.check "missing or unreadable native source: {path}" (found == "yes")) copies;
   revision = perform Host.ask ["/usr/bin/git", "-C", qos, "rev-parse", "HEAD"];
-  dirty = perform Host.ask ["/usr/bin/git", "-C", qos, "status", "--porcelain", "--", "native", "hal/unix", "programs/mods"];
-  _ = perform Host.save "native/SOURCE" ("qos {revision}{if dirty == "" then "" else " (with uncommitted changes)"}\n"
-        + String.join "" (List.map (fn pair -> (from, to) = pair; "{to} <- {from}\n") copies));
+  dirty = perform Host.ask ["/usr/bin/git", "--no-optional-locks", "-C", qos, "status", "--porcelain", "--", "native", "hal/unix", "programs/mods"];
+  text = "qos {revision}{if dirty == "" then "" else " (with uncommitted changes)"}\n"
+        + String.join "" (List.map (fn pair -> (from, to) = pair; "{to} <- {from}\n") copies);
+  _ = perform Host.publish qos text;
   revision.
+
+# No writes through links in the copied tree. Unmanaged files (README,
+# local notes etc.) go through the exchange with the rest of the tree.
+validateTree u =
+  _ = Fx.each (fn dir -> C.check "unsafe native directory: {dir}"
+    (case C.observe ["/bin/sh","-c","test ! -L \"$1\" && (test ! -e \"$1\" || test -d \"$1\")","check",dir] of
+      ProcessResult 0 _ _ -> True | _ -> False)) ["native","native/hal","native/mods"];
+  Fx.each (fn path -> C.check "unsafe native file: {path}"
+    (case C.observe ["/bin/sh","-c","test ! -L \"$1\" && (test ! -e \"$1\" || test -f \"$1\")","check",path] of
+      ProcessResult 0 _ _ -> True | _ -> False))
+    ("native/SOURCE" :: List.map (fn pair -> (from,to)=pair; to) copies).
+
+# Fail closed on platforms without atomic directory exchange. Commands
+# after the first error are skipped, except cleanup of the private stage.
+publishTree qos text =
+  _ = validateTree Unit;
+  scratch = tempDir "terra-sync";
+  _ = C.writeText "{scratch}/SOURCE" text;
+  _ = C.command ["cc", "scripts/exchange.c", "-o", "{scratch}/exchange"];
+  stage = String.trim (C.command ["mktemp","-d","./.native-sync.XXXXXXXX"]);
+  commands = [["/bin/sh","-c","if test -d native; then cp -Rp native \"$1/native\"; fi","stage",stage],
+              ["/bin/mkdir","-p","{stage}/native/hal","{stage}/native/mods"]]
+    + List.map (fn pair -> (from,to)=pair; ["/bin/cp","{qos}/{from}","{stage}/{to}"]) copies
+    + [["/bin/cp","{scratch}/SOURCE","{stage}/native/SOURCE"],["{scratch}/exchange","{stage}/native"]];
+  failure = List.fold (fn why argv -> if why != "" then why else
+    case Proc.runNow (ProcessSpec argv "" [] "" 900000) of
+      Ok (ProcessResult 0 _ _) -> ""
+    | Ok (ProcessResult code _ err) -> "{argv} exited {code}: {err}"
+    | Err reason -> "{reason}") "" commands;
+  _ = C.command ["/bin/rm","-rf",stage];
+  C.check failure (failure == "").
 
 onHost : (Unit -> a | effect Host, IO) -> a | effect IO.
 onHost k = handle
     Host.ask argv -> String.trim (C.command argv)
-  | Host.makeDirs dirs -> (_ = C.command (["/bin/mkdir", "-p"] + dirs); Unit)
-  | Host.copy from to -> (_ = C.command ["/bin/cp", from, to]; Unit)
-  | Host.save path text -> C.writeText path text
+  | Host.publish qos text -> publishTree qos text
   in { k Unit }.
 
-# The dry run: the questions are asked, nothing is created, copied or written.
-# Each copy is compared with what is here now, so the output is also a list of
-# what has drifted from qos.
-same from to = case C.observe ["/usr/bin/cmp", "-s", from, to] of ProcessResult 0 _ _ -> True | _ -> False.
+same from to = case C.observe ["test","-f",to] of
+  ProcessResult 0 _ _ -> (case C.observe ["/usr/bin/cmp","-s",from,to] of
+    ProcessResult 0 _ _ -> True | ProcessResult 1 _ _ -> False | _ -> error "cannot compare {from} with {to}")
+  | _ -> False.
+describeTree qos text =
+  _ = validateTree Unit;
+  _ = Fx.each (fn pair -> (from,to)=pair; path="{qos}/{from}";
+    print "would copy {path} -> {to}{if same path to then " (no change)" else " (CHANGES it)"}") copies;
+  print "would write native/SOURCE, starting: {case String.lines text of first :: _ -> first | [] -> ""}".
 described : (Unit -> a | effect Host, IO) -> a | effect IO.
 described k = handle
     Host.ask argv -> String.trim (C.command argv)
-  | Host.makeDirs dirs -> print "would make sure of {String.join ", " dirs}"
-  | Host.copy from to -> print "would copy {from} -> {to}{if same from to then " (no change)" else " (CHANGES it)"}"
-  | Host.save path text -> print "would write {path}, starting: {case String.lines text of first :: _ -> first | [] -> ""}"
+  | Host.publish qos text -> describeTree qos text
   in { k Unit }.
 
 # ---- the native build -----------------------------------------------------------------
