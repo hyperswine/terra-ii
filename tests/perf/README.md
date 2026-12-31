@@ -62,3 +62,27 @@ FPR_PATH=native:src fpr build tests/perf/searchshare.fpr -o build/searchshare --
 `statesize` reports the bytes of each part of the state the desktop loop carries between frames, with a first hand dealt. On 31 December 2026 the card faces were in it three times (16.0 MB in all); held once, the state is 7.2 MB: 4.4 MB of faces as drawn, 2.7 MB of artwork spans, and under 0.2 MB for the rest.
 
 `searchshare` plays twelve matches in which both sides use the Level 3 search, makes every decision on one core and on two, and fails if any pair differs. On the M4 all 1,509 decisions agreed; the mean fell from 3.80 ms to 2.15 ms and the longest from 12.8 ms to 6.6 ms.
+
+### Parallel regression checks
+
+`searchshare` requires at least two harts. A single-hart invocation must
+fail so the serial fallback cannot accidentally satisfy the comparison.
+The timed comparison is for the sampled matches, not a frame-rate test.
+CI also compares the default 64-match computed league schedule byte for
+byte. To repeat it after creating `build/`:
+
+```sh
+export FPR_PATH=native:src
+fpr build tests/perf/schedules.fpr -o build/schedules --harts 2
+fpr build training/leagueprobe.fpr -o build/league --harts 2
+for h in 1 2; do
+  FPR_HARTS=$h build/schedules
+  FPR_HARTS=$h build/league 0 64 0 1 > "build/league-$h"
+done
+cmp build/league-1 build/league-2
+```
+
+`src/matchjobs.fpr` takes pure callbacks for independent simulations.
+With at least two harts, 2–255 jobs use one fork and join. From 256 jobs
+onward the runtime chooses the number of lanes. An empty schedule or a
+single job runs locally. Interactive training stays on the calling hart.

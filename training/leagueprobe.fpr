@@ -5,18 +5,33 @@ T = use "trainingmatch".
 G = use "fullpolicy".
 P = use "policy".
 L = use "std/list".
-play mode g state s = if mode == 0 then T.planned False (P.choose G.champion) (1 - s) state s
+Jobs = use "matchjobs".
+# The policies that only compute. Code 4 and above is the policy that asks its driver for
+# each choice over standard input and output, so a match with it cannot be moved.
+computed mode = mode >= 0 and mode <= 3.
+planner mode g state s = if mode == 0 then T.planned False (P.choose G.champion) (1 - s) state s
   else if mode == 1 then T.planned True (P.choose (3,0 - 5,8,10,0 - 7)) s state s
   else if mode == 2 then G.play 0 g state s
-  else if mode == 3 then G.play 2 g state s
+  else G.play 2 g state s.
+play mode g state s = if computed mode then planner mode g state s
   else T.planned True (Q.choose True False (0,0,0,0,0)) s state s.
+# One match of the schedule: the result from the first policy's side.
+outcome policy left right g j =
+  seat = j % 2; d = (j / 2) % 2;
+  result = Sys.arena (fn unused -> T.game (fn state s ->
+    policy (if s == seat then left else right) g state s) (j / 4) d);
+  if seat == d then result else 0 - result.
+# When both policies only compute, the matches are independent and pure: they are played
+# in parallel (Jobs.map) and the results printed afterwards in schedule order, the same
+# lines as the serial loop prints. Otherwise each match is played and printed in turn,
+# because the driver answers the asking policy as the match goes.
 main = case Sys.args Unit of
   first :: count :: left :: right :: genes ->
     g = L.map Q.number genes;
-    L.fold (fn acc i ->
-      j = Q.number first + i;
-      seat = j % 2; d = (j / 2) % 2;
-      result = Sys.arena (fn unused -> T.game (fn state s ->
-        play (if s == seat then Q.number left else Q.number right) g state s) (j / 4) d);
-      print "end {j} {if seat == d then result else 0 - result}") Unit (L.range 0 (Q.number count - 1))
+    (a, b) = (Q.number left, Q.number right);
+    jobs = L.map (fn i -> Q.number first + i) (L.range 0 (Q.number count - 1));
+    if computed a and computed b then
+      L.fold (fn acc pair -> (j, result) = pair; print "end {j} {result}") Unit
+        (L.zip jobs (Jobs.map (outcome planner a b g) jobs))
+    else L.fold (fn acc j -> print "end {j} {outcome play a b g j}") Unit jobs
   | other -> error "expected schedule, policy codes and weights".

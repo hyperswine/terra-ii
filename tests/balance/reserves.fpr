@@ -9,7 +9,11 @@ G = use "actionpolicy".
 F = use "fullactions".
 Memory = use "cardmemory".
 L = use "std/list".
+Jobs = use "matchjobs".
 String = use "std/string".
+Plans = use "turnplans".
+Net = use "turnnet".
+Lg = use "logistics".
 
 expect name ok = if ok then Unit else error name.
 check f =
@@ -48,7 +52,8 @@ check f =
 
 step pair =
   (m,d)=pair; s=m.turn; p=B.sideOf m s;
-  a=Sys.arena (fn _ -> G.choose (G.frozenWeights m 2) (F.observe m s));
+  a=Sys.arena (fn _ -> if m.difficulty==3 then Plans.choose Net.score 2 2 m s m.searchMemory m.searchStep
+    else G.choose (G.weights m 2) (F.observe m s));
   ending=case a of M.AEnd _ -> True | other -> False;
   called=case a of M.ACall _ i z c -> C.reserve (L.getWithDefault 0 i p.hand) | other -> False;
   fired=case a of M.AAttack _ z c tz tc -> C.reserve (B.slotOf p z c).id | other -> False;
@@ -58,7 +63,9 @@ step pair =
   afford=L.any (fn id -> C.reserve id and p.stock>=R.deploymentCost p (C.cardOf id) 1) p.hand;
   room=held and L.any (fn c -> not (B.occ p 1 c)) [0,1,2,3,4];
   resolved=F.resolve m s a;
-  next=if ending then {(R.startTurn resolved (1 - s)) | queue=Nil} else resolved;
+  after=if ending then {(R.startTurn resolved (1 - s)) | queue=Nil} else resolved;
+  next=if m.difficulty==3 then {after | searchMemory=Memory.update after m.searchMemory,
+    searchStep=if ending then 0 else m.searchStep+1} else after;
   side=if s==0 then d.a else d.b;
   t={side | reached=side.reached or m.tno>=M.reserveRound,legal=side.legal or legal,
      called=side.called or called,fired=side.fired or fired,
@@ -68,11 +75,31 @@ step pair =
     (next.over==0,({next | log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil,raidStrikes=Nil},stats)).
 
 integer s = case String.toInt s of Ok n -> n | Err e -> error "expected an integer, got {s}".
-play tier seed x y arm =
+playWith level bits tier seed x y arm =
   deal=fn f -> 8675309+seed*1973+f*997;
-  start=M.trialMatch arm 2 tier x y (deal x) (deal y);
+  start={(M.trialMatch arm level tier x y (deal x) (deal y)) | logistics=bits};
   side={reached=False,legal=False,called=False,fired=False,afford=False,room=False};
   Sys.loop (R.startTurn start 0,{a=side,b=side,n=0}) step.
+play tier seed x y arm = playWith 2 0 tier seed x y arm.
+
+# Identical deals, both orders, with each rule independently toggled.
+# Run: reserves matrix LEVEL FIRST LAST. Each seed yields 480 games.
+matrix level first last =
+  _=expect "expected level 2 or 3 and a non-empty deal range" ((level==2 or level==3) and first<=last);
+  _=print "level,tier,deal,first,second,logistics,arm,winner,round,actions,afford0,afford1,called0,called1";
+  factions=C.range 0 5;
+  deals=L.concatMap (fn seed -> L.concatMap (fn tier -> L.concatMap (fn x ->
+    L.concatMap (fn y -> if x==y then Nil else [(seed,tier,x,y)]) factions) factions)
+    [0,1,2,3]) (C.range first last);
+  rows=Jobs.map (fn deal -> (seed,tier,x,y)=deal;
+    L.concatMap (fn bits -> L.map (fn arm -> Sys.arena (fn _ ->
+      (m,d)=playWith level bits tier seed x y arm;
+      _=expect "unfinished match" (m.over==1 or m.over==2);
+      "{level},{tier},{seed},{x},{y},{bits},{arm},{m.over},{m.tno},{d.n},{d.a.afford},{d.b.afford},{d.a.called},{d.b.called}"))
+      [5,M.reserveArm]) [0,Lg.allBits]) deals;
+  _=L.map (fn each -> L.map (fn row -> print row) each) rows;
+  Unit.
+
 game tier seed x y arm =
   (m,t)=play tier seed x y arm;
   "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired},{t.a.afford},{t.b.afford},{t.a.room},{t.b.room}".
@@ -85,7 +112,7 @@ study first last =
     # Played on several cores, a deal's four lengths together so that every
     # core gets its share of the long games; printed afterwards a length at a
     # time, in deal order.
-    rows=L.parMap (fn deal -> (seed,x,y)=deal;
+    rows=Jobs.map (fn deal -> (seed,x,y)=deal;
       L.map (fn tier -> L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm]) [0,1,2,3]) deals;
     _=L.map (fn tier -> L.map (fn each -> L.map (fn row -> print row) (L.getWithDefault Nil tier each)) rows) [0,1,2,3];
     Unit.
@@ -107,7 +134,7 @@ summary first last =
   # Each deal's two games are played on whichever core is free (FPR_HARTS of
   # them); the totals are added up afterwards in deal order, so they are the
   # same on any number of cores.
-  played=L.parMap (fn deal ->
+  played=Jobs.map (fn deal ->
     (tier,seed,x,y)=deal;
     (Sys.arena (fn _ -> (m,d)=play tier seed x y 5; (m.over,m.tno)),
      Sys.arena (fn _ -> (m,d)=play tier seed x y M.reserveArm; (m.over,m.tno,d.a,d.b)))) deals;
@@ -130,5 +157,6 @@ summary first last =
 main = case Sys.args Unit of
     ["study"] -> study 500 503
   | ["study", first, last] -> study (integer first) (integer last)
+  | ["matrix", level, first, last] -> matrix (integer level) (integer first) (integer last)
   | ["summary", first, last] -> summary (integer first) (integer last)
   | _ -> _=L.map check (C.range 0 5); Unit.

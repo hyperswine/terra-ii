@@ -3,13 +3,20 @@
 ## Unreleased
 
 - **Reserve costs.** Citadel Battalion costs 8 (was 6), Siege Mainframe 4
-  (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). Every
-  faction now fields its reserve in 65% to 83% of sides. Automaton
-  Network managed 41% before.
+  (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). In the original
+  Level 2 validation without logistics, factions deployed their reserve in
+  65% to 83% of sides. Automaton Network managed 41% before. On fresh deals with logistics on, the
+  range was 53% to 79%. Reserves remain optional.
+- **Logistics on by default.** A new match starts with requisition,
+  capture, depot storage and scrap. **L** on the faction screen turns them
+  off. Continue keeps saved rules. New Game uses the session choice even
+  when an older save is waiting. Reserves and logistics light up independently.
 - **Logistics decisions.** Paired trials kept the requisition price, the
   once-a-turn cap, immediate uncapped capture and scrap without decay. In
-  a logistics match the Level 2 opponent now values captures more highly.
-- Both are reported in the
+  a logistics match Levels 1 and 2 and the Level 3 search prior value
+  captures more highly. Logistics no longer enables weather scoring when
+  Weather AI is off.
+- See the
   [30 December trials](docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
 - **Less to copy each frame.** The desktop game held a hand's card faces
   three times in the state the runner copies every few frames. It holds
@@ -19,11 +26,15 @@
   cores where the machine has them, and chooses the same actions: 2.15 ms a
   decision instead of 3.80 ms on an M4 (`tests/perf/searchshare.fpr`). The
   native build now has two harts.
-- **Balance studies on several cores.** Twelve of the studies in
-  `tests/balance` play their games through `parMap` and print the same
-  output as before. Build one with `--harts 8`; `FPR_HARTS` chooses how many
-  it uses. FP-RISC 0.24 gives one core to every 128 jobs and keeps a list
-  under 256 jobs on one core, so short runs are no faster.
+- **Small parallel studies.** Eleven balance drivers and the computed
+  league policies now split 2–255 independent jobs between two harts when
+  available. Larger schedules keep FP-RISC's chunked parallel map. Output
+  stays in schedule order. Interactive league policies remain serial.
+- **Native sync.** Preview and apply check the complete source list before
+  staging. Apply exchanges the prepared directory and its revision record
+  together. See [native setup](native/README.md) for platform requirements.
+- **Parallel checks.** CI compares Level 3 decisions and league results
+  across one and two harts. The Level 3 probe rejects single-hart runs.
 
 ## 1.0.0 · 30 December 2026
 

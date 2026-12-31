@@ -47,8 +47,19 @@ which copies would change, and change nothing:
 sol project.sol sync-native --dry-run /path/to/qos
 ```
 
-A fix made only
-here is lost at the next sync, and a fix made only in qos (the mesh table
+Both modes check that each source is a readable file, identify the Git
+revision and check destination types. The preview compares file contents
+without staging anything. Apply requires a C compiler and a filesystem
+supporting atomic directory exchange on macOS or Linux. It copies the
+current tree into a private sibling directory, replaces the listed files
+and `SOURCE` there, then publishes the complete tree in one operation
+(`scripts/exchange.c`). A failed copy or exchange leaves the original
+directory in place. Avoid concurrent edits during sync. The preview cannot
+predict later disk-space or publication failures.
+
+Run `sol tests/sync-native.sol` for the disposable checkout tests.
+
+A fix made only here is lost at the next sync, and a fix made only in qos (the mesh table
 that grows, 2 December 2026) is missing here until one.
 
 ## Intention: a proper package later

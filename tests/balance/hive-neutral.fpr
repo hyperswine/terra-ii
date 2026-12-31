@@ -9,6 +9,7 @@ G = use "actionpolicy".
 F = use "fullactions".
 D = use "difficulty".
 L = use "std/list".
+Jobs = use "matchjobs".
 
 # Death, maximum HP, descending drain and column/row tie breaks.
 fixture =
@@ -55,6 +56,6 @@ main = if not fixture then error "Hiveform or shortfall fixture failed" else
       L.concatMap (fn swap -> L.map (fn unpaid -> (seed, a, b, swap, unpaid)) [False,True]) [False,True])
     [1,2,3,4]) [0,1,2,3]) (Cd.range 0 15);
   # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
-  rows = L.parMap (fn job -> (seed, a, b, swap, unpaid) = job; Sys.arena (fn u -> run seed a b swap unpaid)) jobs;
+  rows = Jobs.map (fn job -> (seed, a, b, swap, unpaid) = job; Sys.arena (fn u -> run seed a b swap unpaid)) jobs;
   _ = L.map (fn row -> print row) rows;
   Unit.

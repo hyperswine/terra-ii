@@ -208,7 +208,11 @@ tTrials =
     and (Ru.startTurn late 0).me.stock == Int.min 10 (Lg.carryoverCap late late.me) + Bd.rate late late.me + 3
     and (Ru.startTurn late 0).me.capDue == 0;
   capped = Ru.slay (Ru.slay { depots | lgTrial = 16 } 1 2 0) 1 2 1;
-  okCapped = capped.me.stock == 12 and (Ru.slay (Ru.startTurn capped 1) 1 2 1).me.stock >= capped.me.stock;
+  third = place capped 1 2 2 (unit 1 0);
+  reset = Ru.startTurn third 1;
+  paidAgain = Ru.slay reset 1 2 2;
+  okCapped = capped.me.stock == 12 and capped.me.capGot == 2 and reset.me.capGot == 0
+    and Bd.alive (Bd.slotOf reset.en 2 2) and paidAgain.me.stock == 14 and paidAgain.me.capGot == 2;
   heavy = place (blank (Lg.capBit + Lg.scrapBit)) 1 1 2 (unit 33 0);
   paid = Ru.slay { heavy | lgTrial = 32 } 1 1 2;
   plain = Ru.slay heavy 1 1 2;

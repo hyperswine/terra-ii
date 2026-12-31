@@ -61,29 +61,36 @@ infoScreenKey m k =
     then (Md.cue (Md.goBack m) Table.cancel, Nil)
     else (m, Nil).
 
-titleKey m k | k == K.keyN and m.cont == 1 = newGame m.
-titleKey m k | k == K.keyLeft = pickFac m 0 (0 - 1).
-titleKey m k | k == K.keyRight = pickFac m 0 1.
-titleKey m k | k == K.keyUp = pickFac m 1 (0 - 1).
-titleKey m k | k == K.keyDown = pickFac m 1 1.
-titleKey m k | k >= K.key1 and k <= K.key3 =
+# Only Continue uses the saved rules. A change that leaves Continue
+# available (e.g. selecting the current difficulty) must leave them intact.
+titleKey m k | k==K.keyEnter = begin m.
+titleKey m k | k==K.keyN and m.cont==1 = newGame {m | logistics=Lg.forNewGame m}.
+titleKey m k =
+  (next,tasks)=titleChoice m k;
+  if m.cont==1 and next.cont==0 and k!=K.keyL then ({next | logistics=Lg.forNewGame m},tasks)
+  else (next,tasks).
+
+titleChoice m k | k == K.keyLeft = pickFac m 0 (0 - 1).
+titleChoice m k | k == K.keyRight = pickFac m 0 1.
+titleChoice m k | k == K.keyUp = pickFac m 1 (0 - 1).
+titleChoice m k | k == K.keyDown = pickFac m 1 1.
+titleChoice m k | k >= K.key1 and k <= K.key3 =
   level = k - 1;
   if level == m.difficulty then (m, Nil) else (Md.cue { m | difficulty = level, cont = 0 } Table.cursor, Nil).
 # D selects the experimental rules for a new game. A resumed save keeps its arm.
-titleKey m k | k==K.keyY and m.weather!=0 =
+titleChoice m k | k==K.keyY and m.weather!=0 =
   (Md.cue {m | weatherAI=not m.weatherAI,cont=0} Table.toggle,Nil).
-titleKey m k | k==K.keyW =
+titleChoice m k | k==K.keyW =
   # Offer the most useful trial curve first. The control is still the default.
   profileId=L.getWithDefault 0 m.weather [5,2,3,4,6,1,0];
   (Md.cue {m | weather=profileId,phaseOffset=0,pressure=0,weatherAI=False,cont=0} Table.toggle,Nil).
-titleKey m k | k==K.keyL =
-  (Md.cue {m | logistics=if m.logistics==0 then Lg.allBits else 0,cont=0} Table.toggle,Nil).
-titleKey m k | k==K.keyR =
+titleChoice m k | k==K.keyL =
+  (Md.cue {m | logistics=if Lg.forNewGame m==0 then Lg.allBits else 0,cont=0} Table.toggle,Nil).
+titleChoice m k | k==K.keyR =
   (Md.cue {m | arm=if m.arm==Md.reserveArm then 5 else Md.reserveArm,cont=0} Table.toggle,Nil).
-titleKey m 32 = (Md.cue {m | arm=if m.arm==0 then 5 else 0,cont=0} Table.toggle,Nil).
-titleKey m k | k == K.keyE = (Md.cue { m | extended = (m.extended + 1) % 4, cont = 0 } Table.cursor, Nil).
-titleKey m k | k == K.keyEnter = begin m.
-titleKey m k = (m, Nil).
+titleChoice m 32 = (Md.cue {m | arm=if m.arm==0 then 5 else 0,cont=0} Table.toggle,Nil).
+titleChoice m k | k == K.keyE = (Md.cue { m | extended = (m.extended + 1) % 4, cont = 0 } Table.cursor, Nil).
+titleChoice m k = (m, Nil).
 
 overKey m k | m.screen == Md.scrOver and k == K.keyLeft = ({ m | reviewPage = Int.min (Int.max 0 (List.len m.reviewRows - 1)) (m.reviewPage + 1) }, Nil).
 overKey m k | m.screen == Md.scrOver and k == K.keyRight = ({ m | reviewPage = Int.max 0 (m.reviewPage - 1) }, Nil).
@@ -150,7 +157,7 @@ begin m =
 
 freshMatch m f0 f1 s0 s1 =
   m2 = Md.trialMatch m.arm m.difficulty m.extended f0 f1 s0 s1;
-  { m2 | logistics=m.logistics,weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
+  { m2 | logistics=m.logistics,nextLogistics=m.logistics,weather=m.weather,phaseOffset=m.phaseOffset,pressure=m.pressure,weatherAI=m.weatherAI,seed = m.seed, snap = m.snap, auto = m.auto, music = m.music, prof = m.prof, fsOn = m.fsOn, recs = m.recs, keys = m.keys,
          landscape = Rotation.advance m.landscape, mus = m.mus, soundtrack = m.soundtrack, musicClock = m.musicClock, out = m.out, seq = m.seq, busy = m.busy, wait = m.wait,
          hintRev = m.hintRev + 1, hint = "" }.
 

@@ -15,6 +15,10 @@ capBit = 2.
 scrapBit = 4.
 allBits = 7.
 
+# Save loading restores the active rules only. The title picker keeps
+# the session choice for a new deal independently of a waiting save.
+forNewGame m = if m.cont==1 then m.nextLogistics else m.logistics.
+
 hasRequisition m = m.logistics % 2 == 1.
 hasCapture m = (m.logistics / 2) % 2 == 1.
 hasScrap m = (m.logistics / 4) % 2 == 1.

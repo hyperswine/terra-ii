@@ -195,9 +195,9 @@ freeShot m c =
   Ru.canAttack m 1 c u 3 c and Ru.effAtk m 1 1 c>0 and Ru.canMove m.en 1 c 2 c
     and Ru.counterRisk m 1 c==0 and not (L.any (fn k ->
       k>=0 and k<5 and Ru.watching (Bd.slotOf m.me 1 k)) [c - 1,c,c+1]).
-score g m (Md.ARetreat s c) | m.weather!=0 and List.len g>=23 and climateValue g m (Md.ARetreat s c)>0 and freeShot m c = 0.
+score g m (Md.ARetreat s c) | m.weatherAI and m.weather!=0 and List.len g>=23 and climateValue g m (Md.ARetreat s c)>0 and freeShot m c = 0.
 score g m a = value g m a +
-  (if m.weather!=0 and List.len g>=23 then climateValue g m a else 0).
+  (if m.weatherAI and m.weather!=0 and List.len g>=23 then climateValue g m a else 0).
 
 best g m actions =
   (_,a) = L.fold (fn old action -> (high,prev) = old; v = score g m action;
