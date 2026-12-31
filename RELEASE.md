@@ -11,6 +11,19 @@
   a logistics match the Level 2 opponent now values captures more highly.
 - Both are reported in the
   [30 December trials](docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
+- **Less to copy each frame.** The desktop game held a hand's card faces
+  three times in the state the runner copies every few frames. It holds
+  them once now: 7.2 MB instead of 16.0 MB with six cards in hand
+  (`tests/perf/statesize.fpr`). What is drawn is unchanged.
+- **Level 3 on two cores.** The search scores its two sampled worlds on two
+  cores where the machine has them, and chooses the same actions: 2.15 ms a
+  decision instead of 3.80 ms on an M4 (`tests/perf/searchshare.fpr`). The
+  native build now has two harts.
+- **Balance studies on several cores.** Twelve of the studies in
+  `tests/balance` play their games through `parMap` and print the same
+  output as before. Build one with `--harts 8`; `FPR_HARTS` chooses how many
+  it uses. FP-RISC 0.24 gives one core to every 128 jobs and keeps a list
+  under 256 jobs on one core, so short runs are no faster.
 
 ## 1.0.0 · 30 December 2026
 

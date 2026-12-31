@@ -1,0 +1,43 @@
+# Level 3's search on two cores (turnplans.chooseShared) against the same
+# search on one (turnplans.choose): every decision of whole matches is made
+# both ways, the two must agree, and the time each took is added up.
+#   FPR_PATH=native:src fpr build tests/perf/searchshare.fpr -o build/searchshare --harts 2
+#   build/searchshare            # 12 matches; FPR_HARTS=1 makes both ways the same code
+profile extbase.
+M = use "../../src/model".
+G = use "../../src/actionpolicy".
+R = use "../../src/rules".
+F = use "../../src/fullactions".
+H = use "../../src/cardmemory".
+T = use "../../src/turnplans".
+V = use "../../src/turnnet".
+L = use "std/list".
+
+# Both sides search, so every decision of the match is a Level 3 one.
+step pair =
+  (m,d)=pair; s=m.turn;
+  t0=Sys.timeUs Unit;
+  one=Sys.arena (fn _ -> T.choose V.score 2 2 m s m.searchMemory d.k);
+  t1=Sys.timeUs Unit;
+  two=Sys.arena (fn _ -> T.chooseShared V.score 2 2 m s m.searchMemory d.k);
+  t2=Sys.timeUs Unit;
+  next=F.step m s one;
+  ending=case one of M.AEnd _ -> True | other -> False;
+  stats={d | n=d.n+1,k=if ending then 0 else d.k+1,differ=d.differ+(if one==two then 0 else 1),
+    one=d.one+t1 - t0,two=d.two+t2 - t1,peakOne=Int.max d.peakOne (t1 - t0),peakTwo=Int.max d.peakTwo (t2 - t1)};
+  if d.n>600 or (next==m and m.over==0) then error "stalled search" else
+    (next.over==0,({next | searchMemory=H.update next m.searchMemory,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},stats)).
+
+game tier x y =
+  deal=fn f -> 8675309+500*1973+f*997;
+  start=M.trialMatch 5 3 tier x y (deal x) (deal y);
+  (m,t)=Sys.loop (R.startTurn start 0,{n=0,k=0,differ=0,one=0,two=0,peakOne=0,peakTwo=0}) step;
+  _=print "{tier},{x},{y},{m.over},{m.tno},{t.n},{t.differ},{t.one},{t.two},{t.peakOne},{t.peakTwo}";
+  t.differ.
+
+main =
+  _=print "harts,{Sys.harts Unit}";
+  _=print "tier,first,second,winner,round,decisions,differ,oneCoreUs,twoCoresUs,peakOneUs,peakTwoUs";
+  differ=L.fold (fn n job -> (tier,x,y)=job; n+Sys.arena (fn _ -> game tier x y)) 0
+    [(0,0,1),(0,1,0),(0,2,3),(0,3,2),(0,4,5),(0,5,4),(2,0,2),(2,1,3),(2,2,4),(2,3,5),(2,4,0),(2,5,1)];
+  if differ==0 then (_=print "every decision agrees"; 0) else (_=print "FAIL: {differ} decisions differ"; 1).

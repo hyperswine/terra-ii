@@ -75,15 +75,19 @@ play tier seed x y arm =
   Sys.loop (R.startTurn start 0,{a=side,b=side,n=0}) step.
 game tier seed x y arm =
   (m,t)=play tier seed x y arm;
-  print "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired},{t.a.afford},{t.b.afford},{t.a.room},{t.b.room}".
+  "{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.a.reached},{t.b.reached},{t.a.legal},{t.b.legal},{t.a.called},{t.b.called},{t.a.fired},{t.b.fired},{t.a.afford},{t.b.afford},{t.a.room},{t.b.room}".
 
 study first last =
     _=print "tier,deal,first,second,arm,winner,round,reached0,reached1,legal0,legal1,called0,called1,fired0,fired1,afford0,afford1,room0,room1";
     factions=C.range 0 5;
-    _=L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-      if x==y then Unit else
-        _=L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm];
-        Unit) factions) factions) (C.range first last)) [0,1,2,3];
+    deals=L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+      if x==y then Nil else [(seed,x,y)]) factions) factions) (C.range first last);
+    # Played on several cores, a deal's four lengths together so that every
+    # core gets its share of the long games; printed afterwards a length at a
+    # time, in deal order.
+    rows=L.parMap (fn deal -> (seed,x,y)=deal;
+      L.map (fn tier -> L.map (fn arm -> Sys.arena (fn _ -> game tier seed x y arm)) [5,M.reserveArm]) [0,1,2,3]) deals;
+    _=L.map (fn tier -> L.map (fn each -> L.map (fn row -> print row) (L.getWithDefault Nil tier each)) rows) [0,1,2,3];
     Unit.
 # ---- totals ---------------------------------------------------------------------------
 # One row per faction over every length: how often its sides reached the
@@ -96,18 +100,25 @@ tally acc f won side =
   L.map (fn pair -> (k,old)=pair; if k==f then next else old) (L.indexed acc).
 summary first last =
   factions=C.range 0 5;
-  deals=L.concatMap (fn tier -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
-    if x==y then Nil else [(tier,seed,x,y)]) factions) factions) (C.range first last)) [0,1,2,3];
+  # The length changes fastest, so that every core gets its share of the long games.
+  deals=L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else L.map (fn tier -> (tier,seed,x,y)) [0,1,2,3]) factions) factions) (C.range first last);
   empty=L.map (fn f -> [0,0,0,0,0,0,0]) factions;
-  (control,trial,all)=L.fold (fn acc deal ->
-    (c,t,o)=acc; (tier,seed,x,y)=deal;
-    (cw,cr)=Sys.arena (fn _ -> (m,d)=play tier seed x y 5; (m.over,m.tno));
-    (tw,tr,a,b)=Sys.arena (fn _ -> (m,d)=play tier seed x y M.reserveArm; (m.over,m.tno,d.a,d.b));
+  # Each deal's two games are played on whichever core is free (FPR_HARTS of
+  # them); the totals are added up afterwards in deal order, so they are the
+  # same on any number of cores.
+  played=L.parMap (fn deal ->
+    (tier,seed,x,y)=deal;
+    (Sys.arena (fn _ -> (m,d)=play tier seed x y 5; (m.over,m.tno)),
+     Sys.arena (fn _ -> (m,d)=play tier seed x y M.reserveArm; (m.over,m.tno,d.a,d.b)))) deals;
+  (control,trial,all)=L.fold (fn acc pair ->
+    (c,t,o)=acc; (deal,games)=pair; (tier,seed,x,y)=deal;
+    ((cw,cr),(tw,tr,a,b))=games;
     none={reached=False,legal=False,called=False,fired=False,afford=False,room=False};
     (tally (tally c x (cw==1) none) y (cw==2) none,
      tally (tally t x (tw==1) a) y (tw==2) b,
      L.map (fn pair -> (v,n)=pair; v+n) (L.zip o [1,bi (cw==1),bi (tw==1),bi (cw!=tw),cr,tr])))
-    (empty,empty,[0,0,0,0,0,0]) deals;
+    (empty,empty,[0,0,0,0,0,0]) (L.zip deals played);
   _=print "faction,sides,controlWins,reserveWins,reached,couldPay,legal,called,attacked";
   _=L.map (fn f ->
     c=L.getWithDefault Nil f control; t=L.getWithDefault Nil f trial;

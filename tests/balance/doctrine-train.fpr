@@ -30,15 +30,17 @@ game level seed x y seat candidate =
   start=M.trialMatch 5 level 0 x y (deal x) (deal y);
   weights=if level==1 then G.liveWeights else D.trainedWeights;
   (m,n)=Sys.loop (R.startTurn start 0,0) (step weights (weights+genes candidate) seat);
-  print "{level},{seed},{x},{y},{seat},{candidate},{m.over},{m.tno},{n}".
+  "{level},{seed},{x},{y},{seat},{candidate},{m.over},{m.tno},{n}".
 
 study first last candidates =
   _=print "level,deal,first,second,seat,candidate,winner,round,actions";
-  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x==y then Unit else Sys.arena (fn u ->
-      _=L.map (fn seat -> if (if seat==0 then x else y)>=4 then Unit else
-        _=L.map (game level seed x y seat) candidates; Unit) [0,1];
-      Unit)) (C.range 0 5)) (C.range 0 5)) (C.range first last)) [1,2];
+  jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else [(level,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range first last)) [1,2];
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows=L.parMap (fn job -> (level,seed,x,y)=job;
+    L.concatMap (fn seat -> if (if seat==0 then x else y)>=4 then Nil else
+      L.map (fn candidate -> Sys.arena (fn u -> game level seed x y seat candidate)) candidates) [0,1]) jobs;
+  _=L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.
 main =
   _=study 100 104 (C.range 0 6);

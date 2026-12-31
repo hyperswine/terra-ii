@@ -101,7 +101,7 @@ liveInit flags =
 liveSubs w = Mvu.SubBatch [Game.tick 1 Gm.Tick, Game.keys Gm.keyMsg, Game.wheel Gm.wheelMsg].
 view w =
   pose = Ac.visualAt w.game w.phase Gm.tickMs;
-  Game.layers (Sn.scene pose) w.hud.
+  Game.layers (Sn.scene pose) (Ui.drawn w.hud w.faces).
 
 # one cue is a riff of tones; the variation is the game's (the clock, per tone)
 cue riff variation = Sfx.playVar variation riff.

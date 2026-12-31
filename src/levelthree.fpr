@@ -5,7 +5,9 @@ G = use "actionpolicy".
 H = use "cardmemory".
 S = use "turnplans".
 V = use "turnnet".
-enemyAction m | m.difficulty==3 = Sys.arena (fn _ -> S.choose V.score 2 2 m 1 m.searchMemory m.searchStep).
+# The two sampled worlds are scored on two cores where the program has them
+# (turnplans.chooseShared); the action chosen is the same either way.
+enemyAction m | m.difficulty==3 = Sys.arena (fn _ -> S.chooseShared V.score 2 2 m 1 m.searchMemory m.searchStep).
 enemyAction m = G.enemyAction m.
 track old next | (next.difficulty!=3 and next.replayOn==0) or next.title==1 = next.
 # Outside Level 3, maintain the review ledger only at semantic boundaries.

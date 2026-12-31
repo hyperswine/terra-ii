@@ -20,6 +20,8 @@ Ef = use "../../src/effects".
 Gm = use "../../src/game".
 Inp = use "../../src/input".
 Policy = use "../../src/actionpolicy".
+Search = use "../../src/levelthree".
+Plans = use "../../src/turnplans".
 Value = use "../../src/turnnet".
 Public = use "../../src/fullactions".
 Ac = use "../../src/actions".
@@ -426,6 +428,16 @@ smiteInput u =
     (hand.queue == Nil and (case go hand [Game.Key 57, tick] Nil of
        (ended, _) -> case ended.queue of [Md.AEnd 0] -> True | other -> False)).
 
+# Level 3 shares its sampled worlds between two cores where the host has them
+# (turnplans.chooseShared); what it chooses must not depend on that.
+sharedSearch u =
+  begun = Ru.startTurn (Md.trialMatch 5 3 0 0 1 8675309 4242) 0;
+  open = Ru.startTurn (Ru.endTurn begun 0) 1;
+  # Not an "ok" line: the count is the machine's, and the evidence log keeps only those.
+  _ = print "harts: {Sys.harts Unit}";
+  check "Level 3: the shared search chooses what the single search does"
+    (Search.enemyAction open == Plans.choose Value.score 2 2 open 1 open.searchMemory open.searchStep).
+
 cardFaceCache u =
   vp = (960, 600);
   face = fn key x w -> S2.Sl key x 64 160 (900, 900, 900) w vp 0;
@@ -452,7 +464,7 @@ cardFaceCache u =
      Ui.faceHeight 0 measured cd True False 238 42 86 == large and small != large);
   check "printed faces: warm layout matches cold layout after reorder, preview and cost change"
     (changed.rendered == cold.rendered and changed.rendered != hand.rendered and
-     hidden.rendered == Nil and hidden.entries == Nil).
+     hidden.rendered == Nil and hidden.counts == Nil).
 
 wreckTiming u =
   base = started Unit;
@@ -1389,6 +1401,7 @@ main =
   _ = wreckTiming Unit;
   _ = visualTiming Unit;
   _ = cardFaceCache Unit;
+  _ = sharedSearch Unit;
   _ = smiteInput Unit;
   _ = hudLayouts Unit;
   _ = landscapes Unit;
