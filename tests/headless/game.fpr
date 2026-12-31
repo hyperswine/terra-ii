@@ -34,6 +34,7 @@ Rotation = use "../../src/rotation".
 Music = use "../../src/music".
 Amb = use "../../src/ambience".
 Voice = use "../../src/factionsound".
+Sfx = use "mods/sfx".
 Tones = use "../../src/ambienttones".
 Md = use "../../src/model".
 Wr = use "../../src/wreck".
@@ -626,14 +627,31 @@ ambientLayers u =
        and bed {mixed | raidStrikes=[(0,1,0,100)]} == Tones.river
        and bed {mixed | sfx=[Tones.angAttack]} == Tones.river))
     [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels),(93,4,Tones.hiveIdle),
-     (100,1,Tones.scavIdle),(101,6,Tones.raiderIdle),(102,9,Tones.bruteIdle)];
+     (136,2,Tones.recIdle),(139,13,Tones.recIdle),(100,1,Tones.scavIdle),(101,6,Tones.raiderIdle),(102,9,Tones.bruteIdle)];
   hidden = Bd.setSlot m.en 1 1 (Bd.mkU (Cd.cardOf 75) 1);
+  _=check "Recreators: four mechanical attacks and the ability ratchet"
+    (Voice.attack 136==Tones.recWalker and Voice.attack 137==Tones.recDrill and
+     Voice.attack 138==Tones.recFrame and Voice.attack 139==Tones.recEngine and
+     Voice.ability 125==Tones.recRatchet);
+  _=List.map (fn beat -> check "empty river beat {beat}"
+    (case Amb.pulse 1000 {m | ambientBeat=beat} of
+       (_,[Mvu.Perform (Game.ESound tones seed)]) -> tones==Tones.river
+     | other -> False)) [2,13];
   (land, nature) = Amb.pulse 1000 {m | en=hidden,ambientBeat=2};
-  check "ambience: riverbank calls on an empty field, face-down units stay quiet"
-    (case nature of [Mvu.Perform (Game.ESound tones seed)] -> tones == Tones.river + Tones.reeds | other -> False).
+  check "ambience: only water on an empty field, face-down units stay quiet"
+    (case nature of [Mvu.Perform (Game.ESound tones seed)] -> tones == Tones.river | other -> False).
 
 factionActions u =
   base = Md.initMatch 0 1 11 17;
+  _=List.map (fn id ->
+    actor={(Bd.mkU (Cd.cardOf id) 0) | ready=1};
+    board={base | me=Bd.setSlot base.me 1 2 actor,en=Bd.setSlot base.en 1 2 (Bd.mkU (Cd.cardOf 33) 0),sfx=Nil};
+    start=Ac.attack board 0 2 1 2;
+    strike=Ac.advance start 10000;
+    shot=if id==126 or Bd.uSoft actor==1 then Sfx.rifle else Sfx.cannon;
+    check "Recreator {id} fires a ballistic round with mechanical follow-through"
+      (start.sfx==[shot] and start.puffs!=Nil and strike.energyHits==Nil and has (Voice.attack id) strike.sfx
+       and not (has Tones.gravityHit strike.sfx))) [126,127,128,129,130,131,132,135,136,137,138,139];
   cases = [(6,Tones.repAttack,Tones.repAbility),(27,Tones.empAttack,Tones.empAbility),
            (51,Tones.netAttack,Tones.netAbility),(75,Tones.angAttack,Tones.angAbility)];
   _ = List.map (fn sample ->
@@ -1060,7 +1078,7 @@ airRework unused =
      Bd.slotOf repeated.me 1 2==struck and restored.mode==3 and restored.chg==1 and restored.rdy==0);
   killed=Ru.resolveAttack field 0 2 2 1;
   _=check "Dead counter battery cannot retaliate and deployment is exempt"
-    (not (Bd.occ killed.en 2 1) and Bd.slotOf killed.me 1 2=={source | ready=0} and
+    (not (Bd.occ killed.en 2 1) and Bd.slotOf killed.me 1 2=={source | ready=0,acted=1} and
      Ru.watchFront field 0 2 (0 - 1)==field);
   moved=Ac.movedUnit guard;
   _=check "Artillery movement clears charge and watch" (moved.chg==0 and moved.mode==0);
@@ -1353,13 +1371,16 @@ neutralVisibility unused =
 
 # Includes Doctrine cards, optional reserves, and neutral encounters.
 checkCatalogue u =
-  ids=List.concat (List.map Cd.facIds [0,1,2,3,4,5]) + [76,100,101,102] + Cd.reserveIds;
+  ids=List.concat (List.map Cd.facIds (Cd.range 0 (Cd.numFactions - 1))) + [76,100,101,102,136,137,138] + Cd.reserveIds;
   _=List.map (fn id ->
     source=Art.artId id;
     data=Plates.plate source;
     check "card {id} has complete artwork from {source}"
       (Cd.cName (Cd.cardOf id)!="?" and data!="" and Art.completePlate data
        and (id==source or Plates.plate id==""))) ids;
+  _=List.map (fn id -> check "Recreator {id} uses its own printed illustration"
+    (Art.artId id==id and Plates.hasPoster id and Plates.plate id!=Plates.plate (Cd.parent id)
+     and Art.artwork id 128 78!=Nil and Art.artwork id 184 112!=Nil)) (Cd.range 120 139);
   _=check "card plates reject partial records" (not (Art.completePlate "123456"));
   check "Pylon, Throne and Bastion have distinct portraits"
     (List.all (fn (id,parent) -> Art.artId id==id and Plates.hasPoster id

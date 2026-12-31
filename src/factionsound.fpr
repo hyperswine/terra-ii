@@ -25,6 +25,15 @@ collapse 101 = T.raiderDeath.
 collapse 102 = T.bruteDeath.
 collapse other = Nil.
 
+# Ratchets for the light constructs, a matched drive for each heavy refit.
+attack 136 = T.recWalker.
+attack 137 = T.recDrill.
+attack 138 = T.recFrame.
+attack 139 = T.recEngine.
+attack 130 = T.recWalker.
+attack 132 = T.recDrill.
+attack 133 = T.repAttack + T.recEngine.
+attack id | id>=120 and id<=135 = T.recRatchet.
 attack 100 = T.scavAttack.
 attack 101 = T.raiderAttack.
 attack 102 = T.bruteAttack.
@@ -34,6 +43,7 @@ attack id | id < 20 = T.repAttack.
 attack id | id < 40 = T.empAttack.
 attack id | id < 60 = T.netAttack.
 attack id = T.angAttack.
+ability id | id>=120 and id<=139 = T.recRatchet.
 ability id | id>=103 = T.netAbility.
 ability id | Hive.unitId id = voice id T.hivePulse.
 ability id | id < 20 = T.repAbility.

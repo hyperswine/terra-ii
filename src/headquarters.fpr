@@ -13,7 +13,7 @@ U = use "unitmodels".
 
 # Local enamel stays the same in a mirror match. Only the perimeter
 # changes ownership colour.
-refitted fac = fac>=0 and fac<=5.
+refitted fac = fac>=0 and fac<=6.
 materials fac s stage =
   tint=100 - stage*17;
   coat=fn rgb -> (r,g,b)=rgb; (r*tint/100,g*tint/100,b*tint/100,1000);
@@ -23,6 +23,7 @@ materials fac s stage =
       | 1 -> ((209,186,180),(648,584,521),(104,103,129),(1600,753,84),(991,698,353),(732,85,74))
       | 2 -> ((264,412,567),(946,945,883),(51,80,120),(46,947,1460),(1480,534,34),(946,945,883))
       | 3 -> ((762,655,882),(983,926,865),(218,171,338),(1012,746,1570),(1100,702,231),(886,838,1000))
+      | 6 -> ((958,294,65),(71,384,390),(93,119,148),(138,1220,1370),(995,662,173),(71,384,390))
       | 5 -> ((493,246,858),(474,469,620),(105,105,185),(105,1270,1450),(1350,753,187),(443,235,773))
       | other -> ((105,282,237),(988,821,530),(102,179,146),(1370,618,93),(988,821,530),(94,282,248));
     (coat wall,coat roof,coat frame,coat (if stage==3 then frame else light),coat edge,coat band)
@@ -46,7 +47,8 @@ perimeter es fac x z (r,g,b) clock =
   layer glow 2240 1250 38 (635+Mo.sinM (clock*3)/18).
 
 fittings es fac site steel lamp trim stripe =
-  if not (refitted fac) then es else
+  if fac==6 then part es site "recHQ_gold" (0,0,0) 0 (1000,1000,1000) trim
+  else if not (refitted fac) then es else
     List.fold (fn acc pair ->
       (key,color)=pair;
       part acc site "district{fac}_{key}" (0,0,0) 0 (1000,1000,1000) color)
@@ -58,6 +60,10 @@ draw es fac site paint stone steel lamp ms stage =
     | 1 -> garrison es site paint stone steel
     | 2 -> factory es site paint steel lamp ms stage
     | 4 -> mire es site paint ms stage
+    | 6 -> List.fold (fn acc pair ->
+        (key,color)=pair;
+        part acc site "recHQ_{key}" (0,0,0) 0 (1000,1000,1000) color)
+        es [("coat",paint),("teal",stone),("iron",steel),("glass",lamp)]
     | 5 -> outpost es site paint stone steel lamp ms stage
     | other -> sanctuary es site paint stone lamp ms stage.
 

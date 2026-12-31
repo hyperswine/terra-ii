@@ -25,6 +25,21 @@ Press **A** with a ready rear strike aircraft to fly a sortie against either row
 AA batteries intercept in their own and adjacent target columns. Use **O** on revealed rear artillery for counter-fire, or advance to charge and bombard.
 [Flight and reaction rules](docs/RULES.md#artillery-and-air-roster) · [Matched results](docs/2026-12-12-AIR-REWORK-II-RESULTS.md) · [Original proposal](docs/2026-12-12-AIR-REWORK-II-AND-OVERWATCH-EXPANSION-PROPOSAL.md)
 
+## The Recreators (experimental)
+
+Select the seventh faction with the title arrows. Select a ready unit and press **E**.
+Choose a highlighted target with the arrows and press **Enter**. For Hoist or Reassemble,
+choose the destination next. Ram uses left/right after choosing the defender.
+Calibrate can cross to the other side with up/down. Refit targets its own unit.
+Scrap remains on tiles with logistics off. Other factions still need logistics to recover it.
+
+All 20 cards use their own illustrations in the hand and inspection panel.
+Run `python3 scripts/bake-card-plates.py` with Pillow installed to rebuild
+the embedded plates from `art/cards/`. Recreator guns use Republic-style
+tracers, shells and muzzle flashes alongside the [mechanical cues](models/ambience/README.md#recreators).
+
+[Rules and card list](docs/2026-12-31-RECREATORS-FACTION-PROPOSAL.md) · [Trial results](evidence/recreators/README.md)
+
 ## Install and run
 
 Requires QOS Portable SDK 0.9.8 and FP-RISC 0.24.0, the versions `qos.toml` pins and the release notes name. Tested on macOS ARM64.
@@ -99,7 +114,7 @@ Thirteen infantry squads have bent arms and gloved hands in a two-handed ready p
 
 Listen for a quiet radio check from Republic VI, a bellows and vent from Southern Empire, and paired relay ticks from Automaton Network. The sampler plays each idle, then its attack and ability at their in-game levels. [Listen to the faction idles](evidence/faction-idles.mp3).
 
-Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
+Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while the river runs even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the Recreators’ gears](evidence/recreators/gears.mp3) · [NeoMusic sources](models/ambience/README.md).
 
 
 Card texts, the Unsupplied rule and a mulligan remain outside this version.

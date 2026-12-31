@@ -1,0 +1,96 @@
+# Run using the native runner's module path, like recreators.fpr.
+profile extbase.
+B = use "../../src/board".
+C = use "../../src/cards".
+M = use "../../src/model".
+R = use "../../src/rules".
+F = use "../../src/fullactions".
+S = use "../../src/savecodec".
+X = use "../../src/fullfeatures".
+L = use "std/list".
+G = use "../../src/logistics".
+I = use "../../src/input".
+K = use "std/keys".
+
+check label ok = if ok then print "ok {label}" else error "failed {label}".
+unit id = {(B.mkU (C.cardOf id) 0) | ready=1,mp=1}.
+base = M.initAtLevel 3 6 1 110 303.
+start = {base | turn=0,tno=3,me={base.me | stock=8,hand=Nil}}.
+put m s z c u = B.setSide m s (B.setSlot (B.sideOf m s) z c u).
+rig id = put start 0 2 2 (unit id).
+act m z c az ac bz bc = F.step m 0 (M.ASpatial 1 z c az ac bz bc).
+one m z c az ac = act m z c az ac az ac.
+here m z c = B.slotOf m.me z c.
+there m z c = B.slotOf m.en z c.
+
+# A stronger bound than comparing equal boards. Count the remaining
+# maximum Press refund of every owned card, including the hand.
+value id = Int.max 0 (C.cCost (C.cardOf id) - 1).
+potential p = p.stock + L.fold (fn n id -> n+value id) 0 p.hand +
+  L.fold (fn n u -> if B.alive u then n+value u.id else n) 0 (p.fwd+p.rear).
+econ m a = case a of
+    M.ASpatial _ z c az ac bz bc -> L.member (here m z c).id [122,125,130,132]
+  | M.ARecall _ c -> True
+  | M.ACall _ i z c -> True
+  | other -> False.
+bounded : _ -> (n : Int | measure n) -> Bool .
+bounded m n = if n<=0 then True else
+  L.all (fn a -> next=F.resolve m 0 a; potential next.me<=potential m.me and bounded next (n - 1))
+    (L.filter (econ m) (F.legalActions (F.observe m 0))).
+
+main =
+  _=check "deck at all levels" (L.all (fn level -> M.deckFor level 6==C.deckRec) [1,2,3] and List.len C.deckRec==30 and C.reserveFor 6==139);
+  _=check "faction selector" (L.all (fn level -> (a,_)=I.pickFac {base | difficulty=level,myFac=5} 0 1;
+    (b,_)=I.pickFac {base | difficulty=level,enFac=5} 1 1; a.myFac==6 and b.enFac==6) [1,2,3]);
+  _=check "explicit salvage" (L.map G.scrapYield [120,122,126,130,131,132,133,134,136,137,138,139]==[0,0,1,1,1,2,0,0,2,2,0,2]);
+  hidden=put (rig 122) 0 2 1 {(unit 132) | down=1};
+  pressed=one hidden 2 2 2 1;
+  _=check "hidden Press with logistics off" (pressed.me.stock==11 and pressed.env==0 and pressed.envThirds==0 and G.scrapAt pressed.me 2 1==2 and pressed.en.stock==hidden.en.stock);
+  frame=put (rig 122) 0 1 0 (unit 138);
+  _=check "zero refund" ((one frame 2 2 1 0).me.stock==8 and not (R.canRecall (put start 0 2 0 (unit 138)).me 0));
+  pile=rig 125;
+  m={pile | en=G.setScrap pile.en 1 3 3};
+  built=act m 2 2 3 3 1 1;
+  _=check "enemy scrap" ((here built 1 1).id==138 and (here built 1 1).ready==0 and G.scrapAt built.en 1 3==1 and act m 2 2 3 3 1 4==m);
+  watched=act (put m 1 1 1 {(unit 33) | mode=1,atk=20}) 2 2 3 3 1 1;
+  _=check "new Frame attracts overwatch" (not (B.alive (here watched 1 1)));
+  walker=put (put start 0 2 1 {(unit 130) | hp=3,atk=3,tuned=1,age=2,mark=1}) 0 1 0 (unit 135);
+  upgraded=one {walker | me=G.setScrap walker.me 2 1 2} 2 1 2 1;
+  u=here upgraded 2 1;
+  _=check "Lucas, damage and tuning" (u.id==136 and u.hp==5 and u.atk==5 and u.age==2 and u.mark==1 and u.tuned==1 and u.ready==0 and upgraded.me.stock==8 and G.scrapAt upgraded.me 2 1==1);
+  _=check "recall original" ((F.step upgraded 0 (M.ARecall 1 1)).me.hand==[130]);
+  battery=put (rig 124) 0 1 2 (unit 133);
+  fresh=put battery 0 1 2 (B.mkU (C.cardOf 133) 0);
+  _=check "new call cannot overclock" (one fresh 2 2 1 2==fresh);
+  charged=F.step battery 0 (M.ACharge 1 2);
+  hot=one charged 2 2 1 2;
+  _=check "charge and Overclock" ((here hot 1 2).chg==1 and (here hot 1 2).ready==1 and (here hot 1 2).hp==(unit 133).hp - 1 and (here hot 1 2).granted==1);
+  fired=F.step hot 0 (M.AFire 1 2 3 2);
+  _=check "same-turn artillery fire" (fired.en.hq<hot.en.hq and (here fired 1 2).chg==0);
+  wing=put (rig 124) 0 2 1 {(unit 134) | acted=1,ready=0};
+  _=check "aircraft ineligible" (one wing 2 2 2 1==wing);
+  weak=put battery 0 1 2 {(unit 132) | ready=0,acted=1,hp=1,fp=2,barrier=1};
+  _=check "fatal Overclock has no follow-up" (not (B.alive (here (one weak 2 2 1 2) 1 2)));
+  _=check "no second grant" (not (R.spaceOk (put (put hot 0 2 2 (unit 124)) 0 1 2 {(here hot 1 2) | ready=0}) 0 2 2 1 2 1 2));
+  winch=put (rig 123) 0 1 2 {(unit 133) | mode=1,mp=0,chg=1};
+  moved=here (act winch 2 2 1 2 1 4) 1 4;
+  _=check "Hoist preserves charge" (moved.id==133 and moved.mode==0 and moved.chg==1 and moved.mp==0);
+  both=put (put (put start 0 1 2 (unit 129)) 0 1 1 (unit 129)) 1 1 1 (unit 24);
+  tuned=one both 1 2 3 1;
+  cursor=I.unitAct {both | zone=1,cur=2} 1 2 K.keyE;
+  confirm=I.confirm (I.moveZone {cursor | zone=1,cur=1} 1);
+  _=check "keyboard targets enemy front" (confirm.queue==[M.ASpatial 0 1 2 3 1 3 1]);
+  _=check "Calibrate chooses side once" ((there tuned 1 1).atk==Int.max 0 ((unit 24).atk - 1) and (there tuned 1 1).tuned==1 and one tuned 1 1 3 1==tuned and (here (one both 1 2 1 1) 1 1).atk==(unit 129).atk+1);
+  ram=put (put start 0 1 1 (unit 131)) 1 1 0 {(unit 33) | mark=1,chg=1,mode=1};
+  pushed=there (act ram 1 1 1 0 2 0) 1 1;
+  _=check "Ram push and edge collision" (pushed.mark==1 and pushed.mode==0 and pushed.chg==1 and (there (act ram 1 1 1 0 1 0) 1 0).hp==(unit 33).hp - 1);
+  save={upgraded | en=G.setScrap upgraded.en 1 4 2};
+  restored=S.loadGame base (S.gameRec save);
+  _=check "v12 Classic" (restored.cont==1 and restored.logistics==0 and (here restored 2 1).acted==1 and (here restored 2 1).tuned==1 and restored.en.scrap==save.en.scrap and restored.me.scrap==save.me.scrap);
+  _=check "combined save and action" ((S.loadGame base (S.gameRec {save | logistics=7,weather=2})).logistics==7 and X.action (M.ASpatial 1 1 2 3 1 3 1)==[14,16,1,2,3,1]);
+  loop=put (put (rig 122) 0 2 3 (unit 125)) 0 2 1 (unit 130);
+  _=check "all 20 Hoists remain legal" (List.len (L.filter (fn a -> case a of M.ASpatial _ z c az ac bz bc -> c==2 | other -> False)
+    (F.legalActions (F.observe (L.fold (fn game k -> put game 0 1 k (unit 127)) (rig 123) [0,1,2,3]) 0)))==20);
+  _=check "logistics remains independent" (not (G.hasScrap save) and G.tracksScrap save and not (G.tracksScrap (M.initMatch 1 0 10 9)));
+  _=check "bounded economy" (bounded loop 4 and bounded {loop | me=G.setScrap loop.me 1 3 2} 4);
+  Unit.

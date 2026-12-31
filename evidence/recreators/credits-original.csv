@@ -1,0 +1,17 @@
+id,name,copies,cost,budget,used,abilities
+120,Parts Caravan,3,2,17.0,12.7,0.0
+121,Workshop,2,3,28.0,16.4,0.0
+122,Scrap Press,2,2,17.0,6.4,0.0
+123,Winch Rig,2,2,17.0,6.6,1.4
+124,Overclock Bench,1,3,28.0,9.4,4.2
+125,Assembly Line,1,3,28.0,15.8,5.6
+126,Spring Drone,2,1,8.0,9.1,0.0
+127,Tinker Militia,3,1,8.0,8.7,0.0
+128,Rivet Gang,2,2,17.0,13.8,0.0
+129,Calibration Crew,2,2,17.0,12.0,2.1
+130,Patchwork Walker,3,3,28.0,16.6,0.0
+131,Breaker Ram,2,3,28.0,19.4,2.8
+132,Mining Crab,1,4,42.0,19.9,0.0
+133,Gauge Battery,2,4,42.0,19.7,0.0
+134,Geared Survey Wing,1,3,28.0,14.2,0.0
+135,Master Lucas,1,5,52.0,16.2,0.0

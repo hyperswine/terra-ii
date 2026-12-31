@@ -61,7 +61,7 @@ unitActions m (z,c) =
         (L.filter (fn pos -> (tz,tc) = pos; Ru.canAttack m 1 c u tz tc) ([(3,c)] + slots));
     spatial=if not (Ru.spatial m.en u) then Nil else
       L.concatMap (fn first -> (az,ac)=first;
-        L.map (fn last -> (bz,bc)=last; Md.ASpatial 1 z c az ac bz bc) (Ru.destinations m 1 z c az ac)) (if u.id==70 then [(z,c)] else slots);
+        L.map (fn last -> (bz,bc)=last; Md.ASpatial 1 z c az ac bz bc) (Ru.destinations m 1 z c az ac)) (if u.id==70 then [(z,c)] else Ru.recTargets u.id);
     recovers = if not (Lg.hasScrap m and Lg.canRecoverUnit u) then Nil else
       L.map (fn pos -> (tz, tc) = pos; Md.ARecover 1 z c tz tc)
         (Lg.targets m 1 z c);

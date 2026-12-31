@@ -24,11 +24,12 @@ Pause halves the volume. M toggles playback and unmuting restarts the
 current track if it still qualifies.
 
 During active battles, the current score fades over its final 1.6 seconds.
-[Valley Watch](valley-watch.mp3) fills the following 16 seconds with water,
-birds, low strings and a distant wolf. The recording takes over the usual
-river and bird sounds while vehicles and combat stay audible. It uses the
-music volume and leaves the shuffle order unchanged. The title screen
-skips the interlude. The two recordings in this mix were generated with Sound.
+[Valley Current](valley-current.mp3) fills the next 16 seconds with flowing
+water and a quiet low drone. Its [NeoMusic source](valley-current.neomusic)
+uses two noise layers and a sine oscillator. The recording replaces the
+procedural river during the interlude. Vehicles and combat remain audible.
+The title screen skips the interlude. The older Valley Watch recording
+includes bird calls and is no longer played.
 
 The [original three scores](../../design/terrain-studies/README.md) and
 [six orchestral scores](../../design/doctrine-music/) use NeoMusic.

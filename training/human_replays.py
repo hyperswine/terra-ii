@@ -98,7 +98,10 @@ def describe(action):
         return f"Deploy hand card {param+1} to {slot(tz, tc)}"
     text = f"{NAMES[kind]} at {slot(z, c)}"
     if kind == 14:
-        return f"{text}, {slot(*divmod(param, 5))} to {slot(tz, tc)}"
+        def spatial(row, col):
+            return ("enemy " + slot(row - 2, col)) if row > 2 else slot(row, col)
+        first = spatial(*divmod(param, 5))
+        return f"{text}, {first}" if param == tz * 5 + tc else f"{text}, {first} to {spatial(tz, tc)}"
     if kind == 12:
         return f"{text} with trait {param}"
     return text if kind in (5, 7, 10, 11) else f"{text} to {slot(tz, tc)}"
@@ -197,6 +200,7 @@ def main():
                 if e["tag"] == "D":
                     header = list(map(int, game["board"].split("|")[1].split()[1:]))
                     schema = {"terra-ii-weather-v1": "terra-human-weather-v1",
+                              "terra-ii-recreators-v1": "terra-human-recreators-v1",
                               "terra-ii-logistics-v1": "terra-human-logistics-v1"}.get(game["rules"], "terra-human-v1")
                     rows.append(dict(schema=schema, rules=game["rules"], game=number, result=result,
                                      difficulty=header[20], extended=header[21], first_side=header[13],

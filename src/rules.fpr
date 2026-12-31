@@ -195,7 +195,7 @@ readyRow row = row |> List.map rdyOne.
 rdyOne u | Hive.fighter u =
   age2 = u.age + 1;
   vet2 = if age2 % 3 == 0 and Bd.uKind u != 1 then 1 else 0;
-  { u | offense=0,granted=0,ward=0,fpGain=0,mode=if u.mode==2 then 0 else if u.mode==3 then 1 else u.mode, ready = Pr.bi (u.jam==0), mp = if u.cripple>0 or u.jam>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
+  { u | acted=0,offense=0,granted=0,ward=0,fpGain=0,mode=if u.mode==2 then 0 else if u.mode==3 then 1 else u.mode, ready = Pr.bi (u.jam==0), mp = if u.cripple>0 or u.jam>0 then 0 else Cd.moveAllowance u.id, age = age2, vet = u.vet + vet2, atk = u.atk + vet2, hp = u.hp + vet2,
         rdy = if u.jam>0 then 0 else u.down }.
 rdyOne u = u.
 # repair: combat units in the rear recover 1 (2 with Engineering Corps)
@@ -343,7 +343,7 @@ resolveShot m s c tz tc ordinary =
       p=Bd.sideOf m2 s;
       raw=(if boost then 2 else 1) * effAtk m2 s 1 c + (if ordinary then Doc.offenseBonus p a tz else Doc.batteryBonus p a tz);
       credited=participate struck s 1 c tz tc raw;
-      impact=volley (if ordinary and a.id < 40 then Md.cue credited (Voice.attack a.id) else credited) s c tz tc raw;
+      impact=volley (if ordinary and Cd.ballistic a.id then Md.cue credited (Voice.attack a.id) else credited) s c tz tc raw;
       landed=salvage struck impact s;
       if landed.over!=0 then landed else L.fold (counter s c) landed [c - 1,c,c+1]
     else Md.note m2 "the attacker fell before striking".
@@ -404,7 +404,7 @@ corrosive shooter target = Pr.bi (shooter.id==86 and Bd.alive target and Cd.cAtk
 spend m s z c =
   p = Bd.sideOf m s;
   u = Bd.slotOf p z c;
-  Bd.setSide m s (Bd.setSlot p z c { u | ready = 0, chg = 0 }).
+  Bd.setSide m s (Bd.setSlot p z c { u | acted=1, ready = 0, chg = 0 }).
 
 # Each face-up watcher in reach reacts once to this event. Incoming fire
 # aimed at that watcher is exempt. Stop as soon as the intruder is destroyed.
@@ -500,7 +500,7 @@ watchSlots m s c exempt k hi =
         if atk <= 0 then m else
           hit = attackUnit (energyHit (Md.cue m (Voice.attack guard.id)) (Hive.weaponVisual guard) (Bd.posOf (1-s) 1 k) s 1 c True) guard s 1 c (reactionPower (Doc.fullWatch (Bd.sideOf m (1-s)) guard) atk);
           after = Bd.slotOf (Bd.sideOf hit s) 1 c;
-          Md.cue (Md.note {hit | fx=if guard.id>=40 then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
+          Md.cue (Md.note {hit | fx=if not (Cd.ballistic guard.id) then hit.fx else sparks hit.fx (Bd.posOf s 1 c) 4}
             "{Cd.cName (Bd.uCard guard)} overwatch hits {if intruder.down==1 then "hidden card" else Cd.cName (Bd.uCard intruder)} for {intruder.hp - after.hp}") Sfx.intercept
       else m;
     watchSlots next s c exempt (k + 1) hi.
@@ -620,7 +620,7 @@ applyEffList m source kd l = case l of
         | Ef.EfHeal amt -> mend m ts tz tc source amt
         | Ef.EfDeny status -> deny m ts tz tc status
         | Ef.EfDmg amt -> Md.An kind side row col tz0 tc0 t done = m.anim;
-              hit = if source >= 40 then energyHit m source (Bd.posOf side row col) ts tz tc False else {m | fx=sparks m.fx (Bd.posOf ts tz tc) 4};
+              hit = if not (Cd.ballistic source) then energyHit m source (Bd.posOf side row col) ts tz tc False else {m | fx=sparks m.fx (Bd.posOf ts tz tc) 4};
               unitHit hit source ts tz tc amt;
       applyEffList m2 source kd r.
 
@@ -630,7 +630,7 @@ matchupDamage source target dmg =
   if Cd.heavy target and not (Cd.heavy source or Cd.artillery source or Cd.precision source) then dmg / 2
   else dmg.
 
-energyHit m id shooterPos s z c reaction | id < 40 and not (reaction and Cd.artillery id) = m.
+energyHit m id shooterPos s z c reaction | Cd.ballistic id and not (reaction and Cd.artillery id) = m.
 energyHit m id shooterPos s z c reaction =
   (ax,ay,az) = shooterPos;
   (tx,ty,tz) = Bd.tgtPos s z c (1-s);
@@ -641,10 +641,14 @@ energyHit m id shooterPos s z c reaction =
     else m;
   {painted | energyHits = event :: List.take 7 m.energyHits}.
 
+impactSound source physical =
+  if Cd.ballistic source then physical else if Hive.unitId source then Tones.hiveImpact
+  else if Cd.ner source or source<60 then Tones.laserHit else Tones.gravityHit.
+
 unitHit m source s z c dmg | dmg<=0 = m.
 unitHit m source s z c dmg =
   target = Bd.slotOf (Bd.sideOf m s) z c;
-  impact = if Hive.unitId source then Tones.hiveImpact else if Cd.ner source then Tones.laserHit else if source >= 60 then Tones.gravityHit else if source >= 40 then Tones.laserHit else if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit;
+  impact = impactSound source (if Cd.infantry source and Cd.heavy target.id then Tones.metalHit else Sfx.hit);
   applyDamage m s z c (combatPacket m source s z c dmg) impact.
 
 # Shared by combat resolution and the two AI packet previews.
@@ -710,7 +714,7 @@ deathWith m s z c raiseEnv playerKill =
   spliced = if not (Hive.wild u) and p.spliced==0 and Hive.rearHas p 83 then {(Hive.gain p 1) | spliced=1} else p;
   loss=if Hive.wild u then spliced else {spliced | fallen=Int.min 2 (spliced.fallen+1),
     respawns=spliced.respawns+Pr.bi (u.id==84),deck=if u.id==84 then spliced.deck + [84] else spliced.deck};
-  scrapGain = if Lg.hasScrap m and not (Hive.wild u) and not (Lg.heavyReward m and playerKill) then Lg.scrapYield u.id else 0;
+  scrapGain = if Lg.tracksScrap m and not (Hive.wild u) and not (Lg.heavyReward m and playerKill) then Lg.scrapYield u.id else 0;
   loss2 = Lg.addScrap loss z c scrapGain;
   fallen = Bd.setSide (loseEyes m s u) s (Bd.setSlot loss2 z c { u | dead = 1, dt = 0, hp = 0 });
   (mx, my, mz) = Bd.posOf s z c;
@@ -743,9 +747,9 @@ hqImpact m s dmg source =
   hq2 = p.hq - dmg;
   m2 = Bd.setSide { m | dmg = m.dmg + (if s == 1 then dmg else 0) } s { p | hq = hq2 };
   (hx, hy, hz) = Bd.hqPos s;
-  m3 = Md.cue (Md.number (Md.note { m2 | fx = if source>=40 then m2.fx else sparks m2.fx (Bd.hqPos s) 8, shake = 320,
+  m3 = Md.cue (Md.number (Md.note { m2 | fx = if not (Cd.ballistic source) then m2.fx else sparks m2.fx (Bd.hqPos s) 8, shake = 320,
                                marks = (hx + (p.hq * 1237) % 2400 - 1200, hz - Bd.dirOf s * ((p.hq * 811) % 900 + 300), 0, Wr.Plain) :: m2.marks }
-                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") (if Hive.unitId source then Tones.hiveImpact else if Cd.ner source then Tones.laserHit else if source>=60 then Tones.gravityHit else if source>=40 then Tones.laserHit else Sfx.hqHit);
+                        "HQ hit for {dmg}: {hq2} left") (Bd.hqPos s) "-{dmg}") (impactSound source Sfx.hqHit);
   if hq2 <= 0
     then Md.cue (Md.note (Sv.endRec { m3 | over = 1 + (1 - s), screen = Md.scrOver, banner = (if s == 1 then "VICTORY" else "DEFEAT"), bt = 100000, queue = Nil,
                                      msg = "ENTER  new game      ESC  main menu      S  stats      Q  quit" } (s == 1))
@@ -808,7 +812,7 @@ canEnter u z = Hive.fighter u and not (Cd.decoy u.id) and u.jam==0 and u.cripple
 canFlip p z c =
   u = Bd.slotOf p z c;
   z == 2 and c >= 0 and c < 5 and (Bd.uKind u != 1 or Cd.ner u.id) and not (Cd.decoy u.id or Cd.airWing u.id) and u.hide!=1 and Hive.fighter u and u.jam==0 and u.ready == 1 and u.granted!=2.
-canRecall p c = u=Bd.slotOf p 2 c; not (Cd.decoy u.id) and c >= 0 and c < 5 and Hive.fighter u and u.down==0 and u.jam==0 and (u.mp>0 or u.cripple>0).
+canRecall p c = u=Bd.slotOf p 2 c; u.id!=138 and not (Cd.decoy u.id) and c >= 0 and c < 5 and Hive.fighter u and u.down==0 and u.jam==0 and (u.mp>0 or u.cripple>0).
 boardTile z c = (z == 1 or z == 2) and c >= 0 and c < 5.
 canMove p z c tz tc =
   other = Bd.slotOf p tz tc;
@@ -940,12 +944,96 @@ splashGo p ts tz c hi =
   if Hive.fighter (Bd.slotOf p tz c) then (ts, tz, c) :: rest else rest.
 
 # Spatial commands are single atomic transactions. No move/call hooks run.
-spatial p u = Doc.hcp p and L.member u.id [70,74,75].
+# Recreators use actor-relative spatial orders. A single target repeats
+# its coordinates. Only Calibrate and scrap may cross via encoded rows 3/4.
+recVerb id = L.member id [122,123,124,125,129,130,131,132].
+refittable id = id==130 or id==132.
+recName 122 = "Press".
+recName 123 = "Hoist".
+recName 124 = "Overclock".
+recName 125 = "Reassemble".
+recName 129 = "Calibrate".
+recName 131 = "Ram".
+recName id = "Refit".
+recRow z = if z>2 then z - 2 else z.
+targetSide s id z = if id==131 or z>2 then 1-s else s.
+recTargets id = if id==129 then spaces + L.map (fn pos -> (z,c)=pos; (z+2,c)) spaces
+  else if id==125 then spaces + L.map (fn c -> (3,c)) Hive.cols else spaces.
+recCost id = if id==124 or id==129 or id==131 then 1 else 0.
+# Fixed pile order makes a replay independent of UI selection and tie breaking.
+refitPayment p z c =
+  cost=if L.any (fn a -> a.id==135 and Bd.alive a and a.down==0) (p.fwd+p.rear) then 1 else 2;
+  L.fold (fn pair pos -> (side,left)=pair; (r,k)=pos;
+    if left==0 or Int.abs (k - c)>1 then pair else
+      pile=Lg.scrapAt side r k; used=Int.min pile left;
+      (Lg.setScrap side r k (pile - used),left - used)) (p,cost) ((z,c)::spaces).
+
+recOk m s z c az ac bz bc =
+  p=Bd.sideOf m s; u=Bd.slotOf p z c; id=u.id;
+  ts=targetSide s id az; r=recRow az; side=Bd.sideOf m ts;
+  a=Bd.slotOf side r ac;
+  same=az==bz and ac==bc; self=z==az and c==ac;
+  near=Int.abs (ac - c)<=1;
+  if not (canAct u and u.cripple==0 and p.stock>=recCost id and boardTile r ac and az<=4) then False
+  else if refittable id then (_,price)=refitPayment p z c; same and self and p.stock>=price
+  else if id==125 then az<=3 and near and Lg.scrapAt side r ac>=2 and bz==1 and boardTile bz bc and Int.abs (bc - c)<=1 and not (Bd.occ p bz bc)
+  else if not (Hive.fighter a) or Cd.decoy a.id then False
+  else if id==122 then same and az<=2 and not self
+  else if a.down!=0 then False
+  else if id==129 then same and near and a.tuned==0
+  else if az>2 then False
+  else if id==124 then same and not self and ((az==1 and ac==c) or (az==z and Int.abs (ac - c)==1))
+    and a.acted==1 and a.ready==0 and a.granted==0 and operational a and not (Cd.airWing a.id)
+  else if id==123 then not self and boardTile bz bc and not (Bd.occ p bz bc) and
+    (if bz==1 then Bd.uKind a!=1 and not (Cd.airWing a.id) else not (Cd.reserve a.id))
+  else id==131 and az==1 and near and bc==ac and (bz==1 or bz==2).
+
+# Direction is a choice even at an edge. Encode left/right as 1/2 at
+# the defender's column so off-board destinations never become indices.
+ramColumn ac bz = if bz==1 then ac - 1 else ac+1.
+ramBlocked side k = k<0 or k>=5 or Bd.occ side 1 k.
+recMove m s az ac bz bc =
+  p=Bd.sideOf m s; a=Bd.slotOf p az ac;
+  Bd.setSide m s (Bd.setSlot (Bd.setSlot p az ac Bd.noU) bz bc {a | mode=0}).
+recApply m s z c az ac bz bc =
+  p=Bd.sideOf m s; u=Bd.slotOf p z c; id=u.id;
+  ts=targetSide s id az; r=recRow az; side=Bd.sideOf m ts;
+  a=Bd.slotOf side r ac;
+  if refittable id then
+    (paid,price)=refitPayment p z c;
+    cd=Cd.cardOf (if id==130 then 136 else 137);
+    polished={u | id=Cd.cId cd,atk=u.atk+Cd.cAtk cd - Cd.cAtk (Bd.uCard u),hp=u.hp+Cd.cDef cd - Cd.cDef (Bd.uCard u)};
+    Bd.setSide m s (Bd.setSlot {paid | stock=p.stock - price} z c polished)
+  else if id==122 then
+    refund=Int.max 0 (Cd.cCost (Cd.cardOf (Cd.scrapSide a.id)) - 1);
+    deathWith (Bd.setSide m s {p | stock=p.stock+refund}) s az ac False False
+  else if id==123 then recMove m s az ac bz bc
+  else if id==124 then
+    awake=Bd.setSide m s (Bd.setSlot p az ac {a | ready=1,granted=1,mode=0});
+    resolveDamage True False awake s az ac (1,a.fp,a.barrier) Sfx.hit
+  else if id==125 then
+    cleared=Bd.setSide m ts (Lg.setScrap side r ac (Lg.scrapAt side r ac - 2));
+    frame=Bd.mkExtended m.extended (Cd.cardOf 138) 0;
+    watchFront (Bd.setSide cleared s (Bd.setSlot (Bd.sideOf cleared s) 1 bc frame)) s bc (0 - 1)
+  else if id==129 then
+    strength=if s==ts then a.atk+1 else Int.max 0 (a.atk - 1);
+    Bd.setSide m ts (Bd.setSlot side r ac {a | atk=strength,tuned=1})
+  else k=ramColumn ac bz;
+    if ramBlocked side k then unitHit m id ts 1 ac 2 else recMove m ts 1 ac 1 k.
+
+spatial p u = recVerb u.id or (Doc.hcp p and L.member u.id [70,74,75]).
 spatialSide s u = if u.id==70 then s else 1-s.
+spaceSide s u row = if recVerb u.id then targetSide s u.id row else spatialSide s u.
+spacePoint u row col = Bd.posOf (spaceSide 0 u row) (recRow row) col.
 spaceCost id = if id==75 then 2 else if id==74 then 1 else 0.
-spaceName id = if id==75 then "Throw" else if id==74 then "Displacement" else "Translation".
+spaceName id = if recVerb id then recName id else if id==75 then "Throw" else if id==74 then "Displacement" else "Translation".
 spaces = L.concatMap (fn z -> L.map (fn c -> (z,c)) Hive.cols) [1,2].
 movable u = Doc.eligible u and Bd.uKind u!=1.
+spaceOk m s z c az ac bz bc | recVerb (Bd.slotOf (Bd.sideOf m s) z c).id =
+  # Trial 1 is the data-only baseline. Trial 2 disables Refit alone.
+  id=(Bd.slotOf (Bd.sideOf m s) z c).id;
+  boardTile z c and m.recTrial!=1 and (m.recTrial!=2 or not (refittable id)) and
+    recOk m s z c az ac bz bc.
 spaceOk m s z c az ac bz bc =
   p=Bd.sideOf m s;
   u=Bd.slotOf p z c;
@@ -957,11 +1045,14 @@ spaceOk m s z c az ac bz bc =
     (if u.id==75 then Cd.heavy a.id and Doc.eligible b and (Cd.infantry b.id or Bd.uKind b==1) and Int.abs (ac - bc)<=1
      else not (Bd.alive b) and (bz==2 or not (Cd.airWing a.id)) and
        (if u.id==70 then az==z and ac==c else Int.abs (ac - bc)<=1)).
-destinations m s z c az ac = L.filter (fn pos -> (bz,bc)=pos; spaceOk m s z c az ac bz bc) spaces.
+destinations m s z c az ac =
+  id=(Bd.slotOf (Bd.sideOf m s) z c).id;
+  choices=if id==131 then [(1,ac),(2,ac)] else if recVerb id and id!=123 and id!=125 then [(az,ac)] else spaces;
+  L.filter (fn pos -> (bz,bc)=pos; spaceOk m s z c az ac bz bc) choices.
 spaceTargets m s z c =
   u=Bd.slotOf (Bd.sideOf m s) z c;
   if not (spatial (Bd.sideOf m s) u and canAct u) then Nil else
-    L.filter (fn pos -> (az,ac)=pos; destinations m s z c az ac != Nil) (if u.id==70 then [(z,c)] else spaces).
+    L.filter (fn pos -> (az,ac)=pos; destinations m s z c az ac != Nil) (if u.id==70 then [(z,c)] else recTargets u.id).
 relocate m s az ac bz bc =
   p=Bd.sideOf m s;
   a=Bd.slotOf p az ac;
@@ -971,10 +1062,14 @@ spaceAct m s z c az ac bz bc =
   if not (spaceOk m s z c az ac bz bc) then m else
     p=Bd.sideOf m s;
     u=Bd.slotOf p z c;
-    ts=spatialSide s u;
-    paid=spend (Bd.setSide m s {p | stock=p.stock - spaceCost u.id}) s z c;
-    cast=Md.cue (Md.note paid "{Md.sideName s}: {spaceName u.id} {az}/{ac+1} to {bz}/{bc+1}") (Voice.ability u.id);
-    hit=if u.id!=75 then cast else
-      packets=if az<bz or (az==bz and ac<bc) then [(az,ac,2),(bz,bc,4)] else [(bz,bc,4),(az,ac,2)];
-      batch cast u.id ts packets True;
-    relocate hit ts az ac bz bc.
+    if recVerb u.id then
+      charged=spend (Bd.setSide m s {p | stock=p.stock - recCost u.id}) s z c;
+      recApply (Md.note charged "{Md.sideName s}: {recName u.id}") s z c az ac bz bc
+    else
+      ts=spatialSide s u;
+      paid=spend (Bd.setSide m s {p | stock=p.stock - spaceCost u.id}) s z c;
+      cast=Md.cue (Md.note paid "{Md.sideName s}: {spaceName u.id} {az}/{ac+1} to {bz}/{bc+1}") (Voice.ability u.id);
+      hit=if u.id!=75 then cast else
+        packets=if az<bz or (az==bz and ac<bc) then [(az,ac,2),(bz,bc,4)] else [(bz,bc,4),(az,ac,2)];
+        batch cast u.id ts packets True;
+      relocate hit ts az ac bz bc.
