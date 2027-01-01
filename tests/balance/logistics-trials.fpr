@@ -35,6 +35,7 @@ Lg = use "logistics".
 Cd = use "cards".
 Pr = use "prelude".
 L = use "std/list".
+Jobs = use "matchjobs".
 String = use "std/string".
 
 integer s = case String.toInt s of Ok n -> n | Err e -> error "expected an integer, got {s}".
@@ -94,7 +95,7 @@ side t p = "{t.reqs},{t.recs},{p.capTotal},{t.turns},{t.hand},{t.starved},{t.emp
 
 game bits trial tier seed x y =
   (m, d) = play bits trial tier seed x y 2 Nil;
-  print "{bits},{trial},{tier},{seed},{x},{y},{m.over},{m.tno},{d.n},{side d.a m.me},{side d.b m.en},{Lg.totalScrap m.me + Lg.totalScrap m.en}".
+  "{bits},{trial},{tier},{seed},{x},{y},{m.over},{m.tno},{d.n},{side d.a m.me},{side d.b m.en},{Lg.totalScrap m.me + Lg.totalScrap m.en}".
 
 # ---- totals per arm -----------------------------------------------------------------------
 blank = { games=0, firstWins=0, flips=0, rounds=0, reqs=0, reqGames=0, recs=0, cap=0, capWinner=0, capLoser=0,
@@ -120,12 +121,19 @@ summary seat first last tier specs =
   arms = L.map arm specs;
   deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
-  totals = L.fold (fn acc deal ->
+  # The games of a deal are played on whichever core is free (FPR_HARTS of
+  # them); the totals are added up afterwards in deal order, so they are the
+  # same on any number of cores.
+  played = Jobs.map (fn deal ->
     (seed, x, y) = deal;
-    rows = L.map (fn spec -> (bits, trial) = spec; Sys.arena (fn _ -> result seat bits trial tier seed x y)) arms;
+    L.map (fn spec -> (bits, trial) = spec; Sys.arena (fn _ -> result seat bits trial tier seed x y)) arms) deals;
+  totals = L.fold (fn acc pair ->
+    (deal, rows) = pair; (seed, x, y) = deal;
+    # The first arm is the control. (A default for a missing one would be
+    # worked out every time, which was one more whole game for each deal.)
     control = case rows of r :: _ -> r.over | Nil -> error "missing control arm";
     L.map (fn pair -> (i, r) = pair; add (L.getWithDefault blank i acc) r control x y) (L.indexed rows))
-    (L.map (fn spec -> blank) arms) deals;
+    (L.map (fn spec -> blank) arms) (L.zip deals played);
   _ = L.map (fn pair ->
     (i, t) = pair; (bits, trial) = L.getWithDefault (0, 0) i arms;
     print "{tier},{bits},{trial},{t.games},{t.firstWins},{t.flips},{t.rounds},{t.reqs},{t.reqGames},{t.recs},{t.cap},{t.capWinner},{t.capLoser},{t.turns},{t.hand},{t.starved},{t.empty},{t.waste},{t.deckOut},{t.scrapLeft},{String.join "," (L.map (fn n -> "{n}") t.wins)}") (L.indexed totals);
@@ -141,11 +149,13 @@ factions first last tier specs =
     (bits, trial) = arm spec;
     put = fn acc f won t -> L.map (fn pair -> (k, old) = pair;
       if k != f then old else L.map (fn two -> (v, n) = two; v + n) (L.zip old [1, won, t.reqs, t.turns, t.hand, t.starved, t.waste])) (L.indexed acc);
-    totals = L.fold (fn acc deal ->
+    played = Jobs.map (fn deal ->
       (seed, x, y) = deal;
-      (over, a, b) = Sys.arena (fn _ -> (m, d) = play bits trial tier seed x y 2 Nil; (m.over, d.a, d.b));
+      Sys.arena (fn _ -> (m, d) = play bits trial tier seed x y 2 Nil; (m.over, d.a, d.b))) deals;
+    totals = L.fold (fn acc pair ->
+      (deal, game) = pair; (seed, x, y) = deal; (over, a, b) = game;
       put (put acc x (Pr.bi (over == 1)) a) y (Pr.bi (over == 2)) b)
-      (L.map (fn f -> [0, 0, 0, 0, 0, 0, 0]) (Cd.range 0 5)) deals;
+      (L.map (fn f -> [0, 0, 0, 0, 0, 0, 0]) (Cd.range 0 5)) (L.zip deals played);
     L.map (fn pair -> (f, row) = pair;
       print "{tier},{bits},{trial},{Cd.facName f},{String.join "," (L.map (fn n -> "{n}") row)}") (L.indexed totals)) specs;
   Unit.
@@ -161,21 +171,26 @@ duel tier seed x y seat candidate =
 contest first last tier chosen =
   deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
     if x == y then Nil else [(seed, x, y, 0), (seed, x, y, 1)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
-  totals = L.fold (fn acc deal ->
+  played = Jobs.map (fn deal ->
     (seed, x, y, seat) = deal;
-    rows = L.map (fn c -> Sys.arena (fn _ -> duel tier seed x y seat c)) chosen;
+    L.map (fn c -> Sys.arena (fn _ -> duel tier seed x y seat c)) chosen) deals;
+  totals = L.fold (fn acc rows ->
     (base, _, _) = L.getWithDefault (0, 0, 0) 0 rows;
     L.map (fn pair -> (old, row) = pair; (g, w, up, down, rq, rc) = old; (won, reqs, recs) = row;
       (g + 1, w + won, up + Pr.bi (won > base), down + Pr.bi (won < base), rq + reqs, rc + recs)) (L.zip acc rows))
-    (L.map (fn c -> (0, 0, 0, 0, 0, 0)) chosen) deals;
+    (L.map (fn c -> (0, 0, 0, 0, 0, 0)) chosen) played;
   _ = print "tier,candidate,weights,games,wins,gained,lost,reqs,recovers";
   _ = L.map (fn pair -> (c, t) = pair; (g, w, up, down, rq, rc) = t;
     print "{tier},{c},{String.join " " (L.map (fn n -> "{n}") (genes c))},{g},{w},{up},{down},{rq},{rc}") (L.zip chosen totals);
   Unit.
 
+# The rows of every deal, each deal's worked out on whichever core is free and
+# printed afterwards in deal order.
 pairs first last body =
-  _ = L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x == y then Unit else Sys.arena (fn _ -> body seed x y)) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  deals = L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x == y then Nil else [(seed, x, y)]) (Cd.range 0 5)) (Cd.range 0 5)) (Cd.range first last);
+  rows = Jobs.map (fn deal -> (seed, x, y) = deal; body seed x y) deals;
+  _ = L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.
 
 arm spec = case String.split ":" spec of
@@ -186,8 +201,7 @@ main = case Sys.args Unit of
     "arms" :: first :: last :: tier :: specs ->
       _ = print "logistics,trial,tier,deal,first,second,winner,round,actions,req0,rec0,cap0,turns0,hand0,starved0,empty0,waste0,deckOut0,stock0,req1,rec1,cap1,turns1,hand1,starved1,empty1,waste1,deckOut1,stock1,scrapLeft";
       pairs (integer first) (integer last) (fn seed x y ->
-        _ = L.map (fn spec -> (bits, trial) = arm spec; game bits trial (integer tier) seed x y) specs;
-        Unit)
+        L.map (fn spec -> (bits, trial) = arm spec; Sys.arena (fn _ -> game bits trial (integer tier) seed x y)) specs)
   | "summary" :: first :: last :: tier :: specs ->
       _ = print "tier,logistics,trial,games,firstWins,flips,rounds,reqs,reqGames,recovers,captured,capturedByWinner,capturedByLoser,turns,handAtStart,starvedStarts,emptyStarts,wasted,decksOut,scrapLeft,republic,empire,network,hcp,hiveform,ner";
       summary 2 (integer first) (integer last) (integer tier) specs

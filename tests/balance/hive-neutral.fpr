@@ -9,6 +9,7 @@ G = use "actionpolicy".
 F = use "fullactions".
 D = use "difficulty".
 L = use "std/list".
+Jobs = use "matchjobs".
 
 # Death, maximum HP, descending drain and column/row tie breaks.
 fixture =
@@ -48,10 +49,13 @@ run seed a b swap unpaid =
   sa = 8675309 + seed * 1973; sb = 4242 + seed * 997;
   m = if swap then Md.initMatch b a sb sa else Md.initMatch a b sa sb;
   (s, end, turns, deficits) = Sys.loop (0, m, 0, 0) (turn unpaid);
-  print "{(seed,m.myFac,m.enFac,(if unpaid then 1 else 0),end.over,end.tno,turns,deficits)}".
+  "{(seed,m.myFac,m.enFac,(if unpaid then 1 else 0),end.over,end.tno,turns,deficits)}".
 main = if not fixture then error "Hiveform or shortfall fixture failed" else
-  _ = L.map (fn seed -> L.map (fn a -> L.map (fn b ->
-    if a >= b then Unit else
-      _ = L.map (fn swap -> L.map (fn unpaid -> Sys.arena (fn u -> run seed a b swap unpaid)) [False,True]) [False,True];
-      Unit) [1,2,3,4]) [0,1,2,3]) (Cd.range 0 15);
+  jobs = L.concatMap (fn seed -> L.concatMap (fn a -> L.concatMap (fn b ->
+    if a >= b then Nil else
+      L.concatMap (fn swap -> L.map (fn unpaid -> (seed, a, b, swap, unpaid)) [False,True]) [False,True])
+    [1,2,3,4]) [0,1,2,3]) (Cd.range 0 15);
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows = Jobs.map (fn job -> (seed, a, b, swap, unpaid) = job; Sys.arena (fn u -> run seed a b swap unpaid)) jobs;
+  _ = L.map (fn row -> print row) rows;
   Unit.

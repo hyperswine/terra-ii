@@ -8,6 +8,8 @@ AI = use "ai".
 Ac = use "actions".
 Ru = use "rules".
 Match = use "matches".
+L = use "std/list".
+Jobs = use "matchjobs".
 
 empty = {held=0, affordable=0, reserve=0, deployed=0, acted=0, envHit=0,
          recruits=0, vets=0, abilities=0, suppliedHand=0, suppliedReserve=0}.
@@ -69,11 +71,12 @@ match i =
   init = Md.initMatch f g (8675309 + seed * 1973) (4242 + seed * 997);
   (next,end,active,other) = Sys.loop (0,init,empty,empty) turn;
   (a,b) = if next == 0 then (active,other) else (other,active);
-  _ = print "{(i,end.over,end.tno,values a,values b)}";
+  "{(i,end.over,end.tno,values a,values b)}".
+# Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+run i n =
+  rows = Jobs.map (fn k -> Sys.arena (fn u -> match k)) (L.range i (n - 1));
+  _ = L.map (fn row -> print row) rows;
   Unit.
-run i n = if i >= n then Unit else
-  _ = Sys.arena (fn u -> match i);
-  run (i+1) n.
 main = case Sys.args Unit of
     count :: Nil -> (case String.toInt count of Ok n -> run 0 n | Err e -> error "invalid count")
   | args -> error "expected number of matches".

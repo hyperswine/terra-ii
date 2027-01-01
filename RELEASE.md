@@ -18,6 +18,23 @@
   Weather AI is off.
 - See the
   [30 December trials](docs/2026-12-30-LOGISTICS-AND-RESERVES-TRIALS.md).
+- **Less to copy each frame.** The desktop game held a hand's card faces
+  three times in the state the runner copies every few frames. It holds
+  them once now: 7.2 MB instead of 16.0 MB with six cards in hand
+  (`tests/perf/statesize.fpr`). What is drawn is unchanged.
+- **Level 3 on two cores.** The search scores its two sampled worlds on two
+  cores where the machine has them, and chooses the same actions: 2.15 ms a
+  decision instead of 3.80 ms on an M4 (`tests/perf/searchshare.fpr`). The
+  native build now has two harts.
+- **Small parallel studies.** Eleven balance drivers and the computed
+  league policies now split 2–255 independent jobs between two harts when
+  available. Larger schedules keep FP-RISC's chunked parallel map. Output
+  stays in schedule order. Interactive league policies remain serial.
+- **Native sync.** Preview and apply check the complete source list before
+  staging. Apply exchanges the prepared directory and its revision record
+  together. See [native setup](native/README.md) for platform requirements.
+- **Parallel checks.** CI compares Level 3 decisions and league results
+  across one and two harts. The Level 3 probe rejects single-hart runs.
 
 ## 1.0.0 · 30 December 2026
 

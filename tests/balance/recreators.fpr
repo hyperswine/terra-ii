@@ -1,0 +1,74 @@
+# FPR_PATH=native:src fpr build tests/balance/recreators.fpr --harts 2 -o build/rec
+profile extbase.
+M = use "../../src/model".
+G = use "../../src/actionpolicy".
+R = use "../../src/rules".
+F = use "../../src/fullactions".
+H = use "../../src/cardmemory".
+T = use "../../src/turnplans".
+V = use "../../src/turnnet".
+B = use "../../src/board".
+C = use "../../src/cards".
+L = use "std/list".
+P = use "../../src/prelude".
+
+# Count a legal opportunity once per game. Inspect the focal player's
+# public action list outside the timed decision, including at End.
+opportunities m s seen =
+  L.fold (fn ids a -> case a of
+    M.ASpatial _ z c az ac bz bc -> id=(B.slotOf (B.sideOf m s) z c).id;
+      if L.member id ids then ids else id::ids
+    | other -> ids) seen (F.legalActions (F.observe m s)).
+
+step seat pair =
+  (m,d)=pair; s=m.turn;
+  t0=Sys.timeUs Unit;
+  a=Sys.arena (fn _ -> if m.difficulty==3 then T.chooseShared V.score 2 2 m s m.searchMemory d.k
+    else G.choose (G.weights m m.difficulty) (F.observe m s));
+  us=Sys.timeUs Unit - t0;
+  next=F.step m s a;
+  ending=case a of M.AEnd _ -> True | other -> False;
+  p=B.sideOf m seat;
+  sample=ending and seat==s;
+  full=sample and L.all B.alive p.rear;
+  stuck=if full then List.len (L.filter (fn id -> C.cKind (C.cardOf id)==1) p.hand) else 0;
+  id=case a of M.ASpatial _ z c az ac bz bc -> if seat==s then (B.slotOf p z c).id else 0 | other -> 0;
+  verb=case a of M.ASpatial _ z c az ac bz bc -> True | M.AAbil _ z c tz tc -> True | other -> False;
+  stats={d | seen=if s==seat and d.probe then opportunities m s d.seen else d.seen,abilities=d.abilities+P.bi (seat==s and verb), n=d.n+1,k=if ending then 0 else d.k+1,us=d.us+us,peak=Int.max d.peak us,
+    turns=d.turns+P.bi sample,full=d.full+P.bi full,stuck=d.stuck+stuck,
+    press=d.press+P.bi (id==122),hoist=d.hoist+P.bi (id==123),clock=d.clock+P.bi (id==124),
+    assemble=d.assemble+P.bi (id==125),tune=d.tune+P.bi (id==129),ram=d.ram+P.bi (id==131),
+    refit=d.refit+P.bi (id==130 or id==132),spent=d.spent+(if s==seat and not ending then Int.max 0 (p.stock - (B.sideOf next seat).stock) else 0)};
+  if d.n>800 or next==m then error "stalled match" else
+    (next.over==0,({next | searchMemory=H.update next m.searchMemory,log=Nil,sfx=Nil,fx=Nil,puffs=Nil,marks=Nil,nums=Nil,energyHits=Nil},stats)).
+
+# Keep the position of each copy stable before shuffling. Replace a
+# duplicate Press and Rig, then one Caravan and Workshop in the 7 arm.
+variant mode =
+  L.map (fn pair -> (i,id)=pair;
+    if mode>=3 and i==6 then 128 else if mode>=3 and i==8 then 129
+    else if mode==4 and i==2 then 126 else if mode==4 and i==4 then 130 else id) (L.indexed C.deckRec).
+game probe live mode level seed rival seat =
+  x=8675309+seed*1973; y=4242+seed*997;
+  focus=if mode>=10 then mode - 10 else 6;
+  base=if seat==0 then M.trialMatch M.reserveArm level 0 focus rival x y else M.trialMatch M.reserveArm level 0 rival focus y x;
+  deck=variant mode;
+  (hand,rest)=P.split (C.shuffle x deck) 5 Nil;
+  owner=B.sideOf base seat;
+  start=if live then { (M.trialMatch 5 level 0 base.myFac base.enFac (if seat==0 then x else y) (if seat==0 then y else x)) | logistics=7 } else if focus!=6 then base else B.setSide {base | recTrial=mode,recDeck=deck} seat {owner | hand=hand,deck=rest};
+  (m,d)=Sys.loop (R.startTurn start 0,{probe=probe,seen=Nil,abilities=0,n=0,k=0,us=0,peak=0,turns=0,full=0,stuck=0,press=0,hoist=0,clock=0,assemble=0,tune=0,ram=0,refit=0,spent=0}) (step seat);
+  hit=fn id -> P.bi (L.member id d.seen);
+  extra=if probe then ",{hit 122},{hit 123},{hit 124},{hit 125},{hit 129},{hit 131},{Int.max (hit 130) (hit 132)}" else "";
+  "{mode},{level},{seed},{rival},{seat},{m.over},{m.tno},{d.n},{d.us},{d.peak},{d.turns},{d.full},{d.stuck},{d.press},{d.hoist},{d.clock},{d.assemble},{d.tune},{d.ram},{d.refit},{d.spent},{d.abilities}{extra}".
+main =
+  live=Sys.args Unit==["default"];
+  probe=Sys.args Unit==["opportunities"];
+  extra=if probe then ",can_press,can_hoist,can_clock,can_assemble,can_tune,can_ram,can_refit" else "";
+  _=print "mode,level,seed,rival,seat,winner,round,actions,us,peak,turns,full,stranded,press,hoist,clock,assemble,tune,ram,refit,spent,abilities{extra}";
+  controls=Sys.args Unit==["controls"];
+  confirm=live or probe or Sys.args Unit==["confirm"];
+  modes=if live or probe then [0] else if confirm then [0,2,3,4] else if controls then C.range 10 15 else if Sys.args Unit==["candidate"] then [0,3,4,2] else [0,2,3,4,1];
+  jobs=L.concatMap (fn mode -> L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn rival -> L.map (fn seat ->
+    (mode,level,seed,rival,seat)) [0,1]) (L.filter (fn r -> not controls or r!=mode - 10) (C.range 0 5))) (if confirm then C.range 8 15 else C.range 0 (if controls then 3 else 7))) [2,3]) modes;
+  _=L.map (fn job -> (mode,level,seed,rival,seat)=job; print (Sys.arena (fn _ -> game probe live mode level seed rival seat))) jobs;
+  Unit.

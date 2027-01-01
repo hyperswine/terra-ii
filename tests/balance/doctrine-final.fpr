@@ -5,6 +5,7 @@ R = use "rules".
 F = use "fullactions".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 B = use "board".
 H = use "cardmemory".
 T = use "turnplans".
@@ -33,12 +34,18 @@ game level tier seed x y arm =
   start=M.trialMatch arm level tier x y (deal x) (deal y);
   d={n=0,k=0,pylons=0,saw=0,arch=0,space=0,legal=0,peak=0,fp=0};
   (m,t)=Sys.loop (R.startTurn start 0,d) (step level);
-  print "{level},{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.n},{t.pylons},{t.saw},{t.legal},{t.arch},{t.space},{t.peak},{t.fp},{m.env}".
+  "{level},{tier},{seed},{x},{y},{arm},{m.over},{m.tno},{t.n},{t.pylons},{t.saw},{t.legal},{t.arch},{t.space},{t.peak},{t.fp},{m.env}".
 
 main =
   _=print "level,tier,deal,first,second,arm,winner,round,actions,pylons,arch_drawn,arch_legal,arch_calls,spatial,peak_M,peak_FP,env";
-  _=L.map (fn level -> L.map (fn tier -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x==y then Unit else Sys.arena (fn u ->
-      _=L.map (game level tier seed x y) [0,5]; Unit)) (C.range 0 5)) (C.range 0 5))
-    (C.range 500 (if level==3 then 500 else 507))) [0,1,2,3]) [2,3];
+  # A job is one deal at one length, played at Level 2 and, for deal 500 only,
+  # at Level 3 as well, so that the slow Level 3 games are spread over the
+  # cores (FPR_HARTS of them). Printed afterwards in the order they were
+  # always printed in: all of Level 2, then all of Level 3.
+  jobs=L.concatMap (fn tier -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else [(tier,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range 500 507)) [0,1,2,3];
+  rows=Jobs.map (fn job -> (tier,seed,x,y)=job;
+    L.map (fn level -> if level==3 and seed!=500 then Nil else
+      L.map (fn arm -> Sys.arena (fn u -> game level tier seed x y arm)) [0,5]) [2,3]) jobs;
+  _=L.map (fn k -> L.map (fn each -> L.map (fn row -> print row) (L.getWithDefault Nil k each)) rows) [0,1];
   Unit.

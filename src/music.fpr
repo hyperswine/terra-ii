@@ -36,7 +36,7 @@ next st now =
 
 # The interlude occupies the one decoder, outside the shuffle bag. Remember
 # the last real song for the no-repeat rule at a bag boundary.
-interlude = ("models/music/valley-watch.mp3",16000).
+interlude = ("models/music/valley-current.mp3",16000).
 playing st = if st.valley then interlude else entry st.track.
 advance st now battle =
   if battle and not st.valley and st.track>=0 then

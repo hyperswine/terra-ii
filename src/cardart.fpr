@@ -74,7 +74,7 @@ plateInk id i = ink (id / 20) i.
 quad = "-500 -500 0 500 -500 0 500 500 0 -500 -500 0 500 500 0 -500 500 0".
 meshes = [("ink_even", quad), ("ink_odd", quad)].
 # Local geometry carries its scale and palette colour across hand movements.
-localSpans : _ -> Int -> (rem : Int | measure rem) -> Int -> Int -> Int -> Int -> _ -> _ .
+localSpans : String -> (i : Int | i >= 0) -> (rem : Int | measure rem) -> Int -> Int -> (crop : Int | crop >= 0 and crop < 46) -> Int -> _ -> _ .
 localSpans data i rem w h crop id acc | rem <= 0 = acc.
 localSpans data i rem w h crop id acc =
   flags = String.at data (i+4) - 48;
@@ -92,9 +92,20 @@ localSpans data i rem w h crop id acc =
        S2.opaque (plateInk id (flags % 16))) :: acc else acc;
   localSpans data (i+5) (rem - 1) w h crop id rest.
 
-artwork id w h =
+# Only legacy reserves reuse existing art.
+artId 16 = 11.
+artId 37 = 33.
+artId 56 = 55.
+artId 96 = 94.
+artId id = id.
+
+completePlate data = String.len data % 5 == 0.
+
+artwork card w h =
+  id = artId card;
   data = Print.plate id;
-  L.reverse (localSpans data 0 ((String.len data + 4) / 5) w h (if w < 150 then 6 else 0) id Nil).
+  if not (completePlate data) then error "Card {id} has an incomplete five-character art record" else
+  L.reverse (localSpans data 0 (String.len data / 5) w h (if w < 150 then 6 else 0) id Nil).
 
 placeArt : (xs : List _ | measure xs) -> _ -> Int -> Int -> _ -> _ .
 placeArt xs mesh ox oy acc = case xs of
@@ -119,7 +130,7 @@ portrait art id vp x y w h titleH artH =
   windowH = artH + 20;
   groundY = artY + windowH;
   sky = S2.exent vp x y w (artY-y) 30 (S2.opaque (ink fac 10));
-  paper = S2.exent vp x artY w windowH 30 (S2.opaque (plateInk id 0));
+  paper = S2.exent vp x artY w windowH 30 (S2.opaque (plateInk (artId id) 0));
   ground = S2.exent vp x groundY w (y+h-groundY) 30 (S2.opaque (ink fac 3));
   (r,g,b) = ink fac 1;
   grid = surveyGrid vp x groundY w (y+h-groundY) (r,g,b,340);

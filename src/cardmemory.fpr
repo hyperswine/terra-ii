@@ -38,7 +38,7 @@ sample v rival seed =
     u.down==1 and L.getWithDefault (0 - 1) (5+c) rival.slots>=0) F.cols;
   assigned=L.fold (fn side c -> id=L.getWithDefault 0 (5+c) rival.slots;
     u=B.slotOf side 2 c; B.setSlot side 2 c {(B.mkU (C.cardOf id) 0) | mark=u.mark}) v.me known;
-  deck=fn f -> if f==4 then v.broodDeck else if f==3 and M.doctrineFor v.arm f==3 then Doc.pylons (D.trainedDeck f) else D.trainedDeck f;
+  deck=fn f -> if f==6 then v.recDeck else if f==4 then v.broodDeck else if f==3 and M.doctrineFor v.arm f==3 then Doc.pylons (D.trainedDeck f) else D.trainedDeck f;
   # The round-six delivery is public and never comes from the shuffled deck.
   # Side zero has started this round if it went first or is acting now.
   arrived=v.tno>M.reserveRound or (v.tno==M.reserveRound and (v.firstSide==0 or v.turn==0));

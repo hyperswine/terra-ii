@@ -1,0 +1,12 @@
+-- Quiet escapement and a pair of teeth settling under load.
+tempo 120
+tuning 12 at C4
+sound motor = tone triangle
+sound click = noise
+sound steel = tone sine
+instrument triangle = motor gain 0.061
+instrument noise = click gain 0.039
+instrument sine = steel gain 0.035
+triangle: pitch (0 -> -3) [-26:1]
+noise: 0:1/24 _:1/8 0:1/24 _:1/8 0:1/24 _:1/3 0:1/16
+sine: _:1/3 7:1/12 _:1/3 2:1/8

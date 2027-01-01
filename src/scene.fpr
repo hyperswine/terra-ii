@@ -199,10 +199,10 @@ targetRings m es = case m.sel of
     tiles=hqRing m ac (ringsGo m ac 1 0 (ringsGo m ac 2 0 es));
     if az==2 then aaPreview m ac tiles else tiles
   | Md.SSpace z c az ac ->
-      ts=Ru.spatialSide 0 (Bd.slotOf m.me z c);
+      actor=Bd.slotOf m.me z c;
       options=if az==0 then Ru.spaceTargets m 0 z c else Ru.destinations m 0 z c az ac;
-      base=if az==0 then es else ring es (Bd.colX ac) (Bd.zOf ts az) 2000 2400 Pl.yellow 90;
-      List.fold (fn out pos -> (bz,bc)=pos; ring out (Bd.colX bc) (Bd.zOf ts bz) 2000 2400 (300,960,920) 84) base options
+      base=if az==0 then es else (x,y,zz)=Ru.spacePoint actor az ac; ring es x zz 2000 2400 Pl.yellow 90;
+      List.fold (fn out pos -> (bz,bc)=pos; (x,y,zz)=Ru.spacePoint actor bz bc; ring out x zz 2000 2400 (300,960,920) 84) base options
   | Md.SAbil az ac -> abilRings m az ac es
   | s -> es.
 abilRings m az ac es =
@@ -276,7 +276,7 @@ trGo p es m s z c | c > 4 = es.
 trGo p es m s z c =
   (x, y, zz) = Bd.posOf s z c;
   # One brass marker per scrap, offset so the stack stays visible under a unit.
-  n=if Lg.hasScrap m then Lg.scrapAt (Bd.sideOf m s) z c else 0;
+  n=if Lg.tracksScrap m then Lg.scrapAt (Bd.sideOf m s) z c else 0;
   piles=if n==0 then es else List.fold (fn acc i ->
     Ent "cube" (x - 1000 + i*180,132,zz+1010) 0 (130,150,200) (1000,650,180) :: acc) es (Cd.range 1 n);
   trGo p (Ent "cube" (x, 30, zz) 0 (2100, 40, 2500) (tileCol p m s z c) ::
@@ -345,7 +345,8 @@ hqEnts es m s =
   detail = Bases.fittings core fac site steel lamp trim stripe;
   hy = if s == 0 then 0 else 3142;
   (ey,ez,ek) = if fac==5 then (555,973,612) else (700,880,860);
-  emblem = Ent (facLogoMesh fac) (x + d * 450, ey * height / 1000, z + d * ez) hy (ek, ek * height / 1000, ek) (facLogoCol fac paint) :: detail;
+  # The foundry carries its own toothed emblem.
+  emblem = if fac==6 then detail else Ent (facLogoMesh fac) (x + d * 450, ey * height / 1000, z + d * ez) hy (ek, ek * height / 1000, ek) (facLogoCol fac paint) :: detail;
   hqWreckage emblem stage x z d height ms.
 
 hqWreckage es 0 x z d height ms = es.
@@ -488,6 +489,10 @@ unitEnts es m s z c u =
   es1 = if u.down == 1 and not (s==0 and Cd.decoy u.id)
     then Ent "cube" (x, 80, zz) 0 (1700, 120, 2200) (150, 150, 180) ::
             txtC es0 "?" x 700 (zz + 600) 90 (600, 600, 700)
+    else if u.id==134 then
+      Um.soloAirModel fittings m s z c "rec134" ux uy uz d k col m.ms ph
+    else if u.id>=120 and u.id<=139 then
+      Um.recreator fittings u.id (ux,uy,uz) d ty scale col (m.ms+ph)
     else if Cd.hcpFacility u.id then
       Hcp.facility fittings z u (ux,uy,uz) k (if s==0 then 0 else 3142) col (m.ms+ph)
     else if u.id==68 then
@@ -520,7 +525,7 @@ unitEnts es m s z c u =
       Um.crownPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
     else if u.id==90 or u.id==94 or u.id==96 then
       Um.titanPose fittings m s z c u (ux,uy,uz) k ty col (m.ms+ph)
-    else if Ner.custom u.id then Ner.draw fittings m s z c modelId ux uy uz d scale col ty ph
+    else if Ner.custom u.id then Ner.draw fittings m s z c u.id ux uy uz d scale col ty ph
     else unitLogos (Um.unitModel fittings m s z c (Cd.visual modelId) (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col (accent m s u) ty m.ms ph) modelId (Bd.uKind u) (Bd.uSoft u) ux uy uz d scale col ty;
   coated=if u.acidMs>0 then Weapon.coating es1 (ux,uy+(if Cd.airWing u.id and u.down==0 then 370 else if u.down==1 then 205 else 640),uz) u.acidMs else es1;
   shScale = if Cd.airWing u.id then 1010 * k / 1000 else 1500 * k / 1000;
@@ -837,7 +842,7 @@ shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
   if kind == 2
     then shooter = Bd.slotOf (Bd.sideOf m s) 1 fc;
-      if shooter.id >= 40 then energyFlight es m s 1 fc tz tc t 2 else
+      if not (Cd.ballistic shooter.id) then energyFlight es m s 1 fc tz tc t 2 else
         # The flash, trail and projectile share the same point between the rails.
         muzzle=Bd.muzzle m s fc (Bd.aimYaw m s fc tz tc);
         artDischarge (shell es muzzle (Bd.tgtPos (1 - s) tz tc s) t) muzzle t
@@ -854,7 +859,7 @@ abilFx es m s fz fc tz tc t =
   (cx, cy, cz) = Bd.posOf s fz fc;
   (r, g, b, sh) = case Ru.ability (Bd.sideOf m s) u of
       Ef.Abil nm s2 (Ef.EfHeal amt) co d -> (280, 960, 620, s2)
-    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if u.id==91 then (825,1320,165,s2) else if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
+    | Ef.Abil nm s2 (Ef.EfDmg amt) co d -> (if Cd.recreator u.id then (1000,620,180,s2) else if u.id==91 then (825,1320,165,s2) else if u.id>=60 then (810,1160,1440,s2) else if u.id>=40 then (210,1300,920,s2) else (1000,620,180,s2))
     | a -> (900, 900, 900, Ef.ShEnemy);
   rad = if t < half then 1600 - windup else 600 + k * 1500 / 1000;
   al = 720 - k * 720 / 1000;
@@ -926,18 +931,19 @@ projOf m es s row c tz tc t =
   yaw = Bd.aimAt (Um.baseYaw (Bd.dirOf s)) s (Bd.posOf s row c) (Bd.tgtPos (1-s) tz tc s);
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if not (Bd.alive u) or (row==2 and t<120) then es else if id >= 40 then energyFlight es m s row c tz tc t 1 else if Cd.airWing id
+  if not (Bd.alive u) or (row==2 and t<120) then es else if not (Cd.ballistic id) then energyFlight es m s row c tz tc t 1 else if Cd.airWing id
     then airStrikeFx es (Um.hoverPos m.ms s row c) to (Bd.dirOf s) yaw t
-    else if id == 27
+    else gun=Cd.gunProfile id;
+    if gun == 27
       then grenadeArc es from to t
-      else if id == 14 or id == 29 or id == 34 or id == 54 or id == 74
+      else if gun == 14 or gun == 29 or gun == 34
         then singleShot es from to yaw t
-        else if id == 10 or id == 49
+        else if gun == 10
           then autoCannon es from to yaw t 0
-          else if id == 32 or id == 33 or id == 50 or id == 55 or id == 70 or id == 75
+          else if gun == 32 or gun == 33
             then twinShell es from to yaw t
-            else if Bd.uSoft u == 1 or id == 44 or id == 45 or id == 46 or id == 47 or id == 48
-              then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 or id == 44 or id == 68 then 5 else 4) 0
+            else if Bd.uSoft u == 1 or gun == 7
+              then autoBurst es from to yaw t (if id == 26 or id == 28 or id == 35 or id == 9 then 5 else 4) 0
               else tankShot es from to yaw t.
 
 # Match the central trumpet of battery() in bake-hive-models.sol.

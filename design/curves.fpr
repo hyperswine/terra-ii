@@ -1,7 +1,9 @@
 # Version 1. Prices below are in tenths of a credit.
 P = use "parameters".
 L = use "std/list".
+budget 6 supply = 10 * L.getWithDefault 0 (supply - 1) [8,17,28,42,52].
 budget faction supply = 10 * L.getWithDefault 0 (supply - 1) (L.getWithDefault Nil faction P.tiers).
 # Attack, HP, armour, generation, healing, ENV resistance (10 = 1.0x).
+price True 6 attr base = base * L.getWithDefault 10 attr [13,12,10,10,10,8,7].
 price enabled faction attr base = base * (if enabled then
   L.getWithDefault 10 attr (L.getWithDefault Nil faction P.multipliers) else 10).

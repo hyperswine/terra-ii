@@ -112,6 +112,9 @@ weatherState m = doctrineState m + weatherTail m.
 # human decision vector and all pre-weather replay schemas.
 # A fixed-width journal extension keeps combined modes replayable without
 # changing the observations consumed by existing network checkpoints.
-decisionState m = X.state m + (if m.logistics!=0 then
+decisionState m = X.state m + (if m.myFac==6 or m.enFac==6 then
+    weatherTail m + [m.logistics,m.en.reqUsed,m.me.reqUsed] + m.en.scrap + m.me.scrap +
+    L.concatMap (fn u -> [u.acted,u.tuned]) (m.en.fwd+m.en.rear+m.me.fwd+m.me.rear)
+  else if m.logistics!=0 then
     weatherTail m + [m.logistics,m.en.reqUsed,m.me.reqUsed] + m.en.scrap + m.me.scrap
   else if m.weather==0 then Nil else weatherTail m).

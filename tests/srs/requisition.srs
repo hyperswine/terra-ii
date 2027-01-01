@@ -1,0 +1,26 @@
+# One player's normal requisition allowance. Stock, deck and hand allow a draw.
+# The first field is the engine flag. The second is an independent witness
+# counting successful draws since the start of this player's turn.
+ready zero live --> spent one live. [requisition]
+ready one live --> spent two live. [secondDraw]
+Flag Count live --> Flag Count saved. [save]
+Flag Count saved --> Flag Count live. [resume]
+Flag Count live --> Flag Count away. [endTurn]
+Flag Count away --> ready zero live. [ownerStarts]
+init = ready zero live.
+
+Flag two Mode doubled = true.
+Flag one Mode doubled = false.
+Flag zero Mode doubled = false.
+ready zero live available = true.
+spent Count Mode available = false.
+ready one Mode available = false.
+ready two Mode available = false.
+ready zero away available = false.
+ready zero saved available = false.
+Flag Count away opponentTurn = true.
+Flag Count live opponentTurn = false.
+Flag Count saved opponentTurn = false.
+
+check always not doubled. [oncePerTurn]
+check always (opponentTurn -> next available). [refreshOnOwnerStart]

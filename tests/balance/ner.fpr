@@ -6,6 +6,7 @@ R = use "rules".
 F = use "fullactions".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 D = use "difficulty".
 
 step level pair =
@@ -23,9 +24,12 @@ match level seed rival swap =
   a=8675309+seed*1973; b=4242+seed*997;
   m=if swap then M.initAtLevel level rival 5 b a else M.initAtLevel level 5 rival a b;
   (end,n,marks,traps)=Sys.loop (R.startTurn m 0,0,0,0) (step level);
-  print "{level},{seed},{rival},{if swap then 2 else 1},{end.over},{end.tno},{n},{marks},{traps}".
+  "{level},{seed},{rival},{if swap then 2 else 1},{end.over},{end.tno},{n},{marks},{traps}".
 main =
   _=print "level,seed,rival,ner_seat,winner,round,actions,recon,decoys";
-  _=L.map (fn level -> L.map (fn seed -> L.map (fn rival -> L.map (fn swap ->
-    Sys.arena (fn u -> match level seed rival swap)) [False,True]) [0,1,2,3,4]) (C.range 0 3)) [1,2];
+  jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn rival -> L.map (fn swap ->
+    (level,seed,rival,swap)) [False,True]) [0,1,2,3,4]) (C.range 0 3)) [1,2];
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows=Jobs.map (fn job -> (level,seed,rival,swap)=job; Sys.arena (fn u -> match level seed rival swap)) jobs;
+  _=L.map (fn row -> print row) rows;
   Unit.

@@ -1,0 +1,12 @@
+-- Loose linkage, three mismatched metal taps.
+tempo 120
+tuning 12 at C4
+sound tooth = tone triangle
+sound spring = tone square
+sound hit = noise
+instrument triangle = tooth gain 0.19
+instrument square = spring gain 0.056
+instrument noise = hit gain 0.15
+triangle: 9:1/10 _:1/10 3:1/8 _:1/6 -8:1/5
+square: pitch (2 -> -9) [-7:1/4]
+noise: 0:1/24 _:1/6 0:1/24 _:1/4 0:1/12

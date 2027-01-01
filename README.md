@@ -25,6 +25,21 @@ Press **A** with a ready rear strike aircraft to fly a sortie against either row
 AA batteries intercept in their own and adjacent target columns. Use **O** on revealed rear artillery for counter-fire, or advance to charge and bombard.
 [Flight and reaction rules](docs/RULES.md#artillery-and-air-roster) · [Matched results](docs/2026-12-12-AIR-REWORK-II-RESULTS.md) · [Original proposal](docs/2026-12-12-AIR-REWORK-II-AND-OVERWATCH-EXPANSION-PROPOSAL.md)
 
+## The Recreators (experimental)
+
+Select the seventh faction with the title arrows. Select a ready unit and press **E**.
+Choose a highlighted target with the arrows and press **Enter**. For Hoist or Reassemble,
+choose the destination next. Ram uses left/right after choosing the defender.
+Calibrate can cross to the other side with up/down. Refit targets its own unit.
+Scrap remains on tiles with logistics off. Other factions still need logistics to recover it.
+
+All 20 cards use their own illustrations in the hand and inspection panel.
+Run `python3 scripts/bake-card-plates.py` with Pillow installed to rebuild
+the embedded plates from `art/cards/`. Recreator guns use Republic-style
+tracers, shells and muzzle flashes alongside the [mechanical cues](models/ambience/README.md#recreators).
+
+[Rules and card list](docs/2026-12-31-RECREATORS-FACTION-PROPOSAL.md) · [Trial results](evidence/recreators/README.md)
+
 ## Install and run
 
 Requires QOS Portable SDK 0.9.8 and FP-RISC 0.24.0, the versions `qos.toml` pins and the release notes name. Tested on macOS ARM64.
@@ -38,7 +53,8 @@ cd terra-ii
 sol project.sol run
 ```
 
-The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK.
+The Sol launcher uses the installed `qos` command for both build and play. Run `qos --version` in this checkout to check the selected SDK. Every push and pull request runs the QOS Portable build and the headless game test on GitHub ([workflow](.github/workflows/ci.yml)).
+
 
 Enter starts/continues a game. Arrow keys move the cursor; Enter picks/confirms; Space ends the turn. E activates the highlighted or selected friendly unit’s ability. For targeted abilities, aim with the arrows and confirm with Enter. Select a friendly unit, press G, use the arrows to choose a highlighted neighbour, then press Enter to move or swap. Each participating unit spends 1 MP. Vehicles refresh to 2 MP per turn and other units to 1. A attacks, O overwatches, R spends 1 MP to recall a face-up rear unit to hand, V advances, C charges and F fires artillery. Select a ready rear-row ground combat or artillery unit and press B to reveal it or set it face down. Flipping spends its action for the turn and costs no supply or MP. A unit set face down arms at the start of its owner’s next turn. New matches shuffle Blackpine, Rustfall and Slate Gorge. Resuming keeps the same battlefield. The [soundtrack](models/music/README.md) shuffles five shared tracks plus the themes of the factions in battle. Either side qualifies, and mirror matches include the theme once. M toggles music. Escape cancels/pauses; P captures a frame; Q quits.
 
@@ -98,7 +114,7 @@ Thirteen infantry squads have bent arms and gloved hands in a two-handed ready p
 
 Listen for a quiet radio check from Republic VI, a bellows and vent from Southern Empire, and paired relay ticks from Automaton Network. The sampler plays each idle, then its attack and ability at their in-game levels. [Listen to the faction idles](evidence/faction-idles.mp3).
 
-Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while water and reed birds can be heard even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the live mix](evidence/battlefield-ambience.mp3) · [NeoMusic sources](models/ambience/README.md).
+Trucks and tanks have distinct low idles. Human Continuity Project units ring with a metallic fifth, while the river runs even on an empty board. Press M during a match to hear the battlefield with the soundtrack muted. [Listen to the Recreators’ gears](evidence/recreators/gears.mp3) · [NeoMusic sources](models/ambience/README.md).
 
 
 Card texts, the Unsupplied rule and a mulligan remain outside this version.
@@ -191,7 +207,7 @@ Builds can take several minutes for the larger applications. Build/test commands
 
 `qos.toml` (manifest 2, `kind = "app"`) describes the game. `qos build` compiles it with the SDK's own compiler, prelude and modules, links the SDK's private app-side platform files and the FP-RISC runtime that matches that compiler, checks a second link displaced by 256 MiB, and writes `build/terra-ii.qa`. `qos run` creates `data/terra-ii.disk` if needed and starts the SDK's `qosp-gl`. The project carries no copy of QOS's platform code and no build scripts; `sol project.sol build | run | test` only sequences those commands and the Sol test harness.
 
-This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 2560`. The compiler's heap is bounded at 2.5 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
+This game is large, so `qos.toml` sets `optimize = "checks-only"` and `compiler-memory-mb = 4096`. The compiler's heap is bounded at 4 GiB and its optional specialisation, inlining, reuse, vector and receive-turn optimisations are off. Type, safety and linearity checks stay on. The built archive records both settings.
 
 The SDK's `qos` command needs Python 3.11+, Clang and lld. macOS `sips` exports test PNGs; a shell and standard utilities provide FIFO and descriptor plumbing for the tests.
 

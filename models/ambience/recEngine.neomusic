@@ -1,0 +1,15 @@
+-- Main flywheel engages, heavy report and a pressure dump.
+tempo 120
+tuning 12 at C4
+sound train = tone saw
+sound mass = tone triangle
+sound exhaust = noise
+sound iron = tone sine
+instrument saw = train gain 0.094
+instrument triangle = mass gain 0.35
+instrument noise = exhaust gain 0.205
+instrument sine = iron gain 0.145
+saw: pitch (0 -> 8) [-28:1/2] pitch (0 -> -6) [-23:1]
+triangle: _:1/2 pitch (14 -> -8) [-27:5/6]
+noise: 0:1/16 _:1/8 0:1/16 _:1/4 0:1/3 _:1/4 vel 0.45 [0:1/2]
+sine: 1:1/8 _:1/16 -5:1/8 _:3/16 -16:1/4

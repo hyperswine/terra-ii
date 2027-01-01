@@ -8,6 +8,7 @@ D = use "difficulty".
 B = use "board".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 Doc = use "doctrine".
 P = use "prelude".
 
@@ -27,12 +28,15 @@ game level seed x y trial =
   weights=if level==1 then G.liveWeights else D.trainedWeights;
   (m,n,registry,salvage)=Sys.loop (R.startTurn start 0,0,0,0) (step weights);
   if m.over==0 then error "unfinished" else
-    print "{level},{seed},{x},{y},{P.bi trial},{m.over},{m.tno},{registry},{salvage}".
+    "{level},{seed},{x},{y},{P.bi trial},{m.over},{m.tno},{registry},{salvage}".
 
 main =
   _=print "level,deal,first,second,trial,winner,round,registry,salvage";
-  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x==y or (x>1 and y>1) then Unit else
-      Sys.arena (fn u -> _=game level seed x y False; game level seed x y True))
+  jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y or (x>1 and y>1) then Nil else [(level,seed,x,y)])
     (C.range 0 5)) (C.range 0 5)) (C.range 0 31)) [1,2];
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows=Jobs.map (fn job -> (level,seed,x,y)=job;
+    L.map (fn trial -> Sys.arena (fn u -> game level seed x y trial)) [False,True]) jobs;
+  _=L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.

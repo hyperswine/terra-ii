@@ -7,6 +7,7 @@ D = use "difficulty".
 B = use "board".
 C = use "cards".
 L = use "std/list".
+Jobs = use "matchjobs".
 
 step weights pair =
   (m,n)=pair;
@@ -22,12 +23,15 @@ game level seed x y arm =
   weights=if level==1 then G.liveWeights else D.trainedWeights;
   (m,n)=Sys.loop (R.startTurn start 0,0) (step weights);
   (a,b)=m.supplyMade;
-  print "{level},{seed},{x},{y},{arm},{m.over},{m.tno},{n},{a},{b},{m.env}".
+  "{level},{seed},{x},{y},{arm},{m.over},{m.tno},{n},{a},{b},{m.env}".
 
 main =
   _=print "level,deal,first,second,arm,winner,round,actions,income1,income2,env";
-  _=L.map (fn level -> L.map (fn seed -> L.map (fn x -> L.map (fn y ->
-    if x==y then Unit else Sys.arena (fn u ->
-      _=L.map (fn arm -> if arm==0 or arm==5 or M.doctrineFor arm x!=0 or M.doctrineFor arm y!=0 then game level seed x y arm else Unit) [0,1,2,3,4,5,6,7,8,9];
-      Unit)) (C.range 0 5)) (C.range 0 5)) (C.range 0 7)) [1,2];
+  jobs=L.concatMap (fn level -> L.concatMap (fn seed -> L.concatMap (fn x -> L.concatMap (fn y ->
+    if x==y then Nil else [(level,seed,x,y)]) (C.range 0 5)) (C.range 0 5)) (C.range 0 7)) [1,2];
+  # Played on several cores (FPR_HARTS of them), printed afterwards in the same order as before.
+  rows=Jobs.map (fn job -> (level,seed,x,y)=job;
+    L.map (fn arm -> Sys.arena (fn u -> game level seed x y arm))
+      (L.filter (fn arm -> arm==0 or arm==5 or M.doctrineFor arm x!=0 or M.doctrineFor arm y!=0) [0,1,2,3,4,5,6,7,8,9])) jobs;
+  _=L.map (fn each -> L.map (fn row -> print row) each) rows;
   Unit.

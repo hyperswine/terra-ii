@@ -32,7 +32,7 @@ sampleFrom deck p own seed =
 
 # ---- helpers ---------------------------------------------------------------------------
 
-consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without u.id pool else pool)
+consume p known = L.fold (fn pool u -> if Bd.alive u and known u then without (Cd.scrapSide u.id) pool else pool)
   p.
 
 without : _ -> (l : List _ | measure l) -> _ .

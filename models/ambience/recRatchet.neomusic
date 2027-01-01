@@ -1,0 +1,12 @@
+-- A ratchet accelerates into a locked detent.
+tempo 120
+tuning 12 at C4
+sound gear = tone triangle
+sound pawl = noise
+sound pin = tone sine
+instrument triangle = gear gain 0.14
+instrument noise = pawl gain 0.145
+instrument sine = pin gain 0.095
+triangle: pitch (-4 -> 6) [-20:3/4] pitch (6 -> -7) [-20:1/4]
+noise: 0:1/24 _:1/6 0:1/24 _:1/8 0:1/24 _:1/12 0:1/24 _:1/16 0:1/24 _:1/24 0:1/24 _:1/12 0:1/8
+sine: _:5/6 9:1/6
