@@ -34,8 +34,8 @@ draw es m s z c u (x,y,zz) ty k ph wear light alpha =
   ms=m.ms+ph;
   Md.An kind side row col tz tc t done=m.anim;
   acting=side==s and row==z and col==c;
-  firing=kind==1 and acting;
-  signal=if acting and kind==6 then Um.recoilWave t 0 165 460 else 0;
+  firing=kind==Md.Lunge and acting;
+  signal=if acting and kind==Md.Cast then Um.recoilWave t 0 165 460 else 0;
   raise=if firing then 1000 else Um.poseWeight m s z c;
   kick=if firing then Um.recoilWave t 55 107 298 else 0;
   breath=Mo.sinM (ms*3)*17/1000;

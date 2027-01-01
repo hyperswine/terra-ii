@@ -32,10 +32,10 @@ draw es m s row c u origin k yaw col clock =
   id=u.id;
   Md.An kind side r lane tz tc age done=m.anim;
   own=side==s and r==row and c==lane;
-  casting=own and kind==6 and id==75;
-  half=Md.durOf 6/2;
+  casting=own and kind==Md.Cast and id==75;
+  half=Md.durOf Md.Cast/2;
   charge=if casting then Mo.clampK ((half - Int.abs (age - half))*1000/half)
-    else if own and kind==1 then U.recoilWave age 0 175 520 else 0;
+    else if own and kind==Md.Lunge then U.recoilWave age 0 175 520 else 0;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 81 391 else 0;
   wave=Mo.sinM (clock*3);
   power=440+wave/4+charge/2;
@@ -60,7 +60,7 @@ draw es m s row c u origin k yaw col clock =
 # The scene already supplies the recovery step and facing for either side.
 procession es m s row c u origin k yaw col clock =
   Md.An kind actor r lane tz tc age done=m.anim;
-  swing=if actor==s and r==row and lane==c and (kind==1 or kind==6)
+  swing=if actor==s and r==row and lane==c and (kind==Md.Lunge or kind==Md.Cast)
     then U.recoilWave age 0 184 550 else 0;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
   breath=Mo.sinM (clock*3);
@@ -79,7 +79,7 @@ procession es m s row c u origin k yaw col clock =
 # never enters the aircraft flight path or changes targeting rules.
 glide es m s row c u origin k yaw col clock =
   Md.An kind actor r lane tz tc age done=m.anim;
-  dive=if kind==1 and actor==s and r==row and lane==c then U.recoilWave age 0 184 550 else 0;
+  dive=if kind==Md.Lunge and actor==s and r==row and lane==c then U.recoilWave age 0 184 550 else 0;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
   wave=Mo.sinM (clock*4);
   power=517+wave/4+dive/2;
@@ -117,7 +117,7 @@ interceptor es m s row c origin k col hit power =
   Md.An kind actor r lane tz tc age done=m.anim;
   d=B.dirOf s;
   base=if s==0 then 0 else 3142;
-  (pitch,yaw,roll)=if kind==1 and actor==s and row==r and lane==c
+  (pitch,yaw,roll)=if kind==Md.Lunge and actor==s and row==r and lane==c
     then U.airRot (B.posOf s row c) (B.tgtPos (1 - s) tz tc s) s d age
     else U.wingRest base m.ms (Mo.phaseOf s row c);
   rot=(pitch+hit/8,yaw,roll+hit/4);
@@ -129,7 +129,7 @@ interceptor es m s row c origin k col hit power =
 specialist es m s row c u origin k yaw col clock =
   Md.An kind actor r lane tz tc age done=m.anim;
   own=actor==s and r==row and lane==c;
-  charge=if own and (kind==1 or kind==2 or kind==6) then U.recoilWave age 0 186 555 else 0;
+  charge=if own and (kind==Md.Lunge or kind==Md.Shot or kind==Md.Cast) then U.recoilWave age 0 186 555 else 0;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
   wave=Mo.sinM (clock*3);
   power=470+wave/3+charge/2;

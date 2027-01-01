@@ -61,11 +61,11 @@ advance m dt =
   dur = Md.animDur m kind s fz fc;
   t2 = t + dt;
   # Cross the departure boundary exactly once, even for a one-step simulation.
-  airborne=if kind==1 and fz==2 and t<120 and t2>=120 then Ru.launch m s fc tz tc else m;
+  airborne=if kind==Md.Lunge and fz==2 and t<120 and t2>=120 then Ru.launch m s fc tz tc else m;
   m1 = if done == 0 and t2 >= dur / 2
-    then { (midpoint airborne kind s fz fc tz tc) | anim = Md.An kind s fz fc tz tc t2 1, snap = m.snap + m.auto * Pr.bi (kind < 4) }
+    then { (midpoint airborne kind s fz fc tz tc) | anim = Md.An kind s fz fc tz tc t2 1, snap = m.snap + m.auto * Pr.bi (kind == Md.NoMotion or kind == Md.Lunge or kind == Md.Shot or kind == Md.Slide) }
     else { airborne | anim = Md.An kind s fz fc tz tc t2 done };
-  if t2 >= (if kind == 4 then 0 else dur)
+  if t2 >= (if kind == Md.Delay then 0 else dur)
     then finishAn m1 kind s fz fc tz tc
     else m1.
 
@@ -97,7 +97,7 @@ visualAt m elapsed period =
   Md.An kind s fz fc tz tc t done = m.anim;
   dur = Md.animDur m kind s fz fc;
   limit = if done == 0 then dur / 2 - 1 else dur - 1;
-  anim = if kind != 0 and dur > 0 then
+  anim = if kind != Md.NoMotion and dur > 0 then
       Md.An kind s fz fc tz tc (Int.max t (Int.min limit (t+dt))) done
     else m.anim;
   { m | ms=m.ms+dt, frameOffset=dt, aimPose=pose, anim=anim }.
@@ -144,7 +144,7 @@ slide m s fz fc tz tc =
   u = Bd.slotOf p fz fc;
   ok = Ru.canMove p fz fc tz tc;
   if ok
-    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An 3 s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Table.move
+    then Md.cue { (Md.heavyUsed m s u) | anim = Md.An Md.Slide s fz fc tz tc 0 0, msg = (if Bd.occ p tz tc then "swap" else "move") } Table.move
     else Md.oops m "cannot move that unit".
 
 attack m s c tz tc = attackFrom m s 1 c tz tc.
@@ -159,7 +159,7 @@ attackFrom m s z c tz tc =
                    (Bd.muzzle m s c (Bd.aimYaw m s c tz tc))
                    (if Bd.uSoft u == 1 then 4 else 6)
                    (if Bd.uSoft u == 1 then 20 else 60);
-      Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An 1 s z c tz tc 0 0, puffs = puffs2 }
+      Md.cue (Md.note { (Md.heavyUsed m s u) | anim = Md.An Md.Lunge s z c tz tc 0 0, puffs = puffs2 }
                       "{Md.sideName s}: {Cd.cName (Bd.uCard u)} attacks {tgtName tz (tc + 1)}")
              (if not (Cd.ballistic u.id) then Voice.attack u.id else if Bd.uSoft u == 1 or u.id==126 then Sfx.rifle else Sfx.cannon)
     else Md.oops m "no valid attack there".
@@ -168,25 +168,25 @@ fire m s c tz tc =
   u = Bd.slotOf (Bd.sideOf m s) 1 c;
   ok = Ru.canFire m s u tz tc;
   if ok
-    then Md.cue (Md.note { m | anim = Md.An 2 s 1 c tz tc 0 0 } "{Md.sideName s}: artillery fires at {tgtName tz (tc + 1)}") (Voice.attack u.id)
+    then Md.cue (Md.note { m | anim = Md.An Md.Shot s 1 c tz tc 0 0 } "{Md.sideName s}: artillery fires at {tgtName tz (tc + 1)}") (Voice.attack u.id)
     else Md.oops m "charge artillery and choose a highlighted target".
 
 castAbil m s fz fc tz tc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
   if Ru.abilTargetOk m s fz fc tz tc
-    then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An 6 s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ru.ability (Bd.sideOf m s) u)}"
+    then Md.note { (Md.heavyUsed m s (Bd.slotOf (Bd.sideOf m s) fz fc)) | anim = Md.An Md.Cast s fz fc tz tc 0 0 } "{Md.sideName s}: {Cd.cName (Bd.uCard u)} prepares {Ef.abilName (Ru.ability (Bd.sideOf m s) u)}"
     else Md.oops m "cannot use that ability there".
 
 # ---- helpers ---------------------------------------------------------------------------
 
-pause m ms = { m | anim = Md.An 4 0 0 0 0 0 (0 - ms) 1 }.
+pause m ms = { m | anim = Md.An Md.Delay 0 0 0 0 0 (0 - ms) 1 }.
 
 # the summon: a card slab flies from the hand's edge (the enemy's from
 # beyond its HQ) to the slot over 380 ms, easing in and out, shrinking;
 # the unit pops up as it lands (its born runs up from -380).  A refused
 # call has left the model unchanged: no flight, a short beat.
 flyCard m2 m s i z c | m2.me.stock == m.me.stock and m2.en.stock == m.en.stock = pause m2 250.
-flyCard m2 m s i z c = { m2 | anim = Md.An 5 s i 0 z c 0 1 }.
+flyCard m2 m s i z c = { m2 | anim = Md.An Md.Summon s i 0 z c 0 1 }.
 
 # muzzle smoke: n puffs around a point, held (negative age) until the shot
 smoke : _ -> _ -> (n : Int | measure n) -> Int -> _ .
@@ -198,13 +198,13 @@ smoke ps pos n delay =
 tgtName 3 c = "the HQ".
 tgtName z c = "{Md.zoneName z} {c}".
 
-midpoint m 1 s 2 fc tz tc = Ru.sortieImpact m s fc tz tc.
-midpoint m 1 s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
-midpoint m 2 s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
-midpoint m 6 s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.
+midpoint m Md.Lunge s 2 fc tz tc = Ru.sortieImpact m s fc tz tc.
+midpoint m Md.Lunge s fz fc tz tc = Ru.resolveAttack m s fc tz tc.
+midpoint m Md.Shot s fz fc tz tc = Ru.resolveShot m s fc tz tc False.
+midpoint m Md.Cast s fz fc tz tc = Ru.resolveAbility m s fz fc tz tc.
 midpoint m k s fz fc tz tc = m.
 
-finishAn m 3 s fz fc tz tc =
+finishAn m Md.Slide s fz fc tz tc =
   p = Bd.sideOf m s;
   u = Bd.slotOf p fz fc;
   m2 = Bd.setSide m s (Bd.setSlot (Bd.setSlot p fz fc (movedUnit (Bd.slotOf p tz tc))) tz tc (movedUnit u));

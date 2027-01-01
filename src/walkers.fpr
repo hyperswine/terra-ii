@@ -35,7 +35,7 @@ draw es m s row lane u (x,y,z) k yaw col clock =
   id=u.id;
   Md.An kind side r c tz tc age done=m.anim;
   own=side==s and r==row and c==lane;
-  firing=own and (kind==1 or kind==2);
+  firing=own and (kind==Md.Lunge or kind==Md.Shot);
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 78 388 else 0;
   t=if firing then age else 0;
   kick=U.recoilWave t 0 115 384;
@@ -63,7 +63,7 @@ draw es m s row lane u (x,y,z) k yaw col clock =
     mount=(x - fx*slide*k/1000000,pivot+1140*k/1000,z - fz*slide*k/1000000);
     swing=if id==56 then 0 else if id==51 and sign==1 then pulse/11 - kick/4
       else if id==55 and sign==1 then scan/8+kick/2
-      else if own and kind==3 then sign*Mo.sinM (clock*17)/3 else sign*scan/13+kick/3;
+      else if own and kind==Md.Slide then sign*Mo.sinM (clock*17)/3 else sign*scan/13+kick/3;
     arm out id name mount (swing - hit/6,yaw,0) k paint)
     top [("left",0 - 1),("right",1)].
 

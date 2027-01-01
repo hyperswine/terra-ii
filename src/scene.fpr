@@ -408,11 +408,11 @@ unitPos m s z c =
   u = Bd.slotOf (Bd.sideOf m s) z c;
   slot = fn row col -> if Cd.airWing u.id and u.down==0 then Um.hoverPos m.ms s row col else Bd.posOf s row col;
   (x, y, zz) = slot z c;
-  if as == s and fz == z and fc == c and kind == 3
+  if as == s and fz == z and fc == c and kind == Md.Slide
     then lunge kind t (x, y, zz) (slot tz tc)
-    else if as == s and tz == z and tc == c and kind == 3
+    else if as == s and tz == z and tc == c and kind == Md.Slide
       then lunge kind t (x, y, zz) (slot fz fc)
-    else if as == s and fz == z and fc == c and kind == 1
+    else if as == s and fz == z and fc == c and kind == Md.Lunge
       then if Cd.airWing u.id
         then Um.airPos (x, y, zz) (Bd.tgtPos (1 - s) tz tc s) (Bd.dirOf s) t
         else recoil s (Cd.parent u.id) t (x, y, zz)
@@ -424,12 +424,12 @@ recoil s id t (x, y, zz) =
   dist = if id == 30 then 175 else if id == 11 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 then 140 else if id == 10 then 70 else 45;
   (x, y, zz - Bd.dirOf s * dist * rk / 1000).
 
-# kind 1: out to 70% of the way at the midpoint and back; kind 3: all the way
-lunge 1 t from to =
-  d = Md.durOf 1;
+# Lunge goes 70% of the way and back. Slide travels the full distance.
+lunge Md.Lunge t from to =
+  d = Md.durOf Md.Lunge;
   k = if t * 2 < d then t * 2000 / d else Int.max 0 ((d - t) * 2000 / d);
   lerp from to (Mo.easeOut (Mo.clampK k) * 7 / 10).
-lunge k t from to = lerp from to (Mo.easeInOut (Mo.clampK (t * 1000 / Md.durOf 3))).
+lunge k t from to = lerp from to (Mo.easeInOut (Mo.clampK (t * 1000 / Md.durOf Md.Slide))).
 lerp (ax, ay, az) (bx, by, bz) k = (ax + (bx - ax) * k / 1000, ay + (by - ay) * k / 1000, az + (bz - az) * k / 1000).
 
 teamTint s = if s==0 then (45,485,1550) else (1570,115,97).
@@ -770,7 +770,7 @@ turretYaw m s z c x zz =
         (True,0 - Bd.aimAt base s (x,0,zz) dest) else prev) (False,base) m.energyHits
     else (False,base);
   if aimed then heading
-  else if side == s and fz == z and fc == c and (kind == 1 or kind == 2 or (kind == 6 and (u.id == 75 or u.id==91)))
+  else if side == s and fz == z and fc == c and (kind == Md.Lunge or kind == Md.Shot or (kind == Md.Cast and (u.id == 75 or u.id==91)))
     then 0 - Bd.aimAt base s (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s)
     else base - (idle * (1000 - w) + yaw * w) / 1000.
 
@@ -837,23 +837,23 @@ hpBarEnts es u x z =
   Ent "cube" (x, 2220, z - 300) 0 (barW + 80, 150, 50) (35, 42, 58, 860) ::
   Ent "cube" (x - (barW - fillW) / 2, 2220, z - 270) 0 (fillW, 100, 50) barCol :: es.
 
-# an artillery shell (kind 2), summon card (kind 5), or ability pulse (kind 6)
+# An artillery shell, summon card or ability pulse
 shotEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
-  if kind == 2
+  if kind == Md.Shot
     then shooter = Bd.slotOf (Bd.sideOf m s) 1 fc;
-      if not (Cd.ballistic shooter.id) then energyFlight es m s 1 fc tz tc t 2 else
+      if not (Cd.ballistic shooter.id) then energyFlight es m s 1 fc tz tc t Md.Shot else
         # The flash, trail and projectile share the same point between the rails.
         muzzle=Bd.muzzle m s fc (Bd.aimYaw m s fc tz tc);
         artDischarge (shell es muzzle (Bd.tgtPos (1 - s) tz tc s) t) muzzle t
-    else if kind == 5
+    else if kind == Md.Summon
       then cardFlight es m s fz tz tc t
-      else if kind == 6
+      else if kind == Md.Cast
         then abilFx es m s fz fc tz tc t
         else es.
 abilFx es m s fz fc tz tc t =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
-  half = Md.durOf 6 / 2;
+  half = Md.durOf Md.Cast / 2;
   windup = Mo.clampK (t * 1000 / half);
   k = Mo.easeOut (Mo.clampK ((t - half) * 1000 / half));
   (cx, cy, cz) = Bd.posOf s fz fc;
@@ -903,7 +903,7 @@ cardFlight es m s i z c t =
   Ent "cube" (x, y + arc, zz) (yaw + k * 3 / 10) (1750 * sc / 1000, 60, 2300 * sc / 1000) (Pl.facLight (facOf m s)) ::
   Ent "cube" (x, y + arc + 40, zz) (yaw + k * 3 / 10) (1500 * sc / 1000, 40, 2000 * sc / 1000) (Pl.paperLit) :: es.
 shell es from to t =
-  k = Int.min 1000 (t * 1000 / Md.durOf 2);
+  k = Int.min 1000 (t * 1000 / Md.durOf Md.Shot);
   es1 = shellTrail es from to (k - 135) 180 (920, 380, 140, 360);
   es2 = shellTrail es1 from to (k - 90) 240 (980, 560, 180, 560);
   es3 = shellTrail es2 from to (k - 45) 310 (1000, 780, 260, 780);
@@ -918,11 +918,11 @@ shellTrail es from to k sz col =
   (x, y, z) = shellPos from to k;
   Ent "sphere" (x, y, z) 0 (sz, sz, sz) col :: es.
 
-# kind 1: unit-specific attack particles (air strike + bomb, automatic bursts,
+# Lunge uses unit-specific attack particles (air strike + bomb, automatic bursts,
 # precision single shot, lobbed grenade, autocannon, twin/heavy tank shells)
 projEnts m es =
   Md.An kind s fz fc tz tc t done = m.anim;
-  if kind == 1
+  if kind == Md.Lunge
     then projOf m es s fz fc tz tc t
     else es.
 projOf m es s row c tz tc t =
@@ -931,7 +931,7 @@ projOf m es s row c tz tc t =
   yaw = Bd.aimAt (Um.baseYaw (Bd.dirOf s)) s (Bd.posOf s row c) (Bd.tgtPos (1-s) tz tc s);
   from = Bd.muzzle m s c yaw;
   to = Bd.tgtPos (1 - s) tz tc s;
-  if not (Bd.alive u) or (row==2 and t<120) then es else if not (Cd.ballistic id) then energyFlight es m s row c tz tc t 1 else if Cd.airWing id
+  if not (Bd.alive u) or (row==2 and t<120) then es else if not (Cd.ballistic id) then energyFlight es m s row c tz tc t Md.Lunge else if Cd.airWing id
     then airStrikeFx es (Um.hoverPos m.ms s row c) to (Bd.dirOf s) yaw t
     else gun=Cd.gunProfile id;
     if gun == 27
@@ -970,7 +970,7 @@ energyFlight es m s row c tz tc t kind =
     else if u.id==86 then Um.spitOrigin origin yaw
     else if u.id==91 then acidMouth origin yaw else if Cd.airWing u.id then Um.airPos (Um.hoverPos m.ms s row c) pos (Bd.dirOf s) t
     else (x+fx*reach/1000,if u.id==44 then 960 else 880,z+fz*reach/1000);
-  Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==2).
+  Weapon.flight es (Hive.weaponVisual u) from (tx,if tz==3 then 1150 else 820,tz0) yaw t mid (Cd.heavy u.id or kind==Md.Shot).
 
 flash es (x, y, z) t startMs endMs size | t >= startMs and t < endMs =
   Ent "sphere" (x, y, z) 0 (size, size, size) (1500, 1400, 820) :: es.

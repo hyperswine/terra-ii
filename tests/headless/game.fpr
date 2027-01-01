@@ -513,14 +513,14 @@ visualTiming u =
   b = Ac.visualAt base 30 Gm.tickMs;
   _ = check "visual clock: two frames within a tick have distinct aim poses"
     (a.aimPose != b.aimPose and a.ms == base.ms + 10 and b.ms == base.ms + 30);
-  casting = { base | anim=Md.An 6 0 1 1 1 2 200 0 };
+  casting = { base | anim=Md.An Md.Cast 0 1 1 1 2 200 0 };
   pending = Ac.visualAt casting 40 Gm.tickMs;
-  landed = { casting | anim=Md.An 6 0 1 1 1 2 240 1 };
+  landed = { casting | anim=Md.An Md.Cast 0 1 1 1 2 240 1 };
   recovery = Ac.visualAt landed 20 Gm.tickMs;
   paused = { casting | screen=Md.scrPause };
   check "visual clock: hold before Smite impact, interpolate recovery, respect pause"
-    (pending.anim == Md.An 6 0 1 1 1 2 229 0 and pending.en == casting.en and
-     recovery.anim == Md.An 6 0 1 1 1 2 260 1 and Ac.visualAt paused 20 Gm.tickMs == paused).
+    (pending.anim == Md.An Md.Cast 0 1 1 1 2 229 0 and pending.en == casting.en and
+     recovery.anim == Md.An Md.Cast 0 1 1 1 2 260 1 and Ac.visualAt paused 20 Gm.tickMs == paused).
 
 watchRules u =
   m = Md.initMatch 0 1 101 202;
@@ -631,7 +631,7 @@ ambientLayers u =
     concealed = {m | ambientBeat=beat,en=Bd.setSlot row 2 1 {soldier | down=1}};
     check "idle {id}: once for both armies, silent when concealed or fighting"
       (bed mixed == Tones.river + phrase and bed concealed == Tones.river
-       and bed {mixed | anim=Md.An 1 0 1 2 1 1 0 0} == Tones.river
+       and bed {mixed | anim=Md.An Md.Lunge 0 1 2 1 1 0 0} == Tones.river
        and bed {mixed | raidStrikes=[(0,1,0,100)]} == Tones.river
        and bed {mixed | sfx=[Tones.angAttack]} == Tones.river))
     [(7,3,Tones.repIdle),(25,8,Tones.empIdle),(46,11,Tones.netIdle),(65,5,Tones.angels),(93,4,Tones.hiveIdle),
@@ -998,7 +998,7 @@ nerRules unused =
   _=check "Decoy absorbs an attack immediately with no damage or supply gain"
     (trap.me.stock==0 and Bd.occ trap.me 2 2 and not (Bd.occ blocked.me 2 2) and blocked.me.fwd==p.fwd and attacker.ready==0 and attacker.hp==Bd.uMax attacker);
   amb=Ru.rdyOne (Bd.mkU (Cd.cardOf 112) 1);
-  wait=Gm.advanceLive {base | replayOn=1,turn=1,me=Bd.setSlot p 2 2 amb,en=foes,anim=Md.An 1 1 1 2 1 2 (Md.animDur {base | en=foes} 1 1 1 2 / 2 - Gm.tickMs) 0};
+  wait=Gm.advanceLive {base | replayOn=1,turn=1,me=Bd.setSlot p 2 2 amb,en=foes,anim=Md.An Md.Lunge 1 1 2 1 2 (Md.animDur {base | en=foes} Md.Lunge 1 1 2 / 2 - Gm.tickMs) 0};
   held=Gm.advanceLive {wait | keys=[1]};
   fired=Gm.advanceLive {wait | keys=[28]};
   hidden=Bd.slotOf held.me 2 2; revealed=Bd.slotOf fired.me 2 2;
@@ -1184,7 +1184,7 @@ hivePresentation unused =
   hit=Ac.advance (Ac.attack field 0 2 1 2) 10000;
   _=check "spitter launch and impact use organic sounds" (has (Voice.attack 86) hit.sfx and has Tones.hiveImpact hit.sfx);
   late=Ac.ageAll hit 1100;
-  moved=Ac.finishAn late 3 1 1 2 2 2;
+  moved=Ac.finishAn late Md.Slide 1 1 2 2 2;
   coated=Bd.slotOf moved.en 2 2; vacated=Bd.slotOf moved.en 1 2;
   dry=Ac.ageAll moved 550; cleaned=Bd.slotOf dry.en 2 2;
   _=check "acid sticks through movement, fades without further damage"

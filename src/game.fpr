@@ -102,7 +102,7 @@ tick m | Md.frozen m =
 tick m =
   m1 = Ac.ageAll { m | ms = m.ms + tickMs, log = Nil, sfx = Nil } tickMs;
   Md.An kind s fz fc tz tc t done = m1.anim;
-  (m2, cs) = if kind != 0 then (advanceLive m1, Nil) else idle m1;
+  (m2, cs) = if kind != Md.NoMotion then (advanceLive m1, Nil) else idle m1;
   (m2, spoken m2 + cs).
 # Only the interactive clock waits. Search and headless steps use the automatic decision.
 advanceLive m =
@@ -114,7 +114,7 @@ advanceLive m =
         decided={m | ambushChoice=choice,keys=Nil,msg=if choice==1 then "Ambush!" else "Holding fire"};
         after=Ac.advance (Sv.journal decided "AMBUSH {choice}") tickMs;
         {after | ambushChoice=0})
-  else if kind==1 and z==1 and s==1 and done==0 and m.replayOn==1 and t+tickMs>=Md.animDur m kind s z c / 2
+  else if kind==Md.Lunge and z==1 and s==1 and done==0 and m.replayOn==1 and t+tickMs>=Md.animDur m kind s z c / 2
     and Ru.optionalTrap m s c tz tc
     then {m | ambushChoice=3,keys=Nil,msg="AMBUSH   column {tc+1}    ENTER fire    ESC hold"}
   else Ac.advance m tickMs.

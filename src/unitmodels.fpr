@@ -381,8 +381,8 @@ unitModel es m s z c 74 kind soft x y z0 d k col acc ty ms ph =
 unitModel es m s z c 75 kind soft x y z0 d k col acc ty ms ph =
   u = Bd.slotOf (Bd.sideOf m s) z c;
   Md.An kind side fz fc tz tc t done = m.anim;
-  casting = kind == 6 and side == s and z == fz and c == fc;
-  half = Md.durOf 6 / 2;
+  casting = kind == Md.Cast and side == s and z == fz and c == fc;
+  half = Md.durOf Md.Cast / 2;
   charge = if casting then Mo.clampK ((half - Int.abs (t - half)) * 1000 / half) else 0;
   alert = if casting then 1000 else poseWeight m s z c;
   hv = 80 + Mo.sinM ((ms + ph) * 6283 / 3400) * 60 / 1000;
@@ -401,10 +401,10 @@ unitModel es m s z c id kind soft x y z0 d k col acc ty ms ph | Hive.unitId id =
   u=Bd.slotOf (Bd.sideOf m s) z c;
   Md.An act side row lane tz tc t done=m.anim;
   acting=s==side and z==row and c==lane;
-  strike=if acting and (act==1 or act==2 or act==6) then recoilWave t 0 140 420 else 0;
+  strike=if acting and (act==Md.Lunge or act==Md.Shot or act==Md.Cast) then recoilWave t 0 140 420 else 0;
   air=Cd.airWing id;
   slow=Mo.tri (1450+(id - 80)*43) (ms+ph);
-  step=Mo.tri (if air then 230 else if acting and act==3 then 270 else 920) (ms+ph);
+  step=Mo.tri (if air then 230 else if acting and act==Md.Slide then 270 else 920) (ms+ph);
   collapse=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
   height=y+(if air then 0 - collapse/9 else if id==87 then 0 - 95+slow/9 else 0);
   at=(x,height,z0);
@@ -579,7 +579,7 @@ soloAirModel es m s z c mesh x y z0 d k col ms ph =
   Md.An kind as fz fc tz tc t done = m.anim;
   hy = if d < 0 then 0 else 3142;
   sc = k * 102 / 100;
-  if as == s and fz == z and fc == c and kind == 1
+  if as == s and fz == z and fc == c and kind == Md.Lunge
     then
       (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;
       (fx, fz2) = Mo.facing yaw;
@@ -616,7 +616,7 @@ airWingModel es m s z c x y z0 d k col ms ph =
   sc = k * 102 / 100;
   bodyCol = mixCol col (930,845,665) 850;
   trimCol = mixCol col (180,220,280) 810;
-  if as == s and fz == z and fc == c and kind == 1
+  if as == s and fz == z and fc == c and kind == Md.Lunge
     then
       (pitch, yaw, roll) = airRot (Bd.posOf s z c) (Bd.tgtPos (1 - s) tz tc s) s d t;
       (fx, fz2) = Mo.facing yaw;
@@ -717,22 +717,22 @@ recoilWave t startMs peakMs endMs =
 # pitch kick for tanks/armor when firing (milli-rad, positive = nose up)
 hullPitch m s z c id =
   Md.An kind as fz fc tz tc t done = m.anim;
-  if as == s and fz == z and fc == c and kind == 1 and (id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71)
+  if as == s and fz == z and fc == c and kind == Md.Lunge and (id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71)
     then 95 * recoilWave t 60 115 430 / 1000
-    else if as == s and fz == z and fc == c and kind == 1 and id == 10
+    else if as == s and fz == z and fc == c and kind == Md.Lunge and id == 10
       then 45 * recoilWave t 45 85 260 / 1000
       else 0.
 
 # turret push-back along its aim vector (milli-units) for tanks & artillery
 turretKick m s z c id =
   Md.An kind as fz fc tz tc t done = m.anim;
-  if as == s and fz == z and fc == c and kind == 1
+  if as == s and fz == z and fc == c and kind == Md.Lunge
     then if id == 11 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 70 or id == 71
       then 240 * recoilWave t 60 105 400 / 1000
       else if id == 10
         then 110 * (recoilWave t 45 75 130 + recoilWave t 135 165 220 + recoilWave t 225 255 320) / 1000
         else 0
-    else if as == s and fz == z and fc == c and kind == 2
+    else if as == s and fz == z and fc == c and kind == Md.Shot
       then 260 * recoilWave t 20 80 440 / 1000
       else 0.
 
@@ -853,7 +853,7 @@ titanPose es m s z c u (x,y,zz) k ty col clock =
   jaw=id==94;
   rift=id==96;
   Md.An kind side row lane tz tc age done=m.anim;
-  t=if side==s and row==z and lane==c and (kind==1 or kind==6) then age else 0;
+  t=if side==s and row==z and lane==c and (kind==Md.Lunge or kind==Md.Cast) then age else 0;
   wind=recoilWave t 0 84 183;
   blow=recoilWave t 86 (if rift then 237 else 180) 493;
   hurt=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
@@ -903,7 +903,7 @@ titanPose es m s z c u (x,y,zz) k ty col clock =
 crownPose es m s z c u (x,y,zz) k ty col clock =
   id=u.id;
   Md.An kind side row lane tz tc age done=m.anim;
-  active=side==s and row==z and lane==c and (kind==1 or kind==2 or kind==6);
+  active=side==s and row==z and lane==c and (kind==Md.Lunge or kind==Md.Shot or kind==Md.Cast);
   strike=if active then recoilWave age 0 138 419 else 0;
   hurt=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 81 374 else 0;
   fall=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
@@ -949,7 +949,7 @@ crownPose es m s z c u (x,y,zz) k ty col clock =
   else
     # The flight path owns translation. Bank with its tangent, beating
     # the hind pair slightly behind the forewings around the same thorax.
-    flying=active and kind==1;
+    flying=active and kind==Md.Lunge;
     (pitch,heading,roll)=if flying then
       (p,a,r)=airRot (Bd.posOf s z c) (Bd.tgtPos (1-s) tz tc s) s (Bd.dirOf s) age;
       (p,0 - a,r)
@@ -1057,8 +1057,8 @@ packPose es m s z c u (x,y,zz) k ty col clock =
   id=u.id;
   Md.An kind side row lane tz tc age done=m.anim;
   own=side==s and row==z and lane==c;
-  moving=own and kind==3;
-  attacking=own and kind==1;
+  moving=own and kind==Md.Slide;
+  attacking=own and kind==Md.Lunge;
   scythe=id==89;
   # Use the same capped casualty count as the Ravager's current attack.
   rage=if scythe then (Bd.sideOf m s).fallen else 0;
@@ -1111,7 +1111,7 @@ packPose es m s z c u (x,y,zz) k ty col clock =
 specialistPose es m s z c u (x,y,zz) k ty col clock =
   id=u.id;
   Md.An kind side row lane tz tc age done=m.anim;
-  active=side==s and row==z and lane==c and kind==1;
+  active=side==s and row==z and lane==c and kind==Md.Lunge;
   hit=if u.flash>0 then recoilWave (Md.hitRecovery - u.flash) 0 84 405 else 0;
   fall=if u.dead==1 then Mo.clampK (u.dt*1000/420) else 0;
   ink=fn rgb -> mixCol col rgb (if u.flash!=0 then 541 else if u.acidMs>0 then 721 else 935);

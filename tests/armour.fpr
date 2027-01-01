@@ -67,7 +67,7 @@ test id =
     (L.all (fn s ->
       (mx,my,mz)=B.muzzle (place s) s 2 (if s==0 then 0 else 3142);
       Int.abs mx<=2 and my==760 and Int.abs (mz - B.zOf s 1 - B.dirOf s*C.barrel id)<=2) [0,1]);
-  kind=if C.artillery id then 2 else 1;
+  kind=if C.artillery id then M.Shot else M.Lunge;
   _=expect "card {id} turret tracks and recoils from both seats" (L.all (fn s ->
     shot=fn t -> {(place s) | anim=M.An kind s 1 2 1 3 t 0};
     gun=fn t -> matches turret (S.unitEnts Nil (shot t) s 1 2 u);
@@ -75,9 +75,9 @@ test id =
       [T.Ent _ _ (_,heading,_) _ _] ->
         heading==0 - B.aimYaw (shot 0) s 2 1 3 and gun 0!=gun 105
     | other -> False) [0,1]);
-  if kind!=2 then Unit else
+  if kind!=M.Shot then Unit else
     expect "card {id} flash and shell originate at the muzzle" (L.all (fn s ->
-      shot={(place s) | anim=M.An 2 s 1 2 1 3 0 0};
+      shot={(place s) | anim=M.An M.Shot s 1 2 1 3 0 0};
       tip=B.muzzle shot s 2 (B.aimYaw shot s 2 1 3);
       case S.shotEnts shot Nil of
         [T.Ent "sphere" flash _ _ _,T.Ent "sphere" shell _ _ _] -> flash==tip and shell==tip
@@ -113,14 +113,14 @@ infantry id =
       else matches "line_guard_glass" near==Nil));
   # A medic raises a scanner during Triage without acquiring a rifle.
   if id==6 then
-    triage={(place 0) | anim=M.An 6 0 1 2 1 1 165 0};
+    triage={(place 0) | anim=M.An M.Cast 0 1 2 1 1 165 0};
     active=S.unitEnts Nil triage 0 1 2 u;
     expect "medic raises a lit scanner during Triage"
       (C.rifleReach id==0 and matches gun near!=matches gun active and
        ink "line6_arms_light" near!=ink "line6_arms_light" active)
   else expect "card {id} aim and muzzle from both seats"
     (L.all (fn s ->
-      shot={(place s) | anim=M.An 1 s 1 2 1 3 105 0};
+      shot={(place s) | anim=M.An M.Lunge s 1 2 1 3 105 0};
       yaw=B.aimYaw shot s 2 1 3;
       (mx,my,mz)=B.muzzle shot s 2 yaw;
       entities=S.unitEnts Nil shot s 1 2 u;
@@ -137,7 +137,7 @@ specialists id =
   u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
   board={base | me=B.setSlot base.me 1 2 u};
   draw=fn kind col -> S.unitEnts Nil {board | anim=M.An kind 0 1 col 1 4 165 0} 0 1 2 u;
-  idle=draw 0 2;
+  idle=draw M.NoMotion 2;
   key="line{id}_arms_steel";
   if id==5 then
     aimed={board | aimPose=(1,2,530,1000)};
@@ -147,7 +147,7 @@ specialists id =
       (wall!=Nil and wall==matches "line_gate_plate" shot and matches key idle!=matches key shot)
   else
     expect "card {id} responds to its own ability"
-      (matches key idle!=matches key (draw 6 2) and matches key idle==matches key (draw 6 3)).
+      (matches key idle!=matches key (draw M.Cast 2) and matches key idle==matches key (draw M.Cast 3)).
 
 # The reserve has its own body even though card art and rules still
 # inherit from 94. Test scene output, including private and mutated forms.
@@ -156,7 +156,7 @@ heavyHive id =
   u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
   render=fn s v ms age ->
     board=B.setSide base s (B.setSlot (B.sideOf base s) 1 2 v);
-    S.unitEnts Nil {board | ms=ms,anim=M.An 1 s 1 2 1 2 age 0} s 1 2 v;
+    S.unitEnts Nil {board | ms=ms,anim=M.An M.Lunge s 1 2 1 2 age 0} s 1 2 v;
   idle=render 0 u 0 0;
   far=render 1 u 0 0;
   concealed=render 1 {u | down=1} 0 0;
@@ -199,7 +199,7 @@ crownHive id =
   idle=draw 0 u 0 M.noAn;
   far=draw 1 u 0 M.noAn;
   hidden=draw 1 {u | down=1} 0 M.noAn;
-  active=draw 0 u 0 (M.An (if id==91 then 6 else 1) 0 row 2 1 3 138 0);
+  active=draw 0 u 0 (M.An (if id==91 then M.Cast else M.Lunge) 0 row 2 1 3 138 0);
   moving=if id==91 then "sac" else if id==93 then "fan" else "lFront";
   key="crown{id}_{moving}";
   shell="crown{id}_shell";
@@ -290,7 +290,7 @@ packHive id =
   draw=fn s v clock age losses ->
     team=B.setSlot (B.sideOf base s) 1 2 v;
     board=B.setSide base s {team | fallen=losses};
-    shot=if age<0 then M.noAn else M.An 1 s 1 2 1 3 age 0;
+    shot=if age<0 then M.noAn else M.An M.Lunge s 1 2 1 3 age 0;
     S.unitEnts Nil {board | ms=clock,anim=shot} s 1 2 v;
   idle=draw 0 u 0 (0 - 1) 0;
   far=draw 1 u 0 (0 - 1) 0;
@@ -317,8 +317,8 @@ packHive id =
   else if id==86 then
     expect "leader spits from the jaw in both seats" (L.all (fn s ->
       board=B.setSide base s (B.setSlot (B.sideOf base s) 1 2 u);
-      shot={board | anim=M.An 1 s 1 2 1 2 0 0};
-      case S.energyFlight Nil shot s 1 2 1 2 0 1 of
+      shot={board | anim=M.An M.Lunge s 1 2 1 2 0 0};
+      case S.energyFlight Nil shot s 1 2 1 2 0 M.Lunge of
         T.Ent "sphere" (x,y,z) _ _ _ :: rest ->
           Int.abs x<=2 and y==1060 and Int.abs (z - B.zOf s 1 - B.dirOf s*797)<=2
       | other -> False) [0,1])
@@ -346,16 +346,16 @@ walkerTest id =
   _=expect "walker {id} scan, hit, attack"
     (matches eye near!=matches eye (S.unitEnts Nil {(place 0) | ms=523} 0 1 2 u)
       and matches arm near!=matches arm (draw 0 {u | flash=410})
-      and matches arm near!=matches arm (S.unitEnts Nil {(place 0) | anim=M.An 1 0 1 2 1 2 120 0} 0 1 2 u));
+      and matches arm near!=matches arm (S.unitEnts Nil {(place 0) | anim=M.An M.Lunge 0 1 2 1 2 120 0} 0 1 2 u));
   expect "walker {id} laser socket" (L.all (fn s ->
-    m={(place s) | anim=M.An 1 s 1 2 1 4 60 0};
+    m={(place s) | anim=M.An M.Lunge s 1 2 1 4 60 0};
     body=matches "walker{id}_body_cyan" (S.unitEnts Nil m s 1 2 u);
     case body of
       [T.Ent _ (x,y,z) (_,yaw,_) _ _] ->
         (fx,fz)=Motion.facing (0 - yaw);
         from=(x+fx*430/1000,y+1060,z+fz*430/1000);
         L.any (fn e -> case e of T.Ent "sphere" p _ _ _ -> p==from | other -> False)
-          (S.energyFlight Nil m s 1 2 1 4 60 1)
+          (S.energyFlight Nil m s 1 2 1 4 60 M.Lunge)
     | other -> False) [0,1]).
 
 # Each specialist has a distinct moving part. Inspect the actual scene,
@@ -364,7 +364,7 @@ specialistTest id =
   base=M.initMatch 2 2 11 17;
   u={(B.mkU (C.cardOf id) 0) | born=2000,ready=1};
   row=if id==53 then 2 else 1;
-  kind=if id==52 then 2 else 1;
+  kind=if id==52 then M.Shot else M.Lunge;
   place=fn s -> B.setSide base s (B.setSlot (B.sideOf base s) row 2 u);
   draw=fn m s v -> S.unitEnts Nil m s row 2 v;
   near=draw (place 0) 0 u;
@@ -420,11 +420,11 @@ networkLineTest id =
   foot="rank{id}_lLeg_ivory";
   _=expect "Network {id} scan, stride and impact"
     (matches eye near!=matches eye (draw {(place 0) | ms=510} 0 u)
-      and matches foot near!=matches foot (draw {(place 0) | ms=80,anim=M.An 3 0 1 2 1 3 158 0} 0 u)
+      and matches foot near!=matches foot (draw {(place 0) | ms=80,anim=M.An M.Slide 0 1 2 1 3 158 0} 0 u)
       and matches eye near!=matches eye (draw (place 0) 0 {u | flash=410}));
   expect "Network {id} lead eye fires across lanes" (L.all (fn s ->
-    m={(place s) | anim=M.An 1 s 1 2 1 4 60 0};
-    lights=S.energyFlight Nil m s 1 2 1 4 60 1;
+    m={(place s) | anim=M.An M.Lunge s 1 2 1 4 60 0};
+    lights=S.energyFlight Nil m s 1 2 1 4 60 M.Lunge;
     L.any (fn e -> case e of
       T.Ent _ (x,y,z) (_,yaw,_) (a,_,_) _ ->
         (fx,fz)=Motion.facing (0 - yaw);
@@ -476,8 +476,8 @@ droneTest id =
     (matches eye near!=matches eye (draw {(place 0) | ms=421} 0 u)
       and matches eye near!=matches eye (draw (place 0) 0 {u | flash=410}));
   expect "drone {id} one diagonal charge at the lead lens" (L.all (fn s ->
-    m={(place s) | anim=M.An 1 s 1 2 1 4 60 0};
-    lights=S.energyFlight Nil m s 1 2 1 4 60 1;
+    m={(place s) | anim=M.An M.Lunge s 1 2 1 4 60 0};
+    lights=S.energyFlight Nil m s 1 2 1 4 60 M.Lunge;
     List.len (L.filter (fn e -> case e of
       T.Ent _ (x,y,z) (_,yaw,_) (a,_,_) _ ->
         (fx,fz)=Motion.facing (0 - yaw);
@@ -492,7 +492,7 @@ auraTest base =
   u={(B.mkU (C.cardOf 46) 0) | born=2000,ready=1};
   _=expect "team aura follows the moving unit from either seat" (L.all (fn s ->
     m=B.setSide base s (B.setSlot (B.sideOf base s) 1 2 u);
-    slide={m | anim=M.An 3 s 1 2 1 3 110 0,turn=1 - s};
+    slide={m | anim=M.An M.Slide s 1 2 1 3 110 0,turn=1 - s};
     (x,y,z)=S.unitPos slide s 1 2;
     expected=S.teamAura Nil s u x z 1000 slide.ms;
     actual=S.unitEnts Nil slide s 1 2 u;
@@ -550,13 +550,13 @@ hcpTest id =
       L.any (fn item -> (mesh,data)=item; mesh==name and data!="") Hcp.meshes
         and List.len (matches name idle)==1 and List.len (matches name far)==1
         and matches name down==Nil) ["ivory","gold","shade","light"]) (body :: moving));
-  shot=draw {(place 0) | anim=M.An 1 0 1 2 1 3 165 0} 0 u;
+  shot=draw {(place 0) | anim=M.An M.Lunge 0 1 2 1 3 165 0} 0 u;
   hit=draw (place 0) 0 {u | flash=410};
   _=expect "HCP {id} attack and recovery" (L.all (fn pivot ->
     name="{pivot}_ivory";
     matches name idle!=matches name shot and matches name idle!=matches name hit) moving);
   if id==75 then
-    cast=draw {(place 0) | anim=M.An 6 0 1 2 1 2 (M.durOf 6/2) 0} 0 u;
+    cast=draw {(place 0) | anim=M.An M.Cast 0 1 2 1 2 (M.durOf M.Cast/2) 0} 0 u;
     expect "Smite contracts the Archangel halo" (matches "arc" cast!=matches "arc" idle)
   else if id==70 or id==71 then
     debris=S.wreckEnts Nil (W.parts id) 0 2400 270;
@@ -588,7 +588,7 @@ specialistHcpTest id =
         and List.len (matches name idle)==1 and List.len (matches name far)==1
         and matches name down==Nil) ["ivory","gold","shade","light"]) ("hcp{id}"::groups));
   impact=draw 0 row {u | flash=410} M.noAn;
-  shot=draw 0 row u (M.An (if id==72 then 2 else if id==62 then 6 else 1) 0 row 2 1 3 181 0);
+  shot=draw 0 row u (M.An (if id==72 then M.Shot else if id==62 then M.Cast else M.Lunge) 0 row 2 1 3 181 0);
   _=expect "HCP {id} articulated motion" (L.all (fn pivot ->
     name="{pivot}_ivory";
     matches name idle!=matches name impact and (id==76 or C.hcpFacility id or matches name idle!=matches name shot)) groups);
@@ -602,7 +602,7 @@ specialistHcpTest id =
   else if C.hcpProcession id then
     hands="hcp{id}Hands_light";
     expect "HCP {id} only swings on its own action"
-      (matches hands idle==matches hands (draw 0 row u (M.An 1 0 row 3 1 3 181 0)))
+      (matches hands idle==matches hands (draw 0 row u (M.An M.Lunge 0 row 3 1 3 181 0)))
   else if id==76 then
     dark=draw 0 2 {u | jam=1} M.noAn;
     expect "only an online rear pylon shows the field"
@@ -616,7 +616,7 @@ specialistHcpTest id =
   else if id==72 then expect "battery ejects the sight"
     (List.len (matches "hcpSight_gold" (S.wreckEnts Nil (W.parts id) 0 2400 221))==1)
   else expect "revelator raises the orbs on displacement"
-    (matches "hcpOracle_light" idle!=matches "hcpOracle_light" (draw 0 1 u (M.An 6 0 1 2 1 3 180 0))).
+    (matches "hcpOracle_light" idle!=matches "hcpOracle_light" (draw 0 1 u (M.An M.Cast 0 1 2 1 3 180 0))).
 
 # Check the scene after concealment and seat transforms. A detached field
 # layer could otherwise leak a hidden scout or stay behind on a scan.
@@ -631,7 +631,7 @@ scoutTest id =
   idle=draw 0 u M.noAn;
   far=draw 1 u M.noAn;
   down=draw 1 {u | down=1} M.noAn;
-  shot=draw 0 u (M.An (if id==113 or id==119 then 2 else if id==105 or id==112 or id==114 or id==115 then 1 else 6) 0 row 2 1 3 180 0);
+  shot=draw 0 u (M.An (if id==113 or id==119 then M.Shot else if id==105 or id==112 or id==114 or id==115 then M.Lunge else M.Cast) 0 row 2 1 3 180 0);
   _=expect "NER {id} field kit registered on both seats and hidden face down"
     (L.all (fn key ->
       name="field{id}_{key}";
@@ -705,6 +705,10 @@ outpostTest m =
     (matches "uav_hull" a!=matches "uav_hull" b and matches "orb_cell" a!=matches "orb_cell" b).
 
 main =
+  _=expect "screen codes remain stable for the terminal"
+    (L.map M.screenCode [M.scrTitle,M.scrPlay,M.scrPause,M.scrOver,M.scrKeys,M.scrStats,M.scrCards,M.scrTerm] == [0,1,2,3,4,5,6,7]);
+  _=expect "motion durations preserve the queue-driven pause"
+    (L.map M.durOf [M.NoMotion,M.Lunge,M.Shot,M.Slide,M.Delay,M.Summon,M.Cast] == [0,560,700,360,0,400,460]);
   # A positive quarter turn points local -Z towards world +X on the host.
   _=expect "NER palm follows renderer yaw from both seats"
     (L.all (fn yaw ->

@@ -36,5 +36,5 @@ main =
   _ = size "hud" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; h);
   _ = size "faces.art" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; f.art);
   _ = size "faces.rendered" (fn _ -> (h, f) = Ui.layout tree m Ui.emptyFaces; f.rendered);
-  _ = print "screen,{m.screen},title,{m.title},hand,{List.len m.me.hand}";
+  _ = print "screen,{Md.screenCode m.screen},title,{m.title},hand,{List.len m.me.hand}";
   0.

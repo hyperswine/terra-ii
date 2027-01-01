@@ -21,14 +21,25 @@ L = use "std/list".
 # in step with it at every transition.  Paused, Keys and Stats freeze the
 # tick: animations, the AI and the supply ticker stop; only keys are taken.
 
-scrTitle = 0.
-scrPlay = 1.
-scrPause = 2.
-scrOver = 3.
-scrKeys = 4.
-scrStats = 5.
-scrCards = 6.
-scrTerm = 7.
+Screen = Type (TitleScreen | PlayScreen | PauseScreen | OverScreen | KeysScreen | StatsScreen | CardsScreen | TermScreen).
+scrTitle = TitleScreen.
+scrPlay = PlayScreen.
+scrPause = PauseScreen.
+scrOver = OverScreen.
+scrKeys = KeysScreen.
+scrStats = StatsScreen.
+scrCards = CardsScreen.
+scrTerm = TermScreen.
+
+# Preserve the terminal and diagnostic codes independently of constructor order.
+screenCode TitleScreen = 0.
+screenCode PlayScreen = 1.
+screenCode PauseScreen = 2.
+screenCode OverScreen = 3.
+screenCode KeysScreen = 4.
+screenCode StatsScreen = 5.
+screenCode CardsScreen = 6.
+screenCode TermScreen = 7.
 
 frozen m = m.screen == scrPause or m.screen == scrKeys or m.screen == scrStats or m.screen == scrCards or m.screen == scrTerm.
 show m scr = { m | back = m.screen, screen = scr }.
@@ -48,21 +59,22 @@ Act = Type (ACall s i z c | ASpatial s z c az ac bz bc | AAttack s z c tz tc | A
 moveAction s z c tz tc =
   if tz == z or tc != c then AMove s z c tz tc else if z == 1 then ARetreat s c else AAdvance s c.
 
-# the animation in flight: kind 0 none, 1 lunge, 2 shot, 3 slide, 4 pause, 5 summon, 6 ability
-An = Type (An kind s fz fc tz tc t done).
+Motion = Type (NoMotion | Lunge | Shot | Slide | Delay | Summon | Cast).
+# Motion, side, source zone and column, target zone and column, elapsed ms, midpoint flag.
+An = Type (An Motion Int Int Int Int Int Int Int).
 
 # no animation in flight
 hitRecovery = 480.
-noAn = An 0 0 0 0 0 0 0 0.
+noAn = An NoMotion 0 0 0 0 0 0 0.
 
-# how long each animation runs, ms: 1 attack, 2 artillery shot, 3 slide,
-# 5 summon, 6 ability (4 is the pause, whose length the queue carries)
-durOf 1 = 560.
-durOf 2 = 700.
-durOf 3 = 360.
-durOf 5 = 400.
-durOf 6 = 460.
-durOf k = 0.
+# Durations in ms. The queue carries the delay length.
+durOf Lunge = 560.
+durOf Shot = 700.
+durOf Slide = 360.
+durOf Summon = 400.
+durOf Cast = 460.
+durOf NoMotion = 0.
+durOf Delay = 0.
 
 # per-unit attack duration: planes fly a full strike-and-circle loop,
 # automatic-rifle squads fire a sustained burst, tanks recoil in place
@@ -71,7 +83,7 @@ attackDur id | id == 4 or id == 5 or id == 7 or id == 8 or id == 9 or id == 10 o
 attackDur id | Cd.reserve id or id == 11 or id == 27 or id == 30 or id == 32 or id == 33 or id == 50 or id == 51 or id == 55 or id == 70 or id == 71 or id == 75 = 580.
 attackDur id = 520.
 
-animDur m 1 s fz fc =
+animDur m Lunge s fz fc =
   u = Bd.slotOf (Bd.sideOf m s) fz fc;
   attackDur u.id.
 animDur m kind s fz fc = durOf kind.

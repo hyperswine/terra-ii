@@ -32,8 +32,8 @@ draw es m s row c u origin k yaw col clock =
   id=u.id;
   Md.An kind side r lane tz tc age done=m.anim;
   own=side==s and r==row and c==lane;
-  firing=own and kind==1;
-  moving=side==s and kind==3 and (own or (tz==row and tc==c));
+  firing=own and kind==Md.Lunge;
+  moving=side==s and kind==Md.Slide and (own or (tz==row and tc==c));
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 93 414 else 0;
   (dx,dz,scale)=leader id;
   List.fold (fn out slot ->

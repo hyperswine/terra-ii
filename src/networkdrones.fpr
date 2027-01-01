@@ -45,7 +45,7 @@ link es from to f k =
 draw es m s row c u origin k yaw col clock =
   Md.An kind side r lane tz tc age done=m.anim;
   own=side==s and r==row and c==lane;
-  firing=own and kind==1;
+  firing=own and kind==Md.Lunge;
   t=if firing then age else 0;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 82 394 else 0;
   wave=Mo.sinM (clock*3);

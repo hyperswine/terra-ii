@@ -75,7 +75,7 @@ flush toWrote toChecked m =
 # Idle with a turn of yours to keep: snapshot goes out with the pending records.
 idleNow m =
   Md.An kind s fz fc tz tc t done = m.anim;
-  kind == 0 and (case m.queue of Nil -> True | q -> False) and m.over == 0 and m.turn == 0.
+  kind == Md.NoMotion and (case m.queue of Nil -> True | q -> False) and m.over == 0 and m.turn == 0.
 
 queue : _ -> (xs : List (String, String) | measure xs) -> _ .
 queue m xs = case xs of

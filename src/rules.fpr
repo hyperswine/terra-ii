@@ -768,7 +768,7 @@ sparks fx pos n =
 # No between-action flight state. Only the animation leaves the base.
 inFlight m s z col =
   Md.An kind actor row c tz tc t done=m.anim;
-  kind==1 and actor==s and row==z and c==col and z==2.
+  kind==Md.Lunge and actor==s and row==z and c==col and z==2.
 airLabel m s z u = if Cd.airWing u.id then "AIR" else "".
 airTarget m s c 3 tc =
   o=Bd.sideOf m (1-s);

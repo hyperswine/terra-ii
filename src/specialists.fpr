@@ -62,9 +62,9 @@ draw es m s row c u (x,y,z) k yaw col clock =
   id=u.id;
   Md.An kind side r lane tz tc age done=m.anim;
   own=side==s and r==row and c==lane;
-  firing=own and (kind==1 or kind==2);
+  firing=own and (kind==Md.Lunge or kind==Md.Shot);
   t=if firing then age else 0;
-  pulse=if own and kind==6 then U.recoilWave age 0 205 458 else kick t;
+  pulse=if own and kind==Md.Cast then U.recoilWave age 0 205 458 else kick t;
   hit=if u.flash>0 then U.recoilWave (Md.hitRecovery - u.flash) 0 78 390 else 0;
   wave=Mo.sinM (clock*4);
   paint=fn name ->
@@ -85,7 +85,7 @@ draw es m s row c u (x,y,z) k yaw col clock =
         Ent "sphere" trail (p,a,r0) (140,89,362) (100,1290,1560,910 - d/2) :: acc)
         hull [478,754]
   else
-    stride=if own and kind==3 then Mo.sinM (clock*18) else 0;
+    stride=if own and kind==Md.Slide then Mo.sinM (clock*18) else 0;
     fixed=if id==52 then U.baseYaw (B.dirOf s) else yaw;
     feet=legs es id at fixed k paint stride;
     if id==52 then
