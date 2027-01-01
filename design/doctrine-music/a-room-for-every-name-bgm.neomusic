@@ -1,0 +1,77 @@
+-- A Room for Every Name | Human Continuity Project | Terra II | 3:20 loop
+-- Names / Windows / Empty pews / Confluence / Embers (40 seconds each)
+-- Quiet organ, synthesized vowels and a glass harmonica made from drifting partials.
+tempo 72
+meter 4
+tuning 12 at C4
+sound chapel = gain (velocity * adsr 0.54 0.3 0.82 1.45) lowpass (hz 1500) 0.08 sampled "vsco/organ-quiet.sfz"
+sound vowel = gain (velocity * adsr 0.63 0.53 0.81 1.32) (tone sine + gain 0.28 tone triangle + gain 0.26 bend 12 tone sine + gain 0.12 bend 19 tone sine)
+sound rim = gain (velocity * adsr 0.045 0.63 0.21 1.94) (tone sine + gain 0.36 bend 12.05 tone sine + gain 0.13 bend 26.7 tone sine)
+sound choir = gain (velocity * adsr 0.76 0.36 0.83 1.53) lowpass (hz 1600) 0.09 (tone triangle + gain 0.23 bend 0.08 tone saw)
+sound floor = gain (velocity * adsr 0.49 0.7 0.76 0.84) tone sine
+reverb hall wet 0.62
+master rate 44100 bits 24 peak 0.75 tail 5
+instrument organ = chapel gain 1.1 send 0.61
+instrument soprano = vowel gain 0.34 pan 0.23 send 0.63
+instrument alto = choir gain 0.23 pan -0.3 send 0.62
+instrument glass = rim gain 0.28 pan -0.16 send 0.72
+instrument answer = rim gain 0.17 pan 0.43 send 0.68
+instrument pedal = floor gain 0.24 send 0.18
+window = (-7 0):4 (-5 2):4 (-9 -2):4 (-4 3):4
+chapelturn = (-12 -5):4 (-7 0):4 (-5 2):4 (-9 -2):4
+winbass = -19:4 -17:4 -21:4 -16:4
+turnbass = -24:4 -19:4 -17:4 -21:4
+dawn = 12:3 14 17:3 14 15:4 10:3 8
+rise = 7:2 12:2 14:3 12 9:2 10:2 15:3 10
+summit = 19:4 17:3 14 15:2 19:2 20:3 15
+returnhome = 19:3 15 14:2 12:2 10:3 9 10:4
+wane = 5:4 9:3 7 3:4 7:4
+ground = 3:4 5:4 2:4 3:3 _
+rain = _:1 19:2 24 21:2 _:2 22:3/2 19:1/2 15:2 20 _:3
+ripple = 19 15:1/2 12:1/2 _:2 17 24 19:2 21:2 17 _:1 15:2 _:2
+drops = _:3 12 _:3 14 _:3 10 _:3 15
+under = _:2 7 _:4 12 _:2 9 _:2 10:2 _
+openingorgan = cresc 0.36 0.6 [(-9 -2):4 (-5 2):4 (-4 3):4 (-2 5):4]
+  vel 0.57 [(0 7):4 (-4 3):4 (-7 0):4 (-5 2):4]
+  dim 0.61 0.25 [(-9 -2):4 (-5 2):4 (-2 5):4 (-9 -2):3 _]
+openingpedal = vel 0.63 [-21:7 _ -16:4 -14:4 -24:5 -16:3 -19:4 -17:3 _ -21:4 -17:4 -14:4 -21:3 _]
+openingsoprano = _:2 cresc 0.25 0.65 [10:3 9:3 8:4 10:3 12]
+  vel 0.64 [15:3 14 12:2 10:2 7:3 9 10:4]
+  dim 0.62 0.25 [12:3 10 9:3 7 5:3 2 3:3 _]
+openingalto = vel 0.55 [3:4 2:4 0:3 3 5:4] cresc 0.43 0.7 [7:4 8:3 7 5:3 3 2:4]
+  dim 0.59 0.23 [3:4 2:3 0 -2:3 0 -2:3 _]
+openingglass = vel 0.66 [19:1/2 22:3/2 _:3 21 _:2 20:2 15 _:3 17:2]
+  vel 0.57 [19:3/2 24:1/2 _:3 20 _:2 19:1/2 14:3/2 _:2 17:2 14:2]
+  dim 0.64 0.29 [22:2 19 _:2 21:3 17:2 14 _:1 15 _:3]
+openinganswer = vel 0.5 [_:3 15 _:3 14 _:3 12 _:3 10 _:3 15 _:3 12 _:2 10 _:4 9 _:3 10 _:3 9 _:2 5 _:5]
+
+organ: openingorgan
+  vel 0.48 [window window] cresc 0.4 0.57 [chapelturn]
+  _:16 dim 0.48 0.27 [chapelturn] _:16
+  cresc 0.37 0.62 [chapelturn window chapelturn]
+  vel 0.5 [window] dim 0.51 0.22 [(-9 -2):8 (-5 2):8 (-2 5):4 (-4 3):4 (-9 -2):6 _:2]
+pedal: openingpedal
+  vel 0.55 [winbass*2 turnbass]
+  dim 0.46 0.25 [turnbass] _:16 vel 0.45 [winbass]
+  cresc 0.41 0.64 [turnbass winbass turnbass]
+  vel 0.49 [winbass -21:8 -17:8 -14:4 -16:4 -21:6 _:2]
+soprano: openingsoprano
+  vel 0.5 [dawn] cresc 0.38 0.62 [dawn rise]
+  _:16 dim 0.5 0.29 [rise] vel 0.4 [dawn]
+  cresc 0.4 0.65 [rise summit returnhome]
+  dim 0.5 0.26 [dawn 10:5 9:3 7:6 5:2 2:4 0:4 3:5 _:3]
+alto: openingalto
+  vel 0.51 [wane*2 ground]
+  vel 0.42 [ground] _:16 vel 0.37 [wane]
+  cresc 0.4 0.66 [ground wane ground]
+  dim 0.52 0.23 [wane 3:6 5:2 2:5 0:3 -2:4 -4:4 -2:6 _:2]
+glass: openingglass
+  vel 0.42 [rain] _:16 vel 0.49 [ripple]
+  vel 0.59 [ripple*2 rain]
+  _:16 vel 0.46 [rain ripple]
+  dim 0.56 0.21 [rain 19:3 _:3 15:2 17:4 _:4 14:3 _ 12:2 19:2 15:3 _:5]
+answer: openinganswer
+  _:16 vel 0.45 [drops under]
+  vel 0.48 [under under drops]
+  vel 0.47 [under drops] _:16
+  vel 0.36 [drops] _:32

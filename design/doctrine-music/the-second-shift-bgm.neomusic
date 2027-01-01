@@ -1,0 +1,140 @@
+-- The Second Shift | Terra II | The Recreators
+-- 96 bars. A missing tooth in the mallet wheel is answered by a cello.
+tempo 120
+meter 4
+tuning 12 at C4
+sound reeds = gain (velocity * adsr 0.065 0.25 0.91 0.32) sampled "vsco/clarinet.sfz"
+sound brass = gain (velocity * adsr 0.12 0.37 0.86 0.42) sampled "vsco/horn.sfz"
+sound strings = gain (velocity * adsr 0.23 0.4 0.85 0.56) sampled "vsco/violas.sfz"
+sound wheel = lowpass (hz 3900) 0.08 sampled "vsco/marimba.sfz"
+sound pluck = gain (velocity * adsr 0.003 0.22 0.7 0.18) sampled "vsco/cello-pizz.sfz"
+sound wire = gain (velocity * adsr 0.045 0.3 0.83 0.29) lowpass (hz 228) 0.1 sampled "bass/fashionbass.sfz"
+sound felt = gain (velocity * adsr 0.008 0.4 0.85 0.6) sampled "acoustic/salamander.sfz"
+sound iron = lowpass (hz 4650) 0.06 sampled "vsco/anvil.sfz"
+sound rivet = lowpass (hz 3500) 0.08 sampled "vsco/brake-drum.sfz"
+sound boot = lowpass (hz 1250) 0.05 sampled "rock/kick.sfz"
+sound brush = lowpass (hz 3400) 0.08 sampled "rock/snare-edge.sfz"
+sound leather = lowpass (hz 1800) 0.04 sampled "rock/tom-18.sfz"
+sound teeth = gain (velocity * adsr 0.001 0.016 0.015 0.012) lowpass (hz 5500) 0.15 (noise + gain 0.35 tone square)
+reverb hall wet 0.34
+master rate 44100 bits 24 peak 0.79 tail 3
+instrument clarinet = reeds gain 2.8 pan 0.14 send 0.49
+instrument horn = brass gain 3.7 pan -0.21 send 0.45
+instrument violas = strings gain 1.35 pan 0.29 send 0.55
+instrument mallets = wheel gain 2.65 pan -0.32 send 0.39
+instrument cello = pluck gain 2.35 pan 0.24 send 0.28 staff bass
+instrument bass = wire gain 10.4 send 0.03 staff bass
+instrument piano = felt gain 1.75 pan -0.09 send 0.47
+instrument anvil = iron gain 0.82 pitch 60 pan 0.39 send 0.50
+instrument brake = rivet gain 1.02 pitch 60 pan -0.38 send 0.42
+instrument kick = boot gain 0.94 pitch 36 send 0.08
+instrument snare = brush gain 1.18 pitch 38 pan 0.06 send 0.21
+instrument ratchet = teeth gain 0.072 pan 0.31 send 0.16
+instrument tom = leather gain 1.05 pitch 43 send 0.26
+
+-- Three eight-bar routes through the workshop. Hand each player the
+-- same root, third and fifth, with space to turn the chord upside down.
+floorcog = cog 2 5 9 cog -5 -1 2 cog -7 -3 0 cog 0 4 7 cog -2 2 5 cog -5 -2 2 cog 4 7 11 cog -3 1 4
+floorspin = spin 2 5 9 spin -5 -1 2 spin -7 -3 0 spin 0 4 7 spin -2 2 5 spin -5 -2 2 spin 4 7 11 spin -3 1 4
+floorpin = pin 2 5 9 pin -5 -1 2 pin -7 -3 0 pin 0 4 7 pin -2 2 5 pin -5 -2 2 pin 4 7 11 pin -3 1 4
+floordrive = drive 2 5 9 drive -5 -1 2 drive -7 -3 0 drive 0 4 7 drive -2 2 5 drive -5 -2 2 drive 4 7 11 drive -3 1 4
+floortread = tread 2 5 9 tread -5 -1 2 tread -7 -3 0 tread 0 4 7 tread -2 2 5 tread -5 -2 2 tread 4 7 11 tread -3 1 4
+floorresting = resting 2 5 9 resting -5 -1 2 resting -7 -3 0 resting 0 4 7 resting -2 2 5 resting -5 -2 2 resting 4 7 11 resting -3 1 4
+floorring = ring 2 5 9 ring -5 -1 2 ring -7 -3 0 ring 0 4 7 ring -2 2 5 ring -5 -2 2 ring 4 7 11 ring -3 1 4
+floorchop = chop 2 5 9 chop -5 -1 2 chop -7 -3 0 chop 0 4 7 chop -2 2 5 chop -5 -2 2 chop 4 7 11 chop -3 1 4
+floorbow = bow 2 5 9 bow -5 -1 2 bow -7 -3 0 bow 0 4 7 bow -2 2 5 bow -5 -2 2 bow 4 7 11 bow -3 1 4
+gantrycog = cog -2 2 5 cog 0 4 7 cog 2 5 9 cog -7 -3 0 cog -5 -1 2 cog -3 0 4 cog -2 2 5 cog -3 1 4
+gantryspin = spin -2 2 5 spin 0 4 7 spin 2 5 9 spin -7 -3 0 spin -5 -1 2 spin -3 0 4 spin -2 2 5 spin -3 1 4
+gantrypin = pin -2 2 5 pin 0 4 7 pin 2 5 9 pin -7 -3 0 pin -5 -1 2 pin -3 0 4 pin -2 2 5 pin -3 1 4
+gantrydrive = drive -2 2 5 drive 0 4 7 drive 2 5 9 drive -7 -3 0 drive -5 -1 2 drive -3 0 4 drive -2 2 5 drive -3 1 4
+gantrytread = tread -2 2 5 tread 0 4 7 tread 2 5 9 tread -7 -3 0 tread -5 -1 2 tread -3 0 4 tread -2 2 5 tread -3 1 4
+gantryresting = resting -2 2 5 resting 0 4 7 resting 2 5 9 resting -7 -3 0 resting -5 -1 2 resting -3 0 4 resting -2 2 5 resting -3 1 4
+gantryring = ring -2 2 5 ring 0 4 7 ring 2 5 9 ring -7 -3 0 ring -5 -1 2 ring -3 0 4 ring -2 2 5 ring -3 1 4
+gantrychop = chop -2 2 5 chop 0 4 7 chop 2 5 9 chop -7 -3 0 chop -5 -1 2 chop -3 0 4 chop -2 2 5 chop -3 1 4
+gantrybow = bow -2 2 5 bow 0 4 7 bow 2 5 9 bow -7 -3 0 bow -5 -1 2 bow -3 0 4 bow -2 2 5 bow -3 1 4
+roofcog = cog -7 -3 0 cog -3 0 4 cog -2 2 5 cog 0 4 7 cog -5 -2 2 cog 2 5 9 cog 4 7 11 cog -3 1 4
+roofspin = spin -7 -3 0 spin -3 0 4 spin -2 2 5 spin 0 4 7 spin -5 -2 2 spin 2 5 9 spin 4 7 11 spin -3 1 4
+roofpin = pin -7 -3 0 pin -3 0 4 pin -2 2 5 pin 0 4 7 pin -5 -2 2 pin 2 5 9 pin 4 7 11 pin -3 1 4
+roofdrive = drive -7 -3 0 drive -3 0 4 drive -2 2 5 drive 0 4 7 drive -5 -2 2 drive 2 5 9 drive 4 7 11 drive -3 1 4
+rooftread = tread -7 -3 0 tread -3 0 4 tread -2 2 5 tread 0 4 7 tread -5 -2 2 tread 2 5 9 tread 4 7 11 tread -3 1 4
+roofresting = resting -7 -3 0 resting -3 0 4 resting -2 2 5 resting 0 4 7 resting -5 -2 2 resting 2 5 9 resting 4 7 11 resting -3 1 4
+roofring = ring -7 -3 0 ring -3 0 4 ring -2 2 5 ring 0 4 7 ring -5 -2 2 ring 2 5 9 ring 4 7 11 ring -3 1 4
+roofchop = chop -7 -3 0 chop -3 0 4 chop -2 2 5 chop 0 4 7 chop -5 -2 2 chop 2 5 9 chop 4 7 11 chop -3 1 4
+roofbow = bow -7 -3 0 bow -3 0 4 bow -2 2 5 bow 0 4 7 bow -5 -2 2 bow 2 5 9 bow 4 7 11 bow -3 1 4
+cog #r #t #v = [r _ v [t + 12] _ v [r + 12] _]:1/2
+spin #r #t #v = [r v [r + 12] [t + 12] v _ [r + 12] t]:1/2
+pin #r #t #v = [_ [r - 12] _ _ [v - 12] _ _ [t - 12]]:1/2
+tread #r #t #v = [r - 24]:3/2 _:1/2 [v - 24] [r - 12]:1/2 _:1/2
+drive #r #t #v = [r - 24] [r - 12]:1/2 [v - 24] _:1/2 [r - 24]
+resting #r #t #v = [r - 24]:3 _:1
+bow #r #t #v = [t & v]:4
+ring #r #t #v = [r & v & [t + 12]]:2 _:1 [v + 12]:1/2 _:1/2
+chop #r #t #v = _:1/2 [t & v & [r + 12]]:1/2 _:3/2 [v & [t + 12]]:1/2 _
+empty = _:32
+-- A spring winds up against the downbeat, then slips backwards.
+windup = _:6 [18 _ 21 23 _ 18 16 _]:1/4
+slip = _:14 [23 21 18 16 14 _ _ _]:1/4
+
+-- A syncopated call, then a longer answer crossing the bar line.
+call = _:1/2 9:1/2 14 17:1/2 16:1/2 12 11:3/2 7:1/2 9:3/2 _:1/2
+  12 9:1/2 5:1/2 7 9 4:2 _:1/2 4:1/2 7
+answer = 10:3/2 14:1/2 17 12 10:1/2 7:1/2 5 2:3/2 _:1/2
+  4:1/2 7:1/2 11 14:3/2 11:1/2 13:2 9 _:1
+lift = 5:2 10:3/2 9:1/2 7 12:2 16 17:3 14:1/2 12:1/2 9:2 _:1 5
+  7 11 14:3/2 19:1/2 16 12:1/2 9:1/2 12:2 14:3/2 10:1/2 5 7 9:3 _
+sun = 9:3 12 16:2 12 9 10:3/2 14:1/2 17:2 19:3 _:1
+  17 14 10:3/2 7:1/2 9:2 5 2 4:3/2 7:1/2 11 14 13:3 _:1
+echoes = _:6 2 7 _:5 4:1/2 5:1/2 7:2 _:6 5 2 _:4 4 1 9:2
+low = 2:3 -3 -1:2 2:2 5:3 0 4:2 0:2 2:3 5 7:2 2:2 4:3 7 1:3 _
+
+-- Short strokes follow the gearing rather than a backbeat.
+pawl = [0 _ _ 0 _ _ 0 _]:1/2
+hammer = [0 _ _ _ _ _ _ 0 _ _ _ 0 _ _ _ _]:1/2
+works = [0 _ _ 0 _ _ 0 _ 0 _ _ _ _ 0 0 _]:1/2
+rim = [_ _ 0 _ _ _ 0 _ _ _ 0 _ _ 0 _ _]:1/2
+roll = _:12 [0 _ _ 0 0 _ 0 0]:1/2
+ironmark = _:3 0 _:9 0 _:2
+halfshift = _:16 answer
+back = _:16 5:3 2 7:2 10:2 11:3 7 4:2 1 _
+home = call 10:2 5 2 7:3 5 4:3 _:1 1:2 _:2
+-- Each line spans four eight-bar sections. The third line pulls the
+-- mechanism apart again so the first crank of the loop has room.
+clarinet: humanize 17 [vel 0.52 [halfshift] cresc 0.58 0.78 [call answer] vel 0.52 [echoes] vel 0.74 [call answer]
+  vel 0.77 [sun] empty dim 0.66 0.43 [home] vel 0.59 [echoes]
+  vel 0.76 [call answer] cresc 0.59 0.83 [lift] vel 0.77 [sun] dim 0.57 0.36 [back]]
+horn: vel 0.58 [empty low [lift - 12] back]
+  cresc 0.47 0.75 [[sun - 12] [lift - 12]] empty vel 0.55 [[sun - 12]]
+  vel 0.72 [low [lift - 12]] vel 0.62 [[sun - 12]] empty
+violas: vel 0.46 [empty floorbow gantrybow floorbow]
+  cresc 0.48 0.69 [roofbow gantrybow] empty vel 0.43 [roofbow]
+  vel 0.58 [floorbow gantrybow roofbow] dim 0.45 0.21 [floorbow]
+piano: vel 0.58 [floorring empty gantrychop floorchop]
+  vel 0.64 [roofring gantrychop] vel 0.48 [floorring roofring]
+  vel 0.69 [floorchop gantrychop roofring] dim 0.57 0.29 [floorring]
+mallets: humanize 9 [cresc 0.46 0.72 [floorcog] vel 0.54 [floorcog gantryspin floorcog]
+  empty vel 0.65 [gantryspin] vel 0.39 [floorcog] cresc 0.42 0.72 [roofspin]
+  vel 0.62 [floorspin gantrycog roofspin] dim 0.60 0.34 [floorcog]]
+cello: vel 0.73 [floorpin floorpin gantrypin floorpin]
+  vel 0.68 [roofpin gantrypin] empty cresc 0.38 0.78 [roofpin]
+  vel 0.83 [floorpin gantrypin roofpin] empty
+bass: vel 0.64 [floorresting floortread gantrydrive floortread]
+  vel 0.69 [rooftread gantrydrive] empty cresc 0.45 0.68 [roofresting]
+  vel 0.72 [floordrive gantrydrive rooftread] dim 0.62 0.28 [floorresting]
+brake: vel 0.40 [hammer*4 hammer*4 empty hammer*4]
+  empty vel 0.53 [pawl*8] empty vel 0.34 [hammer*4]
+  vel 0.47 [hammer*4 pawl*8 hammer*4] empty
+anvil: vel 0.43 [empty ironmark*2 ironmark*2 empty]
+  vel 0.52 [empty ironmark*2 empty empty]
+  vel 0.52 [ironmark*2 ironmark*2 empty empty]
+kick: vel 0.65 [empty hammer*4 works*4 hammer*4]
+  vel 0.72 [works*4 works*4] empty cresc 0.34 0.67 [hammer*4]
+  vel 0.76 [works*4 works*4 hammer*4] empty
+snare: vel 0.44 [empty empty rim*4 empty]
+  vel 0.50 [rim*4 rim*4 empty empty]
+  vel 0.57 [rim*4 rim*4 rim*4] empty
+tom: vel 0.62 [empty _:16 roll roll*2 _:16 roll]
+  vel 0.65 [hammer*4 roll*2 empty _:16 roll]
+  vel 0.72 [roll*2 hammer*4 roll*2] empty
+ratchet: vel 0.52 [windup*4 slip*2 windup*4 slip*2]
+  vel 0.60 [empty windup*4 empty slip*2]
+  vel 0.63 [windup*4 slip*2 windup*4] dim 0.58 0.22 [slip*2]

@@ -361,10 +361,10 @@ landscapes u =
 matchTracks m a b =
   (live, _) = Gm.tuned 1000 (Md.tune { m | title=0, screen=Md.scrPlay, myFac=a, enFac=b } 450);
   st = live.soundtrack;
-  count = 5 + (if a < 4 then 1 else 0) + (if b < 4 and b != a then 1 else 0);
+  count = 5 + (if a < 4 or a==6 then 1 else 0) + (if (b < 4 or b==6) and b != a then 1 else 0);
   st.pool == Music.eligible 0 b a and List.length st.pool == count and
     List.all (fn id -> List.member id st.pool) [0,1,2,3,4] and
-    List.all (fn f -> List.member (5 + f) st.pool == (a == f or b == f)) [0,1,2,3] and
+    List.all (fn f -> List.member (5 + f) st.pool == (a == f or b == f)) [0,1,2,3,6] and
     List.member st.track st.pool and shuffleCheck live [st.track] (4 * count).
 
 playlist u =
@@ -375,9 +375,17 @@ playlist u =
   (silent, none) = Gm.tuned 200000 off;
   (again, _) = Gm.tuned 201000 (Md.tune silent 450);
   (path, duration) = Music.entry on.soundtrack.track;
-  factions = [0,1,2,3,4,5];
+  factions = [0,1,2,3,4,5,6];
+  _ = check "playlist: faction recordings use the full 200-second masters"
+    (Music.entry 5 == ("models/music/sunday-at-the-airfield-bgm.mp3",200000) and
+     Music.entry 6 == ("models/music/the-fifth-gate-bgm.mp3",200000) and
+     Music.entry 7 == ("models/music/no-central-clock-bgm.mp3",200000) and
+     Music.entry 8 == ("models/music/a-room-for-every-name-bgm.mp3",200000));
+  _ = check "playlist: The Second Shift plays once in a Recreator mirror and stays off the title"
+    (Music.eligible 0 6 6 == Music.shared + [11] and Music.eligible 1 6 6 == Music.shared and
+     Music.entry 11 == ("models/music/the-second-shift-bgm.mp3",192000));
   _ = check "playlist: title plays only shared tracks" (on.soundtrack.pool == [0,1,2,3,4] and shuffleCheck on [on.soundtrack.track] 20);
-  _ = check "playlist: all 36 matchups shuffle only eligible tracks for four cycles"
+  _ = check "playlist: all 49 matchups shuffle only eligible tracks for four cycles"
     (List.all (fn a -> List.all (fn b -> matchTracks m a b) factions) factions);
   playing = { on.soundtrack | pool=[0,1,2,3,4,5,6], track=5, bag=[6,1] };
   battle = { on | title=0, screen=Md.scrPlay, music=1, myFac=0, enFac=1, soundtrack=playing };

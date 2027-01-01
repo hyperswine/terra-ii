@@ -1,0 +1,106 @@
+-- No Central Clock | Automaton Network | Terra II | 3:20 loop
+-- Boot / Packet loss / Sleep / Split brain / Reconnect (40 seconds each)
+-- Sixteen groups of seven. The lead rotates its rests while the kick keeps 3+2+2.
+tempo 168
+meter 7
+tuning 12 at C4
+sound pulse = gain (velocity * adsr 0.004 0.12 0.26 0.085) lowpass (hz 2600) 0.15 (tone square + gain 0.31 bend 12 tone triangle)
+sound digit = gain (velocity * adsr 0.002 0.063 0.08 0.067) (tone sine + gain 0.34 bend 19 tone sine)
+sound grit = gain (velocity * adsr 0.009 0.14 0.43 0.08) lowpass (hz 455) 0.16 (tone saw + gain 0.54 bend -12 tone sine)
+sound cloud = gain (velocity * adsr 0.14 0.26 0.46 0.37) lowpass (hz 920) 0.12 (tone saw + bend 0.13 tone saw)
+sound boot = sampled "rock/kick.sfz"
+sound hiss = gain (velocity * adsr 0.001 0.024 0.01 0.018) noise
+sound crack = gain (velocity * adsr 0.001 0.12 0.02 0.054) (noise + gain 0.45 tone triangle)
+reverb hall wet 0.15
+master rate 44100 bits 24 peak 0.77 tail 2
+instrument node = pulse gain 0.29 pan -0.07 send 0.26
+instrument bit = digit gain 0.24 pan 0.48 send 0.32
+instrument mirror = digit gain 0.19 pan -0.48 send 0.32
+instrument sub = grit gain 0.74 send 0.02
+instrument mesh = cloud gain 0.13 send 0.39
+instrument kick = boot gain 1.8 pitch 36 send 0.02
+instrument hat = hiss gain 0.16 pitch 48 pan -0.27 send 0.12
+instrument snap = crack gain 0.42 pitch 51 pan 0.18 send 0.16
+one = [6 _ 13 18 _ 13 _ 9 _ 8 9 _ 13 _]:1/2
+two = [_ 6 _ 13 18 _ 16 _ 13 9 _ _ 8 9]:1/2
+three = [18 21 _ 13 _ 16 18 _ 9 _ 13 8 _ _]:1/2
+transmit = [18 _ _ 25 _ 21 _ _ 18 _ 25 _ 20 _]:1/2
+relay = [_ 13 _ _ 18 _ _ 21 _ _ _ 20 _ 13]:1/2
+step #r = [r _ r [r + 12] _ _ r _ [r + 7] _ r _ _ [r + 12]]:1/2
+wire = step -18 step -18 step -21 step -14
+drop = step -22 step -15 step -18 step -13
+beat = 0 _ _ 0 _ 0 _
+flip = [0 _ _ _ _ 0 0 _ _ 0 _ _ 0 _]:1/2
+tick = [_ 0 _ 0 0 _ _ 0 _ 0 _ 0 0 _]:1/2
+cut = [_ _ _ _ 0 _ _ _ _ _ _ _ 0 _]:1/2
+packet = [6 9 _ 13 _ 18 _ _ 16 13 _ 9 8 _]:1/2
+fault = [18 _ _ 6 9 _ 13 _ 9 6 _ 13 16 18]:1/2
+sequence = [packet - 2] [fault + 3] [packet - 5] two
+fracture = [fault - 4] [packet - 1] [fault + 3] one
+climb = [one - 3] [fault - 1] packet [three + 2]
+route = step -20 step -15 step -23 step -18
+cutout = step -22 step -19 step -15 step -18
+surge = step -21 step -19 step -18 step -16
+scatter = [relay - 2] [transmit + 3] [relay - 5] transmit
+reply = [transmit - 2] [relay + 3] [transmit - 5] relay
+clock = [transmit - 4] [relay - 1] [transmit + 3] relay
+offset = [relay - 4] [transmit - 1] [relay + 3] transmit
+rising = [transmit - 3] [relay - 1] transmit [relay + 2]
+raised = [relay - 3] [transmit - 1] relay [transmit + 2]
+wash = (-8 -1 7):5 _:2 (-3 4 12):5 _:2 (-11 -4 4):5 _:2 (-6 1 9):5 _:2
+padset = (-6 1 9):7 (-6 1 8):7 (-9 -2 6):7 (-2 5 10):7
+topline = (-9 -2 6):4 _:3 (-7 0 8):4 _:3 (-6 1 9):4 _:3 (-4 3 11):4 _:3
+broken = [0 _ _ 0 _ _ _ 0 0 _ _ _ 0 _]:1/2
+fragment = [0 _ _ 0 _ 0 0 _ _ 0 _ 0 0 0]:1/2
+reversehit = [_ _ 0 _ _ _ _ _ _ _ 0 _ _ _]:1/2
+openingnode = gate 0.72 [vel 0.7 [one two [one - 3] [two + 4]] vel 0.8 [[three - 4] [two + 3] three [one + 5]]
+  _:14 vel 0.58 [[three - 3] [two + 4]] vel 0.83 [[one - 4] [three + 3] two [three + 5]]]
+openingbit = vel 0.56 [transmit*2 [transmit - 3] [transmit + 4] _:28 transmit*2 [transmit - 3] [transmit + 4] [transmit - 4] [transmit + 3] transmit [transmit + 5]]
+openingmirror = vel 0.54 [_:28 [relay - 4] [relay + 3] relay [relay + 5] relay*2 [relay - 3] [relay + 4] [relay - 4] [relay + 3] relay [relay + 5]]
+openingsub = gate 0.79 [vel 0.78 [wire drop] _:14 vel 0.58 [step -21 step -14] vel 0.87 [drop]]
+openingmesh = vel 0.55 [_:28 (-10 -3 2):6 _ (-3 4 8):6 _ (-6 1 9):6 _ (-1 6 11):6 _
+  (-6 1 9):7 (-6 1 8):7 (-9 -2 6):7 (-2 5 10):7 _:28]
+openingkick = vel 0.88 [beat*3 flip [beat flip]*2 _:14 beat flip [beat flip]*2]
+openinghat = vel 0.53 [tick*8 _:7 tick*7]
+openingsnap = vel 0.78 [_:14 cut*6 _:14 cut*6]
+
+node: openingnode
+  gate 0.61 [vel 0.71 [sequence] _:28 vel 0.82 [fracture sequence]]
+  _:28 vel 0.47 [stretch 2 [one two]] _:28 cresc 0.45 0.66 [stretch 2 [three two]]
+  gate 0.84 [vel 0.83 [fracture climb sequence climb]]
+  gate 0.73 [vel 0.69 [one two [one - 3] [two + 4] sequence] dim 0.71 0.39 [fracture one _:7 three _:7]]
+bit: openingbit
+  vel 0.59 [scatter*2] vel 0.49 [clock scatter]
+  vel 0.46 [clock scatter] _:28 vel 0.51 [clock]
+  vel 0.65 [clock rising scatter rising]
+  vel 0.52 [transmit*2 [transmit - 3] [transmit + 4] scatter] _:28 dim 0.47 0.26 [clock]
+mirror: openingmirror
+  vel 0.49 [reply reply offset reply]
+  _:28 vel 0.53 [reply offset offset]
+  vel 0.61 [offset raised reply raised]
+  vel 0.45 [relay*2 [relay - 3] [relay + 4] reply offset] _:28
+sub: openingsub
+  vel 0.79 [route route cutout route]
+  _:28 vel 0.57 [route] _:28 cresc 0.43 0.69 [wire]
+  gate 0.87 [vel 0.81 [cutout surge route surge]]
+  vel 0.76 [wire route cutout] dim 0.65 0.38 [wire]
+mesh: openingmesh
+  _:28 vel 0.55 [wash] _:28 vel 0.49 [wash]
+  vel 0.53 [padset wash padset padset]
+  _:28 vel 0.58 [topline wash topline]
+  vel 0.44 [padset wash padset] _:28
+kick: openingkick
+  vel 0.83 [[broken flip beat broken]*2] _:14 vel 0.81 [flip*2 broken*4]
+  _:56 vel 0.68 [[beat _:7]*2] cresc 0.54 0.85 [beat*4]
+  vel 0.87 [[broken flip flip beat]*4]
+  vel 0.8 [[beat flip]*4 broken*4] vel 0.59 [beat*2] _:14
+hat: openinghat
+  vel 0.56 [[fragment tick]*4] _:14 vel 0.49 [fragment*6]
+  vel 0.39 [[tick _:7]*4] _:28 cresc 0.3 0.61 [fragment*4]
+  vel 0.59 [[tick fragment fragment tick]*4]
+  dim 0.58 0.27 [tick*4 fragment*4 tick*4] _:28
+snap: openingsnap
+  vel 0.74 [[cut cut reversehit cut]*4]
+  _:84 vel 0.56 [cut*4]
+  vel 0.8 [[reversehit cut]*8]
+  vel 0.68 [cut*8 reversehit*4] _:28

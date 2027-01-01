@@ -1,0 +1,93 @@
+-- Sunday at the Airfield | Republic VI | Terra II | 3:20 loop
+-- Taxi / Crosswind / Gliding / Festival / Touchdown (40 seconds each)
+tempo 144
+meter 3
+tuning 12 at C4
+sound silk = gain (velocity * adsr 0.002 0.4 0.88 0.23) sampled "acoustic/meta-nylon-finger.sfz"
+sound air = gain (velocity * adsr 0.034 0.2 0.92 0.21) sampled "vsco/flute.sfz"
+sound gut = gain (velocity * adsr 0.004 0.34 0.78 0.15) sampled "vsco/bass-pizz.sfz"
+sound hand = lowpass (hz 3800) 0.1 sampled "vsco/conga.sfz"
+sound stick = sampled "vsco/claves.sfz"
+sound sun = sampled "vsco/harp.sfz"
+reverb hall wet 0.24
+master rate 44100 bits 24 peak 0.78 tail 2
+instrument guitar = silk gain 3.4 pan -0.22 send 0.23
+instrument flute = air gain 1.55 pan 0.16 send 0.44
+instrument bass = gut gain 2.25 send 0.15
+instrument conga = hand gain 0.79 pitch 60 pan -0.32 send 0.24
+instrument claves = stick gain 0.39 pitch 60 pan 0.39 send 0.2
+instrument harp = sun gain 1.72 pan 0.27 send 0.31
+pick #a #b #c #d = [a c d b c d]:1/2
+strum #a #b #c #d = [a _ [c & d] b [c & d] _]:1/2
+shore = pick -5 2 7 11 pick -3 4 7 12 pick -1 2 6 11 pick -8 -1 4 7
+field = pick -12 -5 4 9 pick -5 2 7 11 pick -3 4 7 12 pick -10 -3 6 9
+dance = strum -8 -1 4 7 strum -12 -5 4 11 strum -5 2 7 11 strum -10 -3 6 12
+skip #a #b = a:3/2 b _:1/2
+breeze = [_ 11 14 16 14 9] [12:2 11 7:2 9] [11 14 18 16:2 14] [11:4 _ 7]
+returning = [9:2 12 16:2 14] [11:2 7 9 11 14] [16:2 12 9:2 7] [6:3 _ 2 6]
+hill = pick -8 -1 4 7 pick -3 4 7 12 pick -10 -3 6 9 pick -5 2 7 11
+pass = strum -12 -5 4 7 strum -1 6 9 14 strum -8 -1 4 11 strum -10 -3 6 12
+slowpick = [-8 -1 4 7 11 7 -12 -5 4 7 12 7 -5 2 7 9 11 7 -10 -3 6 9 12 6]
+hillbass = skip -20 -25 skip -27 -20 skip -22 -27 skip -29 -22
+passbass = skip -24 -17 skip -25 -18 skip -20 -25 skip -22 -27
+dancebass = skip -20 -25 skip -24 -17 skip -29 -22 skip -22 -27
+halfhome = skip -29 -22 skip -27 -20 skip -25 -22 skip -20 -25
+farbass = skip -24 -17 skip -29 -22 skip -27 -20 skip -22 -27
+homebass = halfhome farbass
+restbass = -20:3 -24:3 -29:3 -22:3
+ridge = [16 19 23 19:2 16 12:2 9 7 9 12 14:2 9 6:2 9 11:3 7:2 _]:1/2
+lake = [12:3 16 19 16 18:2 14 11:2 9 7 11 16 19:2 14 12:2 9 6:3]:1/2
+carousel = [7 11 16 19:2 16 12:2 16 19:2 21 23:2 19 14:2 11 12 9 6 2:2 _]:1/2
+sail = 11:3 7:2 4 7:4 4:2 9:3 11:2 14 12:2 9 6:2 _
+breezehalf = [breeze]:1/2
+farcall = 12:2 16 14:3 12:2 9 6:3
+festival = [4 7 11 16 14 11 12 9 7 4 0 4 7 11 14 19 14 11 9 6 2 0 2 6]:1/2
+echohill = (4 11) _ 16 (7 12) _ 16 (6 9) _ 14 (7 11):2 _
+echolake = (4 12) _ 19 (6 11) _ 18 (7 11) _ 16 (6 12):2 _
+echoend = 7 11 14 12 9 7 6 11 14 7:2 _
+clouds = [4 7 11 16 19 23 24 19 16 12 7 4 7 9 11 14 19 23 21 18 14 12 9 6]
+heel = [0 _ _ 0 _ 0 _ _ 0 0 _ _]:1/2
+tapstep = [_ 0 0 _ 0 _ 0 _ 0 _ _ 0]:1/2
+clave = [_ _ 0 _ 0 _ 0 _ _ _ _ 0]:1/2
+openingguitar = humanize 7 [vel 0.72 [shore field] cresc 0.62 0.88 [dance*2] vel 0.77 [shore field] dim 0.83 0.51 [dance shore]]
+openingbass = vel 0.75 [[skip -29 -22 skip -27 -20 skip -25 -22 skip -20 -25 skip -24 -17 skip -29 -22 skip -27 -20 skip -22 -27]
+  [skip -20 -25 skip -24 -17 skip -29 -22 skip -22 -27]*2
+  skip -29 -22 skip -27 -20 skip -25 -22 skip -20 -25 skip -24 -17 skip -29 -22 skip -27 -20 skip -22 -27
+  skip -20 -25 skip -24 -17 skip -29 -22 skip -22 -27 skip -29 -22 skip -27 -20 -25:3 -20:2 _]
+openingflute = humanize 11 [vel 0.63 [[breeze returning]:1/2] _:12 cresc 0.48 0.78 [[16:2 19 23:2 19 16:3 14 12 11 14:2 11 7:2 9 12:3 9:2 6]:1/2]
+  vel 0.75 [[breeze returning]:1/2] dim 0.75 0.45 [16:2 14 12:2 9 11:3 9:2 6 7:3 _:9]]
+openingharp = _:24 vel 0.67 [[4 7 11 16 14 11 12 9 7 4 0 4 7 11 14 19 14 11 9 6 2 0 2 6]:1/2] _:12
+  vel 0.57 [[(7 14):2 _ (9 16):2 _ (11 18):2 _ (7 16):2 _]*2] _:12 vel 0.52 [7 11 14 12 9 7 6 11 14 7:2 _]
+openingconga = _:12 vel 0.59 [[0 _ _ 0 _ 0 _ _ 0 0 _ _]:1/2]*12 _:12
+openingclaves = _:24 vel 0.46 [[_ _ 0 _ 0 _ 0 _ _ _ _ 0]:1/2]*10 _:12
+
+guitar: openingguitar
+  humanize 4 [vel 0.73 [hill pass dance hill] cresc 0.58 0.85 [pass hill dance pass]]
+  vel 0.57 [slowpick slowpick] _:24 dim 0.59 0.42 [shore field]
+  vel 0.82 [dance hill pass dance] cresc 0.54 0.87 [hill dance shore field]
+  humanize 8 [vel 0.76 [shore field hill pass] dim 0.73 0.45 [dance shore field shore]]
+bass: openingbass
+  vel 0.74 [hillbass passbass dancebass hillbass passbass hillbass dancebass passbass]
+  _:24 vel 0.55 [restbass*2] _:24 vel 0.49 [homebass]
+  vel 0.79 [dancebass hillbass passbass dancebass hillbass dancebass homebass]
+  dim 0.76 0.46 [homebass hillbass passbass dancebass halfhome farbass halfhome]
+flute: openingflute
+  vel 0.69 [ridge lake] _:12 vel 0.6 [ridge] cresc 0.61 0.8 [lake ridge carousel lake]
+  vel 0.57 [sail] _:24 dim 0.68 0.44 [sail [breeze returning]:1/2]
+  vel 0.79 [carousel ridge lake carousel] _:12 cresc 0.62 0.85 [carousel [breeze returning]:1/2]
+  vel 0.68 [[breeze returning]:1/2 ridge lake] dim 0.67 0.39 [carousel breezehalf farcall 7:4 _:8]
+harp: openingharp
+  _:24 vel 0.66 [festival] _:12 vel 0.49 [echohill] _:12 vel 0.67 [festival echolake]
+  vel 0.56 [clouds*3] _:24
+  vel 0.6 [festival] _:24 vel 0.72 [festival echohill festival] _:24
+  _:24 vel 0.48 [echohill echolake festival] _:12 vel 0.42 [echolake echoend]
+conga: openingconga
+  vel 0.68 [[heel tapstep]*8]
+  _:72 vel 0.42 [heel*4]
+  vel 0.7 [[tapstep heel heel tapstep]*4]
+  dim 0.64 0.29 [[heel tapstep]*6] _:24
+claves: openingclaves
+  vel 0.51 [clave*4] _:12 vel 0.48 [clave*10]
+  _:96
+  vel 0.54 [clave*16]
+  vel 0.47 [clave*8] _:48

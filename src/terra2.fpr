@@ -34,10 +34,11 @@
 #: music ../models/music/after-the-snow.mp3
 #: music ../models/music/where-the-river-was.mp3
 #: music ../models/music/the-sky-we-carry.mp3
-#: music ../models/music/lanterns-on-the-causeway-bgm.mp3
-#: music ../models/music/the-long-standard-bgm.mp3
-#: music ../models/music/a-dissent-of-one-bgm.mp3
-#: music ../models/music/a-light-left-on-bgm.mp3
+#: music ../models/music/sunday-at-the-airfield-bgm.mp3
+#: music ../models/music/the-fifth-gate-bgm.mp3
+#: music ../models/music/no-central-clock-bgm.mp3
+#: music ../models/music/a-room-for-every-name-bgm.mp3
+#: music ../models/music/the-second-shift-bgm.mp3
 #: music ../models/music/valley-current.mp3
 profile extbase.
 
