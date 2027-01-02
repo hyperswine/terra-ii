@@ -38,7 +38,7 @@ Run `python3 scripts/bake-card-plates.py` with Pillow installed to rebuild
 the embedded plates from `art/cards/`. Recreator guns use Republic-style
 tracers, shells and muzzle flashes alongside the [mechanical cues](models/ambience/README.md#recreators).
 
-[Rules and card list](docs/2026-12-31-RECREATORS-FACTION-PROPOSAL.md) · [Trial results](evidence/recreators/README.md)
+[Rules and card list](docs/2026-12-31-RECREATORS-FACTION-PROPOSAL.md) · [Trial results](evidence/recreators/README.md) · [Verb policy](docs/2027-01-02-RECREATOR-VERB-POLICY.md) · [Reassemble and Ram](docs/2027-01-02-REASSEMBLE-AND-RAM.md)
 
 ## Install and run
 

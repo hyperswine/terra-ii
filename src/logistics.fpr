@@ -84,7 +84,7 @@ addScrap p z c amt = if amt <= 0 then p else setScrap p z c (scrapAt p z c + amt
 totalScrap p = L.fold (fn n x -> n + x) 0 p.scrap.
 
 tracksScrap m = hasScrap m or m.myFac==6 or m.enFac==6.
-scrapYield id = if Cd.heavy id then 2 else if L.member id [126,130,131] then 1 else 0.
+scrapYield id = if Cd.heavy id then 2 else if Cd.lightMachine id then 1 else 0.
 # What a capture pays after the per-turn cap, given what the captor already took.
 captureGrant m captor raw = if cappedCapture m then Int.max 0 (Int.min raw (2 - captor.capGot)) else raw.
 decayed m p = if scrapDecay m and m.tno % 2 == 0 then { p | scrap = L.map (fn x -> Int.max 0 (x - 1)) p.scrap } else p.
