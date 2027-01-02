@@ -106,6 +106,10 @@ way: 193 wins before and 193 after at Level 2, 171 and 174 at Level 3.
 - Ram competes with a free attack and costs 1 supply. If it should be used
   more, that is a card change (a cheaper Ram or more damage), not a policy one.
 
+Both questions were then measured and tried:
+[Reassemble and Ram](2027-01-02-REASSEMBLE-AND-RAM.md). They stay as
+situational verbs.
+
 ## Reproduction
 
 ```sh

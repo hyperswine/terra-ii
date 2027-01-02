@@ -250,7 +250,7 @@ threatTo m z c =
 # The best blow another ready fighter could land on the rear tile a push uncovers.
 followUp m c ac =
   L.fold (fn high j -> w=Bd.slotOf m.en 1 j;
-    if j<0 or j>4 or j==c or not (Ru.canAct w) or Bd.uKind w!=0 or w.mode!=0 or w.atk<=0 or Cd.airWing w.id then high
+    if j<0 or j>4 or (j==c and not (Ru.ramKeepsReady m)) or not (Ru.canAct w) or Bd.uKind w!=0 or w.mode!=0 or w.atk<=0 or Cd.airWing w.id then high
     else Int.max high (P.score champion m w.id (Ru.effAtk m 1 1 j) 2 ac)) 0 [ac - 1,ac,ac+1].
 
 recValue m id z c az ac bz bc =
@@ -292,10 +292,10 @@ recValue m id z c az ac bz bc =
     | Ef.Ram ->
         if Ru.ramBlocked q (Ru.ramColumn ac bz) then
           # Heavy resistance and armour reduce the blow, so ask the rules what lands.
-          (if Ru.combatDamage m id 0 1 ac 2>=enemy.hp and enemy.barrier==0 then 68 else 22)
+          (if Ru.combatDamage m id 0 1 ac (Ru.ramDamage m)>=enemy.hp and enemy.barrier==0 then 68 else 22)
         else if Bd.occ q 2 ac then
           # Push the cover aside first when another fighter can then hit the rear unit.
-          next=followUp m c ac; Int.max 38 (if next>0 then next+5 else 0)
+          next=followUp m c ac; Int.max 38 (if next>0 then next+5 else 0)+8*Ru.pushDamage m
         else 12
     | Ef.NoVerb -> 0 - 1.
 

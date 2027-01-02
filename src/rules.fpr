@@ -952,6 +952,18 @@ recVerb id = Ef.hasVerb id.
 refittable id = Ef.isRefit (Ef.verbOf id).
 recName id = Ef.verbName (Ef.verbOf id).
 recCost id = Ef.verbCost (Ef.verbOf id).
+# Rules trials for the two underused verbs, selected by m.recTrial and off in
+# every ordinary match (docs/2027-01-02-REASSEMBLE-AND-RAM.md):
+#   5 Ram is free            6 a blocked Ram deals 3
+#   7 a push also deals 1    8 Reassemble needs and spends 1 scrap
+# Trial 9 changes only the deck in the study driver.
+#  16 a Ram leaves the Breaker Ram ready, once a turn, so it can push and then attack
+# (10 to 15 are the study driver's control modes.)
+verbPrice m v = if m.recTrial==5 and v==Ef.Ram then 0 else Ef.verbCost v.
+ramDamage m = if m.recTrial==6 then 3 else 2.
+pushDamage m = if m.recTrial==7 then 1 else 0.
+frameScrap m = if m.recTrial==8 then 1 else 2.
+ramKeepsReady m = m.recTrial==16.
 recRow z = if z>2 then z - 2 else z.
 targetSide s v z = if Ef.verbHostile v or z>2 then 1-s else s.
 recTargets id = case Ef.verbReach (Ef.verbOf id) of
@@ -976,17 +988,17 @@ recOk m s z c az ac bz bc =
   same=az==bz and ac==bc; self=z==az and c==ac;
   near=Int.abs (ac - c)<=1;
   live=Hive.fighter a and not (Cd.decoy a.id); shown=live and a.down==0; home=shown and az<=2;
-  if not (canAct u and u.cripple==0 and p.stock>=Ef.verbCost v and boardTile r ac and az<=4) then False
+  if not (canAct u and u.cripple==0 and p.stock>=verbPrice m v and boardTile r ac and az<=4) then False
   else case v of
       Ef.Refit polished -> same and self and p.stock>=refitPrice p z c
-    | Ef.Reassemble -> az<=3 and near and Lg.scrapAt side r ac>=2 and bz==1 and boardTile bz bc and Int.abs (bc - c)<=1 and not (Bd.occ p bz bc)
+    | Ef.Reassemble -> az<=3 and near and Lg.scrapAt side r ac>=frameScrap m and bz==1 and boardTile bz bc and Int.abs (bc - c)<=1 and not (Bd.occ p bz bc)
     | Ef.Press -> live and same and az<=2 and not self
     | Ef.Calibrate -> shown and same and near and a.tuned==0
     | Ef.Overclock -> home and same and not self and ((az==1 and ac==c) or (az==z and Int.abs (ac - c)==1))
         and a.acted==1 and a.ready==0 and a.granted==0 and operational a and not (Cd.airWing a.id)
     | Ef.Hoist -> home and not self and boardTile bz bc and not (Bd.occ p bz bc) and
         (if bz==1 then Bd.uKind a!=1 and not (Cd.airWing a.id) else not (Cd.reserve a.id))
-    | Ef.Ram -> home and az==1 and near and bc==ac and (bz==1 or bz==2)
+    | Ef.Ram -> home and az==1 and near and bc==ac and (bz==1 or bz==2) and (not (ramKeepsReady m) or u.acted==0)
     | Ef.NoVerb -> False.
 
 # Direction is a choice even at an edge. Encode left/right as 1/2 at
@@ -1016,14 +1028,14 @@ recApply m s z c az ac bz bc =
         awake=Bd.setSide m s (Bd.setSlot p az ac {a | ready=1,granted=1,mode=0});
         resolveDamage True False awake s az ac (1,a.fp,a.barrier) Sfx.hit
     | Ef.Reassemble ->
-        cleared=Bd.setSide m ts (Lg.setScrap side r ac (Lg.scrapAt side r ac - 2));
+        cleared=Bd.setSide m ts (Lg.setScrap side r ac (Lg.scrapAt side r ac - frameScrap m));
         frame=Bd.mkExtended m.extended (Cd.cardOf Ef.salvageFrame) 0;
         watchFront (Bd.setSide cleared s (Bd.setSlot (Bd.sideOf cleared s) 1 bc frame)) s bc (0 - 1)
     | Ef.Calibrate ->
         strength=if s==ts then a.atk+1 else Int.max 0 (a.atk - 1);
         Bd.setSide m ts (Bd.setSlot side r ac {a | atk=strength,tuned=1})
     | Ef.Ram -> k=ramColumn ac bz;
-        if ramBlocked side k then unitHit m u.id ts 1 ac 2 else recMove m ts 1 ac 1 k
+        if ramBlocked side k then unitHit m u.id ts 1 ac (ramDamage m) else unitHit (recMove m ts 1 ac 1 k) u.id ts 1 k (pushDamage m)
     | Ef.NoVerb -> m.
 
 spatial p u = recVerb u.id or (Doc.hcp p and L.member u.id [70,74,75]).
@@ -1071,7 +1083,8 @@ spaceAct m s z c az ac bz bc =
     p=Bd.sideOf m s;
     u=Bd.slotOf p z c;
     if recVerb u.id then
-      charged=spend (Bd.setSide m s {p | stock=p.stock - recCost u.id}) s z c;
+      paid=Bd.setSide m s {p | stock=p.stock - verbPrice m (Ef.verbOf u.id)};
+      charged=if ramKeepsReady m and Ef.verbOf u.id==Ef.Ram then Bd.setSide paid s (Bd.setSlot (Bd.sideOf paid s) z c {u | acted=1}) else spend paid s z c;
       recApply (Md.note charged "{Md.sideName s}: {recName u.id}") s z c az ac bz bc
     else
       ts=spatialSide s u;
