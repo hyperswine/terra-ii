@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Recreator verbs as data.** Each card's verb is declared in one table
+  and the rules no longer compare card ids. Play is unchanged: 192 study
+  games printed the same lines before and after. The AI now hoists a fighter
+  to a tile where it has a target, presses a unit it is about to lose, and
+  rams cover aside for a second attacker. Hoist and Press are used more
+  often; the Recreators' win rate is unchanged (186 of 384 before and after).
+  [Results](docs/2027-01-02-RECREATOR-VERB-POLICY.md)
 - **Reserve costs.** Citadel Battalion costs 8 (was 6), Siege Mainframe 4
   (was 6), Throne of Dawn 4 (was 5) and Rift Behemoth 3 (was 4). In the original
   Level 2 validation without logistics, factions deployed their reserve in

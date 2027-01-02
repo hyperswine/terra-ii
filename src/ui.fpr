@@ -480,7 +480,7 @@ ruleLines tier cd =
         [lbl 13 Pl.ink "{nm}  /  {cost} supply"] + L.map (fn line -> lbl 12 Pl.ink line) details + passive.
 
 printedRole tier cd | Ru.refittable (Cd.cId cd) = "Refit   E   2 scrap or supply".
-printedRole tier cd | Cd.cId cd==135 = "Refits cost 1 less while visible.".
+printedRole tier cd | Ef.refitDiscount (Cd.cId cd) = "Refits cost 1 less while visible.".
 printedRole tier cd | Ru.recVerb (Cd.cId cd) = "{Ru.recName (Cd.cId cd)}   E   {Ru.recCost (Cd.cId cd)} supply".
 printedRole tier cd | Cd.reserve (Cd.cId cd) = "Round {Md.reserveRound} reserve. Front only.".
 printedRole tier cd | Bal.delivery (Cd.cId cd) = "Rear: +1 GEN, +1 every 2 turns.".

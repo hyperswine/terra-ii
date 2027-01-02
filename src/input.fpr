@@ -243,10 +243,12 @@ curMax m = case m.sel of
   | Md.SCard i -> List.len m.me.hand - 1
   | s -> 4.
 moveCur m c = case m.sel of
-    Md.SSpace z k az ac -> if az!=0 and (Bd.slotOf m.me z k).id==131
+    Md.SSpace z k az ac -> if az!=0 and verbSecond (Bd.slotOf m.me z k)==Ef.Direction
       then {m | zone=if c<ac then 1 else 2,cur=ac,msg=if c<ac then "Ram left - Enter confirms" else "Ram right - Enter confirms"}
       else clampCur m c
   | other -> clampCur m c.
+# What a Recreator verb asks for after its first target (effects.fpr).
+verbSecond u = Ef.verbSecond (Ef.verbOf u.id).
 clampCur m c = { m | cur = Int.max 0 (Int.min (curMax m) c) }.
 
 # Zones stack bottom to top: hand 0, my rear 2, my forward 1; under STarget:
@@ -256,12 +258,12 @@ moveZone m d = case m.sel of
   | Md.SMove z c -> { m | zone = (if d > 0 then 1 else 2) }
   | Md.STarget z c -> { m | zone = Int.max 1 (Int.min 3 (m.zone + d)), cur = Int.min 4 m.cur }
   | Md.SSpace z c az ac ->
-      id=(Bd.slotOf m.me z c).id;
-      if az!=0 and id==131 then m
-      else if az==0 and (id==129 or id==125) then
+      u=Bd.slotOf m.me z c; reach=Ef.verbReach (Ef.verbOf u.id);
+      if az!=0 and verbSecond u==Ef.Direction then m
+      else if az==0 and reach!=Ef.OwnTiles then
         # Physical order is friendly rear, friendly front, opposing front, opposing rear.
         k=if m.zone<=2 then 2 - m.zone else m.zone - 1;
-        next=Int.max 0 (Int.min (if id==129 then 3 else 2) (k+d));
+        next=Int.max 0 (Int.min (if reach==Ef.BothSides then 3 else 2) (k+d));
         {m | zone=if next<=1 then 2 - next else next+1}
       else {m | zone=3 - m.zone}
   | Md.SAbil z c -> u=Bd.slotOf m.me z c;
@@ -300,10 +302,10 @@ confirm m = case m.sel of
       u=Bd.slotOf m.me z c;
       if az==0 then case Ru.destinations m 0 z c m.zone m.cur of
         Nil -> Md.oops m "Choose a highlighted combat unit"
-        | (bz,bc) :: rest -> if Ru.recVerb u.id and not (L.member u.id [123,125,131]) then
+        | (bz,bc) :: rest -> if Ru.recVerb u.id and verbSecond u==Ef.NoSecond then
           {m | queue=[Md.ASpatial 0 z c m.zone m.cur bz bc],sel=Md.SNone,zone=z,cur=c}
           else {m | sel=Md.SSpace z c m.zone m.cur,zone=bz,cur=bc,
-          msg=if u.id==131 then "Ram left - choose left/right then Enter" else if Ru.recVerb u.id then "Choose a highlighted destination and press Enter" else if u.id==75 then "Throw: 2 to Heavy, 4 to Infantry or Support. Enter confirms." else "Displace: choose an empty tile, then Enter"}
+          msg=if verbSecond u==Ef.Direction then "Ram left - choose left/right then Enter" else if Ru.recVerb u.id then "Choose a highlighted destination and press Enter" else if u.id==75 then "Throw: 2 to Heavy, 4 to Infantry or Support. Enter confirms." else "Displace: choose an empty tile, then Enter"}
       else if Ru.spaceOk m 0 z c az ac m.zone m.cur then
         {m | queue=[Md.ASpatial 0 z c az ac m.zone m.cur],sel=Md.SNone,zone=z,cur=c}
       else Md.oops m "Choose a highlighted destination"

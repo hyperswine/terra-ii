@@ -57,6 +57,66 @@ abilOf 115 = Abil "Pulse" ShEnemy (EfDeny EMP) 0 "cancel charge + watch".
 abilOf 116 = Abil "Intercept" ShEnemy EfMark 1 "reveal column (1 supply)".
 abilOf id = NoAbil.
 
+# ---- Recreator verbs (pure lookup by card id) -------------------------------------------
+# Intent: a Recreator card's verb is data, as an aura or an ability is. The
+# rules, the targeting interface, the review text and the AI read these
+# tables and never compare card ids, so a new verb card is one line here
+# plus its rule in rules.fpr (docs/2026-12-31-RECREATORS-FACTION-PROPOSAL.md).
+
+# Refit carries the id of the polished side the unit turns into.
+Verb = Type (NoVerb | Press | Hoist | Overclock | Reassemble | Calibrate | Ram | Refit polished).
+
+verbOf 122 = Press.
+verbOf 123 = Hoist.
+verbOf 124 = Overclock.
+verbOf 125 = Reassemble.
+verbOf 129 = Calibrate.
+verbOf 130 = Refit 136.
+verbOf 131 = Ram.
+verbOf 132 = Refit 137.
+verbOf id = NoVerb.
+
+hasVerb id = case verbOf id of NoVerb -> False | v -> True.
+isRefit v = case v of Refit side -> True | other -> False.
+
+verbName NoVerb = "".
+verbName Press = "Press".
+verbName Hoist = "Hoist".
+verbName Overclock = "Overclock".
+verbName Reassemble = "Reassemble".
+verbName Calibrate = "Calibrate".
+verbName Ram = "Ram".
+verbName (Refit side) = "Refit".
+
+# Supply paid on top of the unit's action. Refit's price is worked out from
+# scrap in reach and the commander (rules.refitPayment).
+verbCost Overclock = 1.
+verbCost Calibrate = 1.
+verbCost Ram = 1.
+verbCost v = 0.
+
+# Where a verb's first target may lie. Rows 1 and 2 are the actor's own
+# tiles; a verb that crosses encodes the opposing front and rear as 3 and 4.
+Reach = Type (OwnTiles | OwnAndEnemyFront | BothSides).
+verbReach Reassemble = OwnAndEnemyFront.
+verbReach Calibrate = BothSides.
+verbReach v = OwnTiles.
+
+# Ram aims at the opposing side with plain rows 1 and 2.
+verbHostile Ram = True.
+verbHostile v = False.
+
+# What the player chooses after the first target.
+Second = Type (NoSecond | Destination | Direction).
+verbSecond Hoist = Destination.
+verbSecond Reassemble = Destination.
+verbSecond Ram = Direction.
+verbSecond v = NoSecond.
+
+# The unit Reassemble builds, and the commander whose presence cheapens Refit.
+salvageFrame = 138.
+refitDiscount id = id == 135.
+
 # ---- pure helpers ----------------------------------------------------------------------
 
 hasAura id = case auraOf id of NoAura -> False | a -> True.

@@ -63,7 +63,7 @@ canonical v a = M.actionForSide 1 a.
 describe v (M.ASpatial _ z c az ac bz bc) =
   u=B.slotOf v.en z c;
   target=(if R.spaceSide 1 u az==0 then "enemy " else "") + slot (R.recRow az) ac;
-  tail=if u.id==131 then (if bz==1 then " left" else " right") else if az==bz and ac==bc then "" else " to {slot bz bc}";
+  tail=if E.verbSecond (E.verbOf u.id)==E.Direction then (if bz==1 then " left" else " right") else if az==bz and ac==bc then "" else " to {slot bz bc}";
   "{R.spaceName u.id} {slot z c}: {target}{tail}".
 describe v (M.ARequisition _) = "Requisition a card".
 describe v (M.ARecover _ z c tz tc) = "Recover scrap at {slot tz tc} from {slot z c}".

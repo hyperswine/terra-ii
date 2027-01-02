@@ -230,6 +230,8 @@ activation id = Manual.
 infantry id = L.member id [4,5,6,7,8,9,10,14,24,25,26,27,28,29,34,35,46,47,48,49,64,65,66,67,68,69,74,84,85,86,87,88,89,103,105,106,107,108,109,112,114,127,128,129,135].
 # Projectile and impact family, independent of damage and targeting rules.
 recreator id = id>=120 and id<=139.
+# Hard Recreator machines below Heavy leave 1 scrap (Improvisation doctrine).
+lightMachine id = L.member id [126,130,131].
 ballistic id = id<40 or recreator id.
 gunProfile 126 = 7.
 gunProfile id = if recreator id then parent id else id.
